@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taxi signs + Joglo preview</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #9fb4c4; font: 13px/1.4 system-ui, sans-serif; }
+  #hud { position: fixed; left: 10px; top: 10px; padding: 8px 10px; background: rgba(0,0,0,.6); color: #fff; border-radius: 6px; white-space: pre; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="hud"></div>
+<!-- Built by tools/preview-signs-joglo.mjs: the module script below is bundled with esbuild into tools/out/preview-signs-joglo.html.
+     Keys: 1 chase cam · 2 cockpit cam · 3 overview · 4 joglo close-up · N night toggle · Space pause · +/- speed · R restart.
+     URL params: ?cam=1..4&t=<seconds into the run>&night=1&pause=1 (for screenshots). -->
+<script type="module" data-entry>
+import * as THREE from 'three';
+import { TaxiSigns } from '../src/taxi-signs.js';
+import { buildJoglo, JOGLO_COLORS } from '../src/joglo.js';
+
+const Q = new URLSearchParams(location.search);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9fb4c4);
+scene.fog = new THREE.Fog(0x9fb4c4, 1500, 5000);
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.5, 8000);
+const hemi = new THREE.HemisphereLight(0xdfeaf5, 0x55504a, 0.9);
+const sun = new THREE.DirectionalLight(0xfff1dc, 2.2);
+sun.position.set(-600, 900, 400);
+scene.add(hemi, sun);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.MeshLambertMaterial({ color: 0x7d8078 }));
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+
+// ---- joglo terminals ----
+const mats = Object.fromEntries(Object.entries(JOGLO_COLORS).map(([k, c]) => [k, new THREE.MeshLambertMaterial({ color: c })]));
+let tris = {};
+function addJoglo(fp, x, z, rot, opts) {
+  const r = buildJoglo(fp, opts);
+  const g = new THREE.Group();
+  g.position.set(x, 0, z); g.rotation.y = rot;
+  const key = { walls: 'wall', roofs: 'roof', roofs2: 'roof2', wood: 'wood', glass: 'glass' };
+  let t = 0;
+  for (const k of Object.keys(key)) for (const geo of r[k]) { g.add(new THREE.Mesh(geo, mats[key[k]])); t += geo.attributes.position.count / 3; }
+  scene.add(g);
+  return t;
+}
+tris.joglo1 = addJoglo([[0, 0], [480, 0], [480, 180], [300, 260], [0, 180]], 300, -900, 0);
+tris.joglo2 = addJoglo([[0, 0], [0, 120], [300, 120], [300, 0]], -1100, -700, 0.35); // clockwise on purpose
+window.__tris = tris;
+
+// ---- sample taxi route: waypoints filleted with arcs → dense line + corners ----
+function buildRoute(wp, R = 45, step = 5) {
+  const line = [], corners = [];
+  const push = (p) => { const l = line[line.length - 1]; if (!l || Math.hypot(l.x - p.x, l.z - p.z) > 0.01) line.push(p); };
+  const straight = (a, b) => { const L = Math.hypot(b.x - a.x, b.z - a.z), k = Math.max(1, Math.ceil(L / 25)); for (let i = 0; i <= k; i++) push({ x: a.x + (b.x - a.x) * i / k, z: a.z + (b.z - a.z) * i / k }); };
+  let cur = wp[0];
+  for (let i = 1; i < wp.length - 1; i++) {
+    const A = wp[i - 1], B = wp[i], C = wp[i + 1];
+    let d0x = B.x - A.x, d0z = B.z - A.z; const l0 = Math.hypot(d0x, d0z); d0x /= l0; d0z /= l0;
+    let d1x = C.x - B.x, d1z = C.z - B.z; const l1 = Math.hypot(d1x, d1z); d1x /= l1; d1z /= l1;
+    const cr = d0x * d1z - d0z * d1x, dot = d0x * d1x + d0z * d1z;
+    const turn = Math.atan2(cr, dot);
+    if (Math.abs(turn) < 15 * Math.PI / 180) continue;
+    const tlen = R * Math.tan(Math.abs(turn) / 2);
+    const P0 = { x: B.x - d0x * tlen, z: B.z - d0z * tlen };
+    straight(cur, P0);
+    const lineStart = line.length - 1;
+    const side = cr > 0 ? 1 : -1; // right turn (x east, z south) when cr > 0
+    const cx = P0.x + -d0z * side * R, cz = P0.z + d0x * side * R; // centre on the turn side
+    const a0 = Math.atan2(P0.z - cz, P0.x - cx);
+    const steps = Math.max(3, Math.ceil(Math.abs(turn) * R / step));
+    for (let k = 1; k <= steps; k++) { const a = a0 + turn * k / steps; push({ x: cx + Math.cos(a) * R, z: cz + Math.sin(a) * R }); }
+    corners.push({ dir: cr > 0 ? 'right' : 'left', turnDeg: Math.abs(turn) * 180 / Math.PI, lineStart, lineEnd: line.length - 1 });
+    cur = line[line.length - 1];
+  }
+  straight(cur, wp[wp.length - 1]);
+  return { line, corners };
+}
+// L-shaped part (a 90° right turn), an S-curve (left 40° then right 40°), a 90° left, a long straight
+const WP = [{ x: -700, z: 1100 }, { x: -700, z: 400 }, { x: 100, z: 400 }, { x: 220, z: 300 }, { x: 700, z: 300 }, { x: 700, z: -350 }];
+const route = buildRoute(WP);
+const BODY = 58;
+const origin = { x: 0, z: 0 };
+const signs = new TaxiSigns(scene);
+signs.setRoute({ origin, elev: 0, line: route.line, corners: route.corners, edgeOffset: 11.5 + 6, bodyLength: BODY });
+window.__signs = signs; window.__route = route;
+
+// route on the ground (thin grey taxiway + yellow centreline) just for context
+{
+  const pos = [], cl = [];
+  const L = route.line;
+  for (let i = 0; i < L.length - 1; i++) {
+    const a = L[i], b = L[i + 1]; let dx = b.x - a.x, dz = b.z - a.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
+    const q = (w, arr, y) => { const nx = -dz * w, nz = dx * w; arr.push(a.x + nx, y, a.z + nz, b.x + nx, y, b.z + nz, a.x - nx, y, a.z - nz, a.x - nx, y, a.z - nz, b.x + nx, y, b.z + nz, b.x - nx, y, b.z - nz); };
+    q(13, pos, 0.05); q(0.3, cl, 0.1);
+  }
+  const mk = (arr, color) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3)); return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide })); };
+  scene.add(mk(pos, 0x55585c), mk(cl, 0xe8c21a));
+}
+
+// ---- dummy aircraft (reference point = its centre) ----
+const plane = new THREE.Group();
+const body = new THREE.Mesh(new THREE.BoxGeometry(5.6, 5.6, BODY), new THREE.MeshLambertMaterial({ color: 0xf2f2f2 }));
+body.position.y = 4.5;
+const wing = new THREE.Mesh(new THREE.BoxGeometry(56, 0.8, 9), new THREE.MeshLambertMaterial({ color: 0xc8ccd2 }));
+wing.position.set(0, 3, 2);
+const tail = new THREE.Mesh(new THREE.BoxGeometry(0.8, 9, 6), new THREE.MeshLambertMaterial({ color: 0x1b4f9c }));
+tail.position.set(0, 10, BODY / 2 - 4);
+plane.add(body, wing, tail);
+scene.add(plane);
+
+const cum = [0]; for (let i = 1; i < route.line.length; i++) cum.push(cum[i - 1] + Math.hypot(route.line[i].x - route.line[i - 1].x, route.line[i].z - route.line[i - 1].z));
+const total = cum[cum.length - 1];
+function poseAt(s) {
+  let i = 1; while (i < cum.length - 1 && cum[i] < s) i++;
+  const a = route.line[i - 1], b = route.line[i], f = Math.min(1, Math.max(0, (s - cum[i - 1]) / (cum[i] - cum[i - 1] || 1)));
+  return { x: a.x + (b.x - a.x) * f, z: a.z + (b.z - a.z) * f, h: Math.atan2(-(b.x - a.x), -(b.z - a.z)) };
+}
+
+let speed = 15, t = +(Q.get('t') || 0), paused = Q.get('pause') === '1', cam = +(Q.get('cam') || 1), night = Q.get('night') === '1';
+let last = performance.now();
+addEventListener('keydown', (e) => {
+  if ('1234'.includes(e.key)) cam = +e.key;
+  else if (e.key === 'n' || e.key === 'N') night = !night;
+  else if (e.key === ' ') paused = !paused;
+  else if (e.key === '+' || e.key === '=') speed *= 1.5;
+  else if (e.key === '-') speed /= 1.5;
+  else if (e.key === 'r' || e.key === 'R') { t = 0; signs.setRoute({ origin, elev: 0, line: route.line, corners: route.corners, edgeOffset: 17.5, bodyLength: BODY }); }
+});
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+
+// fast-forward signs through the start offset so ?t= screenshots show the right placard
+for (let s = 0; s <= Math.min(total, t * speed); s += 4) { const p = poseAt(s); signs.update(p.x, p.z); }
+
+const hud = document.getElementById('hud');
+function frame() {
+  const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (!paused) t += dt;
+  const s = (t * speed) % (total + 1);
+  if (s < 1 && t > 1 && !paused) signs.setRoute({ origin, elev: 0, line: route.line, corners: route.corners, edgeOffset: 17.5, bodyLength: BODY });
+  const p = poseAt(s);
+  plane.position.set(p.x, 0, p.z); plane.rotation.y = p.h;
+  signs.update(p.x, p.z);
+  const k = night ? 1 : 0;
+  signs.setNight(k);
+  scene.background.setHex(night ? 0x0b1020 : 0x9fb4c4); scene.fog.color.copy(scene.background);
+  hemi.intensity = night ? 0.12 : 0.9; sun.intensity = night ? 0.05 : 2.2;
+  mats.glass.emissive.setHex(night ? 0xc9a060 : 0x000000);
+  const fx = -Math.sin(p.h), fz = -Math.cos(p.h);
+  if (cam === 1) { camera.position.set(p.x - fx * 95, 32, p.z - fz * 95); camera.lookAt(p.x + fx * 60, 4, p.z + fz * 60); }
+  else if (cam === 2) { camera.position.set(p.x + fx * (BODY / 2 - 3), 7.5, p.z + fz * (BODY / 2 - 3)); camera.lookAt(p.x + fx * 200, 2, p.z + fz * 200); }
+  else if (cam === 3) { camera.position.set(-200, 1500, 1500); camera.lookAt(0, 0, -100); }
+  else { camera.position.set(950, 160, -480); camera.lookAt(450, 20, -820); }
+  const c = signs.current;
+  hud.textContent = `station ${s.toFixed(0)} / ${total.toFixed(0)} m   speed ${speed.toFixed(0)} m/s   cam ${cam}\n` +
+    (c ? `sign ${c.index + 1}/${c.count}: ${c.type.toUpperCase()} (${c.side} edge) in ${c.distance.toFixed(0)} m` : 'no sign') +
+    `\nplan: ${signs.plan.map((q) => (q.type === 'straight' ? '↑' : q.type === 'left' ? '←' : '→') + q.station.toFixed(0)).join('  ')}` +
+    `\njoglo tris: ${tris.joglo1} (480×260 five-sided), ${tris.joglo2} (300×120 rect)` +
+    `\n1 chase · 2 cockpit · 3 overview · 4 joglo · N night · Space pause · +/- speed · R restart`;
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__ready = true;
+</script>
+</body>
+</html>

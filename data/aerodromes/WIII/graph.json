@@ -1,0 +1,5225 @@
+{
+  "schemaVersion": "2.0-arp-polar",
+  "metadata": {
+    "id": "WIII",
+    "airportTitle": "Soekarno-Hatta International Airport",
+    "icao": "WIII",
+    "iata": "CGK",
+    "country": "Indonesia",
+    "nearestCapital": {
+      "city": "Jakarta (National Capital)",
+      "distanceKm": 20.4,
+      "bearingFromCapital": "WNW"
+    },
+    "timezone": "Asia/Jakarta (UTC+7)",
+    "arp": {
+      "latitude": -6.123611,
+      "longitude": 106.661111,
+      "elevationFt": 34
+    },
+    "scaleMetersPerPixel": 3.5
+  },
+  "focusPresets": [
+    {
+      "id": "all",
+      "label": "Full Airport (3 Runways)",
+      "bearingDeg": 0,
+      "distanceM": 0,
+      "spanM": 4300
+    },
+    {
+      "id": "t1",
+      "label": "Terminal 1 (Aprons A/B/C)",
+      "bearingDeg": 208.189,
+      "distanceM": 590.34,
+      "spanM": 1200
+    },
+    {
+      "id": "t2",
+      "label": "Terminal 2 (Aprons D/E/F)",
+      "bearingDeg": 267.45,
+      "distanceM": 629.68,
+      "spanM": 1200
+    },
+    {
+      "id": "t3",
+      "label": "Terminal 3 (Aprons G/H/I)",
+      "bearingDeg": 56.592,
+      "distanceM": 996.39,
+      "spanM": 1550
+    },
+    {
+      "id": "rwy07l",
+      "label": "RWY 07L / 07R West Thresholds",
+      "bearingDeg": 250.366,
+      "distanceM": 1532.64,
+      "spanM": 2200
+    },
+    {
+      "id": "rwy25r",
+      "label": "RWY 25R / 25L East Thresholds",
+      "bearingDeg": 71.456,
+      "distanceM": 1544.67,
+      "spanM": 2100
+    }
+  ],
+  "runways": [
+    {
+      "name": "RWY 06/24",
+      "lengthM": 3000,
+      "widthM": 60,
+      "surface": "CONCRETE",
+      "halves": [
+        {
+          "designator": "RWY06",
+          "bearingDeg": 67,
+          "thrNodeId": "RWY06_THR",
+          "entryNodeIds": [
+            "RWY06_M8",
+            "RWY06_M7"
+          ]
+        },
+        {
+          "designator": "RWY24",
+          "bearingDeg": 247,
+          "thrNodeId": "RWY24_THR",
+          "entryNodeIds": [
+            "RWY24_M1",
+            "RWY24_M2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "RWY 07L/25R",
+      "lengthM": 3600,
+      "widthM": 60,
+      "surface": "CONCRETE",
+      "halves": [
+        {
+          "designator": "RW07L",
+          "bearingDeg": 67,
+          "thrNodeId": "RW07L_THR",
+          "entryNodeIds": [
+            "RW07L_N9",
+            "RW07L_N8"
+          ]
+        },
+        {
+          "designator": "RW25R",
+          "bearingDeg": 247,
+          "thrNodeId": "RW25R_THR",
+          "entryNodeIds": [
+            "RW25R_N1",
+            "RW25R_N2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "RWY 07R/25L",
+      "lengthM": 3460,
+      "widthM": 60,
+      "surface": "CONCRETE",
+      "halves": [
+        {
+          "designator": "RW07R",
+          "bearingDeg": 67,
+          "thrNodeId": "RW07R_THR",
+          "entryNodeIds": [
+            "RW07R_S9",
+            "RW07R_SC8",
+            "RW07R_S7"
+          ]
+        },
+        {
+          "designator": "RW25L",
+          "bearingDeg": 247,
+          "thrNodeId": "RW25L_THR",
+          "entryNodeIds": [
+            "RW25L_S1",
+            "RW25L_S2"
+          ]
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "RWY06_THR",
+      "type": "runway",
+      "bearingDeg": 289.672,
+      "distanceM": 1740.92,
+      "runway": "RWY 06/24",
+      "half": "RWY06",
+      "subtype": "threshold"
+    },
+    {
+      "id": "RWY06_M8",
+      "type": "runway",
+      "bearingDeg": 294.27,
+      "distanceM": 1606.39,
+      "runway": "RWY 06/24",
+      "half": "RWY06",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RWY06_M7",
+      "type": "runway",
+      "bearingDeg": 302.533,
+      "distanceM": 1431.26,
+      "runway": "RWY 06/24",
+      "half": "RWY06",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RWY06_MID",
+      "type": "runway",
+      "bearingDeg": 347.561,
+      "distanceM": 1200.33,
+      "runway": "RWY 06/24",
+      "half": "RWY06/RWY24",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RWY24_M2",
+      "type": "runway",
+      "bearingDeg": 5.848,
+      "distanceM": 1347.18,
+      "runway": "RWY 06/24",
+      "half": "RWY24",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RWY24_M1",
+      "type": "runway",
+      "bearingDeg": 25.844,
+      "distanceM": 1793.01,
+      "runway": "RWY 06/24",
+      "half": "RWY24",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RWY24_THR",
+      "type": "runway",
+      "bearingDeg": 32.548,
+      "distanceM": 2085.86,
+      "runway": "RWY 06/24",
+      "half": "RWY24",
+      "subtype": "threshold"
+    },
+    {
+      "id": "RW07L_THR",
+      "type": "runway",
+      "bearingDeg": 269.973,
+      "distanceM": 1998.5,
+      "runway": "RWY 07L/25R",
+      "half": "RW07L",
+      "subtype": "threshold"
+    },
+    {
+      "id": "RW07L_N9",
+      "type": "runway",
+      "bearingDeg": 271.394,
+      "distanceM": 1888.6,
+      "runway": "RWY 07L/25R",
+      "half": "RW07L",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RW07L_N8",
+      "type": "runway",
+      "bearingDeg": 275.78,
+      "distanceM": 1620.12,
+      "runway": "RWY 07L/25R",
+      "half": "RW07L",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RW07L_N8M",
+      "type": "runway",
+      "bearingDeg": 283.347,
+      "distanceM": 1316.05,
+      "runway": "RWY 07L/25R",
+      "half": "RW07L",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RW07L_N7",
+      "type": "runway",
+      "bearingDeg": 286.094,
+      "distanceM": 1236.93,
+      "runway": "RWY 07L/25R",
+      "half": "RW07L",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RW07L_N7M",
+      "type": "runway",
+      "bearingDeg": 291.275,
+      "distanceM": 1117.32,
+      "runway": "RWY 07L/25R",
+      "half": "RW07L",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RW07L_N6",
+      "type": "runway",
+      "bearingDeg": 296.764,
+      "distanceM": 1021.76,
+      "runway": "RWY 07L/25R",
+      "half": "RW07L",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RW07L_N6M",
+      "type": "runway",
+      "bearingDeg": 302.305,
+      "distanceM": 948.68,
+      "runway": "RWY 07L/25R",
+      "half": "RW07L",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RW07L_N5",
+      "type": "runway",
+      "bearingDeg": 321.249,
+      "distanceM": 810.43,
+      "runway": "RWY 07L/25R",
+      "half": "RW07L",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RW07L_N4",
+      "type": "runway",
+      "bearingDeg": 332.601,
+      "distanceM": 782.3,
+      "runway": "RWY 07L/25R",
+      "half": "RW07L",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RW07L_MID",
+      "type": "runway",
+      "bearingDeg": 334.064,
+      "distanceM": 781.02,
+      "runway": "RWY 07L/25R",
+      "half": "RW07L/RW25R",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RW25R_N4M",
+      "type": "runway",
+      "bearingDeg": 337,
+      "distanceM": 780,
+      "runway": "RWY 07L/25R",
+      "half": "RW25R",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RW25R_N3",
+      "type": "runway",
+      "bearingDeg": 342.856,
+      "distanceM": 784.09,
+      "runway": "RWY 07L/25R",
+      "half": "RW25R",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RW25R_N3M",
+      "type": "runway",
+      "bearingDeg": 348.592,
+      "distanceM": 796.24,
+      "runway": "RWY 07L/25R",
+      "half": "RW25R",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RW25R_N2",
+      "type": "runway",
+      "bearingDeg": 25.447,
+      "distanceM": 1175.93,
+      "runway": "RWY 07L/25R",
+      "half": "RW25R",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RW25R_N1",
+      "type": "runway",
+      "bearingDeg": 42.606,
+      "distanceM": 1888.6,
+      "runway": "RWY 07L/25R",
+      "half": "RW25R",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RW25R_THR",
+      "type": "runway",
+      "bearingDeg": 43.098,
+      "distanceM": 1925.1,
+      "runway": "RWY 07L/25R",
+      "half": "RW25R",
+      "subtype": "threshold"
+    },
+    {
+      "id": "RW25R_EC2",
+      "type": "runway",
+      "bearingDeg": 43.337,
+      "distanceM": 1943.4,
+      "runway": "RWY 07L/25R",
+      "half": "RW25R",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RW07R_THR",
+      "type": "runway",
+      "bearingDeg": 219.216,
+      "distanceM": 2102.38,
+      "runway": "RWY 07R/25L",
+      "half": "RW07R",
+      "subtype": "threshold"
+    },
+    {
+      "id": "RW07R_S9",
+      "type": "runway",
+      "bearingDeg": 219.024,
+      "distanceM": 2089.12,
+      "runway": "RWY 07R/25L",
+      "half": "RW07R",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RW07R_SC8",
+      "type": "runway",
+      "bearingDeg": 218.765,
+      "distanceM": 2071.48,
+      "runway": "RWY 07R/25L",
+      "half": "RW07R",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RW07R_S7",
+      "type": "runway",
+      "bearingDeg": 205.302,
+      "distanceM": 1473.23,
+      "runway": "RWY 07R/25L",
+      "half": "RW07R",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RW07R_S6",
+      "type": "runway",
+      "bearingDeg": 192.051,
+      "distanceM": 1197.1,
+      "runway": "RWY 07R/25L",
+      "half": "RW07R",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RW07R_S5",
+      "type": "runway",
+      "bearingDeg": 178.827,
+      "distanceM": 1055.68,
+      "runway": "RWY 07R/25L",
+      "half": "RW07R",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RW07R_S4",
+      "type": "runway",
+      "bearingDeg": 158.169,
+      "distanceM": 980.2,
+      "runway": "RWY 07R/25L",
+      "half": "RW07R",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RW07R_MID",
+      "type": "runway",
+      "bearingDeg": 157.585,
+      "distanceM": 980.05,
+      "runway": "RWY 07R/25L",
+      "half": "RW07R/RW25L",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RW25L_S3",
+      "type": "runway",
+      "bearingDeg": 128.595,
+      "distanceM": 1114.14,
+      "runway": "RWY 07R/25L",
+      "half": "RW25L",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RW25L_S2",
+      "type": "runway",
+      "bearingDeg": 109.221,
+      "distanceM": 1458.36,
+      "runway": "RWY 07R/25L",
+      "half": "RW25L",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RW25L_S1",
+      "type": "runway",
+      "bearingDeg": 102.38,
+      "distanceM": 1692.57,
+      "runway": "RWY 07R/25L",
+      "half": "RW25L",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RW25L_THR",
+      "type": "runway",
+      "bearingDeg": 98.487,
+      "distanceM": 1876.27,
+      "runway": "RWY 07R/25L",
+      "half": "RW25L",
+      "subtype": "threshold"
+    },
+    {
+      "id": "NP3_M8",
+      "type": "taxiway",
+      "bearingDeg": 288.666,
+      "distanceM": 1459.11,
+      "subtype": "main"
+    },
+    {
+      "id": "NP3_M7",
+      "type": "taxiway",
+      "bearingDeg": 297.136,
+      "distanceM": 1263.72,
+      "subtype": "main"
+    },
+    {
+      "id": "NP3_M6",
+      "type": "taxiway",
+      "bearingDeg": 307.001,
+      "distanceM": 1120.04,
+      "subtype": "main"
+    },
+    {
+      "id": "NP3_M5",
+      "type": "taxiway",
+      "bearingDeg": 320.899,
+      "distanceM": 1009.6,
+      "subtype": "main"
+    },
+    {
+      "id": "NP3_M4",
+      "type": "taxiway",
+      "bearingDeg": 329.948,
+      "distanceM": 977.39,
+      "subtype": "main"
+    },
+    {
+      "id": "NP3_M3",
+      "type": "taxiway",
+      "bearingDeg": 341.715,
+      "distanceM": 973.29,
+      "subtype": "main"
+    },
+    {
+      "id": "NP3_M2",
+      "type": "taxiway",
+      "bearingDeg": 7.877,
+      "distanceM": 1130.18,
+      "subtype": "main"
+    },
+    {
+      "id": "NP3_M1",
+      "type": "taxiway",
+      "bearingDeg": 31.302,
+      "distanceM": 1662.35,
+      "subtype": "main"
+    },
+    {
+      "id": "N8M_C",
+      "type": "taxiway",
+      "bearingDeg": 285.915,
+      "distanceM": 1400.89,
+      "subtype": "obtuse_corner"
+    },
+    {
+      "id": "N7M_C",
+      "type": "taxiway",
+      "bearingDeg": 294.372,
+      "distanceM": 1196.04,
+      "subtype": "obtuse_corner"
+    },
+    {
+      "id": "NP2_N9",
+      "type": "taxiway",
+      "bearingDeg": 266.527,
+      "distanceM": 1824.97,
+      "subtype": "main"
+    },
+    {
+      "id": "NP2_N8",
+      "type": "taxiway",
+      "bearingDeg": 270.247,
+      "distanceM": 1545.48,
+      "subtype": "main"
+    },
+    {
+      "id": "NP2_NC7",
+      "type": "taxiway",
+      "bearingDeg": 277.393,
+      "distanceM": 1205.69,
+      "subtype": "main"
+    },
+    {
+      "id": "NP2_N7",
+      "type": "taxiway",
+      "bearingDeg": 281.129,
+      "distanceM": 1087.24,
+      "subtype": "main"
+    },
+    {
+      "id": "NP2_NC6",
+      "type": "taxiway",
+      "bearingDeg": 286.5,
+      "distanceM": 959.01,
+      "subtype": "main"
+    },
+    {
+      "id": "NP2_N6",
+      "type": "taxiway",
+      "bearingDeg": 292.474,
+      "distanceM": 855.63,
+      "subtype": "main"
+    },
+    {
+      "id": "NP2_NCY",
+      "type": "taxiway",
+      "bearingDeg": 301.197,
+      "distanceM": 752.13,
+      "subtype": "main"
+    },
+    {
+      "id": "NP2_NC5",
+      "type": "taxiway",
+      "bearingDeg": 308.26,
+      "distanceM": 695.7,
+      "subtype": "main"
+    },
+    {
+      "id": "NP2_N5",
+      "type": "taxiway",
+      "bearingDeg": 322.303,
+      "distanceM": 630.63,
+      "subtype": "main"
+    },
+    {
+      "id": "NP2_NCX",
+      "type": "taxiway",
+      "bearingDeg": 329.528,
+      "distanceM": 615.22,
+      "subtype": "main"
+    },
+    {
+      "id": "NP2_N4",
+      "type": "taxiway",
+      "bearingDeg": 337,
+      "distanceM": 610,
+      "subtype": "main"
+    },
+    {
+      "id": "NP2_N3",
+      "type": "taxiway",
+      "bearingDeg": 344.472,
+      "distanceM": 615.22,
+      "subtype": "main"
+    },
+    {
+      "id": "NP2_NC3",
+      "type": "taxiway",
+      "bearingDeg": 351.697,
+      "distanceM": 630.63,
+      "subtype": "main"
+    },
+    {
+      "id": "NP2_N2",
+      "type": "taxiway",
+      "bearingDeg": 32.271,
+      "distanceM": 1070.75,
+      "subtype": "main"
+    },
+    {
+      "id": "NP2_NC2",
+      "type": "taxiway",
+      "bearingDeg": 34.567,
+      "distanceM": 1137.41,
+      "subtype": "main"
+    },
+    {
+      "id": "NP2_NC1",
+      "type": "taxiway",
+      "bearingDeg": 46.597,
+      "distanceM": 1749.77,
+      "subtype": "main"
+    },
+    {
+      "id": "NP2_N1",
+      "type": "taxiway",
+      "bearingDeg": 47.473,
+      "distanceM": 1824.97,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_APNJ",
+      "type": "taxiway",
+      "bearingDeg": 263.425,
+      "distanceM": 1803.61,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_N9",
+      "type": "taxiway",
+      "bearingDeg": 263.516,
+      "distanceM": 1794.02,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_N8",
+      "type": "taxiway",
+      "bearingDeg": 266.756,
+      "distanceM": 1508.81,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_WC2",
+      "type": "taxiway",
+      "bearingDeg": 270.025,
+      "distanceM": 1303.88,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_NC7",
+      "type": "taxiway",
+      "bearingDeg": 273.123,
+      "distanceM": 1158.32,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_N7",
+      "type": "taxiway",
+      "bearingDeg": 276.539,
+      "distanceM": 1034.46,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_NC6",
+      "type": "taxiway",
+      "bearingDeg": 281.574,
+      "distanceM": 898.72,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_N6",
+      "type": "taxiway",
+      "bearingDeg": 287.365,
+      "distanceM": 787.46,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_NCY",
+      "type": "taxiway",
+      "bearingDeg": 296.214,
+      "distanceM": 673.57,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_NC5",
+      "type": "taxiway",
+      "bearingDeg": 303.738,
+      "distanceM": 609.92,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_N5",
+      "type": "taxiway",
+      "bearingDeg": 319.582,
+      "distanceM": 534.51,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_NCX",
+      "type": "taxiway",
+      "bearingDeg": 328.085,
+      "distanceM": 516.24,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_N4",
+      "type": "taxiway",
+      "bearingDeg": 337,
+      "distanceM": 510,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_N3",
+      "type": "taxiway",
+      "bearingDeg": 345.915,
+      "distanceM": 516.24,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_NC3",
+      "type": "taxiway",
+      "bearingDeg": 354.418,
+      "distanceM": 534.51,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_N2",
+      "type": "taxiway",
+      "bearingDeg": 36.906,
+      "distanceM": 1017.1,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_NC2",
+      "type": "taxiway",
+      "bearingDeg": 39.021,
+      "distanceM": 1087.06,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_NC1",
+      "type": "taxiway",
+      "bearingDeg": 49.726,
+      "distanceM": 1717.47,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_N1",
+      "type": "taxiway",
+      "bearingDeg": 50.484,
+      "distanceM": 1794.02,
+      "subtype": "main"
+    },
+    {
+      "id": "N9_C",
+      "type": "taxiway",
+      "bearingDeg": 269.145,
+      "distanceM": 1856.99,
+      "subtype": "obtuse_corner"
+    },
+    {
+      "id": "N8_C",
+      "type": "taxiway",
+      "bearingDeg": 273.241,
+      "distanceM": 1583.16,
+      "subtype": "obtuse_corner"
+    },
+    {
+      "id": "N7_C",
+      "type": "taxiway",
+      "bearingDeg": 284.875,
+      "distanceM": 1140.18,
+      "subtype": "obtuse_corner"
+    },
+    {
+      "id": "N6_C",
+      "type": "taxiway",
+      "bearingDeg": 296.399,
+      "distanceM": 921.95,
+      "subtype": "obtuse_corner"
+    },
+    {
+      "id": "N5_C",
+      "type": "taxiway",
+      "bearingDeg": 324.125,
+      "distanceM": 718.05,
+      "subtype": "obtuse_corner"
+    },
+    {
+      "id": "N4_C",
+      "type": "taxiway",
+      "bearingDeg": 337,
+      "distanceM": 700,
+      "subtype": "obtuse_corner"
+    },
+    {
+      "id": "N3_C",
+      "type": "taxiway",
+      "bearingDeg": 343.52,
+      "distanceM": 704.56,
+      "subtype": "obtuse_corner"
+    },
+    {
+      "id": "N2_C",
+      "type": "taxiway",
+      "bearingDeg": 28.499,
+      "distanceM": 1124.46,
+      "subtype": "obtuse_corner"
+    },
+    {
+      "id": "N1_C",
+      "type": "taxiway",
+      "bearingDeg": 44.855,
+      "distanceM": 1856.99,
+      "subtype": "obtuse_corner"
+    },
+    {
+      "id": "NPE_NC3",
+      "type": "taxiway",
+      "bearingDeg": 4.3,
+      "distanceM": 348.86,
+      "subtype": "main"
+    },
+    {
+      "id": "NPE_NC2",
+      "type": "taxiway",
+      "bearingDeg": 49.104,
+      "distanceM": 1008.81,
+      "subtype": "main"
+    },
+    {
+      "id": "NPE_NC1",
+      "type": "taxiway",
+      "bearingDeg": 56.296,
+      "distanceM": 1669.04,
+      "subtype": "main"
+    },
+    {
+      "id": "NPE_EC1",
+      "type": "taxiway",
+      "bearingDeg": 56.898,
+      "distanceM": 1767.4,
+      "subtype": "corner_22_5deg"
+    },
+    {
+      "id": "NPE_EC2",
+      "type": "taxiway",
+      "bearingDeg": 57.175,
+      "distanceM": 1816.65,
+      "subtype": "corner_22_5deg"
+    },
+    {
+      "id": "SPE_H1",
+      "type": "taxiway",
+      "bearingDeg": 61.601,
+      "distanceM": 1647.31,
+      "subtype": "main"
+    },
+    {
+      "id": "SPE_C1",
+      "type": "taxiway",
+      "bearingDeg": 63.175,
+      "distanceM": 1678.74,
+      "subtype": "corner_22_5deg"
+    },
+    {
+      "id": "SPE_EC1",
+      "type": "taxiway",
+      "bearingDeg": 63.875,
+      "distanceM": 1742.59,
+      "subtype": "main"
+    },
+    {
+      "id": "SPE_EC2",
+      "type": "taxiway",
+      "bearingDeg": 63.962,
+      "distanceM": 1792.52,
+      "subtype": "main"
+    },
+    {
+      "id": "SP2_SC9",
+      "type": "taxiway",
+      "bearingDeg": 224.338,
+      "distanceM": 2102.31,
+      "subtype": "main"
+    },
+    {
+      "id": "SP2_SC8",
+      "type": "taxiway",
+      "bearingDeg": 223.067,
+      "distanceM": 1996.68,
+      "subtype": "main"
+    },
+    {
+      "id": "SP2_SC7",
+      "type": "taxiway",
+      "bearingDeg": 212.981,
+      "distanceM": 1447.79,
+      "subtype": "main"
+    },
+    {
+      "id": "SP2_SC7X",
+      "type": "taxiway",
+      "bearingDeg": 209.087,
+      "distanceM": 1318.22,
+      "subtype": "main"
+    },
+    {
+      "id": "SP2_SC6",
+      "type": "taxiway",
+      "bearingDeg": 193.87,
+      "distanceM": 1012.5,
+      "subtype": "main"
+    },
+    {
+      "id": "SP2_SC5",
+      "type": "taxiway",
+      "bearingDeg": 178.097,
+      "distanceM": 868.19,
+      "subtype": "main"
+    },
+    {
+      "id": "SP2_SCX",
+      "type": "taxiway",
+      "bearingDeg": 171.171,
+      "distanceM": 835.42,
+      "subtype": "main"
+    },
+    {
+      "id": "SP2_SC4",
+      "type": "taxiway",
+      "bearingDeg": 152.764,
+      "distanceM": 812.22,
+      "subtype": "main"
+    },
+    {
+      "id": "SP2_SC3",
+      "type": "taxiway",
+      "bearingDeg": 120.017,
+      "distanceM": 1014,
+      "subtype": "main"
+    },
+    {
+      "id": "SP2_SC2",
+      "type": "taxiway",
+      "bearingDeg": 101.926,
+      "distanceM": 1414.81,
+      "subtype": "main"
+    },
+    {
+      "id": "SP2_SC1",
+      "type": "taxiway",
+      "bearingDeg": 96.021,
+      "distanceM": 1669.64,
+      "subtype": "main"
+    },
+    {
+      "id": "S9_C",
+      "type": "taxiway",
+      "bearingDeg": 222.113,
+      "distanceM": 2138.6,
+      "subtype": "obtuse_corner"
+    },
+    {
+      "id": "S7_C",
+      "type": "taxiway",
+      "bearingDeg": 210.13,
+      "distanceM": 1500,
+      "subtype": "obtuse_corner"
+    },
+    {
+      "id": "S6_C",
+      "type": "taxiway",
+      "bearingDeg": 191.019,
+      "distanceM": 1085.84,
+      "subtype": "obtuse_corner"
+    },
+    {
+      "id": "S5_C",
+      "type": "taxiway",
+      "bearingDeg": 176.148,
+      "distanceM": 952.71,
+      "subtype": "obtuse_corner"
+    },
+    {
+      "id": "S4_C",
+      "type": "taxiway",
+      "bearingDeg": 153.186,
+      "distanceM": 902,
+      "subtype": "obtuse_corner"
+    },
+    {
+      "id": "S3_C",
+      "type": "taxiway",
+      "bearingDeg": 122.871,
+      "distanceM": 1087.24,
+      "subtype": "obtuse_corner"
+    },
+    {
+      "id": "S2_C",
+      "type": "taxiway",
+      "bearingDeg": 104.807,
+      "distanceM": 1468.2,
+      "subtype": "obtuse_corner"
+    },
+    {
+      "id": "S1_C",
+      "type": "taxiway",
+      "bearingDeg": 98.651,
+      "distanceM": 1715.11,
+      "subtype": "obtuse_corner"
+    },
+    {
+      "id": "SP1_SC9",
+      "type": "taxiway",
+      "bearingDeg": 226.898,
+      "distanceM": 2065.84,
+      "subtype": "main"
+    },
+    {
+      "id": "SP1_SC7",
+      "type": "taxiway",
+      "bearingDeg": 216.389,
+      "distanceM": 1394.31,
+      "subtype": "main"
+    },
+    {
+      "id": "SP1_SC7X",
+      "type": "taxiway",
+      "bearingDeg": 212.679,
+      "distanceM": 1259.25,
+      "subtype": "main"
+    },
+    {
+      "id": "SP1_SC6",
+      "type": "taxiway",
+      "bearingDeg": 197.551,
+      "distanceM": 934.43,
+      "subtype": "main"
+    },
+    {
+      "id": "SP1_SC5",
+      "type": "taxiway",
+      "bearingDeg": 180.756,
+      "distanceM": 775.73,
+      "subtype": "main"
+    },
+    {
+      "id": "SP1_SCX",
+      "type": "taxiway",
+      "bearingDeg": 173.069,
+      "distanceM": 738.87,
+      "subtype": "main"
+    },
+    {
+      "id": "SP1_SC4",
+      "type": "taxiway",
+      "bearingDeg": 152.17,
+      "distanceM": 712.53,
+      "subtype": "main"
+    },
+    {
+      "id": "SP1_SC3",
+      "type": "taxiway",
+      "bearingDeg": 116.332,
+      "distanceM": 936.06,
+      "subtype": "main"
+    },
+    {
+      "id": "SP1_SC2",
+      "type": "taxiway",
+      "bearingDeg": 98.47,
+      "distanceM": 1360.04,
+      "subtype": "main"
+    },
+    {
+      "id": "SP1_SC1",
+      "type": "taxiway",
+      "bearingDeg": 92.934,
+      "distanceM": 1623.48,
+      "subtype": "main"
+    },
+    {
+      "id": "WC2_NPW",
+      "type": "taxiway",
+      "bearingDeg": 265.004,
+      "distanceM": 1261.78,
+      "subtype": "cross"
+    },
+    {
+      "id": "WC2_MID",
+      "type": "taxiway",
+      "bearingDeg": 241.289,
+      "distanceM": 1205.99,
+      "subtype": "cross"
+    },
+    {
+      "id": "WC2_SPW",
+      "type": "taxiway",
+      "bearingDeg": 220.818,
+      "distanceM": 1337.2,
+      "subtype": "cross"
+    },
+    {
+      "id": "WC1_NPW",
+      "type": "taxiway",
+      "bearingDeg": 267.556,
+      "distanceM": 1110.72,
+      "subtype": "cross"
+    },
+    {
+      "id": "WC1_MID",
+      "type": "taxiway",
+      "bearingDeg": 240.418,
+      "distanceM": 1046.9,
+      "subtype": "cross"
+    },
+    {
+      "id": "WC1_SPW",
+      "type": "taxiway",
+      "bearingDeg": 217.433,
+      "distanceM": 1195.7,
+      "subtype": "cross"
+    },
+    {
+      "id": "EC1_C1",
+      "type": "taxiway",
+      "bearingDeg": 54.422,
+      "distanceM": 1774.99,
+      "subtype": "corner_22_5deg"
+    },
+    {
+      "id": "EC1_C2",
+      "type": "taxiway",
+      "bearingDeg": 52.218,
+      "distanceM": 1769.27,
+      "subtype": "corner_22_5deg"
+    },
+    {
+      "id": "EC1_C3",
+      "type": "taxiway",
+      "bearingDeg": 50.574,
+      "distanceM": 1749.68,
+      "subtype": "corner_22_5deg"
+    },
+    {
+      "id": "EC1_S1",
+      "type": "taxiway",
+      "bearingDeg": 86.904,
+      "distanceM": 1850.54,
+      "subtype": "cross"
+    },
+    {
+      "id": "EC1_T1",
+      "type": "taxiway",
+      "bearingDeg": 89.04,
+      "distanceM": 1862.4,
+      "subtype": "corner_22_5deg"
+    },
+    {
+      "id": "EC1_T2",
+      "type": "taxiway",
+      "bearingDeg": 91.171,
+      "distanceM": 1849.43,
+      "subtype": "corner_22_5deg"
+    },
+    {
+      "id": "EC1_T3",
+      "type": "taxiway",
+      "bearingDeg": 93.052,
+      "distanceM": 1813.11,
+      "subtype": "corner_22_5deg"
+    },
+    {
+      "id": "EC1_SP2_E",
+      "type": "taxiway",
+      "bearingDeg": 94.44,
+      "distanceM": 1757.75,
+      "subtype": "cross"
+    },
+    {
+      "id": "EC2_C1",
+      "type": "taxiway",
+      "bearingDeg": 53.567,
+      "distanceM": 1828.61,
+      "subtype": "corner_22_5deg"
+    },
+    {
+      "id": "EC2_C2",
+      "type": "taxiway",
+      "bearingDeg": 50.352,
+      "distanceM": 1822.46,
+      "subtype": "corner_22_5deg"
+    },
+    {
+      "id": "EC2_C3",
+      "type": "taxiway",
+      "bearingDeg": 47.919,
+      "distanceM": 1796.09,
+      "subtype": "corner_22_5deg"
+    },
+    {
+      "id": "T1_SEC_1",
+      "type": "taxiway",
+      "bearingDeg": 222.585,
+      "distanceM": 813.29,
+      "terminal": "TERMINAL 1",
+      "apron": "C",
+      "subtype": "secondary"
+    },
+    {
+      "id": "T1_SEC_2",
+      "type": "taxiway",
+      "bearingDeg": 218.252,
+      "distanceM": 816.07,
+      "terminal": "TERMINAL 1",
+      "apron": "C",
+      "subtype": "secondary"
+    },
+    {
+      "id": "T1_SEC_3",
+      "type": "taxiway",
+      "bearingDeg": 207.517,
+      "distanceM": 787.1,
+      "terminal": "TERMINAL 1",
+      "apron": "B",
+      "subtype": "secondary"
+    },
+    {
+      "id": "T1_SEC_4",
+      "type": "taxiway",
+      "bearingDeg": 188.981,
+      "distanceM": 590.03,
+      "terminal": "TERMINAL 1",
+      "apron": "B",
+      "subtype": "secondary"
+    },
+    {
+      "id": "T1_SEC_5",
+      "type": "taxiway",
+      "bearingDeg": 184.523,
+      "distanceM": 442.59,
+      "terminal": "TERMINAL 1",
+      "apron": "A",
+      "subtype": "secondary"
+    },
+    {
+      "id": "T1_SEC_6",
+      "type": "taxiway",
+      "bearingDeg": 185.093,
+      "distanceM": 381.05,
+      "terminal": "TERMINAL 1",
+      "apron": "A",
+      "subtype": "secondary"
+    },
+    {
+      "id": "GATE_C1",
+      "type": "gate",
+      "bearingDeg": 222.188,
+      "distanceM": 705.76,
+      "subtype": "parking",
+      "terminal": "TERMINAL 1",
+      "apron": "C"
+    },
+    {
+      "id": "GATE_C2",
+      "type": "gate",
+      "bearingDeg": 214.704,
+      "distanceM": 703.44,
+      "subtype": "parking",
+      "terminal": "TERMINAL 1",
+      "apron": "C"
+    },
+    {
+      "id": "GATE_B1",
+      "type": "gate",
+      "bearingDeg": 206.84,
+      "distanceM": 662.09,
+      "subtype": "parking",
+      "terminal": "TERMINAL 1",
+      "apron": "B"
+    },
+    {
+      "id": "GATE_B2",
+      "type": "gate",
+      "bearingDeg": 201.114,
+      "distanceM": 594.75,
+      "subtype": "parking",
+      "terminal": "TERMINAL 1",
+      "apron": "B"
+    },
+    {
+      "id": "GATE_A1",
+      "type": "gate",
+      "bearingDeg": 197.885,
+      "distanceM": 497.12,
+      "subtype": "parking",
+      "terminal": "TERMINAL 1",
+      "apron": "A"
+    },
+    {
+      "id": "GATE_A2",
+      "type": "gate",
+      "bearingDeg": 200.33,
+      "distanceM": 407.15,
+      "subtype": "parking",
+      "terminal": "TERMINAL 1",
+      "apron": "A"
+    },
+    {
+      "id": "T1_SEC_CB_1",
+      "type": "taxiway",
+      "bearingDeg": 209.165,
+      "distanceM": 731.21,
+      "terminal": "TERMINAL 1",
+      "apron": "C",
+      "subtype": "secondary"
+    },
+    {
+      "id": "T1_SEC_CB_2",
+      "type": "taxiway",
+      "bearingDeg": 211.084,
+      "distanceM": 676.03,
+      "terminal": "TERMINAL 1",
+      "apron": "C",
+      "subtype": "secondary"
+    },
+    {
+      "id": "T1_SEC_BA_1",
+      "type": "taxiway",
+      "bearingDeg": 194.366,
+      "distanceM": 564.33,
+      "terminal": "TERMINAL 1",
+      "apron": "A",
+      "subtype": "secondary"
+    },
+    {
+      "id": "T1_SEC_BA_2",
+      "type": "taxiway",
+      "bearingDeg": 200.208,
+      "distanceM": 544.07,
+      "terminal": "TERMINAL 1",
+      "apron": "A",
+      "subtype": "secondary"
+    },
+    {
+      "id": "APNC_PRI_C1",
+      "type": "taxiway",
+      "bearingDeg": 214.043,
+      "distanceM": 1084.53,
+      "terminal": "Terminal 1",
+      "apron": "C",
+      "subtype": "primary"
+    },
+    {
+      "id": "APNC_PRI_C2",
+      "type": "taxiway",
+      "bearingDeg": 223.255,
+      "distanceM": 907.75,
+      "terminal": "Terminal 1",
+      "apron": "C",
+      "subtype": "primary"
+    },
+    {
+      "id": "T2_SEC_1",
+      "type": "taxiway",
+      "bearingDeg": 259.07,
+      "distanceM": 890.24,
+      "terminal": "TERMINAL 2",
+      "apron": "D",
+      "subtype": "secondary"
+    },
+    {
+      "id": "T2_SEC_2",
+      "type": "taxiway",
+      "bearingDeg": 263.004,
+      "distanceM": 879.57,
+      "terminal": "TERMINAL 2",
+      "apron": "D",
+      "subtype": "secondary"
+    },
+    {
+      "id": "T2_SEC_3",
+      "type": "taxiway",
+      "bearingDeg": 272.418,
+      "distanceM": 816.54,
+      "terminal": "TERMINAL 2",
+      "apron": "E",
+      "subtype": "secondary"
+    },
+    {
+      "id": "T2_SEC_4",
+      "type": "taxiway",
+      "bearingDeg": 285.381,
+      "distanceM": 564.48,
+      "terminal": "TERMINAL 2",
+      "apron": "E",
+      "subtype": "secondary"
+    },
+    {
+      "id": "T2_SEC_5",
+      "type": "taxiway",
+      "bearingDeg": 282.939,
+      "distanceM": 413.17,
+      "terminal": "TERMINAL 2",
+      "apron": "F",
+      "subtype": "secondary"
+    },
+    {
+      "id": "T2_SEC_6",
+      "type": "taxiway",
+      "bearingDeg": 278.031,
+      "distanceM": 361.12,
+      "terminal": "TERMINAL 2",
+      "apron": "F",
+      "subtype": "secondary"
+    },
+    {
+      "id": "GATE_D1",
+      "type": "gate",
+      "bearingDeg": 257.74,
+      "distanceM": 784.36,
+      "subtype": "parking",
+      "terminal": "TERMINAL 2",
+      "apron": "D"
+    },
+    {
+      "id": "GATE_D2",
+      "type": "gate",
+      "bearingDeg": 264.31,
+      "distanceM": 758.99,
+      "subtype": "parking",
+      "terminal": "TERMINAL 2",
+      "apron": "D"
+    },
+    {
+      "id": "GATE_E1",
+      "type": "gate",
+      "bearingDeg": 270.535,
+      "distanceM": 693.7,
+      "subtype": "parking",
+      "terminal": "TERMINAL 2",
+      "apron": "E"
+    },
+    {
+      "id": "GATE_E2",
+      "type": "gate",
+      "bearingDeg": 273.985,
+      "distanceM": 610.46,
+      "subtype": "parking",
+      "terminal": "TERMINAL 2",
+      "apron": "E"
+    },
+    {
+      "id": "GATE_F1",
+      "type": "gate",
+      "bearingDeg": 273.378,
+      "distanceM": 508.31,
+      "subtype": "parking",
+      "terminal": "TERMINAL 2",
+      "apron": "F"
+    },
+    {
+      "id": "GATE_F2",
+      "type": "gate",
+      "bearingDeg": 266.648,
+      "distanceM": 434.69,
+      "subtype": "parking",
+      "terminal": "TERMINAL 2",
+      "apron": "F"
+    },
+    {
+      "id": "T2_SEC_DE_1",
+      "type": "taxiway",
+      "bearingDeg": 269.876,
+      "distanceM": 767.9,
+      "terminal": "TERMINAL 2",
+      "apron": "D",
+      "subtype": "secondary"
+    },
+    {
+      "id": "T2_SEC_DE_2",
+      "type": "taxiway",
+      "bearingDeg": 266.997,
+      "distanceM": 720.97,
+      "terminal": "TERMINAL 2",
+      "apron": "D",
+      "subtype": "secondary"
+    },
+    {
+      "id": "T2_SEC_EF_1",
+      "type": "taxiway",
+      "bearingDeg": 279.284,
+      "distanceM": 558.9,
+      "terminal": "TERMINAL 2",
+      "apron": "F",
+      "subtype": "secondary"
+    },
+    {
+      "id": "T2_SEC_EF_2",
+      "type": "taxiway",
+      "bearingDeg": 273.135,
+      "distanceM": 559.73,
+      "terminal": "TERMINAL 2",
+      "apron": "F",
+      "subtype": "secondary"
+    },
+    {
+      "id": "APND_PRI_C1",
+      "type": "taxiway",
+      "bearingDeg": 268.403,
+      "distanceM": 1068.7,
+      "terminal": "Terminal 2",
+      "apron": "D",
+      "subtype": "primary"
+    },
+    {
+      "id": "APND_PRI_C2",
+      "type": "taxiway",
+      "bearingDeg": 259.587,
+      "distanceM": 974.83,
+      "terminal": "Terminal 2",
+      "apron": "D",
+      "subtype": "primary"
+    },
+    {
+      "id": "T3_SEC_W",
+      "type": "taxiway",
+      "bearingDeg": 30.048,
+      "distanceM": 419.2,
+      "terminal": "Terminal 3",
+      "apron": "I",
+      "subtype": "secondary"
+    },
+    {
+      "id": "T3_SEC_I1",
+      "type": "taxiway",
+      "bearingDeg": 36.628,
+      "distanceM": 498.4,
+      "terminal": "Terminal 3",
+      "apron": "I",
+      "subtype": "secondary"
+    },
+    {
+      "id": "T3_SEC_G1",
+      "type": "taxiway",
+      "bearingDeg": 44.218,
+      "distanceM": 650.77,
+      "terminal": "Terminal 3",
+      "apron": "G",
+      "subtype": "secondary"
+    },
+    {
+      "id": "T3_SEC_G2",
+      "type": "taxiway",
+      "bearingDeg": 48.656,
+      "distanceM": 800.69,
+      "terminal": "Terminal 3",
+      "apron": "G",
+      "subtype": "secondary"
+    },
+    {
+      "id": "T3_SEC_G3",
+      "type": "taxiway",
+      "bearingDeg": 51.682,
+      "distanceM": 953.89,
+      "terminal": "Terminal 3",
+      "apron": "G",
+      "subtype": "secondary"
+    },
+    {
+      "id": "T3_SEC_G4",
+      "type": "taxiway",
+      "bearingDeg": 53.866,
+      "distanceM": 1109.01,
+      "terminal": "Terminal 3",
+      "apron": "G",
+      "subtype": "secondary"
+    },
+    {
+      "id": "T3_SEC_G5",
+      "type": "taxiway",
+      "bearingDeg": 55.512,
+      "distanceM": 1265.35,
+      "terminal": "Terminal 3",
+      "apron": "G",
+      "subtype": "secondary"
+    },
+    {
+      "id": "T3_SEC_H1",
+      "type": "taxiway",
+      "bearingDeg": 56.867,
+      "distanceM": 1432.34,
+      "terminal": "Terminal 3",
+      "apron": "H",
+      "subtype": "secondary"
+    },
+    {
+      "id": "T3_SEC_H2",
+      "type": "taxiway",
+      "bearingDeg": 57.824,
+      "distanceM": 1580.22,
+      "terminal": "Terminal 3",
+      "apron": "H",
+      "subtype": "secondary"
+    },
+    {
+      "id": "T3_SEC_E",
+      "type": "taxiway",
+      "bearingDeg": 58.264,
+      "distanceM": 1659.25,
+      "terminal": "Terminal 3",
+      "apron": "H",
+      "subtype": "secondary"
+    },
+    {
+      "id": "GATE_I1",
+      "type": "gate",
+      "bearingDeg": 46.007,
+      "distanceM": 460.57,
+      "subtype": "parking",
+      "terminal": "Terminal 3",
+      "apron": "I"
+    },
+    {
+      "id": "GATE_G1",
+      "type": "gate",
+      "bearingDeg": 51.624,
+      "distanceM": 622.27,
+      "subtype": "parking",
+      "terminal": "Terminal 3",
+      "apron": "G"
+    },
+    {
+      "id": "GATE_G2",
+      "type": "gate",
+      "bearingDeg": 54.751,
+      "distanceM": 777.7,
+      "subtype": "parking",
+      "terminal": "Terminal 3",
+      "apron": "G"
+    },
+    {
+      "id": "GATE_G3",
+      "type": "gate",
+      "bearingDeg": 56.832,
+      "distanceM": 934.68,
+      "subtype": "parking",
+      "terminal": "Terminal 3",
+      "apron": "G"
+    },
+    {
+      "id": "GATE_G4",
+      "type": "gate",
+      "bearingDeg": 58.314,
+      "distanceM": 1092.53,
+      "subtype": "parking",
+      "terminal": "Terminal 3",
+      "apron": "G"
+    },
+    {
+      "id": "GATE_G5",
+      "type": "gate",
+      "bearingDeg": 59.42,
+      "distanceM": 1250.93,
+      "subtype": "parking",
+      "terminal": "Terminal 3",
+      "apron": "G"
+    },
+    {
+      "id": "GATE_H1",
+      "type": "gate",
+      "bearingDeg": 60.326,
+      "distanceM": 1419.62,
+      "subtype": "parking",
+      "terminal": "Terminal 3",
+      "apron": "H"
+    },
+    {
+      "id": "GATE_H2",
+      "type": "gate",
+      "bearingDeg": 60.962,
+      "distanceM": 1568.7,
+      "subtype": "parking",
+      "terminal": "Terminal 3",
+      "apron": "H"
+    },
+    {
+      "id": "APNJ_SEC",
+      "type": "taxiway",
+      "bearingDeg": 259.072,
+      "distanceM": 1769.12,
+      "terminal": "Apron J",
+      "apron": "J",
+      "subtype": "secondary"
+    },
+    {
+      "id": "GATE_J1",
+      "type": "gate",
+      "bearingDeg": 255.871,
+      "distanceM": 1750.94,
+      "subtype": "parking",
+      "terminal": "Apron J",
+      "apron": "J"
+    },
+    {
+      "id": "GATE_CARGO1",
+      "type": "gate",
+      "bearingDeg": 149.235,
+      "distanceM": 444.07,
+      "subtype": "parking",
+      "terminal": "Cargo",
+      "apron": "CARGO"
+    }
+  ],
+  "edges": [
+    {
+      "id": "RWY06_24_1",
+      "label": "RWY06_24_1",
+      "baseName": "RWY06_24",
+      "from": "RWY06_THR",
+      "to": "RWY06_M8",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 06/24"
+    },
+    {
+      "id": "RWY06_24_2",
+      "label": "RWY06_24_2",
+      "baseName": "RWY06_24",
+      "from": "RWY06_M8",
+      "to": "RWY06_M7",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 06/24"
+    },
+    {
+      "id": "RWY06_24_3",
+      "label": "RWY06_24_3",
+      "baseName": "RWY06_24",
+      "from": "RWY06_M7",
+      "to": "RWY06_MID",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 06/24"
+    },
+    {
+      "id": "RWY06_24_4",
+      "label": "RWY06_24_4",
+      "baseName": "RWY06_24",
+      "from": "RWY06_MID",
+      "to": "RWY24_M2",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 06/24"
+    },
+    {
+      "id": "RWY06_24_5",
+      "label": "RWY06_24_5",
+      "baseName": "RWY06_24",
+      "from": "RWY24_M2",
+      "to": "RWY24_M1",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 06/24"
+    },
+    {
+      "id": "RWY06_24_6",
+      "label": "RWY06_24_6",
+      "baseName": "RWY06_24",
+      "from": "RWY24_M1",
+      "to": "RWY24_THR",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 06/24"
+    },
+    {
+      "id": "RWY07L_25R_1",
+      "label": "RWY07L_25R_1",
+      "baseName": "RWY07L_25R",
+      "from": "RW07L_THR",
+      "to": "RW07L_N9",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 07L/25R"
+    },
+    {
+      "id": "RWY07L_25R_2",
+      "label": "RWY07L_25R_2",
+      "baseName": "RWY07L_25R",
+      "from": "RW07L_N9",
+      "to": "RW07L_N8",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 07L/25R"
+    },
+    {
+      "id": "RWY07L_25R_3",
+      "label": "RWY07L_25R_3",
+      "baseName": "RWY07L_25R",
+      "from": "RW07L_N8",
+      "to": "RW07L_N8M",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 07L/25R"
+    },
+    {
+      "id": "RWY07L_25R_4",
+      "label": "RWY07L_25R_4",
+      "baseName": "RWY07L_25R",
+      "from": "RW07L_N8M",
+      "to": "RW07L_N7",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 07L/25R"
+    },
+    {
+      "id": "RWY07L_25R_5",
+      "label": "RWY07L_25R_5",
+      "baseName": "RWY07L_25R",
+      "from": "RW07L_N7",
+      "to": "RW07L_N7M",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 07L/25R"
+    },
+    {
+      "id": "RWY07L_25R_6",
+      "label": "RWY07L_25R_6",
+      "baseName": "RWY07L_25R",
+      "from": "RW07L_N7M",
+      "to": "RW07L_N6",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 07L/25R"
+    },
+    {
+      "id": "RWY07L_25R_7",
+      "label": "RWY07L_25R_7",
+      "baseName": "RWY07L_25R",
+      "from": "RW07L_N6",
+      "to": "RW07L_N6M",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 07L/25R"
+    },
+    {
+      "id": "RWY07L_25R_8",
+      "label": "RWY07L_25R_8",
+      "baseName": "RWY07L_25R",
+      "from": "RW07L_N6M",
+      "to": "RW07L_N5",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 07L/25R"
+    },
+    {
+      "id": "RWY07L_25R_9",
+      "label": "RWY07L_25R_9",
+      "baseName": "RWY07L_25R",
+      "from": "RW07L_N5",
+      "to": "RW07L_N4",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 07L/25R"
+    },
+    {
+      "id": "RWY07L_25R_10",
+      "label": "RWY07L_25R_10",
+      "baseName": "RWY07L_25R",
+      "from": "RW07L_N4",
+      "to": "RW07L_MID",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 07L/25R"
+    },
+    {
+      "id": "RWY07L_25R_11",
+      "label": "RWY07L_25R_11",
+      "baseName": "RWY07L_25R",
+      "from": "RW07L_MID",
+      "to": "RW25R_N4M",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 07L/25R"
+    },
+    {
+      "id": "RWY07L_25R_12",
+      "label": "RWY07L_25R_12",
+      "baseName": "RWY07L_25R",
+      "from": "RW25R_N4M",
+      "to": "RW25R_N3",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 07L/25R"
+    },
+    {
+      "id": "RWY07L_25R_13",
+      "label": "RWY07L_25R_13",
+      "baseName": "RWY07L_25R",
+      "from": "RW25R_N3",
+      "to": "RW25R_N3M",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 07L/25R"
+    },
+    {
+      "id": "RWY07L_25R_14",
+      "label": "RWY07L_25R_14",
+      "baseName": "RWY07L_25R",
+      "from": "RW25R_N3M",
+      "to": "RW25R_N2",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 07L/25R"
+    },
+    {
+      "id": "RWY07L_25R_15",
+      "label": "RWY07L_25R_15",
+      "baseName": "RWY07L_25R",
+      "from": "RW25R_N2",
+      "to": "RW25R_N1",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 07L/25R"
+    },
+    {
+      "id": "RWY07L_25R_16",
+      "label": "RWY07L_25R_16",
+      "baseName": "RWY07L_25R",
+      "from": "RW25R_N1",
+      "to": "RW25R_THR",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 07L/25R"
+    },
+    {
+      "id": "RWY07L_25R_17",
+      "label": "RWY07L_25R_17",
+      "baseName": "RWY07L_25R",
+      "from": "RW25R_THR",
+      "to": "RW25R_EC2",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 07L/25R"
+    },
+    {
+      "id": "RWY07R_25L_1",
+      "label": "RWY07R_25L_1",
+      "baseName": "RWY07R_25L",
+      "from": "RW07R_THR",
+      "to": "RW07R_S9",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 07R/25L"
+    },
+    {
+      "id": "RWY07R_25L_2",
+      "label": "RWY07R_25L_2",
+      "baseName": "RWY07R_25L",
+      "from": "RW07R_S9",
+      "to": "RW07R_SC8",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 07R/25L"
+    },
+    {
+      "id": "RWY07R_25L_3",
+      "label": "RWY07R_25L_3",
+      "baseName": "RWY07R_25L",
+      "from": "RW07R_SC8",
+      "to": "RW07R_S7",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 07R/25L"
+    },
+    {
+      "id": "RWY07R_25L_4",
+      "label": "RWY07R_25L_4",
+      "baseName": "RWY07R_25L",
+      "from": "RW07R_S7",
+      "to": "RW07R_S6",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 07R/25L"
+    },
+    {
+      "id": "RWY07R_25L_5",
+      "label": "RWY07R_25L_5",
+      "baseName": "RWY07R_25L",
+      "from": "RW07R_S6",
+      "to": "RW07R_S5",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 07R/25L"
+    },
+    {
+      "id": "RWY07R_25L_6",
+      "label": "RWY07R_25L_6",
+      "baseName": "RWY07R_25L",
+      "from": "RW07R_S5",
+      "to": "RW07R_S4",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 07R/25L"
+    },
+    {
+      "id": "RWY07R_25L_7",
+      "label": "RWY07R_25L_7",
+      "baseName": "RWY07R_25L",
+      "from": "RW07R_S4",
+      "to": "RW07R_MID",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 07R/25L"
+    },
+    {
+      "id": "RWY07R_25L_8",
+      "label": "RWY07R_25L_8",
+      "baseName": "RWY07R_25L",
+      "from": "RW07R_MID",
+      "to": "RW25L_S3",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 07R/25L"
+    },
+    {
+      "id": "RWY07R_25L_9",
+      "label": "RWY07R_25L_9",
+      "baseName": "RWY07R_25L",
+      "from": "RW25L_S3",
+      "to": "RW25L_S2",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 07R/25L"
+    },
+    {
+      "id": "RWY07R_25L_10",
+      "label": "RWY07R_25L_10",
+      "baseName": "RWY07R_25L",
+      "from": "RW25L_S2",
+      "to": "RW25L_S1",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 07R/25L"
+    },
+    {
+      "id": "RWY07R_25L_11",
+      "label": "RWY07R_25L_11",
+      "baseName": "RWY07R_25L",
+      "from": "RW25L_S1",
+      "to": "RW25L_THR",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 07R/25L"
+    },
+    {
+      "id": "NP3_1",
+      "label": "NP3_1",
+      "baseName": "NP3",
+      "from": "NP3_M8",
+      "to": "NP3_M7",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP3_2",
+      "label": "NP3_2",
+      "baseName": "NP3",
+      "from": "NP3_M7",
+      "to": "NP3_M6",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP3_3",
+      "label": "NP3_3",
+      "baseName": "NP3",
+      "from": "NP3_M6",
+      "to": "NP3_M5",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP3_4",
+      "label": "NP3_4",
+      "baseName": "NP3",
+      "from": "NP3_M5",
+      "to": "NP3_M4",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP3_5",
+      "label": "NP3_5",
+      "baseName": "NP3",
+      "from": "NP3_M4",
+      "to": "NP3_M3",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP3_6",
+      "label": "NP3_6",
+      "baseName": "NP3",
+      "from": "NP3_M3",
+      "to": "NP3_M2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP3_7",
+      "label": "NP3_7",
+      "baseName": "NP3",
+      "from": "NP3_M2",
+      "to": "NP3_M1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "M8_1",
+      "label": "M8_1",
+      "baseName": "M8",
+      "from": "RWY06_M8",
+      "to": "NP3_M8",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "exit"
+    },
+    {
+      "id": "M7_1",
+      "label": "M7_1",
+      "baseName": "M7",
+      "from": "RWY06_M7",
+      "to": "NP3_M7",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "exit"
+    },
+    {
+      "id": "M6_1",
+      "label": "M6_1",
+      "baseName": "M6",
+      "from": "NP3_M6",
+      "to": "RW07L_N6M",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "cross"
+    },
+    {
+      "id": "M5_1",
+      "label": "M5_1",
+      "baseName": "M5",
+      "from": "NP3_M5",
+      "to": "RW07L_N5",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "cross"
+    },
+    {
+      "id": "M4_1",
+      "label": "M4_1",
+      "baseName": "M4",
+      "from": "NP3_M4",
+      "to": "RW07L_N4",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "cross"
+    },
+    {
+      "id": "M3_1",
+      "label": "M3_1",
+      "baseName": "M3",
+      "from": "NP3_M3",
+      "to": "RW25R_N3M",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "cross"
+    },
+    {
+      "id": "M2_1",
+      "label": "M2_1",
+      "baseName": "M2",
+      "from": "RWY24_M2",
+      "to": "NP3_M2",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "exit"
+    },
+    {
+      "id": "M1_1",
+      "label": "M1_1",
+      "baseName": "M1",
+      "from": "RWY24_M1",
+      "to": "NP3_M1",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "exit"
+    },
+    {
+      "id": "N8M_1",
+      "label": "N8M_1",
+      "baseName": "N8M",
+      "from": "NP3_M8",
+      "to": "N8M_C",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "N8M_2",
+      "label": "N8M_2",
+      "baseName": "N8M",
+      "from": "N8M_C",
+      "to": "RW07L_N8M",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "cross"
+    },
+    {
+      "id": "N7M_1",
+      "label": "N7M_1",
+      "baseName": "N7M",
+      "from": "NP3_M7",
+      "to": "N7M_C",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "N7M_2",
+      "label": "N7M_2",
+      "baseName": "N7M",
+      "from": "N7M_C",
+      "to": "RW07L_N7M",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "cross"
+    },
+    {
+      "id": "N6M_1",
+      "label": "N6M_1",
+      "baseName": "N6M",
+      "from": "NP3_M6",
+      "to": "RW07L_N6M",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "cross"
+    },
+    {
+      "id": "N3M_1",
+      "label": "N3M_1",
+      "baseName": "N3M",
+      "from": "NP3_M3",
+      "to": "RW25R_N3M",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "cross"
+    },
+    {
+      "id": "NP2_1",
+      "label": "NP2_1",
+      "baseName": "NP2",
+      "from": "NP2_N9",
+      "to": "NP2_N8",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP2_2",
+      "label": "NP2_2",
+      "baseName": "NP2",
+      "from": "NP2_N8",
+      "to": "NP2_NC7",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP2_3",
+      "label": "NP2_3",
+      "baseName": "NP2",
+      "from": "NP2_NC7",
+      "to": "NP2_N7",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP2_4",
+      "label": "NP2_4",
+      "baseName": "NP2",
+      "from": "NP2_N7",
+      "to": "NP2_NC6",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP2_5",
+      "label": "NP2_5",
+      "baseName": "NP2",
+      "from": "NP2_NC6",
+      "to": "NP2_N6",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP2_6",
+      "label": "NP2_6",
+      "baseName": "NP2",
+      "from": "NP2_N6",
+      "to": "NP2_NCY",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP2_7",
+      "label": "NP2_7",
+      "baseName": "NP2",
+      "from": "NP2_NCY",
+      "to": "NP2_NC5",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP2_8",
+      "label": "NP2_8",
+      "baseName": "NP2",
+      "from": "NP2_NC5",
+      "to": "NP2_N5",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP2_9",
+      "label": "NP2_9",
+      "baseName": "NP2",
+      "from": "NP2_N5",
+      "to": "NP2_NCX",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP2_10",
+      "label": "NP2_10",
+      "baseName": "NP2",
+      "from": "NP2_NCX",
+      "to": "NP2_N4",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP2_11",
+      "label": "NP2_11",
+      "baseName": "NP2",
+      "from": "NP2_N4",
+      "to": "NP2_N3",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP2_12",
+      "label": "NP2_12",
+      "baseName": "NP2",
+      "from": "NP2_N3",
+      "to": "NP2_NC3",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP2_13",
+      "label": "NP2_13",
+      "baseName": "NP2",
+      "from": "NP2_NC3",
+      "to": "NP2_N2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP2_14",
+      "label": "NP2_14",
+      "baseName": "NP2",
+      "from": "NP2_N2",
+      "to": "NP2_NC2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP2_15",
+      "label": "NP2_15",
+      "baseName": "NP2",
+      "from": "NP2_NC2",
+      "to": "NP2_NC1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP2_16",
+      "label": "NP2_16",
+      "baseName": "NP2",
+      "from": "NP2_NC1",
+      "to": "NP2_N1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_1",
+      "label": "NP1_1",
+      "baseName": "NP1",
+      "from": "NP1_APNJ",
+      "to": "NP1_N9",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_2",
+      "label": "NP1_2",
+      "baseName": "NP1",
+      "from": "NP1_N9",
+      "to": "NP1_N8",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_3",
+      "label": "NP1_3",
+      "baseName": "NP1",
+      "from": "NP1_N8",
+      "to": "NP1_WC2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_4",
+      "label": "NP1_4",
+      "baseName": "NP1",
+      "from": "NP1_WC2",
+      "to": "NP1_NC7",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_5",
+      "label": "NP1_5",
+      "baseName": "NP1",
+      "from": "NP1_NC7",
+      "to": "NP1_N7",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_6",
+      "label": "NP1_6",
+      "baseName": "NP1",
+      "from": "NP1_N7",
+      "to": "NP1_NC6",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_7",
+      "label": "NP1_7",
+      "baseName": "NP1",
+      "from": "NP1_NC6",
+      "to": "NP1_N6",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_8",
+      "label": "NP1_8",
+      "baseName": "NP1",
+      "from": "NP1_N6",
+      "to": "NP1_NCY",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_9",
+      "label": "NP1_9",
+      "baseName": "NP1",
+      "from": "NP1_NCY",
+      "to": "NP1_NC5",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_10",
+      "label": "NP1_10",
+      "baseName": "NP1",
+      "from": "NP1_NC5",
+      "to": "NP1_N5",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_11",
+      "label": "NP1_11",
+      "baseName": "NP1",
+      "from": "NP1_N5",
+      "to": "NP1_NCX",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_12",
+      "label": "NP1_12",
+      "baseName": "NP1",
+      "from": "NP1_NCX",
+      "to": "NP1_N4",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_13",
+      "label": "NP1_13",
+      "baseName": "NP1",
+      "from": "NP1_N4",
+      "to": "NP1_N3",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_14",
+      "label": "NP1_14",
+      "baseName": "NP1",
+      "from": "NP1_N3",
+      "to": "NP1_NC3",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_15",
+      "label": "NP1_15",
+      "baseName": "NP1",
+      "from": "NP1_NC3",
+      "to": "NP1_N2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_16",
+      "label": "NP1_16",
+      "baseName": "NP1",
+      "from": "NP1_N2",
+      "to": "NP1_NC2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_17",
+      "label": "NP1_17",
+      "baseName": "NP1",
+      "from": "NP1_NC2",
+      "to": "NP1_NC1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NP1_18",
+      "label": "NP1_18",
+      "baseName": "NP1",
+      "from": "NP1_NC1",
+      "to": "NP1_N1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "N9_1",
+      "label": "N9_1",
+      "baseName": "N9",
+      "from": "RW07L_N9",
+      "to": "N9_C",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "exit"
+    },
+    {
+      "id": "N9_2",
+      "label": "N9_2",
+      "baseName": "N9",
+      "from": "N9_C",
+      "to": "NP2_N9",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "exit"
+    },
+    {
+      "id": "N9_3",
+      "label": "N9_3",
+      "baseName": "N9",
+      "from": "NP2_N9",
+      "to": "NP1_N9",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "exit"
+    },
+    {
+      "id": "N8_1",
+      "label": "N8_1",
+      "baseName": "N8",
+      "from": "RW07L_N8",
+      "to": "N8_C",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "exit"
+    },
+    {
+      "id": "N8_2",
+      "label": "N8_2",
+      "baseName": "N8",
+      "from": "N8_C",
+      "to": "NP2_N8",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "exit"
+    },
+    {
+      "id": "N8_3",
+      "label": "N8_3",
+      "baseName": "N8",
+      "from": "NP2_N8",
+      "to": "NP1_N8",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "exit"
+    },
+    {
+      "id": "N7_1",
+      "label": "N7_1",
+      "baseName": "N7",
+      "from": "RW07L_N7",
+      "to": "N7_C",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "exit"
+    },
+    {
+      "id": "N7_2",
+      "label": "N7_2",
+      "baseName": "N7",
+      "from": "N7_C",
+      "to": "NP2_N7",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "exit"
+    },
+    {
+      "id": "N7_3",
+      "label": "N7_3",
+      "baseName": "N7",
+      "from": "NP2_N7",
+      "to": "NP1_N7",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "exit"
+    },
+    {
+      "id": "N6_1",
+      "label": "N6_1",
+      "baseName": "N6",
+      "from": "RW07L_N6",
+      "to": "N6_C",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "exit"
+    },
+    {
+      "id": "N6_2",
+      "label": "N6_2",
+      "baseName": "N6",
+      "from": "N6_C",
+      "to": "NP2_N6",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "exit"
+    },
+    {
+      "id": "N6_3",
+      "label": "N6_3",
+      "baseName": "N6",
+      "from": "NP2_N6",
+      "to": "NP1_N6",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "exit"
+    },
+    {
+      "id": "N5_1",
+      "label": "N5_1",
+      "baseName": "N5",
+      "from": "RW07L_N5",
+      "to": "N5_C",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "exit"
+    },
+    {
+      "id": "N5_2",
+      "label": "N5_2",
+      "baseName": "N5",
+      "from": "N5_C",
+      "to": "NP2_N5",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "exit"
+    },
+    {
+      "id": "N5_3",
+      "label": "N5_3",
+      "baseName": "N5",
+      "from": "NP2_N5",
+      "to": "NP1_N5",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "exit"
+    },
+    {
+      "id": "N4_1",
+      "label": "N4_1",
+      "baseName": "N4",
+      "from": "RW07L_N4",
+      "to": "N4_C",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "exit"
+    },
+    {
+      "id": "N4_2",
+      "label": "N4_2",
+      "baseName": "N4",
+      "from": "N4_C",
+      "to": "NP2_N4",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "exit"
+    },
+    {
+      "id": "N4_3",
+      "label": "N4_3",
+      "baseName": "N4",
+      "from": "NP2_N4",
+      "to": "NP1_N4",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "exit"
+    },
+    {
+      "id": "N3_1",
+      "label": "N3_1",
+      "baseName": "N3",
+      "from": "RW25R_N3",
+      "to": "N3_C",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "exit"
+    },
+    {
+      "id": "N3_2",
+      "label": "N3_2",
+      "baseName": "N3",
+      "from": "N3_C",
+      "to": "NP2_N3",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "exit"
+    },
+    {
+      "id": "N3_3",
+      "label": "N3_3",
+      "baseName": "N3",
+      "from": "NP2_N3",
+      "to": "NP1_N3",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "exit"
+    },
+    {
+      "id": "N2_1",
+      "label": "N2_1",
+      "baseName": "N2",
+      "from": "RW25R_N2",
+      "to": "N2_C",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "exit"
+    },
+    {
+      "id": "N2_2",
+      "label": "N2_2",
+      "baseName": "N2",
+      "from": "N2_C",
+      "to": "NP2_N2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "exit"
+    },
+    {
+      "id": "N2_3",
+      "label": "N2_3",
+      "baseName": "N2",
+      "from": "NP2_N2",
+      "to": "NP1_N2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "exit"
+    },
+    {
+      "id": "N1_1",
+      "label": "N1_1",
+      "baseName": "N1",
+      "from": "RW25R_N1",
+      "to": "N1_C",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "exit"
+    },
+    {
+      "id": "N1_2",
+      "label": "N1_2",
+      "baseName": "N1",
+      "from": "N1_C",
+      "to": "NP2_N1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "exit"
+    },
+    {
+      "id": "N1_3",
+      "label": "N1_3",
+      "baseName": "N1",
+      "from": "NP2_N1",
+      "to": "NP1_N1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "exit"
+    },
+    {
+      "id": "NC7_1",
+      "label": "NC7_1",
+      "baseName": "NC7",
+      "from": "NP2_NC7",
+      "to": "NP1_NC7",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "NC6_1",
+      "label": "NC6_1",
+      "baseName": "NC6",
+      "from": "NP2_NC6",
+      "to": "NP1_NC6",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "NCY_1",
+      "label": "NCY_1",
+      "baseName": "NCY",
+      "from": "NP2_NCY",
+      "to": "NP1_NCY",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "NC5_1",
+      "label": "NC5_1",
+      "baseName": "NC5",
+      "from": "NP2_NC5",
+      "to": "NP1_NC5",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "NCX_1",
+      "label": "NCX_1",
+      "baseName": "NCX",
+      "from": "NP2_NCX",
+      "to": "NP1_NCX",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "NPE_1",
+      "label": "NPE_1",
+      "baseName": "NPE",
+      "from": "NPE_NC3",
+      "to": "NPE_NC2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NPE_2",
+      "label": "NPE_2",
+      "baseName": "NPE",
+      "from": "NPE_NC2",
+      "to": "NPE_NC1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NPE_3",
+      "label": "NPE_3",
+      "baseName": "NPE",
+      "from": "NPE_NC1",
+      "to": "NPE_EC1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NPE_4",
+      "label": "NPE_4",
+      "baseName": "NPE",
+      "from": "NPE_EC1",
+      "to": "NPE_EC2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "NC3_1",
+      "label": "NC3_1",
+      "baseName": "NC3",
+      "from": "NP2_NC3",
+      "to": "NP1_NC3",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "NC3_2",
+      "label": "NC3_2",
+      "baseName": "NC3",
+      "from": "NP1_NC3",
+      "to": "NPE_NC3",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "NC2_1",
+      "label": "NC2_1",
+      "baseName": "NC2",
+      "from": "NP2_NC2",
+      "to": "NP1_NC2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "NC2_2",
+      "label": "NC2_2",
+      "baseName": "NC2",
+      "from": "NP1_NC2",
+      "to": "NPE_NC2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "NC1_1",
+      "label": "NC1_1",
+      "baseName": "NC1",
+      "from": "NPE_NC1",
+      "to": "NP1_NC1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "NC1_2",
+      "label": "NC1_2",
+      "baseName": "NC1",
+      "from": "NP1_NC1",
+      "to": "NP2_NC1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "SPE_1",
+      "label": "SPE_1",
+      "baseName": "SPE",
+      "from": "SPE_H1",
+      "to": "SPE_C1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "SPE_2",
+      "label": "SPE_2",
+      "baseName": "SPE",
+      "from": "SPE_C1",
+      "to": "SPE_EC1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "SPE_3",
+      "label": "SPE_3",
+      "baseName": "SPE",
+      "from": "SPE_EC1",
+      "to": "SPE_EC2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "SP2_1",
+      "label": "SP2_1",
+      "baseName": "SP2",
+      "from": "SP2_SC9",
+      "to": "SP2_SC8",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "SP2_2",
+      "label": "SP2_2",
+      "baseName": "SP2",
+      "from": "SP2_SC8",
+      "to": "SP2_SC7",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "SP2_3",
+      "label": "SP2_3",
+      "baseName": "SP2",
+      "from": "SP2_SC7",
+      "to": "SP2_SC7X",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "SP2_4",
+      "label": "SP2_4",
+      "baseName": "SP2",
+      "from": "SP2_SC7X",
+      "to": "SP2_SC6",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "SP2_5",
+      "label": "SP2_5",
+      "baseName": "SP2",
+      "from": "SP2_SC6",
+      "to": "SP2_SC5",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "SP2_6",
+      "label": "SP2_6",
+      "baseName": "SP2",
+      "from": "SP2_SC5",
+      "to": "SP2_SCX",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "SP2_7",
+      "label": "SP2_7",
+      "baseName": "SP2",
+      "from": "SP2_SCX",
+      "to": "SP2_SC4",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "SP2_8",
+      "label": "SP2_8",
+      "baseName": "SP2",
+      "from": "SP2_SC4",
+      "to": "SP2_SC3",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "SP2_9",
+      "label": "SP2_9",
+      "baseName": "SP2",
+      "from": "SP2_SC3",
+      "to": "SP2_SC2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "SP2_10",
+      "label": "SP2_10",
+      "baseName": "SP2",
+      "from": "SP2_SC2",
+      "to": "SP2_SC1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "S9_1",
+      "label": "S9_1",
+      "baseName": "S9",
+      "from": "RW07R_S9",
+      "to": "S9_C",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "exit"
+    },
+    {
+      "id": "S9_2",
+      "label": "S9_2",
+      "baseName": "S9",
+      "from": "S9_C",
+      "to": "SP2_SC9",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "exit"
+    },
+    {
+      "id": "S7_1",
+      "label": "S7_1",
+      "baseName": "S7",
+      "from": "RW07R_S7",
+      "to": "S7_C",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "exit"
+    },
+    {
+      "id": "S7_2",
+      "label": "S7_2",
+      "baseName": "S7",
+      "from": "S7_C",
+      "to": "SP2_SC7",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "exit"
+    },
+    {
+      "id": "S6_1",
+      "label": "S6_1",
+      "baseName": "S6",
+      "from": "RW07R_S6",
+      "to": "S6_C",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "exit"
+    },
+    {
+      "id": "S6_2",
+      "label": "S6_2",
+      "baseName": "S6",
+      "from": "S6_C",
+      "to": "SP2_SC6",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "exit"
+    },
+    {
+      "id": "S5_1",
+      "label": "S5_1",
+      "baseName": "S5",
+      "from": "RW07R_S5",
+      "to": "S5_C",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "exit"
+    },
+    {
+      "id": "S5_2",
+      "label": "S5_2",
+      "baseName": "S5",
+      "from": "S5_C",
+      "to": "SP2_SC5",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "exit"
+    },
+    {
+      "id": "S4_1",
+      "label": "S4_1",
+      "baseName": "S4",
+      "from": "RW07R_S4",
+      "to": "S4_C",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "exit"
+    },
+    {
+      "id": "S4_2",
+      "label": "S4_2",
+      "baseName": "S4",
+      "from": "S4_C",
+      "to": "SP2_SC4",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "exit"
+    },
+    {
+      "id": "S3_1",
+      "label": "S3_1",
+      "baseName": "S3",
+      "from": "RW25L_S3",
+      "to": "S3_C",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "exit"
+    },
+    {
+      "id": "S3_2",
+      "label": "S3_2",
+      "baseName": "S3",
+      "from": "S3_C",
+      "to": "SP2_SC3",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "exit"
+    },
+    {
+      "id": "S2_1",
+      "label": "S2_1",
+      "baseName": "S2",
+      "from": "RW25L_S2",
+      "to": "S2_C",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "exit"
+    },
+    {
+      "id": "S2_2",
+      "label": "S2_2",
+      "baseName": "S2",
+      "from": "S2_C",
+      "to": "SP2_SC2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "exit"
+    },
+    {
+      "id": "S1_1",
+      "label": "S1_1",
+      "baseName": "S1",
+      "from": "RW25L_S1",
+      "to": "S1_C",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "exit"
+    },
+    {
+      "id": "S1_2",
+      "label": "S1_2",
+      "baseName": "S1",
+      "from": "S1_C",
+      "to": "SP2_SC1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "exit"
+    },
+    {
+      "id": "SP1_1",
+      "label": "SP1_1",
+      "baseName": "SP1",
+      "from": "SP1_SC9",
+      "to": "SP1_SC7",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "SP1_2",
+      "label": "SP1_2",
+      "baseName": "SP1",
+      "from": "SP1_SC7",
+      "to": "SP1_SC7X",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "SP1_3",
+      "label": "SP1_3",
+      "baseName": "SP1",
+      "from": "SP1_SC7X",
+      "to": "SP1_SC6",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "SP1_4",
+      "label": "SP1_4",
+      "baseName": "SP1",
+      "from": "SP1_SC6",
+      "to": "SP1_SC5",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "SP1_5",
+      "label": "SP1_5",
+      "baseName": "SP1",
+      "from": "SP1_SC5",
+      "to": "SP1_SCX",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "SP1_6",
+      "label": "SP1_6",
+      "baseName": "SP1",
+      "from": "SP1_SCX",
+      "to": "SP1_SC4",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "SP1_7",
+      "label": "SP1_7",
+      "baseName": "SP1",
+      "from": "SP1_SC4",
+      "to": "SP1_SC3",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "SP1_8",
+      "label": "SP1_8",
+      "baseName": "SP1",
+      "from": "SP1_SC3",
+      "to": "SP1_SC2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "SP1_9",
+      "label": "SP1_9",
+      "baseName": "SP1",
+      "from": "SP1_SC2",
+      "to": "SP1_SC1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "main"
+    },
+    {
+      "id": "SC9_1",
+      "label": "SC9_1",
+      "baseName": "SC9",
+      "from": "SP2_SC9",
+      "to": "SP1_SC9",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "SC7X_1",
+      "label": "SC7X_1",
+      "baseName": "SC7X",
+      "from": "SP2_SC7X",
+      "to": "SP1_SC7X",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "SC6_1",
+      "label": "SC6_1",
+      "baseName": "SC6",
+      "from": "SP2_SC6",
+      "to": "SP1_SC6",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "SC5_1",
+      "label": "SC5_1",
+      "baseName": "SC5",
+      "from": "SP2_SC5",
+      "to": "SP1_SC5",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "SCX_1",
+      "label": "SCX_1",
+      "baseName": "SCX",
+      "from": "SP2_SCX",
+      "to": "SP1_SCX",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "SC4_1",
+      "label": "SC4_1",
+      "baseName": "SC4",
+      "from": "SP2_SC4",
+      "to": "SP1_SC4",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "SC3_1",
+      "label": "SC3_1",
+      "baseName": "SC3",
+      "from": "SP2_SC3",
+      "to": "SP1_SC3",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "SC2_1",
+      "label": "SC2_1",
+      "baseName": "SC2",
+      "from": "SP2_SC2",
+      "to": "SP1_SC2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "SC1_1",
+      "label": "SC1_1",
+      "baseName": "SC1",
+      "from": "SP2_SC1",
+      "to": "SP1_SC1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "SC7_1",
+      "label": "SC7_1",
+      "baseName": "SC7",
+      "from": "SP1_SC7",
+      "to": "SP2_SC7",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "SC7_2",
+      "label": "SC7_2",
+      "baseName": "SC7",
+      "from": "SP2_SC7",
+      "to": "S7_C",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "SC8_1",
+      "label": "SC8_1",
+      "baseName": "SC8",
+      "from": "SP2_SC8",
+      "to": "RW07R_SC8",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "exit"
+    },
+    {
+      "id": "WC2_1",
+      "label": "WC2_1",
+      "baseName": "WC2",
+      "from": "NP1_WC2",
+      "to": "WC2_NPW",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "WC2_2",
+      "label": "WC2_2",
+      "baseName": "WC2",
+      "from": "WC2_NPW",
+      "to": "WC2_MID",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "WC2_3",
+      "label": "WC2_3",
+      "baseName": "WC2",
+      "from": "WC2_MID",
+      "to": "WC2_SPW",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "WC2_4",
+      "label": "WC2_4",
+      "baseName": "WC2",
+      "from": "WC2_SPW",
+      "to": "SP1_SC7",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "WC1_1",
+      "label": "WC1_1",
+      "baseName": "WC1",
+      "from": "NP1_NC7",
+      "to": "WC1_NPW",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "WC1_2",
+      "label": "WC1_2",
+      "baseName": "WC1",
+      "from": "WC1_NPW",
+      "to": "WC1_MID",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "WC1_3",
+      "label": "WC1_3",
+      "baseName": "WC1",
+      "from": "WC1_MID",
+      "to": "WC1_SPW",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "WC1_4",
+      "label": "WC1_4",
+      "baseName": "WC1",
+      "from": "WC1_SPW",
+      "to": "SP1_SC7X",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "NPW_1",
+      "label": "NPW_1",
+      "baseName": "NPW",
+      "from": "WC2_NPW",
+      "to": "WC1_NPW",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "SPW_1",
+      "label": "SPW_1",
+      "baseName": "SPW",
+      "from": "WC2_SPW",
+      "to": "WC1_SPW",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "EC1_1",
+      "label": "EC1_1",
+      "baseName": "EC1",
+      "from": "NP1_NC1",
+      "to": "EC1_C3",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "EC1_2",
+      "label": "EC1_2",
+      "baseName": "EC1",
+      "from": "EC1_C3",
+      "to": "EC1_C2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "EC1_3",
+      "label": "EC1_3",
+      "baseName": "EC1",
+      "from": "EC1_C2",
+      "to": "EC1_C1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "EC1_4",
+      "label": "EC1_4",
+      "baseName": "EC1",
+      "from": "EC1_C1",
+      "to": "NPE_EC1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "EC1_5",
+      "label": "EC1_5",
+      "baseName": "EC1",
+      "from": "NPE_EC1",
+      "to": "SPE_EC1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "EC1_6",
+      "label": "EC1_6",
+      "baseName": "EC1",
+      "from": "SPE_EC1",
+      "to": "EC1_S1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "EC1_7",
+      "label": "EC1_7",
+      "baseName": "EC1",
+      "from": "EC1_S1",
+      "to": "EC1_T1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "EC1_8",
+      "label": "EC1_8",
+      "baseName": "EC1",
+      "from": "EC1_T1",
+      "to": "EC1_T2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "EC1_9",
+      "label": "EC1_9",
+      "baseName": "EC1",
+      "from": "EC1_T2",
+      "to": "EC1_T3",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "EC1_10",
+      "label": "EC1_10",
+      "baseName": "EC1",
+      "from": "EC1_T3",
+      "to": "EC1_SP2_E",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "EC1_11",
+      "label": "EC1_11",
+      "baseName": "EC1",
+      "from": "EC1_SP2_E",
+      "to": "SP2_SC1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "EC2_1",
+      "label": "EC2_1",
+      "baseName": "EC2",
+      "from": "SPE_EC2",
+      "to": "NPE_EC2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "EC2_2",
+      "label": "EC2_2",
+      "baseName": "EC2",
+      "from": "NPE_EC2",
+      "to": "EC2_C1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "EC2_3",
+      "label": "EC2_3",
+      "baseName": "EC2",
+      "from": "EC2_C1",
+      "to": "EC2_C2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "EC2_4",
+      "label": "EC2_4",
+      "baseName": "EC2",
+      "from": "EC2_C2",
+      "to": "EC2_C3",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "EC2_5",
+      "label": "EC2_5",
+      "baseName": "EC2",
+      "from": "EC2_C3",
+      "to": "NP2_NC1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "T1_SEC_1",
+      "label": "T1_SEC_1",
+      "baseName": "T1_SEC",
+      "from": "T1_SEC_1",
+      "to": "T1_SEC_2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary"
+    },
+    {
+      "id": "T1_SEC_2",
+      "label": "T1_SEC_2",
+      "baseName": "T1_SEC",
+      "from": "T1_SEC_2",
+      "to": "T1_SEC_3",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary"
+    },
+    {
+      "id": "T1_SEC_3",
+      "label": "T1_SEC_3",
+      "baseName": "T1_SEC",
+      "from": "T1_SEC_3",
+      "to": "T1_SEC_4",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary"
+    },
+    {
+      "id": "T1_SEC_4",
+      "label": "T1_SEC_4",
+      "baseName": "T1_SEC",
+      "from": "T1_SEC_4",
+      "to": "T1_SEC_5",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary"
+    },
+    {
+      "id": "T1_SEC_5",
+      "label": "T1_SEC_5",
+      "baseName": "T1_SEC",
+      "from": "T1_SEC_5",
+      "to": "T1_SEC_6",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary"
+    },
+    {
+      "id": "GATE_C1_1",
+      "label": "GATE_C1_1",
+      "baseName": "GATE_C1",
+      "from": "T1_SEC_1",
+      "to": "GATE_C1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "gate_lead"
+    },
+    {
+      "id": "GATE_A2_1",
+      "label": "GATE_A2_1",
+      "baseName": "GATE_A2",
+      "from": "T1_SEC_6",
+      "to": "GATE_A2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "gate_lead"
+    },
+    {
+      "id": "T1_SEC_CB_1",
+      "label": "T1_SEC_CB_1",
+      "baseName": "T1_SEC_CB",
+      "from": "T1_SEC_3",
+      "to": "T1_SEC_CB_1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary"
+    },
+    {
+      "id": "T1_SEC_CB_2",
+      "label": "T1_SEC_CB_2",
+      "baseName": "T1_SEC_CB",
+      "from": "T1_SEC_CB_1",
+      "to": "T1_SEC_CB_2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary"
+    },
+    {
+      "id": "GATE_C2_1",
+      "label": "GATE_C2_1",
+      "baseName": "GATE_C2",
+      "from": "T1_SEC_CB_2",
+      "to": "GATE_C2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "gate_lead"
+    },
+    {
+      "id": "GATE_B1_1",
+      "label": "GATE_B1_1",
+      "baseName": "GATE_B1",
+      "from": "T1_SEC_CB_2",
+      "to": "GATE_B1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "gate_lead"
+    },
+    {
+      "id": "T1_SEC_BA_1",
+      "label": "T1_SEC_BA_1",
+      "baseName": "T1_SEC_BA",
+      "from": "T1_SEC_4",
+      "to": "T1_SEC_BA_1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary"
+    },
+    {
+      "id": "T1_SEC_BA_2",
+      "label": "T1_SEC_BA_2",
+      "baseName": "T1_SEC_BA",
+      "from": "T1_SEC_BA_1",
+      "to": "T1_SEC_BA_2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary"
+    },
+    {
+      "id": "GATE_B2_1",
+      "label": "GATE_B2_1",
+      "baseName": "GATE_B2",
+      "from": "T1_SEC_BA_2",
+      "to": "GATE_B2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "gate_lead"
+    },
+    {
+      "id": "GATE_A1_1",
+      "label": "GATE_A1_1",
+      "baseName": "GATE_A1",
+      "from": "T1_SEC_BA_2",
+      "to": "GATE_A1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "gate_lead"
+    },
+    {
+      "id": "APNC_PRI_1",
+      "label": "APNC_PRI_1",
+      "baseName": "APNC_PRI",
+      "from": "WC1_SPW",
+      "to": "APNC_PRI_C1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "primary"
+    },
+    {
+      "id": "APNC_PRI_2",
+      "label": "APNC_PRI_2",
+      "baseName": "APNC_PRI",
+      "from": "APNC_PRI_C1",
+      "to": "APNC_PRI_C2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "primary"
+    },
+    {
+      "id": "APNC_PRI_3",
+      "label": "APNC_PRI_3",
+      "baseName": "APNC_PRI",
+      "from": "APNC_PRI_C2",
+      "to": "T1_SEC_1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "primary"
+    },
+    {
+      "id": "APNC_PRI_4",
+      "label": "APNC_PRI_4",
+      "baseName": "APNC_PRI",
+      "from": "SP1_SC6",
+      "to": "T1_SEC_3",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "primary"
+    },
+    {
+      "id": "APNB_PRI_1",
+      "label": "APNB_PRI_1",
+      "baseName": "APNB_PRI",
+      "from": "SP1_SC5",
+      "to": "T1_SEC_4",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "primary"
+    },
+    {
+      "id": "APNA_PRI_1",
+      "label": "APNA_PRI_1",
+      "baseName": "APNA_PRI",
+      "from": "SP1_SCX",
+      "to": "T1_SEC_5",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "primary"
+    },
+    {
+      "id": "T2_SEC_1",
+      "label": "T2_SEC_1",
+      "baseName": "T2_SEC",
+      "from": "T2_SEC_1",
+      "to": "T2_SEC_2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary"
+    },
+    {
+      "id": "T2_SEC_2",
+      "label": "T2_SEC_2",
+      "baseName": "T2_SEC",
+      "from": "T2_SEC_2",
+      "to": "T2_SEC_3",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary"
+    },
+    {
+      "id": "T2_SEC_3",
+      "label": "T2_SEC_3",
+      "baseName": "T2_SEC",
+      "from": "T2_SEC_3",
+      "to": "T2_SEC_4",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary"
+    },
+    {
+      "id": "T2_SEC_4",
+      "label": "T2_SEC_4",
+      "baseName": "T2_SEC",
+      "from": "T2_SEC_4",
+      "to": "T2_SEC_5",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary"
+    },
+    {
+      "id": "T2_SEC_5",
+      "label": "T2_SEC_5",
+      "baseName": "T2_SEC",
+      "from": "T2_SEC_5",
+      "to": "T2_SEC_6",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary"
+    },
+    {
+      "id": "GATE_D1_1",
+      "label": "GATE_D1_1",
+      "baseName": "GATE_D1",
+      "from": "T2_SEC_1",
+      "to": "GATE_D1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "gate_lead"
+    },
+    {
+      "id": "GATE_F2_1",
+      "label": "GATE_F2_1",
+      "baseName": "GATE_F2",
+      "from": "T2_SEC_6",
+      "to": "GATE_F2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "gate_lead"
+    },
+    {
+      "id": "T2_SEC_DE_1",
+      "label": "T2_SEC_DE_1",
+      "baseName": "T2_SEC_DE",
+      "from": "T2_SEC_3",
+      "to": "T2_SEC_DE_1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary"
+    },
+    {
+      "id": "T2_SEC_DE_2",
+      "label": "T2_SEC_DE_2",
+      "baseName": "T2_SEC_DE",
+      "from": "T2_SEC_DE_1",
+      "to": "T2_SEC_DE_2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary"
+    },
+    {
+      "id": "GATE_D2_1",
+      "label": "GATE_D2_1",
+      "baseName": "GATE_D2",
+      "from": "T2_SEC_DE_2",
+      "to": "GATE_D2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "gate_lead"
+    },
+    {
+      "id": "GATE_E1_1",
+      "label": "GATE_E1_1",
+      "baseName": "GATE_E1",
+      "from": "T2_SEC_DE_2",
+      "to": "GATE_E1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "gate_lead"
+    },
+    {
+      "id": "T2_SEC_EF_1",
+      "label": "T2_SEC_EF_1",
+      "baseName": "T2_SEC_EF",
+      "from": "T2_SEC_4",
+      "to": "T2_SEC_EF_1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary"
+    },
+    {
+      "id": "T2_SEC_EF_2",
+      "label": "T2_SEC_EF_2",
+      "baseName": "T2_SEC_EF",
+      "from": "T2_SEC_EF_1",
+      "to": "T2_SEC_EF_2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary"
+    },
+    {
+      "id": "GATE_E2_1",
+      "label": "GATE_E2_1",
+      "baseName": "GATE_E2",
+      "from": "T2_SEC_EF_2",
+      "to": "GATE_E2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "gate_lead"
+    },
+    {
+      "id": "GATE_F1_1",
+      "label": "GATE_F1_1",
+      "baseName": "GATE_F1",
+      "from": "T2_SEC_EF_2",
+      "to": "GATE_F1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "gate_lead"
+    },
+    {
+      "id": "APND_PRI_1",
+      "label": "APND_PRI_1",
+      "baseName": "APND_PRI",
+      "from": "WC1_NPW",
+      "to": "APND_PRI_C1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "primary"
+    },
+    {
+      "id": "APND_PRI_2",
+      "label": "APND_PRI_2",
+      "baseName": "APND_PRI",
+      "from": "APND_PRI_C1",
+      "to": "APND_PRI_C2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "primary"
+    },
+    {
+      "id": "APND_PRI_3",
+      "label": "APND_PRI_3",
+      "baseName": "APND_PRI",
+      "from": "APND_PRI_C2",
+      "to": "T2_SEC_1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "primary"
+    },
+    {
+      "id": "APNE_PRI_1",
+      "label": "APNE_PRI_1",
+      "baseName": "APNE_PRI",
+      "from": "NP1_NC6",
+      "to": "T2_SEC_3",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "primary"
+    },
+    {
+      "id": "APNF_PRI_1",
+      "label": "APNF_PRI_1",
+      "baseName": "APNF_PRI",
+      "from": "NP1_NCY",
+      "to": "T2_SEC_4",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "primary"
+    },
+    {
+      "id": "APNF_PRI_2",
+      "label": "APNF_PRI_2",
+      "baseName": "APNF_PRI",
+      "from": "NP1_NC5",
+      "to": "T2_SEC_5",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "primary"
+    },
+    {
+      "id": "T3_SEC_1",
+      "label": "T3_SEC_1",
+      "baseName": "T3_SEC",
+      "from": "T3_SEC_W",
+      "to": "T3_SEC_I1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary"
+    },
+    {
+      "id": "T3_SEC_2",
+      "label": "T3_SEC_2",
+      "baseName": "T3_SEC",
+      "from": "T3_SEC_I1",
+      "to": "T3_SEC_G1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary"
+    },
+    {
+      "id": "T3_SEC_3",
+      "label": "T3_SEC_3",
+      "baseName": "T3_SEC",
+      "from": "T3_SEC_G1",
+      "to": "T3_SEC_G2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary"
+    },
+    {
+      "id": "T3_SEC_4",
+      "label": "T3_SEC_4",
+      "baseName": "T3_SEC",
+      "from": "T3_SEC_G2",
+      "to": "T3_SEC_G3",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary"
+    },
+    {
+      "id": "T3_SEC_5",
+      "label": "T3_SEC_5",
+      "baseName": "T3_SEC",
+      "from": "T3_SEC_G3",
+      "to": "T3_SEC_G4",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary"
+    },
+    {
+      "id": "T3_SEC_6",
+      "label": "T3_SEC_6",
+      "baseName": "T3_SEC",
+      "from": "T3_SEC_G4",
+      "to": "T3_SEC_G5",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary"
+    },
+    {
+      "id": "T3_SEC_7",
+      "label": "T3_SEC_7",
+      "baseName": "T3_SEC",
+      "from": "T3_SEC_G5",
+      "to": "T3_SEC_H1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary"
+    },
+    {
+      "id": "T3_SEC_8",
+      "label": "T3_SEC_8",
+      "baseName": "T3_SEC",
+      "from": "T3_SEC_H1",
+      "to": "T3_SEC_H2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary"
+    },
+    {
+      "id": "T3_SEC_9",
+      "label": "T3_SEC_9",
+      "baseName": "T3_SEC",
+      "from": "T3_SEC_H2",
+      "to": "T3_SEC_E",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary"
+    },
+    {
+      "id": "APNI_PRI_1",
+      "label": "APNI_PRI_1",
+      "baseName": "APNI_PRI",
+      "from": "NPE_NC3",
+      "to": "T3_SEC_W",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "primary"
+    },
+    {
+      "id": "APNH_PRI_1",
+      "label": "APNH_PRI_1",
+      "baseName": "APNH_PRI",
+      "from": "NPE_NC1",
+      "to": "T3_SEC_E",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "primary"
+    },
+    {
+      "id": "APNH_PRI_2",
+      "label": "APNH_PRI_2",
+      "baseName": "APNH_PRI",
+      "from": "T3_SEC_E",
+      "to": "SPE_H1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "primary"
+    },
+    {
+      "id": "GATE_I1_1",
+      "label": "GATE_I1_1",
+      "baseName": "GATE_I1",
+      "from": "T3_SEC_I1",
+      "to": "GATE_I1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "gate_lead"
+    },
+    {
+      "id": "GATE_G1_1",
+      "label": "GATE_G1_1",
+      "baseName": "GATE_G1",
+      "from": "T3_SEC_G1",
+      "to": "GATE_G1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "gate_lead"
+    },
+    {
+      "id": "GATE_G2_1",
+      "label": "GATE_G2_1",
+      "baseName": "GATE_G2",
+      "from": "T3_SEC_G2",
+      "to": "GATE_G2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "gate_lead"
+    },
+    {
+      "id": "GATE_G3_1",
+      "label": "GATE_G3_1",
+      "baseName": "GATE_G3",
+      "from": "T3_SEC_G3",
+      "to": "GATE_G3",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "gate_lead"
+    },
+    {
+      "id": "GATE_G4_1",
+      "label": "GATE_G4_1",
+      "baseName": "GATE_G4",
+      "from": "T3_SEC_G4",
+      "to": "GATE_G4",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "gate_lead"
+    },
+    {
+      "id": "GATE_G5_1",
+      "label": "GATE_G5_1",
+      "baseName": "GATE_G5",
+      "from": "T3_SEC_G5",
+      "to": "GATE_G5",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "gate_lead"
+    },
+    {
+      "id": "H1_1",
+      "label": "H1_1",
+      "baseName": "H1",
+      "from": "T3_SEC_H1",
+      "to": "GATE_H1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary"
+    },
+    {
+      "id": "H2_1",
+      "label": "H2_1",
+      "baseName": "H2",
+      "from": "T3_SEC_H2",
+      "to": "GATE_H2",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary"
+    },
+    {
+      "id": "APNJ_PRI_1",
+      "label": "APNJ_PRI_1",
+      "baseName": "APNJ_PRI",
+      "from": "NP1_APNJ",
+      "to": "APNJ_SEC",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "primary"
+    },
+    {
+      "id": "GATE_J1_1",
+      "label": "GATE_J1_1",
+      "baseName": "GATE_J1",
+      "from": "APNJ_SEC",
+      "to": "GATE_J1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "gate_lead"
+    },
+    {
+      "id": "APRON_CARGO_1",
+      "label": "APRON_CARGO_1",
+      "baseName": "APRON_CARGO",
+      "from": "SP1_SC4",
+      "to": "GATE_CARGO1",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "gate_lead"
+    }
+  ],
+  "structures": {
+    "perimeter": [
+      {
+        "bearingDeg": 279.558,
+        "distanceM": 2527.15
+      },
+      {
+        "bearingDeg": 35.042,
+        "distanceM": 2569.44
+      },
+      {
+        "bearingDeg": 95.426,
+        "distanceM": 2478.87
+      },
+      {
+        "bearingDeg": 218.014,
+        "distanceM": 2435.02
+      }
+    ],
+    "aprons": [
+      {
+        "name": "APRON D/E/F (T2)",
+        "points": [
+          {
+            "bearingDeg": 258.167,
+            "distanceM": 911.52
+          },
+          {
+            "bearingDeg": 263.312,
+            "distanceM": 898.99
+          },
+          {
+            "bearingDeg": 268.353,
+            "distanceM": 872.64
+          },
+          {
+            "bearingDeg": 273.199,
+            "distanceM": 833.09
+          },
+          {
+            "bearingDeg": 277.734,
+            "distanceM": 781.26
+          },
+          {
+            "bearingDeg": 281.796,
+            "distanceM": 718.47
+          },
+          {
+            "bearingDeg": 285.14,
+            "distanceM": 646.5
+          },
+          {
+            "bearingDeg": 287.378,
+            "distanceM": 567.74
+          },
+          {
+            "bearingDeg": 287.865,
+            "distanceM": 485.63
+          },
+          {
+            "bearingDeg": 285.521,
+            "distanceM": 405.43
+          },
+          {
+            "bearingDeg": 278.708,
+            "distanceM": 335.87
+          }
+        ],
+        "labelAnchor": {
+          "bearingDeg": 279.509,
+          "distanceM": 699.63
+        }
+      },
+      {
+        "name": "APRON A/B/C (T1)",
+        "points": [
+          {
+            "bearingDeg": 223.866,
+            "distanceM": 831.1
+          },
+          {
+            "bearingDeg": 218.222,
+            "distanceM": 836.06
+          },
+          {
+            "bearingDeg": 212.585,
+            "distanceM": 827.59
+          },
+          {
+            "bearingDeg": 207.019,
+            "distanceM": 805.87
+          },
+          {
+            "bearingDeg": 201.594,
+            "distanceM": 771.33
+          },
+          {
+            "bearingDeg": 196.401,
+            "distanceM": 724.71
+          },
+          {
+            "bearingDeg": 191.569,
+            "distanceM": 667.03
+          },
+          {
+            "bearingDeg": 187.294,
+            "distanceM": 599.68
+          },
+          {
+            "bearingDeg": 183.896,
+            "distanceM": 524.47
+          },
+          {
+            "bearingDeg": 181.943,
+            "distanceM": 443.9
+          },
+          {
+            "bearingDeg": 182.498,
+            "distanceM": 361.76
+          }
+        ],
+        "labelAnchor": {
+          "bearingDeg": 198.17,
+          "distanceM": 698.77
+        }
+      },
+      {
+        "name": "APRON G/H/I (T3)",
+        "points": [
+          {
+            "bearingDeg": 27.371,
+            "distanceM": 415.48
+          },
+          {
+            "bearingDeg": 58.036,
+            "distanceM": 1700.77
+          },
+          {
+            "bearingDeg": 64.614,
+            "distanceM": 1681.46
+          },
+          {
+            "bearingDeg": 54.661,
+            "distanceM": 327.57
+          }
+        ],
+        "labelAnchor": {
+          "bearingDeg": 54.905,
+          "distanceM": 1002.25
+        }
+      },
+      {
+        "name": "APRON J",
+        "points": [
+          {
+            "bearingDeg": 259.465,
+            "distanceM": 1945.87
+          },
+          {
+            "bearingDeg": 262.068,
+            "distanceM": 1615.55
+          },
+          {
+            "bearingDeg": 254.667,
+            "distanceM": 1574.07
+          },
+          {
+            "bearingDeg": 253.307,
+            "distanceM": 1911.57
+          }
+        ],
+        "labelAnchor": {
+          "bearingDeg": 257.319,
+          "distanceM": 1758.44
+        }
+      },
+      {
+        "name": "APRON CARGO",
+        "points": [
+          {
+            "bearingDeg": 160.945,
+            "distanceM": 290.69
+          },
+          {
+            "bearingDeg": 129.65,
+            "distanceM": 326.5
+          },
+          {
+            "bearingDeg": 140.909,
+            "distanceM": 541.2
+          },
+          {
+            "bearingDeg": 159.203,
+            "distanceM": 520.38
+          }
+        ],
+        "labelAnchor": {
+          "bearingDeg": 147.036,
+          "distanceM": 375.67
+        }
+      }
+    ],
+    "buildings": [
+      {
+        "name": "TERMINAL 2",
+        "points": [
+          {
+            "bearingDeg": 254.884,
+            "distanceM": 692.55
+          },
+          {
+            "bearingDeg": 255.823,
+            "distanceM": 693.53
+          },
+          {
+            "bearingDeg": 256.764,
+            "distanceM": 693.35
+          },
+          {
+            "bearingDeg": 257.699,
+            "distanceM": 692.01
+          },
+          {
+            "bearingDeg": 257.699,
+            "distanceM": 692.01
+          },
+          {
+            "bearingDeg": 260.725,
+            "distanceM": 816.16
+          },
+          {
+            "bearingDeg": 262.904,
+            "distanceM": 807.78
+          },
+          {
+            "bearingDeg": 260.237,
+            "distanceM": 682.1
+          },
+          {
+            "bearingDeg": 260.237,
+            "distanceM": 682.1
+          },
+          {
+            "bearingDeg": 260.957,
+            "distanceM": 677.38
+          },
+          {
+            "bearingDeg": 261.645,
+            "distanceM": 671.91
+          },
+          {
+            "bearingDeg": 262.293,
+            "distanceM": 665.74
+          },
+          {
+            "bearingDeg": 262.896,
+            "distanceM": 658.91
+          },
+          {
+            "bearingDeg": 263.449,
+            "distanceM": 651.46
+          },
+          {
+            "bearingDeg": 263.945,
+            "distanceM": 643.47
+          },
+          {
+            "bearingDeg": 264.378,
+            "distanceM": 634.98
+          },
+          {
+            "bearingDeg": 264.378,
+            "distanceM": 634.98
+          },
+          {
+            "bearingDeg": 274.836,
+            "distanceM": 685.3
+          },
+          {
+            "bearingDeg": 276.139,
+            "distanceM": 657.17
+          },
+          {
+            "bearingDeg": 265.284,
+            "distanceM": 604.52
+          },
+          {
+            "bearingDeg": 265.284,
+            "distanceM": 604.52
+          },
+          {
+            "bearingDeg": 265.379,
+            "distanceM": 594.81
+          },
+          {
+            "bearingDeg": 265.38,
+            "distanceM": 585.04
+          },
+          {
+            "bearingDeg": 265.281,
+            "distanceM": 575.33
+          },
+          {
+            "bearingDeg": 265.081,
+            "distanceM": 565.77
+          },
+          {
+            "bearingDeg": 264.774,
+            "distanceM": 556.48
+          },
+          {
+            "bearingDeg": 264.36,
+            "distanceM": 547.57
+          },
+          {
+            "bearingDeg": 263.839,
+            "distanceM": 539.14
+          },
+          {
+            "bearingDeg": 263.839,
+            "distanceM": 539.14
+          },
+          {
+            "bearingDeg": 275.77,
+            "distanceM": 459.92
+          },
+          {
+            "bearingDeg": 273.574,
+            "distanceM": 432.87
+          },
+          {
+            "bearingDeg": 261.409,
+            "distanceM": 516.26
+          },
+          {
+            "bearingDeg": 261.409,
+            "distanceM": 516.26
+          },
+          {
+            "bearingDeg": 260.318,
+            "distanceM": 510.42
+          },
+          {
+            "bearingDeg": 259.136,
+            "distanceM": 505.98
+          },
+          {
+            "bearingDeg": 257.886,
+            "distanceM": 503.05
+          }
+        ],
+        "labelAnchor": {
+          "bearingDeg": 260.441,
+          "distanceM": 606.61
+        }
+      },
+      {
+        "name": "TERMINAL 1",
+        "points": [
+          {
+            "bearingDeg": 223.219,
+            "distanceM": 607.59
+          },
+          {
+            "bearingDeg": 222.219,
+            "distanceM": 611.65
+          },
+          {
+            "bearingDeg": 221.192,
+            "distanceM": 614.61
+          },
+          {
+            "bearingDeg": 220.145,
+            "distanceM": 616.46
+          },
+          {
+            "bearingDeg": 220.145,
+            "distanceM": 616.46
+          },
+          {
+            "bearingDeg": 219.596,
+            "distanceM": 746.64
+          },
+          {
+            "bearingDeg": 217.14,
+            "distanceM": 745.87
+          },
+          {
+            "bearingDeg": 217.17,
+            "distanceM": 615.53
+          },
+          {
+            "bearingDeg": 217.17,
+            "distanceM": 615.53
+          },
+          {
+            "bearingDeg": 216.28,
+            "distanceM": 613.46
+          },
+          {
+            "bearingDeg": 215.407,
+            "distanceM": 610.58
+          },
+          {
+            "bearingDeg": 214.555,
+            "distanceM": 606.9
+          },
+          {
+            "bearingDeg": 213.732,
+            "distanceM": 602.44
+          },
+          {
+            "bearingDeg": 212.943,
+            "distanceM": 597.24
+          },
+          {
+            "bearingDeg": 212.193,
+            "distanceM": 591.33
+          },
+          {
+            "bearingDeg": 211.49,
+            "distanceM": 584.76
+          },
+          {
+            "bearingDeg": 211.49,
+            "distanceM": 584.76
+          },
+          {
+            "bearingDeg": 202.363,
+            "distanceM": 668.94
+          },
+          {
+            "bearingDeg": 200.371,
+            "distanceM": 646.56
+          },
+          {
+            "bearingDeg": 209.584,
+            "distanceM": 559.02
+          },
+          {
+            "bearingDeg": 209.584,
+            "distanceM": 559.02
+          },
+          {
+            "bearingDeg": 209.156,
+            "distanceM": 550.18
+          },
+          {
+            "bearingDeg": 208.811,
+            "distanceM": 540.98
+          },
+          {
+            "bearingDeg": 208.556,
+            "distanceM": 531.52
+          },
+          {
+            "bearingDeg": 208.398,
+            "distanceM": 521.86
+          },
+          {
+            "bearingDeg": 208.345,
+            "distanceM": 512.11
+          },
+          {
+            "bearingDeg": 208.404,
+            "distanceM": 502.36
+          },
+          {
+            "bearingDeg": 208.579,
+            "distanceM": 492.71
+          },
+          {
+            "bearingDeg": 208.579,
+            "distanceM": 492.71
+          },
+          {
+            "bearingDeg": 193.336,
+            "distanceM": 460.99
+          },
+          {
+            "bearingDeg": 193.807,
+            "distanceM": 429.2
+          },
+          {
+            "bearingDeg": 210.036,
+            "distanceM": 463.1
+          },
+          {
+            "bearingDeg": 210.036,
+            "distanceM": 463.1
+          },
+          {
+            "bearingDeg": 210.881,
+            "distanceM": 453.94
+          },
+          {
+            "bearingDeg": 211.892,
+            "distanceM": 445.77
+          },
+          {
+            "bearingDeg": 213.056,
+            "distanceM": 438.77
+          }
+        ],
+        "labelAnchor": {
+          "bearingDeg": 214.682,
+          "distanceM": 544.32
+        }
+      },
+      {
+        "name": "TERMINAL 3",
+        "points": [
+          {
+            "bearingDeg": 48.792,
+            "distanceM": 400.03
+          },
+          {
+            "bearingDeg": 62.56,
+            "distanceM": 1614.85
+          },
+          {
+            "bearingDeg": 64.51,
+            "distanceM": 1611.52
+          },
+          {
+            "bearingDeg": 56.563,
+            "distanceM": 386.39
+          }
+        ],
+        "labelAnchor": {
+          "bearingDeg": 61.289,
+          "distanceM": 984.89
+        }
+      }
+    ],
+    "jetbridges": [
+      {
+        "from": {
+          "bearingDeg": 219.755,
+          "distanceM": 703.69
+        },
+        "to": {
+          "bearingDeg": 221.946,
+          "distanceM": 705.5
+        }
+      },
+      {
+        "from": {
+          "bearingDeg": 217.149,
+          "distanceM": 702.87
+        },
+        "to": {
+          "bearingDeg": 214.949,
+          "distanceM": 703.32
+        }
+      },
+      {
+        "from": {
+          "bearingDeg": 205.106,
+          "distanceM": 639.46
+        },
+        "to": {
+          "bearingDeg": 206.672,
+          "distanceM": 659.8
+        }
+      },
+      {
+        "from": {
+          "bearingDeg": 203.118,
+          "distanceM": 616.01
+        },
+        "to": {
+          "bearingDeg": 201.321,
+          "distanceM": 596.84
+        }
+      },
+      {
+        "from": {
+          "bearingDeg": 198.579,
+          "distanceM": 467.69
+        },
+        "to": {
+          "bearingDeg": 197.95,
+          "distanceM": 494.17
+        }
+      },
+      {
+        "from": {
+          "bearingDeg": 199.422,
+          "distanceM": 436.39
+        },
+        "to": {
+          "bearingDeg": 200.233,
+          "distanceM": 410.07
+        }
+      },
+      {
+        "from": {
+          "bearingDeg": 259.834,
+          "distanceM": 774.98
+        },
+        "to": {
+          "bearingDeg": 257.947,
+          "distanceM": 783.37
+        }
+      },
+      {
+        "from": {
+          "bearingDeg": 262.121,
+          "distanceM": 766.14
+        },
+        "to": {
+          "bearingDeg": 264.09,
+          "distanceM": 759.66
+        }
+      },
+      {
+        "from": {
+          "bearingDeg": 271.565,
+          "distanceM": 666.31
+        },
+        "to": {
+          "bearingDeg": 270.634,
+          "distanceM": 690.95
+        }
+      },
+      {
+        "from": {
+          "bearingDeg": 272.761,
+          "distanceM": 637.34
+        },
+        "to": {
+          "bearingDeg": 273.858,
+          "distanceM": 613.14
+        }
+      },
+      {
+        "from": {
+          "bearingDeg": 271.41,
+          "distanceM": 483.61
+        },
+        "to": {
+          "bearingDeg": 273.19,
+          "distanceM": 505.81
+        }
+      },
+      {
+        "from": {
+          "bearingDeg": 269.079,
+          "distanceM": 457.97
+        },
+        "to": {
+          "bearingDeg": 266.903,
+          "distanceM": 436.98
+        }
+      },
+      {
+        "from": {
+          "bearingDeg": 50.791,
+          "distanceM": 447.8
+        },
+        "to": {
+          "bearingDeg": 46.473,
+          "distanceM": 459.15
+        }
+      },
+      {
+        "from": {
+          "bearingDeg": 55.232,
+          "distanceM": 612.88
+        },
+        "to": {
+          "bearingDeg": 51.979,
+          "distanceM": 621.23
+        }
+      },
+      {
+        "from": {
+          "bearingDeg": 57.66,
+          "distanceM": 770.21
+        },
+        "to": {
+          "bearingDeg": 55.039,
+          "distanceM": 776.87
+        }
+      },
+      {
+        "from": {
+          "bearingDeg": 59.263,
+          "distanceM": 928.45
+        },
+        "to": {
+          "bearingDeg": 57.074,
+          "distanceM": 933.98
+        }
+      },
+      {
+        "from": {
+          "bearingDeg": 60.398,
+          "distanceM": 1087.21
+        },
+        "to": {
+          "bearingDeg": 58.521,
+          "distanceM": 1091.93
+        }
+      },
+      {
+        "from": {
+          "bearingDeg": 61.244,
+          "distanceM": 1246.28
+        },
+        "to": {
+          "bearingDeg": 59.602,
+          "distanceM": 1250.41
+        }
+      },
+      {
+        "from": {
+          "bearingDeg": 61.934,
+          "distanceM": 1415.53
+        },
+        "to": {
+          "bearingDeg": 60.486,
+          "distanceM": 1419.16
+        }
+      },
+      {
+        "from": {
+          "bearingDeg": 62.419,
+          "distanceM": 1565
+        },
+        "to": {
+          "bearingDeg": 61.108,
+          "distanceM": 1568.29
+        }
+      }
+    ]
+  }
+}

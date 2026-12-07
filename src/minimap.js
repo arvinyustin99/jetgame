@@ -1,0 +1,296 @@
+import { tasks } from './lifecycle.js';
+import { DEG, srgbToLinear } from './util.js';
+
+const toS = (c) => Math.round(255 * Math.pow(Math.max(0, Math.min(1, c)), 1 / 2.2));
+
+// North-up moving map at the bottom of the screen.
+export class Minimap {
+  constructor(canvas, game) {
+    this.c = canvas;
+    this.x = canvas.getContext('2d');
+    this.g = game;
+    this.zooms = [5000, 15000, 45000, 120000];
+    this.zoom = 1;
+    this.img = null;
+    this.bounds = { x0: -22000, x1: 72000, z0: -82000, z1: 16000 };
+    this.mpp = 2000; // whole region at 2 km per pixel (coarse on purpose: pixel-art map)
+    this.local = null; // 64 km tile at 250 m per pixel around the aircraft, rebuilt as it moves
+    this.localJob = null;
+  }
+
+  // shaded pixel colour for a height sample (shared by the overview and the local tile)
+  shade(field, x, z, h, west, north, mpp, col, coarse) {
+    let r, g, bl;
+    if (h < 0) { r = 0.07; g = 0.25; bl = 0.42; }
+    else {
+      if (coarse) field.coarseColor(x, z, h, col); else field.color(x, z, h, Math.hypot(h - west, h - north) / mpp, col);
+      if (field.macro(x, z).lk > 0.5 && field.S.lv > 0) { r = 0.10; g = 0.30; bl = 0.46; return [r, g, bl]; }
+      r = Math.pow(col[0], 1 / 2.2); g = Math.pow(col[1], 1 / 2.2); bl = Math.pow(col[2], 1 / 2.2);
+      const shade = 1 + ((west - h) * 0.6 + (north - h) * 0.9) / mpp * (coarse ? 4 : 1.6);
+      r *= shade; g *= shade; bl *= shade;
+    }
+    return [r, g, bl];
+  }
+
+  updateLocal(ac) {
+    const T = 64000, mpp = 250, N = T / mpp;
+    const field = this.field;
+    if (!field) return;
+    const want = (c) => Math.round(c / 16000) * 16000;
+    const cx = want(ac.x), cz = want(ac.z);
+    if (!this.localJob && (!this.local || this.local.cx !== cx || this.local.cz !== cz)) {
+      const cv = document.createElement('canvas'); cv.width = cv.height = N;
+      const ctx = cv.getContext('2d');
+      this.localJob = { cx, cz, cv, ctx, id: ctx.createImageData(N, N), row: 0, prev: new Float32Array(N) };
+    }
+    const J = this.localJob;
+    if (!J) return;
+    const t0 = performance.now(), col = [0, 0, 0];
+    const q = (v) => Math.round(Math.round(Math.min(1, Math.max(0, v)) * 10) / 10 * 255);
+    while (J.row < N && performance.now() - t0 < 1.5) {
+      const j = J.row, z = J.cz - T / 2 + (j + 0.5) * mpp;
+      let left = 0;
+      for (let i = 0; i < N; i++) {
+        const x = J.cx - T / 2 + (i + 0.5) * mpp;
+        const h = field.height(x, z);
+        const north = j ? J.prev[i] : h, west = i ? left : h;
+        const [r, g, bl] = this.shade(field, x, z, h, west, north, mpp, col, false);
+        const k = (j * N + i) * 4;
+        J.id.data[k] = q(r); J.id.data[k + 1] = q(g); J.id.data[k + 2] = q(bl); J.id.data[k + 3] = 255;
+        J.prev[i] = h; left = h;
+      }
+      J.row++;
+    }
+    if (J.row >= N) {
+      J.ctx.putImageData(J.id, 0, 0);
+      this.local = { cx: J.cx, cz: J.cz, img: J.cv, x0: J.cx - T / 2, z0: J.cz - T / 2, size: T, mpp };
+      this.localJob = null;
+    }
+  }
+
+  async buildOverview(field, onProgress) {
+    this.field = field;
+    const b = this.bounds, mpp = this.mpp;
+    const W = Math.ceil((b.x1 - b.x0) / mpp), H = Math.ceil((b.z1 - b.z0) / mpp);
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+    const id = ctx.createImageData(W, H);
+    const prev = new Float32Array(W);
+    const col = [0, 0, 0];
+    for (let j = 0; j < H; j++) {
+      const z = b.z0 + (j + 0.5) * mpp;
+      let left = 0;
+      for (let i = 0; i < W; i++) {
+        const x = b.x0 + (i + 0.5) * mpp;
+        const h = field.coarseHeight(x, z);
+        const north = j ? prev[i] : h;
+        const west = i ? left : h;
+        const [r, g, bl] = this.shade(field, x, z, h, west, north, mpp, col, true);
+        const k = (j * W + i) * 4;
+        const q = (v) => Math.round(Math.round(Math.min(1, v) * 10) / 10 * 255);
+        id.data[k] = q(r); id.data[k + 1] = q(g); id.data[k + 2] = q(bl); id.data[k + 3] = 255;
+        prev[i] = h; left = h;
+      }
+      if (j % 48 === 0) { onProgress && onProgress(j / H); await tasks.sleep(0); if (!tasks.alive) return; }
+    }
+    ctx.putImageData(id, 0, 0);
+    this.img = cv;
+    this.imgW = W; this.imgH = H;
+  }
+
+  cycle() { this.zoom = (this.zoom + 1) % this.zooms.length; }
+
+  draw() {
+    const g = this.g, ac = g.ac;
+    const c = this.c, x = this.x;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = c.clientWidth, H = c.clientHeight;
+    if (!W || !H) return;
+    if (c.width !== Math.round(W * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    x.fillStyle = '#0b1a24';
+    x.fillRect(0, 0, W, H);
+    if (!ac) return;
+    const onGround = ac.onGround || ac.agl < 8;
+    const radius = onGround ? 1300 : this.zooms[this.zoom];
+    const scale = (Math.min(W, H) / 2) / radius; // px per metre
+    const cxp = W / 2, cyp = H / 2;
+    const P = (wx, wz) => [cxp + (wx - ac.x) * scale, cyp + (wz - ac.z) * scale];
+    // terrain image
+    if (this.img) {
+      const b = this.bounds;
+      const sx = (ac.x - b.x0) / this.mpp - (W / 2) / (scale * this.mpp);
+      const sy = (ac.z - b.z0) / this.mpp - (H / 2) / (scale * this.mpp);
+      const sw = W / (scale * this.mpp), sh = H / (scale * this.mpp);
+      x.imageSmoothingEnabled = false;
+      x.globalAlpha = 0.95;
+      x.drawImage(this.img, sx, sy, sw, sh, 0, 0, W, H);
+      x.globalAlpha = 1;
+    }
+    // finer local tile near the aircraft (zoomed-in views)
+    if (radius <= 20000) this.updateLocal(ac);
+    const L = this.local;
+    if (L && radius <= 20000) {
+      const [lx, ly] = P(L.x0, L.z0);
+      x.imageSmoothingEnabled = false;
+      x.drawImage(L.img, lx, ly, L.size * scale, L.size * scale);
+    }
+    // airports
+    const viewR = Math.hypot(W, H) / 2 / scale + 6000;
+    for (const ap of g.airports) {
+      if (Math.hypot(ap.x - ac.x, ap.z - ac.z) > viewR) continue;
+      // real layout: every runway, taxiways, aprons (oriented boxes in the airport frame)
+      const order = ['poly', 'disc', 'apron', 'jpoly', 'lane', 'taxiway', 'pad', 'runway'];
+      for (const kind of order) for (const r of ap.paved) {
+        if (r.kind !== kind) continue;
+        if (kind === 'poly' || kind === 'disc' || kind === 'jpoly') { // v1.8 graph aerodromes: apron polygons, junction polygons (taxiway colour)
+          if (scale < 0.004) continue;
+          x.fillStyle = kind === 'poly' ? '#8a8d91' : '#5b5e63'; x.beginPath();
+          if (kind !== 'disc') r.pts.forEach(([a, b], i) => { const w = ap.toWorld(a, b); const q = P(w.x, w.z); i ? x.lineTo(...q) : x.moveTo(...q); });
+          else { const w = ap.toWorld(r.a, r.b); const q = P(w.x, w.z); x.arc(q[0], q[1], Math.max(0.5, r.r * scale), 0, Math.PI * 2); }
+          x.closePath(); x.fill(); continue;
+        }
+        if (scale < 0.004 && kind !== 'runway') continue; // zoomed far out: runways only
+        const pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([su, sv]) => { const w = ap.toWorld(r.a + su * r.hl * r.ua - sv * r.hw * r.ub, r.b + su * r.hl * r.ub + sv * r.hw * r.ua); return P(w.x, w.z); });
+        x.fillStyle = kind === 'runway' ? (r.main ? '#2a2c30' : '#3a3c40') : kind === 'apron' ? '#8a8d91' : '#5b5e63';
+        x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.closePath(); x.fill();
+      }
+      // chart airports: aprons, taxiways and buildings drawn from the chart (cached paths in the airport frame)
+      if (ap.chart && scale >= 0.004) {
+        const o = ap.toWorld(0, 0), ea = ap.toWorld(1, 0), eb = ap.toWorld(0, 1);
+        const [ox, oy] = P(o.x, o.z), [ax, ay] = P(ea.x, ea.z), [bx, by] = P(eb.x, eb.z);
+        if (!ap._mmPaths) ap._mmPaths = chartPaths(ap.chart);
+        const pth = ap._mmPaths;
+        x.save();
+        x.setTransform(ax - ox, ay - oy, bx - ox, by - oy, ox, oy);
+        x.fillStyle = '#6f7277'; x.fill(pth.paved, 'evenodd');
+        if (pth.strips) { x.strokeStyle = '#6f7277'; x.lineWidth = ap.chart.stripW; x.lineCap = 'round'; x.stroke(pth.strips); }
+        if (scale > 0.02) { x.fillStyle = '#c9c2b4'; x.fill(pth.bld); }
+        x.restore();
+      }
+      x.lineWidth = Math.max(1, 2 * Math.min(1, scale * 20));
+      for (const rw of ap.runways) {
+        const p0 = ap.rwPoint(rw, -rw.L2), p1 = ap.rwPoint(rw, rw.L2);
+        const a = ap.toWorld(p0.a, p0.b), b = ap.toWorld(p1.a, p1.b);
+        x.strokeStyle = rw.main ? '#fff' : 'rgba(255,255,255,0.55)';
+        x.beginPath(); x.moveTo(...P(a.x, a.z)); x.lineTo(...P(b.x, b.z)); x.stroke();
+      }
+      // terminals
+      if (scale > 0.02 && ap.buildingsG) for (const q of ap.buildingsG) {
+        x.fillStyle = '#6b4a33'; x.beginPath();
+        q.pts.forEach(([a, b], i) => { const w = ap.toWorld(a, b); const pp = P(w.x, w.z); i ? x.lineTo(...pp) : x.moveTo(...pp); });
+        x.closePath(); x.fill();
+      }
+      if (scale > 0.02 && !ap.chart && !ap.aero) for (const T of ap.terminals) {
+        const f0 = T.faceA(T.s0 + 45), f1 = T.faceA(T.s1 - 45);
+        const q = [f0, f1, { a: f1.a + T.na * T.depth, b: f1.b + T.nb * T.depth }, { a: f0.a + T.na * T.depth, b: f0.b + T.nb * T.depth }].map((p) => { const w = ap.toWorld(p.a, p.b); return P(w.x, w.z); });
+        x.fillStyle = '#c9c2b4'; x.beginPath(); q.forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.closePath(); x.fill();
+      }
+      if (!onGround) {
+        x.fillStyle = '#fff'; x.font = '600 11px system-ui, sans-serif'; x.textAlign = 'left'; x.textBaseline = 'middle';
+        const p = P(ap.x, ap.z); x.fillText(ap.id, p[0] + 10, p[1] - 10);
+      }
+    }
+    const m = g.mission;
+    if (m) {
+      // route line
+      const pts = m.boxes.map((b) => P(b.x, b.z));
+      if (m.stage.approach) { const ap = m.arr; const e = ap.rwyEnd(m.arrDir); const t = ap.toWorld(e.thrA, 0); pts.push(P(t.x, t.z)); }
+      x.strokeStyle = 'rgba(255,92,225,0.85)'; x.lineWidth = 2;
+      x.setLineDash([6, 4]);
+      x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.stroke();
+      x.setLineDash([]);
+      const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 180);
+      m.boxes.forEach((b, i) => {
+        const c0 = P(b.x, b.z);
+        const next = i === m.boxIdx;
+        if (b.kind === 'approach' && !next && !b.done && Math.abs(i - m.boxIdx) > 1 && this.zoom > 0 && !onGround) {
+          x.fillStyle = '#5fe6ff'; x.fillRect(Math.round(c0[0]) - 2, Math.round(c0[1]) - 2, 5, 5);
+          return;
+        }
+        const col = b.done ? (b.result && b.result.pts > 0 ? '#4dff7a' : '#ff4a4a') : next ? '#ffffff' : b.kind === 'approach' ? '#5fe6ff' : '#ff5ce1';
+        const r = next ? 9 + 3 * pulse : b.done ? 5 : 8;
+        // square "box" icon rotated to the box orientation
+        x.save();
+        x.translate(c0[0], c0[1]);
+        x.rotate(Math.atan2(b.rz, b.rx));
+        x.fillStyle = 'rgba(0,0,0,0.65)';
+        x.fillRect(-r - 2, -r * 0.65 - 2, 2 * r + 4, 1.3 * r + 4);
+        x.strokeStyle = col; x.lineWidth = next ? 3 : 2.5;
+        x.strokeRect(-r, -r * 0.65, 2 * r, 1.3 * r);
+        if (next) { x.fillStyle = col; x.fillRect(-2, -2, 4, 4); }
+        x.restore();
+        if ((b.kind === 'enroute' || next) && !onGround) {
+          x.font = `800 ${next ? 12 : 11}px system-ui, sans-serif`; x.textAlign = 'left'; x.textBaseline = 'middle';
+          const tw = x.measureText(b.name).width;
+          x.fillStyle = 'rgba(0,0,0,0.6)'; x.fillRect(c0[0] + r + 4, c0[1] - 8, tw + 6, 16);
+          x.fillStyle = col; x.fillText(b.name, c0[0] + r + 7, c0[1]);
+        }
+      });
+      // taxi path
+      if (m.taxi && (m.phase === 'TAXI_OUT' || m.phase === 'TAXI_IN' || m.phase === 'PARKING' || m.phase === 'LINEUP')) {
+        const cps = m.taxi.cps;
+        x.strokeStyle = '#4dff7a'; x.lineWidth = 3;
+        x.beginPath(); m.taxi.line.forEach((c2, i) => { const p = P(c2.x, c2.z); i ? x.lineTo(...p) : x.moveTo(...p); }); x.stroke();
+        const n = cps[Math.min(m.taxi.idx, cps.length - 1)];
+        const pn = P(n.x, n.z);
+        x.fillStyle = '#4dff7a'; x.beginPath(); x.arc(pn[0], pn[1], 5, 0, 7); x.fill();
+      }
+    }
+    // next box off the map: edge arrow with distance in kilometres
+    if (m && !onGround) {
+      const b = m.boxes[m.boxIdx];
+      if (b) {
+        const [bx, by] = P(b.x, b.z);
+        const pad = 14;
+        if (bx < pad || bx > W - pad || by < 18 + pad || by > H - pad) {
+          const ang = Math.atan2(by - cyp, bx - cxp);
+          const rx = W / 2 - pad, ry = H / 2 - pad - 9;
+          const t = 1 / Math.max(Math.abs(Math.cos(ang)) / rx, Math.abs(Math.sin(ang)) / ry);
+          const ax = cxp + Math.cos(ang) * t, ay = cyp + 4 + Math.sin(ang) * t;
+          const col = b.kind === 'approach' ? '#5fe6ff' : '#ff5ce1';
+          x.save(); x.translate(ax, ay); x.rotate(ang);
+          x.fillStyle = col; x.strokeStyle = '#000'; x.lineWidth = 1.5;
+          x.beginPath(); x.moveTo(10, 0); x.lineTo(-6, -8); x.lineTo(-3, 0); x.lineTo(-6, 8); x.closePath(); x.fill(); x.stroke();
+          x.restore();
+          const km = Math.hypot(b.x - ac.x, b.z - ac.z) / 1000;
+          const label = `${b.name} ${km < 10 ? km.toFixed(1) : Math.round(km)} km`;
+          x.font = '800 12px system-ui, sans-serif';
+          const tw = x.measureText(label).width + 10;
+          let lx = ax - Math.cos(ang) * 30 - tw / 2, ly = ay - Math.sin(ang) * 22 - 9;
+          lx = Math.max(4, Math.min(W - tw - 4, lx)); ly = Math.max(22, Math.min(H - 22, ly));
+          x.fillStyle = 'rgba(0,0,0,0.75)'; x.fillRect(lx, ly, tw, 18);
+          x.fillStyle = col; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText(label, lx + 5, ly + 9);
+        }
+      }
+    }
+    // aircraft
+    x.save();
+    x.translate(cxp, cyp);
+    x.rotate(ac.psi);
+    x.fillStyle = '#ffd23a'; x.strokeStyle = '#000'; x.lineWidth = 1;
+    x.beginPath();
+    x.moveTo(0, -10); x.lineTo(2, -3); x.lineTo(9, 2); x.lineTo(9, 4); x.lineTo(2, 2); x.lineTo(1.5, 7); x.lineTo(4, 9); x.lineTo(4, 10.5);
+    x.lineTo(0, 9.5); x.lineTo(-4, 10.5); x.lineTo(-4, 9); x.lineTo(-1.5, 7); x.lineTo(-2, 2); x.lineTo(-9, 4); x.lineTo(-9, 2); x.lineTo(-2, -3); x.closePath();
+    x.fill(); x.stroke();
+    x.restore();
+    // frame info
+    x.fillStyle = 'rgba(0,0,0,0.55)'; x.fillRect(0, 0, W, 18);
+    x.fillStyle = '#fff'; x.font = '600 11px system-ui, sans-serif'; x.textBaseline = 'middle';
+    x.textAlign = 'left'; x.fillText('N ▲', 6, 9);
+    x.textAlign = 'right';
+    x.fillText(onGround ? 'AIRPORT' : `${(radius / 1852).toFixed(radius < 9000 ? 1 : 0)} NM · M to zoom`, W - 6, 9);
+  }
+}
+
+// Path2D objects (airport frame, metres) for a chart airport's paved areas, taxiway strips and buildings
+function chartPaths(C) {
+  const paved = new Path2D(), bld = new Path2D();
+  const ring = (p, pts) => { pts.forEach(([a, b], i) => (i ? p.lineTo(a, b) : p.moveTo(a, b))); p.closePath(); };
+  for (const q of C.paved) { ring(paved, q.o); for (const h of q.h || []) ring(paved, h); }
+  for (const b of C.bld) ring(bld, b.p);
+  let strips = null;
+  if (C.stripW) { strips = new Path2D(); const N = C.taxi.n; for (const [i, j] of C.taxi.e) { strips.moveTo(N[i][0], N[i][1]); strips.lineTo(N[j][0], N[j][1]); } }
+  return { paved, bld, strips };
+}

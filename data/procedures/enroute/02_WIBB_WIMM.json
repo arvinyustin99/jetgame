@@ -1,0 +1,71 @@
+{
+  "route": {
+    "01": {
+      "WIBB": {
+        "next": [
+          "SALAX"
+        ]
+      },
+      "SALAX": {
+        "next": [
+          "AMVIL"
+        ]
+      },
+      "AMVIL": {
+        "next": [
+          "MEDIA"
+        ]
+      },
+      "MEDIA": {
+        "next": [
+          "WIMM"
+        ]
+      },
+      "WIMM": {
+        "next": []
+      }
+    },
+    "02": {
+      "WIBB": {
+        "next": [
+          "AKPER"
+        ]
+      },
+      "AKPER": {
+        "next": [
+          "LUHUT"
+        ]
+      },
+      "LUHUT": {
+        "next": [
+          "WIMM"
+        ]
+      },
+      "WIMM": {
+        "next": []
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "MEDIA",
+      "latitude": "N01 56.42",
+      "longitude": "E100 02.44"
+    },
+    {
+      "name": "SALAX",
+      "latitude": "N02 12.40",
+      "longitude": "E101 33.80"
+    },
+    {
+      "name": "JILAT",
+      "latitude": "N04 24.32",
+      "longitude": "E097 11.23"
+    },
+    {
+      "name": "AMVIL",
+      "latitude": "N02 51.18",
+      "longitude": "E100 05.18"
+    }
+  ]
+}

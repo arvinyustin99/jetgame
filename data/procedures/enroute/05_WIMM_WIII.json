@@ -1,0 +1,71 @@
+{
+    "route": {
+        "01": {
+            "WIMM": {
+                "next": [
+                    "MEDIA"
+                ]
+            },
+            "MEDIA": {
+                "next": [
+                    "PKU"
+                ]
+            },
+            "PKU": {
+                "next": [
+                    "JATAM"
+                ]
+            },
+            "JATAM": {
+                "next": [
+                    "PLB"
+                ]
+            },
+            "PLB": {
+                "next": [
+                    "DOMIL"
+                ]
+            },
+            "DOMIL": {
+                "next": [
+                    "DOLTA"
+                ]
+            },
+            "DOLTA": {
+                "next": [
+                    "WIII"
+                ]
+            },
+            "WIII": {
+                "next": []
+            }
+        }
+    },
+    "waypoints": [
+        {
+            "name": "MEDIA",
+            "latitude": "N01 56.70",
+            "longitude": "E100 02.74"
+        },
+        {
+            "name": "PKU",
+            "latitude": "N00 25.53",
+            "longitude": "E101 26.52"
+        },
+        {
+            "name": "JATAM",
+            "latitude": "S01 04.34",
+            "longitude": "E102 53.67"
+        },
+        {
+            "name": "PLB",
+            "latitude": "S02 52.72",
+            "longitude": "E104 39.1"
+        },
+        {
+            "name": "DOMIL",
+            "latitude": "S03 55.14",
+            "longitude": " E105 14.28"
+        }
+    ]
+}

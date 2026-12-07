@@ -1,0 +1,256 @@
+{
+ "note": "routes not in the read-only main waypoint file (tools/real-routes.mjs)",
+ "routes": [
+  {
+   "route_id": "KNO-PKU",
+   "corridor": "Sumatra - Sumatra",
+   "origin": {
+    "iata": "KNO",
+    "icao": "WIMM",
+    "airport": "Kualanamu International Airport",
+    "city": "Medan / Deli Serdang"
+   },
+   "destination": {
+    "iata": "PKU",
+    "icao": "WIBB",
+    "airport": "Sultan Syarif Kasim II International Airport",
+    "city": "Pekanbaru"
+   },
+   "distance_nm": 244,
+   "path_nm": 258,
+   "est_flight_duration_min": 60,
+   "daily_flights_avg": 3,
+   "ats_airway": "W12",
+   "departure_runway": "23",
+   "arrival_runway": "18",
+   "cruise_level": "FL270",
+   "route_string": "WIMM/23 MEDIA WIBB/18",
+   "source": {
+    "type": "extrapolated",
+    "reference": "data/procedures/enroute/02_WIMM_WIBB.json",
+    "note": "Direct MEDIA, then Pekanbaru"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIMM",
+     "description": "Kualanamu International Airport (Departure, runway 23)",
+     "phase": "SID / Initial Climb",
+     "airway": "W12",
+     "position": {
+      "latitude": 3.63787,
+      "longitude": 98.87053
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "KNO23D",
+     "description": "Departure fix, runway 23 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 3.53136,
+      "longitude": 98.76456
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "MEDIA",
+     "description": "Enroute fix MEDIA",
+     "phase": "Cruise",
+     "airway": "W12",
+     "position": {
+      "latitude": 1.94494,
+      "longitude": 100.046
+     },
+     "altitude_ft": 27000,
+     "flight_level": "FL270",
+     "recommended_airspeed_kts": 466,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 4,
+     "code": "PKU18",
+     "description": "Initial approach fix, 12 NM final runway 18 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 0.67209,
+      "longitude": 101.45484
+     },
+     "altitude_ft": 3600,
+     "flight_level": "3600 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 5,
+     "code": "WIBB",
+     "description": "Sultan Syarif Kasim II International Airport (Arrival, runway 18)",
+     "phase": "Final Approach",
+     "airway": "W12",
+     "position": {
+      "latitude": 0.46079,
+      "longitude": 101.4445
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "PKU-KNO",
+   "corridor": "Sumatra - Sumatra",
+   "origin": {
+    "iata": "PKU",
+    "icao": "WIBB",
+    "airport": "Sultan Syarif Kasim II International Airport",
+    "city": "Pekanbaru"
+   },
+   "destination": {
+    "iata": "KNO",
+    "icao": "WIMM",
+    "airport": "Kualanamu International Airport",
+    "city": "Medan / Deli Serdang"
+   },
+   "distance_nm": 244,
+   "path_nm": 263,
+   "est_flight_duration_min": 60,
+   "daily_flights_avg": 3,
+   "ats_airway": "W12",
+   "departure_runway": "36",
+   "arrival_runway": "05",
+   "cruise_level": "FL280",
+   "route_string": "WIBB/36 MEDIA WIMM/05",
+   "source": {
+    "type": "extrapolated",
+    "reference": "data/procedures/enroute/02_WIBB_WIMM.json",
+    "note": "Direct MEDIA, then Kualanamu"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIBB",
+     "description": "Sultan Syarif Kasim II International Airport (Departure, runway 36)",
+     "phase": "SID / Initial Climb",
+     "airway": "W12",
+     "position": {
+      "latitude": 0.46079,
+      "longitude": 101.4445
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "PKU36D",
+     "description": "Departure fix, runway 36 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 0.60555,
+      "longitude": 101.45158
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "MEDIA",
+     "description": "Enroute fix MEDIA",
+     "phase": "Cruise",
+     "airway": "W12",
+     "position": {
+      "latitude": 1.94494,
+      "longitude": 100.046
+     },
+     "altitude_ft": 28000,
+     "flight_level": "FL280",
+     "recommended_airspeed_kts": 464,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 4,
+     "code": "KNO05J",
+     "description": "Arrival join point, 30° intercept to the runway 05 final (extrapolated)",
+     "phase": "STAR / Descent",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 3.40357,
+      "longitude": 98.69622
+     },
+     "altitude_ft": 5100,
+     "flight_level": "5100 FT",
+     "recommended_airspeed_kts": 220,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 5,
+     "code": "KNO05",
+     "description": "Initial approach fix, 12 NM final runway 05 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 3.48408,
+      "longitude": 98.71753
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 6,
+     "code": "WIMM",
+     "description": "Kualanamu International Airport (Arrival, runway 05)",
+     "phase": "Final Approach",
+     "airway": "W12",
+     "position": {
+      "latitude": 3.63787,
+      "longitude": 98.87053
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  }
+ ]
+}

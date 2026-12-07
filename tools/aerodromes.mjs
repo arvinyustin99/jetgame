@@ -1,0 +1,108 @@
+// Aerodromes rebuilt from node-and-edge graphs (v1.8). Each folder data/aerodromes/<ICAO>/ holds
+//   aerodrome.json  pavement widths, light spacing, runway idents, which runway is active
+//   graph.json      the ARP-polar node-and-edge graph (schemaVersion 2.0-arp-polar)
+//   waypoints.csv   the fixes under that aerodrome's coverage (AirNav export)
+// build.mjs calls writeAerodromeModule(), which writes src/gen/aerodromes.js (keyed by IATA).
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = 'data/aerodromes';
+
+// CSV with quoted fields
+function parseCsv(text) {
+  const rows = [];
+  let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; continue; }
+    if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); f = ''; if (row.some((x) => x !== '')) rows.push(row); row = []; }
+    else f += c;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  return rows;
+}
+
+// "045651.90S" / "1071539.70E" = degrees, minutes, seconds (DDMMSS.ss / DDDMMSS.ss). A few rows (the ones
+// added without AIP references) are decimal degrees with the point dropped after the degrees
+// ("060483.33S" = 6.048333° S): minutes or seconds of 60+ give them away, and they are read that way.
+function parseCoord(s, degDigits, forceDecimal) {
+  const m = /^(\d+(?:\.\d+)?)([NSEW])$/.exec(s.trim());
+  if (!m) return null;
+  const [num, hemi] = [m[1], m[2]];
+  const [ip, fp = ''] = num.split('.');
+  const deg = +ip.slice(0, degDigits);
+  const rest = ip.slice(degDigits);
+  const sign = hemi === 'S' || hemi === 'W' ? -1 : 1;
+  let min = 0, sec = 0;
+  if (rest.length >= 2) min = +rest.slice(0, 2);
+  if (rest.length >= 4) sec = +(rest.slice(2, 4) + (fp ? '.' + fp : ''));
+  const decimal = forceDecimal || min >= 60 || sec >= 60;
+  if (decimal) {
+    const digits = rest + fp;
+    return { v: sign * (deg + (digits ? +digits / 10 ** digits.length : 0)), fmt: 'decimal' };
+  }
+  return { v: sign * (deg + min / 60 + sec / 3600), fmt: 'dms' };
+}
+
+function readWaypoints(file) {
+  const rows = parseCsv(fs.readFileSync(file, 'utf8'));
+  const head = rows.shift();
+  const col = (n) => head.indexOf(n);
+  const out = [];
+  for (const r of rows) {
+    const refs = (r[col('References')] || '').trim();
+    const forceDec = !refs; // the six rows added without references are all decimal-degree encoded
+    // v1.11: standardized WGS84 decimal degrees (new_latitude / new_longitude) when the export has them
+    const nla = col('new_latitude'), nlo = col('new_longitude');
+    const wgs = nla >= 0 && nlo >= 0 && r[nla] && r[nlo] && isFinite(+r[nla]) && isFinite(+r[nlo]);
+    const la = wgs ? { v: +r[nla], fmt: 'dms' } : parseCoord(r[col('Latitude')], 2, forceDec), lo = wgs ? { v: +r[nlo], fmt: 'dms' } : parseCoord(r[col('Longitude')], 3, forceDec);
+    if (!la || !lo) continue;
+    out.push({
+      name: r[0].trim(),
+      icard: r[col('ICARD Status')].trim(),
+      lat: +la.v.toFixed(6), lon: +lo.v.toFixed(6),
+      purpose: r[col('Purpose')].trim(), // ENR = enroute, TA = terminal area
+      airways: (r[col('Purpose') + 1] || '').split(',').map((s) => s.trim()).filter(Boolean),
+      fir: r[col('FIR')].trim(),
+      aerodromes: (r[col('Aerodrome')] || '').split(',').map((s) => s.trim()).filter(Boolean),
+      status: r[col('Status')].trim(), // ACTIVE | DELETED
+      ...(la.fmt !== 'dms' || lo.fmt !== 'dms' ? { coordFormat: 'decimal', verified: false } : {}),
+      ...(refs ? {} : { note: 'no AIP reference in the source list' }),
+      ...(/REPLACED BY|DELETED IN/.test(refs) ? { replaced: refs } : {}),
+    });
+  }
+  return out;
+}
+
+export function writeAerodromeModule() {
+  const out = {}, warnings = [];
+  if (fs.existsSync(ROOT)) for (const icao of fs.readdirSync(ROOT).sort()) {
+    const dir = path.join(ROOT, icao), specFile = path.join(dir, 'aerodrome.json');
+    if (!fs.existsSync(specFile)) continue;
+    const spec = JSON.parse(fs.readFileSync(specFile, 'utf8'));
+    const graph = JSON.parse(fs.readFileSync(path.join(dir, spec.graph || 'graph.json'), 'utf8'));
+    if (graph.schemaVersion !== '2.0-arp-polar') warnings.push(`${icao}: unexpected schema ${graph.schemaVersion}`);
+    const ids = new Set(graph.nodes.map((n) => n.id));
+    for (const e of graph.edges) if (!ids.has(e.from) || !ids.has(e.to)) warnings.push(`${icao}: edge ${e.id} references a missing node`);
+    const wpFile = path.join(dir, spec.waypoints || 'waypoints.csv');
+    const waypoints = fs.existsSync(wpFile) ? readWaypoints(wpFile) : [];
+    const { schemaVersion, metadata, runways, nodes, edges, structures } = graph;
+    out[spec.iata] = { ...spec, graph: { schemaVersion, metadata, runways, nodes, edges, structures }, waypoints };
+  }
+  const js = `// Generated by tools/aerodromes.mjs from data/aerodromes/*/ — do not edit.\nexport const AERODROMES = ${JSON.stringify(out)};\n`;
+  fs.mkdirSync('src/gen', { recursive: true });
+  fs.writeFileSync('src/gen/aerodromes.js', js);
+  return { aerodromes: out, warnings };
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve('tools/aerodromes.mjs')) {
+  const r = writeAerodromeModule();
+  for (const [k, a] of Object.entries(r.aerodromes)) {
+    const act = a.waypoints.filter((w) => w.status === 'ACTIVE');
+    console.log(`${k}/${a.icao}: ${a.graph.nodes.length} nodes, ${a.graph.edges.length} edges, ${a.waypoints.length} waypoints (${act.length} active)`);
+    for (const w of a.waypoints.filter((w) => w.coordFormat)) console.log('  decimal-encoded:', w.name, w.lat, w.lon);
+  }
+  for (const w of r.warnings) console.warn('warning:', w);
+}

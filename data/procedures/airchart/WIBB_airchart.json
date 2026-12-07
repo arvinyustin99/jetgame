@@ -1,0 +1,304 @@
+{
+    "APCH KUALA_1A": {
+        "KUALA": {
+            "altitude": "FL120",
+            "airspeed": "200kt",
+            "next": [
+                "BB401"
+            ]
+        },
+        "BB401": {
+            "altitude": "7000",
+            "airspeed": null,
+            "next": [
+                "DUMAS"
+            ]
+        },
+        "DUMAS": {
+            "altitude": "4000",
+            "airspeed": "190kt",
+            "next": [
+                "PEKAN"
+            ]
+        },
+        "PEKAN": {
+            "altitude": "3000",
+            "airspeed": "180kt",
+            "next": [
+                "FI18"
+            ]
+        },
+        "FI18": {
+            "altitude": "2000",
+            "airspeed": "170kt",
+            "next": [
+                "RWY18"
+            ]
+        }
+    },
+    "APCH ROKAN_1A": {
+        "ROKAN": {
+            "altitude": "FL110",
+            "airspeed": "200kt",
+            "next": [
+                "BB401"
+            ]
+        },
+        "BB405": {
+            "altitude": "6000",
+            "airspeed": null,
+            "next": [
+                "DUMAS"
+            ]
+        },
+        "DUMAS": {
+            "altitude": "4000",
+            "airspeed": "180kt",
+            "next": [
+                "PEKAN"
+            ]
+        },
+        "PEKAN": {
+            "altitude": "3000",
+            "airspeed": "170kt",
+            "next": [
+                "FI18"
+            ]
+        },
+        "FI18": {
+            "altitude": "2000",
+            "airspeed": "170kt",
+            "next": [
+                "RWY18"
+            ]
+        }
+    },
+    "APCH KUALA_1B": {
+        "KUALA": {
+            "altitude": "FL110",
+            "airspeed": "200kt",
+            "next": [
+                "BB510"
+            ]
+        },
+        "BB510": {
+            "altitude": "7000",
+            "airspeed": null,
+            "next": [
+                "BB511"
+            ]
+        },
+        "BB511": {
+            "altitude": "5000",
+            "airspeed": null,
+            "next": [
+                "BB512"
+            ]
+        },
+        "BB512": {
+            "altitude": "4000",
+            "airspeed": "190kt",
+            "next": [
+                "SIAK"
+            ]
+        },
+        "SIAK": {
+            "altitude": "4000",
+            "airspeed": null,
+            "next": [
+                "KAMPA"
+            ]
+        },
+        "KAMPA": {
+            "altitude": "3000",
+            "airspeed": null,
+            "next": [
+                "FI36"
+            ]
+        },
+        "FI36": {
+            "altitude": "2000",
+            "airspeed": null,
+            "next": [
+                "RWY36"
+            ]
+        }
+    },
+    "APCH ROKAN_1B": {
+        "ROKAN": {
+            "altitude": "FL100",
+            "airspeed": "200kt",
+            "next": [
+                "BB511"
+            ]
+        },
+        "BB511": {
+            "altitude": "5000",
+            "airspeed": null,
+            "next": [
+                "BB512"
+            ]
+        },
+        "BB512": {
+            "altitude": "4000",
+            "airspeed": "190kt",
+            "next": [
+                "SIAK"
+            ]
+        },
+        "SIAK": {
+            "altitude": "4000",
+            "airspeed": null,
+            "next": [
+                "KAMPA"
+            ]
+        },
+        "KAMPA": {
+            "altitude": "3000",
+            "airspeed": null,
+            "next": [
+                "FI36"
+            ]
+        },
+        "FI36": {
+            "altitude": "2000",
+            "airspeed": null,
+            "next": [
+                "RWY36"
+            ]
+        }
+    },
+    "DEPT SALAX_1A": {
+        "RWY36": {
+            "altitude": null,
+            "airspeed": null,
+            "next": [
+                "BB361"
+            ]
+        },
+        "BB361": {
+            "altitude": "1500",
+            "airspeed": null,
+            "next": [
+                "D25PKU"
+            ]
+        },
+        "D25PKU": {
+            "altitude": null,
+            "airspeed": null,
+            "next": [
+                "SALAX"
+            ]
+        },
+        "SALAX": {
+            "altitude": null,
+            "airspeed": null,
+            "next": []
+        }
+    },
+    "DEPT AKPER_1E": {
+        "RWY36": {
+            "altitude": null,
+            "airspeed": null,
+            "next": [
+                "BB361"
+            ]
+        },
+        "BB361": {
+            "altitude": "1500",
+            "airspeed": null,
+            "next": [
+                "AKPER"
+            ]
+        },
+        "AKPER": {
+            "altitude": null,
+            "airspeed": null,
+            "next": []
+        }
+    },
+    "DEPT ISROR_1A": {
+        "RWY18": {
+            "altitude": null,
+            "airspeed": null,
+            "next": [
+                "BB181"
+            ]
+        },
+        "BB181": {
+            "altitude": "1500",
+            "airspeed": null,
+            "next": [
+                "AVKUR"
+            ]
+        },
+        "AVKUR": {
+            "altitude": null,
+            "airspeed": null,
+            "next": [
+                "ISROR"
+            ]
+        },
+        "ISROR": {
+            "altitude": null,
+            "airspeed": null,
+            "next": []
+        }
+    },
+    "DEPT ISROR_1B": {
+        "RWY36": {
+            "altitude": null,
+            "airspeed": null,
+            "next": [
+                "BB361"
+            ]
+        },
+        "BB361": {
+            "altitude": "1500",
+            "airspeed": null,
+            "next": [
+                "AVKUR"
+            ]
+        },
+        "AVKUR": {
+            "altitude": null,
+            "airspeed": null,
+            "next": [
+                "ISROR"
+            ]
+        },
+        "ISROR": {
+            "altitude": null,
+            "airspeed": null,
+            "next": []
+        }
+    },
+     "DEPT JATAM_1B": {
+        "RWY36": {
+            "altitude": null,
+            "airspeed": null,
+            "next": [
+                "BB361"
+            ]
+        },
+        "BB361": {
+            "altitude": "1500",
+            "airspeed": null,
+            "next": [
+                "RENGA"
+            ]
+        },
+        "RENGA": {
+            "altitude": null,
+            "airspeed": null,
+            "next": [
+                "JATAM"
+            ]
+        },
+        "JATAM": {
+            "altitude": null,
+            "airspeed": null,
+            "next": []
+        }
+    }
+}

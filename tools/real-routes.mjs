@@ -1,0 +1,421 @@
+// Builds the real-world route data used by the game and the Route Map:
+//   data/airports.json                                   17 airports, the runway each one models
+//   data/jakarta_sumatra_singapore_route_waypoints.json  corrected waypoints for the 46 routes
+// Inputs: data/reference/ourairports_extract.json (OurAirports, public domain),
+//         data/jakarta_sumatra_singapore_flight_routes.csv (popularity),
+//         the fix list and route definitions below (sources noted per entry).
+// The supplied waypoint file is kept as data/original/…original.json for reference.
+// Run: node tools/real-routes.mjs
+import fs from 'node:fs';
+
+const D2R = Math.PI / 180, NMR = 3440.065;
+const hav = (a, b) => { const la1 = a.lat * D2R, la2 = b.lat * D2R, dl = (b.lon - a.lon) * D2R; const h = Math.sin((la2 - la1) / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin(dl / 2) ** 2; return 2 * NMR * Math.asin(Math.sqrt(h)); };
+const brg = (a, b) => { const la1 = a.lat * D2R, la2 = b.lat * D2R, dl = (b.lon - a.lon) * D2R; return (Math.atan2(Math.sin(dl) * Math.cos(la2), Math.cos(la1) * Math.sin(la2) - Math.sin(la1) * Math.cos(la2) * Math.cos(dl)) / D2R + 360) % 360; };
+const dest = (p, bDeg, nm) => { const d = nm / NMR, b = bDeg * D2R, la1 = p.lat * D2R, lo1 = p.lon * D2R; const la2 = Math.asin(Math.sin(la1) * Math.cos(d) + Math.cos(la1) * Math.sin(d) * Math.cos(b)); const lo2 = lo1 + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(la1), Math.cos(d) - Math.sin(la1) * Math.sin(la2)); return { lat: +(la2 / D2R).toFixed(5), lon: +(lo2 / D2R).toFixed(5) }; };
+const angDiff = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+
+// ---------------------------------------------------------------- airports (runway modelled per airport)
+// Runway positions/headings from OurAirports threshold coordinates; lengths checked against
+// Wikipedia / SkyVector / Flight Plan Database where OurAirports was out of date.
+const RUNWAYS = {
+  CGK: { pick: '07R', city: 'Jakarta / Tangerang', note: 'Southern runway 07R/25L (terminals lie between the two main runways)' },
+  HLP: { pick: '06', city: 'Jakarta' },
+  KNO: { pick: '05', city: 'Medan / Deli Serdang', length_m: 3750 },
+  PLM: { pick: '11', city: 'Palembang', length_m: 3000, note: 'Extended to 3,000 m (Wikipedia, SkyVector)' },
+  BTH: { pick: '04', city: 'Batam', length_m: 4025 },
+  TKG: { pick: '14', city: 'Bandar Lampung' },
+  PDG: { pick: '15', city: 'Padang / Padang Pariaman', length_m: 3000 },
+  DJB: { pick: '13', city: 'Jambi', length_m: 2600 },
+  PKU: { pick: '18', city: 'Pekanbaru', length_m: 2600, note: 'Extended to 2,600 m (Wikipedia)' },
+  PGK: { pick: '16', city: 'Pangkalpinang', length_m: 2250 },
+  BTJ: { pick: '17', city: 'Banda Aceh', length_m: 3000 },
+  BKS: { pick: '13', city: 'Bengkulu', length_m: 2250, hdg: 133.4, note: 'No threshold coordinates in OurAirports; runway centred on the airport reference point' },
+  TJQ: { pick: '18', city: 'Tanjung Pandan', length_m: 2500 },
+  DTB: { pick: '09', city: 'Siborong-Borong', length_m: 2650, note: '09/27, 2,650 m x 45 m (Wikipedia, CAPA)' },
+  TNJ: { pick: '04', city: 'Tanjungpinang', length_m: 2256 },
+  LLJ: { pick: '02', city: 'Lubuklinggau', length_m: 2220, le: [-3.29717, 102.9115], he: [-3.27817, 102.91767], note: 'Thresholds and 2,220 m length from SkyVector' },
+  BDO: { pick: '11', city: 'Bandung', length_m: 2250, note: 'Runway 11/29, 2,250 m x 45 m at 2,436 ft; no parallel taxiway, so departures backtrack on the runway (added in v1.6)' },
+  SIN: { pick: '02C', city: 'Singapore', length_m: 4000, note: 'Runway 02C/20C (terminals lie between 02L/20R and 02C/20C)' },
+  // v1.7: Central Java, Yogyakarta and West Java (thresholds from the supplied charts / SkyVector, see ourairports_extract.json source_v17)
+  YIA: { pick: '11', city: 'Kulon Progo / Yogyakarta', length_m: 3250, note: 'Runway 11/29, 3,250 m x 45 m; thresholds from the supplied AIP chart (added in v1.7)' },
+  JOG: { pick: '09', city: 'Yogyakarta', length_m: 2200, note: 'Runway 09/27, 2,200 m x 45 m, joint civil / air force (added in v1.7)' },
+  SOC: { pick: '08', city: 'Surakarta (Solo)', length_m: 2600, note: 'Runway 08/26, 2,600 m x 45 m (added in v1.7)' },
+  SRG: { pick: '13', city: 'Semarang', length_m: 2680, note: 'Runway 13/31, 2,680 m x 45 m (2,560 m usable for landing) (added in v1.7)' },
+  PCB: { pick: '18', city: 'South Tangerang (Jakarta)', length_m: 2000, note: 'Runway 18/36 (183°/003°), 2,000 m x 45 m (added in v1.7)' },
+  KJT: { pick: '14', city: 'Majalengka', length_m: 3000, note: 'Runway 14/32, 3,000 m x 60 m (added in v1.7)' },
+};
+const OA = JSON.parse(fs.readFileSync('data/reference/ourairports_extract.json', 'utf8')).airports;
+const AIRPORTS = {};
+for (const [iata, cfg] of Object.entries(RUNWAYS)) {
+  const a = OA[iata];
+  const rw = a.runways.find((r) => r.le === cfg.pick || r.he === cfg.pick) || a.runways[0];
+  let le = cfg.le ? { lat: cfg.le[0], lon: cfg.le[1] } : rw.le_lat != null ? { lat: rw.le_lat, lon: rw.le_lon } : null;
+  let he = cfg.he ? { lat: cfg.he[0], lon: cfg.he[1] } : rw.he_lat != null ? { lat: rw.he_lat, lon: rw.he_lon } : null;
+  let hdg, mid;
+  if (le && he) { hdg = brg(le, he); mid = { lat: (le.lat + he.lat) / 2, lon: (le.lon + he.lon) / 2 }; }
+  else { hdg = cfg.hdg; mid = { lat: a.lat, lon: a.lon }; }
+  const lengthM = cfg.length_m || Math.round(rw.length_ft * 0.3048);
+  AIRPORTS[iata] = {
+    iata, icao: a.gps_code || a.ourairports_ident, name: a.name.replace(/ \/ Roesmin.*$/, ''), city: cfg.city,
+    lat: +mid.lat.toFixed(6), lon: +mid.lon.toFixed(6), elevation_ft: a.elevation_ft,
+    runway: { idents: [rw.le, rw.he], heading_true: +hdg.toFixed(1), length_m: lengthM, width_m: Math.round((rw.width_ft || 148) * 0.3048) },
+    note: cfg.note || '',
+  };
+}
+// every other open runway at the airport (drawn in the game; the modelled runway above is the active one)
+{
+  const ALL = JSON.parse(fs.readFileSync('data/reference/ourairports_runways_all.json', 'utf8')).runways;
+  for (const [iata, ap] of Object.entries(AIRPORTS)) {
+    ap.other_runways = (ALL[iata] || []).filter((r) => !r.idents.includes(ap.runway.idents[0])).map((r) => ({
+      idents: r.idents, le: r.le, he: r.he, length_m: Math.round(r.length_ft * 0.3048), width_m: Math.round((r.width_ft || 148) * 0.3048),
+    }));
+  }
+}
+AIRPORTS.DTB.elevation_ft = 4660; // Wikipedia (OurAirports 4,700)
+AIRPORTS.TJQ.icao = 'WIKT'; AIRPORTS.DJB.icao = 'WIJJ'; AIRPORTS.PGK.icao = 'WIKK'; AIRPORTS.BKS.icao = 'WIGG'; AIRPORTS.PDG.icao = 'WIEE';
+
+// ---------------------------------------------------------------- real fixes and navaids
+// VOR/DME/NDB: OurAirports navaids (public domain) / Flight Plan Database navdata.
+// 5-letter fixes: coordinates as listed by flightplandatabase.com route tables (navdata cycle used by that site).
+const FIX = {
+  // Jakarta terminal area and southern Sumatra
+  SIKAD: [-5.73861, 106.271], DOLTA: [-5.12614, 105.925], DOMIL: [-3.91892, 105.238], PAKAR: [-6.04843, 106.822], RATIH: [-5.92238, 107.006],
+  BIKAL: [-4.87884, 106.468], BIDAK: [-4.04127, 106.032], TODAK: [-2.52186, 105.388], FIR07: [-0.20833, 104.407],
+  ABASA: [-4.94775, 107.261], ALTAR: [-3.72177, 107.533], ATOSO: [-5.14791, 107.46711], AMBOY: [-4.13333, 108.167],
+  BUNIK: [-4.86167, 106.623], BOSLO: [-3.625, 106.392], LEPAR: [-2.80133, 106.25], SADAI: [-2.41471, 106.184], KIRDA: [0.00245, 104.993],
+  IBULA: [0.84333, 104.6], RUVIK: [1.23944, 104.342], RAMAL: [-5.17472, 106.76639], LUVAX: [-5.47333, 106.90167], RAMBU: [-5.71833, 106.898],
+  PRIOK: [-5.9609, 106.89293], KMARO: [-2.95194, 104.86306], UBKEN: [-3.38, 105.24806], BORAS: [-3.61056, 105.52111],
+  TUNDA: [-4.69733, 104.547], TALAM: [-2.5029, 102.141], TOLIT: [-4.91443, 104.475],
+  // central / northern Sumatra
+  KUALA: [-1.1438, 103.143], JATAM: [-1.07232, 102.894], MEDIA: [1.94494, 100.046], JILAT: [4.4088, 97.1896],
+  PARDI: [-0.56667, 104.217], FIR11: [-0.26833, 104.155], REPOV: [0.27306, 104.05], REMES: [0.72833, 103.96], SAMKO: [1.09153, 103.882],
+  AMVIL: [2.855, 100.088], SALAX: [2.20667, 101.56167], REKOP: [1.55167, 103.08917], TAROS: [0.7, 102.27], ASUNA: [0.99667, 103.165],
+  LANGI: [2.26056, 98.9853], AEKGO: [1.38333, 99.45], JAMIS: [1.45329, 99.4268],
+  // Singapore Changi SID / STAR / ILS 02C fixes (SQ952 decoded plan; AIP Singapore REPOV 2A STAR and ILS/DME RWY 02C chart)
+  ELMIN: [1.43047, 104.028], POSUB: [1.45694, 104.13], DOKTA: [1.435, 104.178], DUMUP: [0.90833, 103.92111], LEPNA: [1.11333, 103.89417],
+  LELON: [1.21209, 103.936], LASIN: [1.26056, 103.95611],
+  // v1.7 Java: airway fixes as listed by flightplandatabase.com route tables (G461 KASAL–CA–PIALA, W13 KIMON–KIDET–MADIN,
+  // W18 SPADA–ABILO, plans 97880 / 288450 / 807294 / 8483823 / 4002578 / 2983034 / 8052330)
+  KASAL: [-6.54399, 107.94058], PIALA: [-6.79036, 109.13682], KIMON: [-6.21259, 107.973], KIDET: [-6.30083, 109.327], MADIN: [-6.29833, 110.383],
+  LASEM: [-6.61833, 111.615], SPADA: [-5.67825, 107.911], ABILO: [-5.29667, 109.048],
+  // v1.7 Yogyakarta International (WAHI) terminal fixes. Names and sequences from the published SIDs / STARs (your list and the
+  // Jeppesen / AIP procedure texts: PROGO 1A NASWA ROVIN BRAMA; SO 2A NASWA MATUR SUWUN WAHYU AUDIA AGUSA; RWY 29 PAWON SERMO
+  // BRAMA BETHA RINCH PROGO, or VEREL NOPEM AFNOP PIRGO; arrivals GUDEG BOTAX then ASIAM KATON (RWY 11) or DEHEN (RWY 29)).
+  // Their coordinates are not public outside the AIP charts, so positions are ESTIMATED from the procedure geometry: right turn
+  // after 11 over the sea (NASWA), west along the coast towards Cilacap (ROVIN, BRAMA … PROGO), north / north-west towards
+  // Cirebon (VEREL, NOPEM, AFNOP, PIRGO), arrivals from the north-west (GUDEG, BOTAX), ASIAM / KATON at 11 / 6 NM on the
+  // RWY 11 centre line and DEHEN at 11 NM on the RWY 29 side.
+  NASWA: [-7.99, 110.13], MATUR: [-8.07, 110.05], ROVIN: [-8.02, 109.85], BRAMA: [-7.92, 109.6], BETHA: [-7.84, 109.42], RINCH: [-7.76, 109.25],
+  PROGO: [-7.68, 109.1], PAWON: [-7.95, 109.96], SERMO: [-7.97, 109.8], SUWUN: [-8.02, 110.32], WAHYU: [-7.92, 110.55], AUDIA: [-7.78, 110.62],
+  AGUSA: [-7.66, 110.6], VEREL: [-7.7, 110.22], NOPEM: [-7.46, 110.05], AFNOP: [-7.25, 109.8], PIRGO: [-7.05, 109.55],
+  GUDEG: [-7.58, 109.92], BOTAX: [-7.72, 109.9], ASIAM: [-7.83688, 109.86988], KATON: [-7.8657, 109.94875], DEHEN: [-7.97366, 110.24468],
+  // v1.7 Kertajati (WICA) fixes you listed: SIRAW, AMPEL, PALIM, LACAP, GULSI, TANOT. No public coordinates found either, so ESTIMATED:
+  // SIRAW departure fix towards Jakarta, AMPEL feeder from the west, LACAP / PALIM at 12 / 7 NM on the RWY 14 centre line,
+  // GULSI / TANOT at 12 / 7 NM on the RWY 32 side.
+  SIRAW: [-6.52037, 107.95358], AMPEL: [-6.54978, 107.83321], LACAP: [-6.48352, 108.02797], PALIM: [-6.54747, 108.08165],
+  GULSI: [-6.81128, 108.30328], TANOT: [-6.74735, 108.24954],
+  // Singapore departures towards Medan (SQ990)
+  DOGRA: [1.09033, 104.23967], AGROT: [1.01883, 103.96883], ADMIM: [0.95917, 103.50917], MIBEL: [1.3975, 102.13783], AKPAG: [2.35617, 100.5305],
+  BUHIT: [2.57917, 100.15667], MOZES: [2.71383, 99.93117], LAWAS: [3.25133, 99.51533], ELMOM: [3.52783, 99.33533], SUNTO: [3.69033, 99.17617], HORAS: [3.81867, 99.05033],
+};
+const NAV = {
+  PLB: [-2.87859, 104.653, 'Palembang VOR/DME'], JMB: [-1.63601, 103.645, 'Jambi VOR/DME'], PKU: [0.42558, 101.442, 'Pekanbaru VOR/DME'],
+  MDN: [3.50455, 98.6077, 'Medan VOR/DME'], BAC: [5.52263, 95.4222, 'Banda Aceh VOR/DME'], TKG: [-5.26034, 105.194, 'Bandar Lampung VOR/DME'],
+  MKB: [-0.787, 100.278, 'Minangkabau VOR/DME'], BKL: [-3.86051, 102.333, 'Bengkulu VOR/DME'], BTM: [1.13688, 104.133, 'Batam VOR/DME'],
+  TPG: [0.90354, 104.515, 'Tanjung Pinang VOR/DME'], PKP: [-2.15681, 106.14, 'Pangkal Pinang VOR/DME'], TPN: [-2.72454, 107.753, 'Tanjung Pandan VOR/DME'],
+  NE: [-0.483, 104.576, 'NE NDB'], AD: [-0.34917, 102.335, 'Rengat NDB'], DKI: [-5.96119, 107.036, 'Jakarta VOR/DME'], HLM: [-6.27194, 106.887, 'Halim VOR/DME'],
+  VTK: [1.41539, 104.022, 'Tekong VOR/DME'], CKG: [-6.18789, 106.53, 'Cengkareng VOR/DME'],
+  // v1.7 Java navaids (flightplandatabase.com plans 97880, 1947935, 807351, 8483823, 8052330)
+  CA: [-6.69798, 108.55976, 'Cirebon NDB'], CLP: [-7.64467, 109.036, 'Cilacap VOR/DME'], BND: [-6.88208, 107.512, 'Bandung VOR/DME'],
+  IMU: [-6.3042, 108.339, 'Indramayu VOR/DME'], BA: [-6.99264, 111.419, 'Blora NDB'],
+};
+const FPDB = (id, kind) => ({ kind, ref: `https://flightplandatabase.com/plan/${id}` });
+const SRC = {
+  REAL_SQ955: { kind: 'real flight SQ955 (decoded)', ref: 'https://flightplandatabase.com/plan/1589550' },
+  REAL_SQ952: { kind: 'real flight SQ952 (decoded)', ref: 'https://flightplandatabase.com/plan/1589269' },
+  REAL_SQ990: { kind: 'real flight SQ990 (decoded)', ref: 'https://flightplandatabase.com/plan/5941812' },
+  REAL_QG885: { kind: 'real flight QG885 (decoded)', ref: 'https://flightplandatabase.com/plan/4693200' },
+};
+
+// ---------------------------------------------------------------- route definitions (directed)
+// via: fixes after departure / before arrival (terminal fixes within ~12 NM are added automatically).
+// Notes say what was extrapolated where no published routing was found.
+// opt.sid: real departure fixes (replace the extrapolated departure fix); opt.star: real arrival fixes, the last one
+// on the final approach course (replaces the extrapolated 12 NM fix); opt.finals: real approach fixes that rename
+// and move the matching final approach boxes ({ boxNm: [code, nm from threshold] }).
+const R = (via, airway, src, note = '', opt = {}) => ({ via, airway, src, note, ...opt });
+const ROUTES = {
+  'CGK-KNO': R(['DOLTA', 'DOMIL', 'PLB', 'JATAM', 'PKU', 'MDN'], 'G579 / A585', FPDB(1250159, 'airway route (generated)')),
+  'KNO-CGK': R(['MDN', 'PKU', 'JATAM', 'PLB', 'DOMIL', 'DOLTA'], 'A585 / G579', FPDB(4264744, 'airway route (generated)')),
+  'CGK-PLM': R(['DOLTA', 'DOMIL'], 'G579', FPDB(4337610, 'airway route (generated)')),
+  'PLM-CGK': R(['UBKEN', 'BORAS', 'BUNIK', 'RAMAL', 'LUVAX', 'RAMBU', 'PRIOK'], 'B470 (arrival via PRIOK)', SRC.REAL_QG885),
+  'CGK-BTH': R(['BIKAL', 'BIDAK', 'TODAK', 'NE'], 'B469', { kind: 'airway route (generated)', ref: 'https://flightplandatabase.com/popular?page=882' }),
+  'BTH-CGK': R(['NE', 'TODAK', 'BIDAK', 'BIKAL'], 'B469', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/4262783' }, 'B469 flown in reverse'),
+  'CGK-TKG': R(['SIKAD', 'TKG'], 'W11', FPDB(4294445, 'airway route (generated)'), 'SIKAD added from the real Jakarta departures (SQ955)'),
+  'TKG-CGK': R(['SIKAD'], 'W11', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/4294445' }, 'Reverse of the TKG departure track'),
+  'CGK-PDG': R(['TKG', 'TUNDA', 'TALAM', 'MKB'], 'W11', FPDB(7664433, 'airway route (generated)')),
+  'PDG-CGK': R(['TALAM', 'TUNDA', 'TKG'], 'W11', FPDB(2104270, 'airway route (generated)')),
+  'CGK-DJB': R(['DOLTA', 'DOMIL', 'PLB'], 'G579', FPDB(4263349, 'airway route (generated)')),
+  'DJB-CGK': R(['PLB', 'DOMIL', 'DOLTA'], 'G579', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/4263349' }, 'G579 flown in reverse'),
+  'CGK-PKU': R(['DOLTA', 'DOMIL', 'PLB', 'JMB', 'KUALA', 'AD'], 'G579 / W12', FPDB(4263579, 'airway route (generated)')),
+  'PKU-CGK': R(['AD', 'KUALA', 'JMB', 'PLB', 'DOMIL', 'DOLTA'], 'W12 / G579', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/4263579' }, 'W12 / G579 flown in reverse'),
+  'CGK-PGK': R(['BUNIK', 'BOSLO'], 'B470', FPDB(8472544, 'airway route (generated)')),
+  'PGK-CGK': R(['BOSLO', 'BUNIK', 'RATIH'], 'B470', SRC.REAL_SQ952, 'Tail of the real SQ952 arrival into Jakarta'),
+  'CGK-BTJ': R(['DOLTA', 'DOMIL', 'PLB', 'JMB', 'KUALA', 'AD', 'PKU', 'MEDIA', 'MDN', 'JILAT', 'BAC'], 'W12', FPDB(4850016, 'real flight route (decoded)')),
+  'BTJ-CGK': R(['BAC', 'JILAT', 'MDN', 'MEDIA', 'PKU', 'AD', 'KUALA', 'JMB', 'PLB', 'DOMIL', 'DOLTA'], 'W12', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/4850016' }, 'W12 flown in reverse'),
+  'CGK-BKS': R(['TKG', 'TOLIT', 'BKL'], 'M766', FPDB(4954012, 'airway route (generated)')),
+  'BKS-CGK': R(['TOLIT', 'TKG'], 'M766', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/4954012' }, 'M766 flown in reverse'),
+  'CGK-TJQ': R(['ABASA', 'ALTAR'], 'W14', FPDB(4981746, 'airway route (generated)')),
+  'TJQ-CGK': R(['AMBOY', 'ATOSO'], 'P648', { kind: 'airway route (generated)', ref: 'https://flightplandatabase.com/u/ANZ175/plans' }),
+  'CGK-DTB': R(['DOLTA', 'DOMIL', 'PLB', 'JATAM', 'PKU', 'MEDIA'], 'G579 / A585 / W12', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/4850016' }, 'Jakarta–Medan airways to MEDIA, then direct Silangit'),
+  'DTB-CGK': R(['MEDIA', 'PKU', 'JATAM', 'PLB', 'DOMIL', 'DOLTA'], 'W12 / A585 / G579', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/4264744' }, 'Direct MEDIA, then the Medan–Jakarta airways'),
+  'CGK-TNJ': R(['BIKAL', 'BIDAK', 'TODAK', 'NE', 'TPG'], 'B469 / W24', FPDB(1700552, 'airway route (generated)')),
+  'TNJ-CGK': R(['KIRDA', 'PKP', 'BOSLO', 'BUNIK'], 'W26 / B470', FPDB(2328733, 'airway route (generated)'), 'Singapore–Jakarta W26/B470 airways joined at KIRDA'),
+  'CGK-LLJ': R(['TKG', 'TOLIT'], 'M766', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/4954012' }, 'M766 to TOLIT, then direct Lubuklinggau (SLP VOR)'),
+  'LLJ-CGK': R(['TOLIT', 'TKG'], 'M766', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/4954012' }, 'Direct TOLIT, then M766'),
+  'HLP-PLM': R(['DOLTA', 'DOMIL'], 'G579', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/4337610' }, 'Halim departure joining G579 at DOLTA'),
+  'PLM-HLP': R(['UBKEN', 'BORAS', 'BUNIK', 'RAMAL', 'LUVAX'], 'B470', SRC.REAL_QG885, 'Real QG885 path, then Halim arrival'),
+  'HLP-KNO': R(['DOLTA', 'DOMIL', 'PLB', 'JATAM', 'PKU', 'MDN'], 'G579 / A585', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/1250159' }, 'Halim departure joining G579 at DOLTA'),
+  'KNO-HLP': R(['MDN', 'PKU', 'JATAM', 'PLB', 'DOMIL', 'DOLTA'], 'A585 / G579', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/4264744' }, 'Medan–Jakarta airways, then Halim arrival'),
+  'HLP-PDG': R(['TKG', 'TUNDA', 'TALAM', 'MKB'], 'W11', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/7664433' }, 'Halim departure joining W11 at TKG'),
+  'PDG-HLP': R(['TALAM', 'TUNDA', 'TKG'], 'W11', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/2104270' }, 'W11, then Halim arrival'),
+  'HLP-PKU': R(['DOLTA', 'DOMIL', 'PLB', 'JMB', 'KUALA', 'AD'], 'G579 / W12', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/4263579' }, 'Halim departure joining G579 at DOLTA'),
+  'PKU-HLP': R(['AD', 'KUALA', 'JMB', 'PLB', 'DOMIL', 'DOLTA'], 'W12 / G579', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/4263579' }, 'W12 / G579 flown in reverse'),
+  'CGK-SIN': R(['SIKAD', 'DOLTA', 'DOMIL', 'PLB', 'PARDI', 'FIR11', 'REPOV', 'REMES'], 'G579', SRC.REAL_SQ955,
+    'Detailed (v1.6): CKG departure, REPOV 2A STAR (DUMUP, SAMKO) and the ILS/DME 02C fixes LEPNA, LELON (7.8 DME), LASIN (FAF 4.6 DME) from AIP Singapore',
+    { sid: ['CKG'], star: ['DUMUP', 'SAMKO', 'LEPNA'], finals: { 8: ['LELON', 7.8], 4: ['LASIN', 4.6] } }),
+  'SIN-CGK': R(['RUVIK', 'IBULA', 'KIRDA', 'SADAI', 'LEPAR', 'BOSLO', 'BUNIK'], 'W26 / B470', SRC.REAL_SQ952,
+    'Detailed (v1.6): SID ELMIN, POSUB, DOKTA and arrival RATIH, DKI, PAKAR as in the decoded SQ952 plan',
+    { sid: ['ELMIN', 'POSUB', 'DOKTA'], star: ['RATIH', 'DKI', 'PAKAR'] }),
+  // Bandung (added in v1.6): modelled on the real airways used by the neighbouring Jakarta routes
+  'BDO-SIN': R(['RATIH', 'BUNIK', 'BOSLO', 'LEPAR', 'SADAI', 'KIRDA', 'IBULA', 'RUVIK'], 'B470', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/1589269' }, 'B470 northbound, the SQ952 airway flown in reverse from the Jakarta TMA'),
+  'SIN-BDO': R(['RUVIK', 'IBULA', 'KIRDA', 'SADAI', 'LEPAR', 'BOSLO', 'BUNIK', 'RATIH'], 'B470', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/1589269' }, 'SQ952 airway to RATIH, then direct Bandung', { sid: ['ELMIN', 'POSUB', 'DOKTA'] }),
+  'BDO-KNO': R(['DOLTA', 'DOMIL', 'PLB', 'JATAM', 'PKU', 'MDN'], 'G579 / A585', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/4041098' }, 'Direct DOLTA, then G579 / A585 as Jakarta–Medan'),
+  'KNO-BDO': R(['MDN', 'PKU', 'JATAM', 'PLB', 'DOMIL', 'DOLTA'], 'A585 / G579', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/4264744' }, 'A585 / G579 as Medan–Jakarta, then direct Bandung'),
+  'BDO-BTH': R(['RATIH', 'BUNIK', 'BOSLO', 'LEPAR', 'SADAI', 'KIRDA', 'IBULA'], 'B470', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/1589269' }, 'B470 northbound to IBULA, then Batam'),
+  'BTH-BDO': R(['IBULA', 'KIRDA', 'SADAI', 'LEPAR', 'BOSLO', 'BUNIK', 'RATIH'], 'B470', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/1589269' }, 'B470 southbound to RATIH, then direct Bandung'),
+  'KNO-SIN': R(['AMVIL', 'SALAX', 'REKOP'], 'N563 / A576', FPDB(4265903, 'airway route (generated)')),
+  'SIN-KNO': R(['DOGRA', 'ADMIM', 'ASUNA', 'MIBEL', 'AKPAG', 'BUHIT', 'MOZES', 'LAWAS', 'ELMOM', 'SUNTO'], 'R469 / direct', SRC.REAL_SQ990, 'Radar-vector loop near MOZES removed'),
+  'PKU-SIN': R(['TAROS', 'ASUNA'], 'R469', FPDB(4400909, 'airway route (generated)')),
+  'SIN-PKU': R(['ASUNA', 'TAROS'], 'R469', FPDB(4978054, 'airway route (generated)')),
+  'PLM-SIN': R(['PARDI', 'FIR11', 'REPOV', 'REMES', 'SAMKO'], 'G579', { kind: 'airway route (from real SQ955)', ref: 'https://flightplandatabase.com/plan/1589550' }, 'G579 north of Palembang as flown by SQ955'),
+  'SIN-PLM': R(['REMES', 'REPOV', 'FIR11', 'PARDI'], 'G579', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/1589550' }, 'G579 flown in reverse'),
+  'PDG-SIN': R(['PKU', 'TAROS', 'ASUNA'], 'direct / R469', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/4400909' }, 'Direct Pekanbaru VOR, then R469 into Singapore'),
+  'SIN-PDG': R(['ASUNA', 'TAROS', 'PKU'], 'R469 / direct', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/4978054' }, 'R469 to Pekanbaru, then direct Minangkabau'),
+  // v1.11: Medan ⇄ Pekanbaru (data/procedures enroute 02: the charted SID/STAR route replaces this in the game)
+  'KNO-PKU': R(['MEDIA'], 'W12', { kind: 'extrapolated', ref: 'data/procedures/enroute/02_WIMM_WIBB.json' }, 'Direct MEDIA, then Pekanbaru'),
+  'PKU-KNO': R(['MEDIA'], 'W12', { kind: 'extrapolated', ref: 'data/procedures/enroute/02_WIBB_WIMM.json' }, 'Direct MEDIA, then Kualanamu'),
+  // ------------------------------------------------ v1.7: Central Java, Yogyakarta, West Java (modelled routes, data/extra_flight_routes.csv)
+  // Airways from flightplandatabase.com plans: W17 BND–CLP (WAHH–WIII 1947935, WILL–WAHI 3153429), G461 KASAL–CA–PIALA (WARS–WIII 97880,
+  // WIII–WARQ 807294), W13 DKI–KIMON–IMU–KIDET (8483823), PIALA–WICA (2983034). YIA / KJT procedure fixes: positions estimated (see FIX).
+  'CGK-YIA': R(['BND', 'CLP'], 'W17', FPDB(3153429, 'airway route (from real plans)'), 'W17 Bandung–Cilacap, then the YIA arrival GUDEG BOTAX ASIAM, KATON on final RWY 11 (fix positions estimated)',
+    { star: ['GUDEG', 'BOTAX', 'ASIAM'], finals: { 6: ['KATON', 6.0] } }),
+  'YIA-CGK': R(['CLP', 'BND'], 'W17', FPDB(1947935, 'airway route (from real plans)'), 'RWY 29 departure PAWON SERMO BRAMA BETHA RINCH PROGO (fix positions estimated), then W17 to Jakarta',
+    { sid: ['PAWON', 'SERMO', 'BRAMA', 'BETHA', 'RINCH', 'PROGO'] }),
+  'HLP-YIA': R(['BND', 'CLP'], 'W17', FPDB(3153429, 'airway route (from real plans)'), 'Halim departure, W17, YIA arrival GUDEG BOTAX DEHEN to RWY 29 (fix positions estimated)',
+    { star: ['GUDEG', 'BOTAX', 'DEHEN'] }),
+  'YIA-HLP': R(['CLP', 'BND'], 'W17', FPDB(1947935, 'airway route (from real plans)'), 'RWY 11 departure NASWA ROVIN BRAMA (PROGO 1A, fix positions estimated), then W17 to Halim',
+    { sid: ['NASWA', 'ROVIN', 'BRAMA'] }),
+  'CGK-SRG': R(['KASAL', 'CA', 'PIALA'], 'G461', FPDB(97880, 'airway route (generated)')),
+  'SRG-CGK': R(['PIALA', 'CA', 'KASAL'], 'G461', FPDB(97562, 'airway route (generated)')),
+  'HLP-SRG': R(['KASAL', 'CA', 'PIALA'], 'G461', FPDB(1760392, 'airway route (generated)'), 'Same G461 track as the Pondok Cabe–Semarang plan'),
+  'SRG-HLP': R(['PIALA', 'CA', 'KASAL'], 'G461', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/97562' }, 'G461 flown towards Halim'),
+  'CGK-SOC': R(['KASAL', 'CA', 'PIALA'], 'G461', FPDB(807294, 'airway route (generated)')),
+  'SOC-CGK': R(['PIALA', 'CA', 'KASAL'], 'G461', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/807294' }, 'G461 flown in reverse'),
+  'BTH-YIA': R(['NE', 'TODAK', 'BIDAK', 'BIKAL', 'DKI', 'KIMON', 'IMU', 'KIDET'], 'B469 / W13', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/8483823' },
+    'B469 to Jakarta VOR, W13 east to KIDET, then the YIA arrival GUDEG BOTAX ASIAM KATON (fix positions estimated)', { star: ['GUDEG', 'BOTAX', 'ASIAM'], finals: { 6: ['KATON', 6.0] } }),
+  'YIA-BTH': R(['PIALA', 'CA', 'IMU', 'KIMON', 'DKI', 'BIKAL', 'BIDAK', 'TODAK', 'NE'], 'W13 / B469', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/8483823' },
+    'RWY 29 right-turn departure VEREL NOPEM AFNOP PIRGO (fix positions estimated), then north via Cirebon and Jakarta', { sid: ['VEREL', 'NOPEM', 'AFNOP', 'PIRGO'] }),
+  'BTH-SRG': R(['NE', 'TODAK', 'BIDAK', 'BIKAL', 'DKI', 'KIMON', 'IMU', 'KIDET'], 'B469 / W13', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/8483823' }, 'B469 to Jakarta VOR, then W13 east'),
+  'SRG-BTH': R(['KIDET', 'IMU', 'KIMON', 'DKI', 'BIKAL', 'BIDAK', 'TODAK', 'NE'], 'W13 / B469', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/8483823' }, 'W13 west, then B469 north'),
+  'KJT-KNO': R(['DKI', 'DOLTA', 'DOMIL', 'PLB', 'JATAM', 'PKU', 'MDN'], 'G579 / A585', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/1250159' },
+    'Departure via SIRAW (position estimated), then the Jakarta–Medan airways', { sid: ['SIRAW'] }),
+  'KNO-KJT': R(['MDN', 'PKU', 'JATAM', 'PLB', 'DOMIL', 'DOLTA', 'DKI', 'KIMON'], 'A585 / G579', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/4264744' },
+    'Medan–Jakarta airways, then AMPEL, LACAP and PALIM to RWY 14 (fix positions estimated)', { star: ['AMPEL', 'LACAP'], finals: { 8: ['PALIM', 7.0] } }),
+  'KJT-BTH': R(['KIMON', 'DKI', 'BIKAL', 'BIDAK', 'TODAK', 'NE'], 'W13 / B469', FPDB(3002922, 'airway route (generated)'), 'Departure via SIRAW (position estimated), then B469 north',
+    { sid: ['SIRAW'] }),
+  'BTH-KJT': R(['NE', 'TODAK', 'BIDAK', 'BIKAL', 'DKI', 'KIMON'], 'B469 / W13', FPDB(3002922, 'airway route (generated)'), 'B469 to Jakarta VOR, then AMPEL LACAP PALIM to RWY 14 (fix positions estimated)',
+    { star: ['AMPEL', 'LACAP'], finals: { 8: ['PALIM', 7.0] } }),
+  'SRG-KJT': R(['PIALA'], 'direct', FPDB(2983034, 'airway route (generated)'), 'Direct PIALA, then GULSI and TANOT to RWY 32 (fix positions estimated)',
+    { star: ['GULSI'], finals: { 8: ['TANOT', 7.0] } }),
+  'KJT-SRG': R(['PIALA'], 'direct', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/2983034' }, 'Direct PIALA, then Semarang'),
+  'PCB-JOG': R(['BND', 'CLP'], 'W17', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/1947935' }, 'Pondok Cabe departure, W17 Bandung–Cilacap, then Adisutjipto'),
+  'JOG-PCB': R(['CLP', 'BND'], 'W17', FPDB(1947935, 'airway route (from real plans)'), 'W17 Cilacap–Bandung, then Pondok Cabe'),
+  'HLP-JOG': R(['BND', 'CLP'], 'W17', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/1947935' }, 'Halim departure, W17, then Adisutjipto'),
+  'JOG-HLP': R(['CLP', 'BND'], 'W17', FPDB(1947935, 'airway route (from real plans)'), 'W17 Cilacap–Bandung, then Halim'),
+};
+// v1.7: procedure fixes whose coordinates are estimated (shown as not verified in the Route Map)
+const EST = new Set(['NASWA', 'MATUR', 'ROVIN', 'BRAMA', 'BETHA', 'RINCH', 'PROGO', 'PAWON', 'SERMO', 'SUWUN', 'WAHYU', 'AUDIA', 'AGUSA', 'VEREL', 'NOPEM', 'AFNOP', 'PIRGO',
+  'GUDEG', 'BOTAX', 'ASIAM', 'KATON', 'DEHEN', 'SIRAW', 'AMPEL', 'LACAP', 'PALIM', 'GULSI', 'TANOT']);
+
+// ---------------------------------------------------------------- profile model
+const M_CRUISE = 0.78;
+function isa(hFt) { const h = hFt * 0.3048, T = h < 11000 ? 288.15 - 0.0065 * h : 216.65; const sigma = Math.pow(Math.max(0.3, 1 - 2.25577e-5 * h), 4.2559); return { a: 340.29 * Math.sqrt(T / 288.15), sigma }; }
+const tasAt = (mach, hFt) => mach * isa(hFt).a / 0.514444;
+const iasFromTas = (tas, hFt) => tas * Math.sqrt(isa(hFt).sigma);
+function cruiseFL(distNm, trackDeg) {
+  let fl = distNm < 130 ? 170 : distNm < 200 ? 230 : distNm < 260 ? 270 : distNm < 330 ? 310 : distNm < 450 ? 350 : 370;
+  const east = trackDeg < 180; // semicircular rule: magnetic (≈ true here) 000–179 odd, 180–359 even thousands
+  const odd = Math.round(fl / 10) % 2 === 1;
+  if (east !== odd) fl += fl >= 370 ? -10 : 10;
+  return fl * 100;
+}
+// climb: 330 ft/NM to FL100, 220 ft/NM to FL250, 140 ft/NM above. descent: 3:1 (about 320 ft/NM), level 3,000 ft AAL from 15 NM
+function climbDist(h0, h1) { let d = 0, h = h0; const seg = (top, rate) => { if (h < top && h < h1) { const t = Math.min(top, h1); d += (t - h) / rate; h = t; } }; seg(10000, 330); seg(25000, 220); seg(99999, 140); return d; }
+function climbAlt(h0, s) { let h = h0, left = s; for (const [top, rate] of [[10000, 330], [25000, 220], [99999, 140]]) { if (h >= top) continue; const need = (top - h) / rate; if (left <= need) return h + left * rate; h = top; left -= need; } return h; }
+
+function profile(pts, cruise, depElev, arrElev) {
+  const S = pts[pts.length - 1].s, Siaf = pts[pts.length - 2].s;
+  const iafAlt = arrElev + 3500; // about a 3° path from 12 NM
+  const raw = (s) => s <= Siaf ? Math.min(climbAlt(depElev, s), cruise, iafAlt + (Siaf - s) * 320) : iafAlt + (arrElev - iafAlt) * ((s - Siaf) / (S - Siaf));
+  let top = 0, sPeak = 0;
+  for (let s = 0; s <= Siaf; s += 0.5) { const a = raw(s); if (a > top) { top = a; sPeak = s; } }
+  top = Math.floor(top / 1000) * 1000;
+  const alt = (s) => Math.min(raw(s), Math.max(top, iafAlt));
+  return pts.map((p, i) => {
+    let a = i === 0 ? depElev : i === pts.length - 1 ? arrElev : alt(p.s);
+    const climbing = p.s < sPeak && a < top - 50, descending = p.s > sPeak && a < top - 50;
+    const phase = i === pts.length - 1 || p.kind === 'iaf' ? 'Final Approach' : climbing ? (p.s < 30 ? 'SID / Initial Climb' : 'Climb') : descending ? 'STAR / Descent' : 'Cruise';
+    return { ...p, alt: Math.round(Math.max(0, a) / 100) * 100, phase, top };
+  });
+}
+function speedFor(p) {
+  if (p.phase === 'Final Approach') return { kt: p.final ? 145 : 210, type: 'IAS' };
+  if (p.kind === 'join') return { kt: 220, type: 'IAS' };
+  if (p.alt < 10000) return { kt: p.phase === 'SID / Initial Climb' && p.s < 12 ? 210 : 250, type: 'IAS' };
+  if (p.phase === 'Cruise') return { kt: Math.round(tasAt(M_CRUISE, p.alt)), type: 'TAS' };
+  // climb/descent: 290 kt IAS, or M0.78 above the crossover altitude
+  const ias = Math.min(290, iasFromTas(tasAt(M_CRUISE, p.alt), p.alt));
+  return { kt: Math.round(ias / 5) * 5, type: 'IAS' };
+}
+
+// ---------------------------------------------------------------- build
+const rows = ['data/jakarta_sumatra_singapore_flight_routes.csv', 'data/extra_flight_routes.csv'].flatMap((f) => {
+  const t = fs.readFileSync(f, 'utf8').trim().split(/\r?\n/);
+  const head = t[0].split(',');
+  return t.slice(1).map((l) => { const c = l.split(','); return Object.fromEntries(head.map((h, i) => [h, c[i]])); });
+});
+const rwyDir = (ap, wantDeg) => (angDiff(ap.runway.heading_true, wantDeg) <= angDiff((ap.runway.heading_true + 180) % 360, wantDeg) ? 0 : 1);
+const ptOf = (code) => {
+  if (FIX[code] && EST.has(code)) return { code, lat: FIX[code][0], lon: FIX[code][1], kind: 'fix', desc: `Procedure fix ${code} (position estimated)`, verified: false, source: 'name from the published procedure; position estimated (AIP coordinates not public)' };
+  if (FIX[code]) return { code, lat: FIX[code][0], lon: FIX[code][1], kind: 'fix', desc: `Enroute fix ${code}`, verified: true, source: 'Flight Plan Database navdata' };
+  if (NAV[code]) return { code, lat: NAV[code][0], lon: NAV[code][1], kind: 'navaid', desc: NAV[code][2], verified: true, source: 'OurAirports navaids / Flight Plan Database' };
+  throw new Error('unknown fix ' + code);
+};
+
+const out = [];
+const report = [];
+const JOINS = new Map();
+for (const c of rows) {
+  const id = c.route_id, def = ROUTES[id];
+  if (!def) throw new Error('no route definition for ' + id);
+  const A = AIRPORTS[c.origin_iata], B = AIRPORTS[c.destination_iata];
+  let via = def.via.map(ptOf);
+  // terminal fixes closer than 12 NM to either airport are folded into the generated departure/arrival legs
+  via = via.filter((p) => hav(p, A) > 12 && hav(p, B) > 12);
+  const sid = (def.sid || []).map((c) => ({ ...ptOf(c), kind: 'sid', desc: `${ptOf(c).desc} (departure procedure)` }));
+  const star = (def.star || []).map((c) => ({ ...ptOf(c), desc: `${ptOf(c).desc} (arrival procedure)` }));
+  const dropped = [];
+  const halfA = A.runway.length_m / 2 / 1852, halfB = B.runway.length_m / 2 / 1852;
+  let depDir, arrDir, depHdg, arrHdg, depRwy, arrRwy, dep, iaf;
+  const terminal = () => {
+    const first = sid[0] || via[0] || B, last = star[star.length - 1] || via[via.length - 1] || A;
+    depDir = rwyDir(A, brg(A, first));
+    arrDir = rwyDir(B, brg(last, B));
+    depHdg = (A.runway.heading_true + (depDir ? 180 : 0)) % 360; arrHdg = (B.runway.heading_true + (arrDir ? 180 : 0)) % 360;
+    depRwy = A.runway.idents[depDir]; arrRwy = B.runway.idents[arrDir];
+    // extrapolated departure fix: 8 NM straight out along the departure runway
+    dep = { code: `${A.iata}${depRwy}D`, ...dest(A, depHdg, halfA + 8), kind: 'sid', desc: `Departure fix, runway ${depRwy} heading + 8 NM (extrapolated)`, verified: false, source: 'extrapolated' };
+    // extrapolated initial approach fix: 12 NM on the extended centreline of the landing runway
+    iaf = { code: `${B.iata}${arrRwy}`, ...dest(B, (arrHdg + 180) % 360, halfB + 12), kind: 'iaf', desc: `Initial approach fix, 12 NM final runway ${arrRwy} (extrapolated)`, verified: false, source: 'extrapolated' };
+    if (star.length) { const L = star[star.length - 1]; iaf = { ...L, kind: 'iaf', desc: `${L.desc}, joins the final runway ${arrRwy}` }; }
+  };
+  const turnAt = (p, q, r) => { const t = ((brg(q, r) - brg(p, q) + 540) % 360) - 180; return t; };
+  // Hairpins next to an airport (a fix that makes the aircraft turn back by more than 120° within 30 NM of
+  // the departure or arrival airport, e.g. overflying a VOR on the far side of the field) are removed:
+  // in reality those are radar-vectored or flown on a different procedure.
+  for (let guard = 0; guard < 6; guard++) {
+    terminal();
+    const chain = [...(sid.length ? sid : [dep]), ...via, ...star.slice(0, -1), iaf];
+    let worst = -1, worstT = 120;
+    for (let i = 1; i < chain.length - 1; i++) {
+      const p = chain[i];
+      if (hav(p, A) > 30 && hav(p, B) > 30) continue;
+      const t = Math.abs(turnAt(chain[i - 1], p, chain[i + 1]));
+      if (t > worstT) { worstT = t; worst = i - 1; }
+    }
+    if (worst < 0) break;
+    if (worst - (sid.length ? sid.length - 1 : 0) < 0 || worst - (sid.length ? sid.length - 1 : 0) >= via.length) break; // procedure fixes are kept
+    worst -= sid.length ? sid.length - 1 : 0;
+    dropped.push(`${via[worst].code} (${Math.round(worstT)}° turn next to ${hav(via[worst], A) <= 30 ? A.iata : B.iata})`);
+    via.splice(worst, 1);
+  }
+  // Join the final at no more than 30°: when the leg into the 12 NM fix would need a turn of more than 60°,
+  // add an extrapolated join point 5 NM before it on the side the route comes from.
+  const join = [];
+  if (!star.length) {
+    const prev = via[via.length - 1] || dep;
+    const t = turnAt(prev, iaf, dest(iaf, arrHdg, 1));
+    if (Math.abs(t) > 60) {
+      const side = t > 0 ? -1 : 1; // arriving from the left of the final course => join from the left
+      const J = { code: `${B.iata}${arrRwy}J`, ...dest(iaf, (arrHdg + 180 + side * 30 + 360) % 360, 5), kind: 'join',
+        desc: `Arrival join point, 30° intercept to the runway ${arrRwy} final (extrapolated)`, verified: false, source: 'extrapolated' };
+      // the same runway can be joined from either side: a second join point gets its own name (…J2)
+      for (let k = 2; JOINS.has(J.code) && hav(JOINS.get(J.code), J) > 1; k++) J.code = `${B.iata}${arrRwy}J${k}`;
+      JOINS.set(J.code, J);
+      if (hav(prev, J) > 6) join.push(J);
+    }
+  }
+  const pts = [
+    { code: A.icao, lat: A.lat, lon: A.lon, kind: 'apt', desc: `${A.name} (Departure, runway ${depRwy})`, verified: true, source: 'OurAirports' },
+    ...(sid.length ? sid : [dep]), ...via, ...star.slice(0, -1), ...join, iaf,
+    { code: B.icao, lat: B.lat, lon: B.lon, kind: 'apt', desc: `${B.name} (Arrival, runway ${arrRwy})`, verified: true, source: 'OurAirports', final: true },
+  ];
+  let s = 0;
+  pts.forEach((p, i) => { if (i) s += hav(pts[i - 1], p); p.s = s; });
+  const track = brg(A, B);
+  const cruise = cruiseFL(c.distance_nm ? +c.distance_nm : s, track);
+  const prof = profile(pts, cruise, A.elevation_ft, B.elevation_ft);
+  const wps = prof.map((p, i) => {
+    const sp = speedFor(p);
+    return {
+      sequence: i + 1, code: p.code, description: p.desc, phase: p.phase,
+      airway: p.kind === 'sid' ? (p.verified ? 'SID' : 'SID (extrapolated)') : p.kind === 'iaf' || p.kind === 'join' ? (p.verified ? 'STAR / approach' : 'STAR / approach (extrapolated)') : /arrival procedure/.test(p.desc || '') ? 'STAR' : def.airway,
+      position: { latitude: +p.lat.toFixed(5), longitude: +p.lon.toFixed(5) }, altitude_ft: p.alt,
+      flight_level: p.alt >= 11000 ? `FL${Math.round(p.alt / 100)}` : `${p.alt} FT`,
+      recommended_airspeed_kts: sp.kt, airspeed_type: sp.type, verified: p.verified, source: p.source,
+    };
+  });
+  out.push({
+    route_id: id, corridor: c.corridor,
+    origin: { iata: A.iata, icao: A.icao, airport: A.name, city: A.city }, destination: { iata: B.iata, icao: B.icao, airport: B.name, city: B.city },
+    distance_nm: +c.distance_nm, path_nm: Math.round(s), est_flight_duration_min: +c.est_flight_duration_min, daily_flights_avg: +c.daily_flights_avg,
+    ats_airway: def.airway, departure_runway: depRwy, arrival_runway: arrRwy, cruise_level: prof[0].top >= 11000 ? `FL${prof[0].top / 100}` : `${prof[0].top} ft`,
+    route_string: [A.icao + '/' + depRwy, ...sid.map((p) => p.code), ...via.map((p) => p.code), ...star.map((p) => p.code), B.icao + '/' + arrRwy].join(' '),
+    approach_fixes: def.finals ? Object.entries(def.finals).map(([box, [code, nm]]) => ({ box: +box, code, nm, ...(FIX[code] ? { lat: FIX[code][0], lon: FIX[code][1] } : {}) })) : undefined,
+    source: { type: def.src.kind, reference: def.src.ref, note: [def.note, dropped.length ? `Removed hairpin: ${dropped.join(', ')}` : ''].filter(Boolean).join('; ') },
+    waypoints: wps,
+  });
+  report.push(`${id.padEnd(8)} ${String(Math.round(s)).padStart(4)} NM (gc ${c.distance_nm})  rwy ${depRwy}→${arrRwy}  top ${prof[0].top}  ${[...sid, ...via, ...star].map((p) => p.code).join(' ')}  ${prof.map((p) => p.alt).join('/')}`);
+}
+fs.writeFileSync('data/airports.json', JSON.stringify({
+  source: 'OurAirports (public domain) runway thresholds; lengths checked against Wikipedia, SkyVector and Flight Plan Database (see notes)',
+  projection: { lat0: -0.3, lon0: 101.0, note: 'game world: equirectangular, x east, z south, metres (src/geo.js)' }, airports: AIRPORTS,
+}, null, 1));
+// v1.11: the main waypoint file is read-only (kept as supplied); routes it does not have go to data/route_waypoints_extra.json
+const WP_MAIN = 'data/jakarta_sumatra_singapore_route_waypoints.json';
+let mainWritable = true; try { fs.accessSync(WP_MAIN, fs.constants.W_OK); } catch { mainWritable = false; }
+if (!mainWritable) {
+  const have = new Set(JSON.parse(fs.readFileSync(WP_MAIN, 'utf8')).routes.map((r) => r.route_id));
+  fs.writeFileSync('data/route_waypoints_extra.json', JSON.stringify({ note: 'routes not in the read-only main waypoint file (tools/real-routes.mjs)', routes: out.filter((r) => !have.has(r.route_id)) }, null, 1));
+}
+if (mainWritable) fs.writeFileSync(WP_MAIN, JSON.stringify({
+  metadata: {
+    description: 'Corrected IFR waypoint profiles for the direct routes between Jakarta (CGK/HLP), Sumatra and Singapore (SIN)',
+    total_directional_routes: out.length, altitude_unit: 'feet (AMSL)', airspeed_unit: 'knots (IAS during climb/descent, TAS during cruise)',
+    method: 'Enroute fixes and navaids are real (coordinates from Flight Plan Database navdata and OurAirports). Routings come from published Flight Plan Database plans (real decoded flights or airway routes) where available; otherwise they are extrapolated from the same airways (marked in source.type). Departure fixes (8 NM out on the departure runway heading), initial approach fixes (12 NM final) and, where the route meets the final at more than 60°, a join point 5 NM before the 12 NM fix (30° intercept) are extrapolated. A fix that would force a turn-back of more than 120° within 30 NM of an airport is removed (noted per route). Altitude/speed profiles are modelled: climb 330/220/140 ft per NM, cruise M0.78 at a semicircular-rule level chosen by distance, 3:1 descent, 250 kt below 10,000 ft.',
+    replaced: 'data/original/jakarta_sumatra_singapore_route_waypoints.original.json (the supplied file; 21 of its fix names appeared at two different positions and most enroute fixes could not be found in any navdata)',
+  },
+  routes: out,
+}, null, 1));
+console.log(report.join('\n'));

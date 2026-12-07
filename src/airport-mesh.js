@@ -1,0 +1,939 @@
+import * as THREE from 'three';
+import { DEG } from './util.js';
+import { STAND } from './layouts.js';
+import { buildJoglo, JOGLO_COLORS } from './joglo.js';
+import { buildJetBridges, JETBRIDGE_COLORS } from './jetbridge.js';
+import { buildTerminal3, t3GlassTexture } from './terminal3.js';
+import { buildWingTerminal } from './terminal-wing.js';
+
+// Airport visuals from the real layout (airport.js + layouts.js): every runway with painted markings,
+// the taxiway network, aprons, stand markings, terminals in the airport's own architecture, tower, lights.
+// Geometry is local to the airport origin (positions reach ±800 km in the world) and merged by material,
+// so a whole airport is about 25 draw calls.
+
+function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+
+function dotTexture() {
+  const c = canvas(64, 64), x = c.getContext('2d');
+  const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.35, 'rgba(255,255,255,0.9)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+}
+let DOT = null;
+
+// Runway texture (128 × 4096; ≈ 0.5 m across, ≈ 1 m along): threshold stripes, designators, touchdown zone,
+// aiming points, centreline, edge lines, tyre marks.
+function paintRunway(rw, dark) {
+  const W = rw.wid, L = rw.len, W2 = W / 2, L2 = L / 2;
+  const cw = 128, ch = 4096;
+  const c = canvas(cw, ch), x = c.getContext('2d');
+  const sx = cw / W, sy = ch / L;
+  x.fillStyle = dark ? '#222427' : '#3b3d40'; // graph aerodromes: runway asphalt much darker than the taxiways
+  x.fillRect(0, 0, cw, ch);
+  for (let i = 0; i < 3500; i++) {
+    const v = (dark ? 28 : 50) + Math.random() * 18;
+    x.fillStyle = `rgba(${v},${v},${v + 3},0.35)`;
+    x.fillRect(Math.random() * cw, Math.random() * ch, 1 + Math.random() * 2, 2 + Math.random() * 6);
+  }
+  const R = (b0, a0, b1, a1, color) => {
+    x.fillStyle = color;
+    const X0 = (Math.min(b0, b1) + W2) * sx, X1 = (Math.max(b0, b1) + W2) * sx;
+    const Y0 = (L2 - Math.max(a0, a1)) * sy, Y1 = (L2 - Math.min(a0, a1)) * sy;
+    x.fillRect(X0, Y0, Math.max(1, X1 - X0), Math.max(1, Y1 - Y0));
+  };
+  const white = '#e9ecef';
+  for (const sg of [1, -1]) {
+    const thrA = -sg * L2;
+    for (let i = 0; i < 60; i++) {
+      const a = thrA + sg * (250 + Math.random() * 600);
+      const b = (Math.random() < 0.5 ? -1 : 1) * (2 + Math.random() * 5);
+      R(b - 0.4, a, b + 0.4, a + sg * (20 + Math.random() * 60), 'rgba(20,20,20,0.35)');
+    }
+  }
+  R(-W2 + 0.6, -L2, -W2 + 1.5, L2, white);
+  R(W2 - 1.5, -L2, W2 - 0.6, L2, white);
+  for (const dir of [0, 1]) {
+    const sg = dir ? -1 : 1, thrA = -sg * L2;
+    const A = (d) => thrA + sg * d;
+    const n = W >= 55 ? 8 : W >= 40 ? 6 : 4;
+    for (let i = 0; i < n; i++) { const b = 3.0 + i * ((W2 - 4) / n); R(b - 0.9, A(6), b + 0.9, A(36), white); R(-b - 0.9, A(6), -b + 0.9, A(36), white); }
+    R(-W2 + 1.5, A(0.5), W2 - 1.5, A(2.5), white);
+    x.save();
+    x.translate(W2 * sx, (L2 - A(54)) * sy);
+    x.scale(sx, sy);
+    if (dir) x.rotate(Math.PI);
+    x.fillStyle = white;
+    x.font = `bold ${rw.idents[dir].length > 2 ? 11 : 13}px Arial, Helvetica, sans-serif`;
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.scale(1, 1.4);
+    x.fillText(rw.idents[dir], 0, 0);
+    x.restore();
+    for (const [d, k] of [[150, 3], [300, 3], [600, 2], [750, 2], [900, 1]]) for (const s of [1, -1]) for (let q = 0; q < k; q++) { const b = s * (9 + q * 3); R(b - 0.9, A(d), b + 0.9, A(d + 22.5), white); }
+    for (const s of [1, -1]) R(s * 9, A(400), s * 19, A(450), white);
+  }
+  for (let a = -L2 + 90; a < L2 - 90; a += 50) R(-0.45, a, 0.45, Math.min(a + 30, L2 - 90), white);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+function signTexture(text, sub) {
+  const c = canvas(1024, 128), x = c.getContext('2d');
+  x.fillStyle = '#0d2238'; x.fillRect(0, 0, 1024, 128);
+  x.fillStyle = '#ffffff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  let fs = 74; x.font = `800 ${fs}px Arial, Helvetica, sans-serif`;
+  while (x.measureText(text).width > 980 && fs > 30) { fs -= 4; x.font = `800 ${fs}px Arial, Helvetica, sans-serif`; }
+  x.fillText(text, 512, sub ? 50 : 66);
+  if (sub) { x.font = '600 30px Arial, Helvetica, sans-serif'; x.fillStyle = '#ffd34a'; x.fillText(sub, 512, 104); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
+}
+
+// stand number atlas: 8 × 8 labels of 64 px
+function standAtlas(stands) {
+  const c = canvas(512, 512), x = c.getContext('2d');
+  x.fillStyle = '#111'; x.fillRect(0, 0, 512, 512);
+  stands.forEach((s, i) => {
+    const cx = (i % 8) * 64, cy = Math.floor(i / 8) * 64;
+    x.fillStyle = '#ffd21f'; x.fillRect(cx + 3, cy + 3, 58, 58);
+    x.fillStyle = '#111'; x.font = `bold ${s.name.length > 2 ? 26 : 34}px Arial, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(s.name, cx + 32, cy + 34);
+  });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+// Merge non-indexed copies of geometries (position, normal, uv).
+function merge(list) {
+  const geos = list.map((g) => (g.index ? g.toNonIndexed() : g));
+  let n = 0; for (const g of geos) n += g.attributes.position.count;
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2);
+  let o = 0;
+  for (const g of geos) {
+    if (!g.attributes.normal) g.computeVertexNormals();
+    pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3);
+    if (g.attributes.uv) uv.set(g.attributes.uv.array, o * 2);
+    o += g.attributes.position.count;
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  out.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  out.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  out.computeBoundingSphere();
+  return out;
+}
+
+export function buildAirportMesh(ap) {
+  DOT = DOT || dotTexture();
+  const grp = new THREE.Group();
+  grp.name = 'airport-' + ap.id;
+  grp.position.set(ap.x, 0, ap.z);
+  const y = ap.elev;
+  const look = ap.layout.look || {};
+  const nightMats = [];
+  // local airport frame → local world offsets (x, z relative to the airport origin)
+  const W = (a, b) => ({ x: ap.fx * a + ap.rx * b, z: ap.fz * a + ap.rz * b });
+  const basis = new THREE.Matrix4().makeBasis(new THREE.Vector3(ap.fx, 0, ap.fz), new THREE.Vector3(0, 1, 0), new THREE.Vector3(ap.rx, 0, ap.rz));
+  // put a geometry built with x = along the runway, z = to the right, y = up (base at 0) at (a, b, h)
+  const place = (g, a, b, h, rotY = 0) => {
+    const p = W(a, b);
+    const m = new THREE.Matrix4().makeTranslation(p.x, h, p.z).multiply(basis);
+    if (rotY) m.multiply(new THREE.Matrix4().makeRotationY(rotY));
+    return g.applyMatrix4(m);
+  };
+  const flat = (corners, h, uvs = [[0, 0], [0, 1], [1, 1], [1, 0]]) => { // ground quad from 4 [a, b] corners, facing up
+    let c = corners, u = uvs;
+    let p = c.map(([a, b]) => W(a, b));
+    const e1x = p[1].x - p[0].x, e1z = p[1].z - p[0].z, e2x = p[2].x - p[0].x, e2z = p[2].z - p[0].z;
+    if (e1z * e2x - e1x * e2z < 0) { c = [c[0], c[3], c[2], c[1]]; u = [u[0], u[3], u[2], u[1]]; p = c.map(([a, b]) => W(a, b)); }
+    const pos = new Float32Array(18), uv = new Float32Array(12);
+    [0, 1, 2, 0, 2, 3].forEach((k, i) => { pos[i * 3] = p[k].x; pos[i * 3 + 1] = h; pos[i * 3 + 2] = p[k].z; uv[i * 2] = u[k][0]; uv[i * 2 + 1] = u[k][1]; });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(18).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+    return g;
+  };
+  const obbCorners = (o, padL = 0, padW = 0) => {
+    const hl = o.hl + padL, hw = o.hw + padW;
+    return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([su, sv]) => [o.a + su * hl * o.ua - sv * hw * o.ub, o.b + su * hl * o.ub + sv * hw * o.ua]);
+  };
+  const seg = (A, B, w, h) => { // strip between two local points
+    const da = B.a - A.a, db = B.b - A.b, L = Math.hypot(da, db) || 1, ua = da / L, ub = db / L;
+    return flat([[A.a - ub * w, A.b + ua * w], [B.a - ub * w, B.b + ua * w], [B.a + ub * w, B.b - ua * w], [A.a + ub * w, A.b - ua * w]], h);
+  };
+  const lam = (color, opts = {}) => {
+    const m = new THREE.MeshLambertMaterial({ color, ...opts });
+    return m;
+  };
+  const groundMat = (color, off, glow) => { const m = lam(color, { polygonOffset: true, polygonOffsetFactor: -1 - off, polygonOffsetUnits: -2 - off * 2 }); if (glow) nightMats.push([m, new THREE.Color(glow)]); return m; };
+  const add = (geo, mat, order) => { const m = new THREE.Mesh(geo, mat); if (order) m.renderOrder = order; grp.add(m); return m; };
+
+  // ---------------- runways ----------------
+  const shoulders = [], rwMats = new Set();
+  for (const r of ap.runways) {
+    const o = { a: r.ca, b: r.cb, ua: r.ua, ub: r.ub, hl: r.L2, hw: r.W2 };
+    const mat = new THREE.MeshLambertMaterial({ map: paintRunway(r, !!ap.aero), polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
+    mat.emissiveMap = mat.map; nightMats.push([mat, new THREE.Color(0x1c1c22), true]); rwMats.add(mat);
+    // uv: u across, v along (texture top = idents[1] end)
+    const g = flat(obbCorners(o), y + 0.12);
+    const uv = g.attributes.uv.array, pos = g.attributes.position.array; // uv from position: u across, v along
+    for (let i = 0; i < 6; i++) {
+      const px = pos[i * 3], pz = pos[i * 3 + 2];
+      const a = px * ap.fx + pz * ap.fz, b = px * ap.rx + pz * ap.rz;
+      const s = (a - r.ca) * r.ua + (b - r.cb) * r.ub, t = -(a - r.ca) * r.ub + (b - r.cb) * r.ua;
+      uv[i * 2] = (t + r.W2) / r.wid; uv[i * 2 + 1] = (s + r.L2) / r.len;
+    }
+    add(g, mat, 2).userData.runway = true;
+    shoulders.push(flat(obbCorners({ ...o, hl: r.L2 + 60 }, 0, 7), y + 0.06));
+  }
+  { const sm = groundMat(0x6f7268, 0); rwMats.add(sm); add(merge(shoulders), sm); }
+
+  // ---------------- taxiways, aprons, pads ----------------
+  const tw = [], apr = [];
+  const twShoulder = [];
+  const polyFlat = (pts, h) => { // ground polygon from [a, b] points (any winding, may be concave)
+    const v2 = pts.map(([a, b]) => new THREE.Vector2(a, b));
+    const tri = THREE.ShapeUtils.triangulateShape(v2, []), pos = [];
+    for (const t of tri) {
+      const q = t.map((k) => W(pts[k][0], pts[k][1]));
+      const cr = (q[1].x - q[0].x) * (q[2].z - q[0].z) - (q[1].z - q[0].z) * (q[2].x - q[0].x);
+      const ord = cr < 0 ? [0, 1, 2] : [0, 2, 1]; // facing up
+      for (const k of ord) pos.push(q[k].x, h, q[k].z);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(pos.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
+    return g;
+  };
+  const disc = (a, b, r, h) => { const pts = []; for (let i = 0; i < 20; i++) { const t = (i / 20) * Math.PI * 2; pts.push([a + Math.cos(t) * r, b + Math.sin(t) * r]); } return polyFlat(pts, h); };
+  // star-shaped polygon about c (v1.8b junction polygons): fan from the centre, robust to near-degenerate corners
+  const fanFlat = (pts, c, h) => {
+    const pos = [], q0 = W(c[0], c[1]);
+    for (let i = 0; i < pts.length; i++) {
+      const q = [W(pts[i][0], pts[i][1]), W(pts[(i + 1) % pts.length][0], pts[(i + 1) % pts.length][1])];
+      const cr = (q[0].x - q0.x) * (q[1].z - q0.z) - (q[0].z - q0.z) * (q[1].x - q0.x);
+      const t = cr < 0 ? [q0, q[0], q[1]] : [q0, q[1], q[0]];
+      for (const v of t) pos.push(v.x, h, v.z);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(pos.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
+    return g;
+  };
+  const jFlat = (o, h) => (o.c ? fanFlat(o.pts, o.c, h) : polyFlat(o.pts, h));
+  for (const o of ap.paved) {
+    if (o.kind === 'runway') continue;
+    if (o.kind === 'disc') { tw.push(disc(o.a, o.b, o.r, y + 0.1)); continue; }
+    if (o.kind === 'jpoly') { tw.push(jFlat(o, y + 0.1)); continue; }
+    if (o.kind === 'poly') { apr.push(polyFlat(o.pts, y + 0.08)); continue; }
+    (o.kind === 'apron' ? apr : tw).push(flat(obbCorners(o), y + (o.kind === 'apron' ? 0.08 : 0.1)));
+    if (ap.aero && o.kind === 'taxiway') twShoulder.push(flat(obbCorners(o, 0, ap.aero.pavement?.taxiwayShoulderM ?? 10.5), y + 0.05));
+  }
+  // v1.8b graph aerodromes: shoulder polygons at junctions and runway mouths; darker asphalt against a pale
+  // concrete-grey shoulder so the taxiway reads against the grass (chart airports keep the old colours)
+  if (ap.aero && ap.taxiOutline) for (const o of ap.taxiOutline.shoulders) twShoulder.push(jFlat(o, y + 0.05));
+  if (twShoulder.length) add(merge(twShoulder), groundMat(ap.aero ? 0x6c6e70 : 0x7a7b72, 0, ap.aero ? 0x15161a : 0));
+  if (tw.length) add(merge(tw), groundMat(ap.aero ? 0x8a8c8c : 0x55585c, 1, 0x0b0d12));
+  if (apr.length) add(merge(apr), groundMat(ap.aero ? 0x9c9d99 : 0x8d9093, 0, 0x3a3022));
+  // chart airports: one quad textured with the rasterised paved mask (aprons + taxiways from the chart)
+  if (ap.mask) {
+    const M = ap.mask, a1 = M.a0 + M.w * M.res, b1 = M.b0 + M.h * M.res;
+    const tex = new THREE.DataTexture(M.data, M.w, M.h, THREE.RedFormat, THREE.UnsignedByteType);
+    tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false; tex.needsUpdate = true;
+    const mat = groundMat(0x6a6d71, 0, 0x0b0d12);
+    mat.map = tex;
+    mat.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `
+        float cov = texture2D(map, vMapUv).r;
+        if (cov < 0.5) discard;
+        diffuseColor.rgb *= mix(1.08, 1.0, smoothstep(0.5, 0.75, cov));`);
+    };
+    add(flat([[M.a0, M.b0], [a1, M.b0], [a1, b1], [M.a0, b1]], y + 0.06, [[0, 0], [1, 0], [1, 1], [0, 1]]), mat);
+  }
+
+  // ---------------- markings ----------------
+  const yellow = [], white = [];
+  const pairs = [];
+  // graph aerodromes: the runway a graph runway node belongs to
+  const rwOf = (P) => (P.src && P.src.runway && ap.runways.find((q) => q.graphName === P.src.runway)) || ap.runways.find((q) => Math.abs(-(P.a - q.ca) * q.ub + (P.b - q.cb) * q.ua) < 2) || ap.runways[0];
+  const holdM = ap.aero ? ap.aero.lights?.holdingPositionM ?? 90 : 0;
+  if (ap.aero) {
+    for (const e of ap.gEdges) if (e.type !== 'runway' && e.sub !== 'gate_lead') pairs.push({ A: e.A, B: e.B, hl: e.len / 2, hw: e.w / 2, edge: e });
+  } else if (ap.chart) {
+    const seen = new Set();
+    for (const [id, es] of ap.edges) for (const e of es) {
+      const key = id < e.to ? id + '|' + e.to : e.to + '|' + id;
+      if (seen.has(key)) continue; seen.add(key);
+      const A = ap.nodes.get(id), B = ap.nodes.get(e.to);
+      if ((A.kind === 'runway' && B.kind === 'runway') || A.kind === 'gate' || B.kind === 'gate' || A.kind === 'lane' || B.kind === 'lane') continue;
+      pairs.push({ A, B, hl: Math.hypot(B.a - A.a, B.b - A.b) / 2, hw: (ap.chart.stripW || 23) / 2 });
+    }
+  } else for (const o of ap.paved) if (o.kind === 'taxiway' || o.kind === 'lane') pairs.push(o);
+  // v1.8b graph aerodromes: taxiway edge markings — two yellow lines on a black contrast band just inside the
+  // pavement edge, along every taxiway strip side and around the junction / runway-mouth outlines (chains run
+  // with the pavement on their left; offsets in metres inward from the edge, widened ×2 from the real 0.15 m so
+  // they survive the low-res render target).
+  const edgeBlack = [];
+  if (ap.aero && ap.taxiOutline) {
+    const ribbon = (pts, o1, o2, h, out) => {
+      const n = pts.length, off = [];
+      const nl = (i) => { const P = pts[i], Q = pts[i + 1], L = Math.hypot(Q[0] - P[0], Q[1] - P[1]) || 1; return [-(Q[1] - P[1]) / L, (Q[0] - P[0]) / L]; };
+      for (let i = 0; i < n; i++) {
+        if (i === 0) { off.push(nl(0)); continue; }
+        if (i === n - 1) { off.push(nl(n - 2)); continue; }
+        const p = nl(i - 1), q = nl(i), mx = p[0] + q[0], mz = p[1] + q[1], ml = Math.hypot(mx, mz);
+        if (ml < 1e-3) { off.push(q); continue; }
+        const k = Math.min(3, 1 / Math.max(1e-3, (mx * p[0] + mz * p[1]) / ml)); // mitre, limited
+        off.push([(mx / ml) * k, (mz / ml) * k]);
+      }
+      for (let i = 0; i + 1 < n; i++) {
+        const P = pts[i], Q = pts[i + 1], a = off[i], b = off[i + 1];
+        out.push(flat([[P[0] + a[0] * o1, P[1] + a[1] * o1], [Q[0] + b[0] * o1, Q[1] + b[1] * o1], [Q[0] + b[0] * o2, Q[1] + b[1] * o2], [P[0] + a[0] * o2, P[1] + a[1] * o2]], h));
+      }
+    };
+    for (const ch of ap.taxiOutline.chains) {
+      ribbon(ch, 0.3, 1.8, y + 0.15, edgeBlack); // black band
+      ribbon(ch, 0.6, 0.9, y + 0.18, yellow); // outer yellow line
+      ribbon(ch, 1.2, 1.5, y + 0.18, yellow); // inner yellow line
+    }
+  }
+  for (const o of pairs) {
+    let A = o.A, B = o.B;
+    // stop the centreline at the runway edge
+    const clip = (P, Q) => { if (P.kind !== 'runway') return P; const r = rwOf(P); const k = (r.W2 + 3) / Math.hypot(Q.a - P.a, Q.b - P.b); return { a: P.a + (Q.a - P.a) * k, b: P.b + (Q.b - P.b) * k }; };
+    A = clip(o.A, o.B); B = clip(o.B, o.A);
+    yellow.push(seg(A, B, 0.45, y + 0.18));
+    // holding position marking on connectors that touch a runway
+    for (const [R, Q] of [[o.A, o.B], [o.B, o.A]]) {
+      if (R.kind !== 'runway') continue;
+      const r = rwOf(R);
+      const L = Math.hypot(Q.a - R.a, Q.b - R.b), ua = (Q.a - R.a) / L, ub = (Q.b - R.b) / L;
+      const d0 = ap.aero ? Math.min(holdM, L - 12) : r.W2 + 62;
+      for (const k of [0, 1, 2, 3]) {
+        const d = d0 + k * 1.2;
+        const c = { a: R.a + ua * d, b: R.b + ub * d };
+        const pa = -ub * 11, pb = ua * 11;
+        if (k < 2) yellow.push(seg({ a: c.a - pa, b: c.b - pb }, { a: c.a + pa, b: c.b + pb }, 0.3, y + 0.19));
+        else for (let i = -10; i < 10; i += 2.5) { const f0 = i / 11, f1 = (i + 1.4) / 11; yellow.push(seg({ a: c.a + pa * f0, b: c.b + pb * f0 }, { a: c.a + pa * f1, b: c.b + pb * f1 }, 0.3, y + 0.19)); }
+      }
+    }
+  }
+  // stands: lead-in line, stop bar, number boxes (one atlas)
+  const nums = [];
+  for (const st of ap.stands) {
+    const nose = { a: st.a + st.na * 17, b: st.b + st.nb * 17 };
+    yellow.push(seg({ a: st.la, b: st.lb }, nose, 0.4, y + 0.18));
+    const pa = st.ua, pb = st.ub; // along the frontage
+    white.push(seg({ a: nose.a - pa * 4, b: nose.b - pb * 4 }, { a: nose.a + pa * 4, b: nose.b + pb * 4 }, 0.5, y + 0.2));
+    const c = { a: st.la + st.na * 22 + pa * 8, b: st.lb + st.nb * 22 + pb * 8 };
+    const i = st.idx % 64, u0 = (i % 8) / 8, v0 = 1 - (Math.floor(i / 8) + 1) / 8, du = 1 / 8;
+    const q = flat([[c.a - pa * 3 - st.na * 3, c.b - pb * 3 - st.nb * 3], [c.a + pa * 3 - st.na * 3, c.b + pb * 3 - st.nb * 3], [c.a + pa * 3 + st.na * 3, c.b + pb * 3 + st.nb * 3], [c.a - pa * 3 + st.na * 3, c.b - pb * 3 + st.nb * 3]], y + 0.2,
+      [[u0, v0 + du], [u0 + du, v0 + du], [u0 + du, v0], [u0, v0]]);
+    nums.push(q);
+  }
+  if (edgeBlack.length) add(merge(edgeBlack), groundMat(0x101112, 2));
+  add(merge(yellow), groundMat(0xf2c21b, 3, 0x3a2e05));
+  if (white.length) add(merge(white), groundMat(0xffffff, 3));
+  if (nums.length) add(merge(nums), new THREE.MeshLambertMaterial({ map: standAtlas(ap.stands), polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
+
+  // ---------------- buildings ----------------
+  const B = { wall: [], glass: [], roof: [], roof2: [], accent: [], metal: [], dark: [], jwall: [], jroof: [], jroof2: [], jwood: [], jglass: [], t3glass: [], t3roof: [], t3fascia: [], jbwhite: [], jbdark: [], jbglass: [], alu: [] };
+  const box = (part, a, b, h0, lenA, wid, hgt, rot = 0) => B[part].push(place(new THREE.BoxGeometry(lenA, hgt, wid).translate(0, hgt / 2, 0), a, b, y + h0, rot));
+  const pyramid = (part, a, b, h0, lenA, wid, hgt, top = 0.08, rot = 0) => {
+    const g = new THREE.CylinderGeometry(top * Math.SQRT1_2, Math.SQRT1_2, hgt, 4, 1).rotateY(Math.PI / 4).scale(lenA, 1, wid).translate(0, hgt / 2, 0);
+    B[part].push(place(g, a, b, y + h0, rot));
+  };
+  const tiered = (part, a, b, h0, lenA, wid, tiers, th, rot = 0) => {
+    for (let i = 0; i < tiers; i++) { const k = 1 - i * 0.3; pyramid(i % 2 ? 'roof2' : part, a, b, h0 + i * th * 0.75, lenA * k, wid * k, th, i === tiers - 1 ? 0.06 : 0.45, rot); }
+  };
+  // saddle roof whose ridge and eaves sweep up into horns at both ends (gonjong / Batak)
+  const horned = (part, a, b, h0, lenA, wid, hgt, sweep, over, rot = 0) => {
+    const N = 16, L2 = lenA / 2 + over, pos = [];
+    const P = (x) => { const e = Math.min(1, Math.abs(x) / (lenA / 2)); const o = Math.max(0, Math.abs(x) - lenA / 2) / Math.max(over, 1);
+      const rid = hgt * (1 + sweep * Math.pow(e, 3) + sweep * 1.4 * o); const eave = hgt * 0.22 * sweep * Math.pow(e, 3) + hgt * 1.1 * sweep * o;
+      const half = (wid / 2) * (1 - 0.92 * o); return { rid, eave, half }; };
+    for (let i = 0; i < N; i++) {
+      const x0 = -L2 + (2 * L2 * i) / N, x1 = -L2 + (2 * L2 * (i + 1)) / N, p0 = P(x0), p1 = P(x1);
+      for (const s of [-1, 1]) pos.push(x0, p0.eave, s * p0.half, x1, p1.eave, s * p1.half, x1, p1.rid, 0, x0, p0.eave, s * p0.half, x1, p1.rid, 0, x0, p0.rid, 0);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+    B[part].push(place(g, a, b, y + h0, rot));
+  };
+  const gable = (part, a, b, h0, lenA, wid, hgt, rot = 0) => { // simple pitched roof (prism along a)
+    const s = new THREE.Shape([new THREE.Vector2(-wid / 2, 0), new THREE.Vector2(wid / 2, 0), new THREE.Vector2(0, hgt)]);
+    const g = new THREE.ExtrudeGeometry(s, { depth: lenA, bevelEnabled: false }).translate(0, 0, -lenA / 2).rotateY(Math.PI / 2);
+    B[part].push(place(g, a, b, y + h0, rot));
+  };
+  const crossBars = (a, b, h0, wid, hgt) => { // selembayung: crossed ornaments over a gable end
+    for (const s of [-1, 1]) B.accent.push(place(new THREE.BoxGeometry(1.2, hgt * 0.8, 1.2).translate(0, hgt * 0.4, 0).applyMatrix4(new THREE.Matrix4().makeRotationX(s * 0.55)), a, b, y + h0 + hgt * 0.8));
+  };
+  const onion = (part, a, b, h0, r) => {
+    const pts = [[0, 0], [r * 0.9, 0], [r * 1.06, r * 0.35], [r * 0.86, r * 0.82], [r * 0.38, r * 1.15], [r * 0.06, r * 1.5], [0, r * 1.62]].map(([px, py]) => new THREE.Vector2(px, py));
+    B[part].push(place(new THREE.LatheGeometry(pts, 14), a, b, y + h0));
+    B.accent.push(place(new THREE.ConeGeometry(r * 0.06, r * 0.5, 6).translate(0, r * 0.25, 0), a, b, y + h0 + r * 1.6));
+  };
+  const crown = (a, b, h0, wid, hgt, rot) => { // Lampung siger: seven points, the middle one tallest
+    const pts = [new THREE.Vector2(-wid / 2, 0)];
+    for (let i = 0; i < 7; i++) {
+      const xm = -wid / 2 + (wid * (i + 0.5)) / 7, k = 1 - Math.abs(i - 3) * 0.16;
+      pts.push(new THREE.Vector2(xm - wid / 14, hgt * 0.45 * k), new THREE.Vector2(xm, hgt * k), new THREE.Vector2(xm + wid / 14, hgt * 0.45 * k));
+    }
+    pts.push(new THREE.Vector2(wid / 2, 0));
+    const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth: 1.5, bevelEnabled: false }).translate(0, 0, -0.75).rotateY(Math.PI / 2);
+    B.accent.push(place(g, a, b, y + h0, rot));
+  };
+  const wave = (part, a, b, h0, lenA, wid, amp, waves, rot = 0) => { // curved shell roof
+    const NX = 24, NZ = 4, pos = [];
+    const H = (x, z) => amp * (0.55 + 0.45 * Math.sin(Math.PI * waves * (x / lenA + 0.5))) * (1 - 0.35 * Math.pow(z / (wid / 2), 2));
+    for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) {
+      const x0 = -lenA / 2 + (lenA * i) / NX, x1 = x0 + lenA / NX, z0 = -wid / 2 + (wid * j) / NZ, z1 = z0 + wid / NZ;
+      pos.push(x0, H(x0, z0), z0, x1, H(x1, z0), z0, x1, H(x1, z1), z1, x0, H(x0, z0), z0, x1, H(x1, z1), z1, x0, H(x0, z1), z1);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+    B[part].push(place(g, a, b, y + h0, rot));
+  };
+
+  const multi = ap.terminals.length > 1;
+  const signs = [];
+  if (ap.aero) graphBuildings();
+  else if (ap.chart) chartBuildings();
+  else for (const T of ap.terminals) {
+    const style = T.style || look.style || 'melayu';
+    const len = Math.max(60, T.s1 - T.s0 - 90), dep = T.depth || 70;
+    const face = T.faceA(T.sc), na = T.na, nb = T.nb;
+    const cA = face.a + na * dep / 2, cB = face.b + nb * dep / 2; // building centre
+    const H = style === 'glass' ? 16 : style === 'pavilions' ? 8 : 11;
+    const rot = 0;
+    // glass hall + wall band (CGK's pavilion terminals are built from rings instead)
+    if (style !== 'pavilions') {
+      box('glass', cA, cB, 0, len, dep, H * 0.55, rot);
+      box('wall', cA, cB, H * 0.55, len, dep, H * 0.45, rot);
+    }
+    // jet bridges at the bigger terminals (smaller airports board by walking)
+    if (T.n >= 5 || multi) for (const st of T.stands) {
+      const fp = T.faceA(st.s), bLen = STAND.face - 12;
+      box('metal', fp.a - na * bLen / 2 - st.ua * 7, fp.b - nb * bLen / 2 - st.ub * 7, 3.6, 3.2, bLen, 3.2);
+    }
+    const roofY = H;
+    if (style === 'pavilions') {
+      // Soekarno-Hatta: three sub-terminals per terminal, each a half ring of gate pavilions with Javanese
+      // tiered (joglo) roofs around a garden, opening to the landside, plus a big joglo hall
+      const n = 3, Rr = Math.min(80, len / n / 2 - 8);
+      for (let k = 0; k < n; k++) {
+        const s = -len / 2 + (len / n) * (k + 0.5);
+        const C = { a: face.a + T.r.ua * s + na * (Rr + 10), b: face.b + T.r.ub * s + nb * (Rr + 10) };
+        for (let j = 0; j <= 6; j++) {
+          const th = -Math.PI / 2 + (Math.PI * j) / 6; // around the side that faces the apron
+          const ca = Math.cos(th), sa = Math.sin(th);
+          const pa = C.a - na * Rr * ca + T.r.ua * Rr * sa, pb = C.b - nb * Rr * ca + T.r.ub * Rr * sa;
+          box('wall', pa, pb, 0, 15, 15, 5);
+          tiered('roof2', pa, pb, 5, 21, 21, 2, 5);
+          if (j < 6) { // corridor to the next pavilion
+            const th2 = th + Math.PI / 6, qa = C.a - na * Rr * Math.cos(th2) + T.r.ua * Rr * Math.sin(th2), qb = C.b - nb * Rr * Math.cos(th2) + T.r.ub * Rr * Math.sin(th2);
+            const ma = (pa + qa) / 2, mb = (pb + qb) / 2, L = Math.hypot(qa - pa, qb - pb);
+            B.wall.push(place(new THREE.BoxGeometry(L, 3.5, 5).translate(0, 1.75, 0), ma, mb, y, -Math.atan2((qb - pb), (qa - pa))));
+          }
+        }
+        tiered('roof', C.a + na * Rr * 0.9, C.b + nb * Rr * 0.9, 0, 60, 46, 3, 7);
+      }
+      // check-in hall behind the rings
+      const hA = face.a + na * (2 * Rr + 70), hB = face.b + nb * (2 * Rr + 70);
+      box('wall', hA, hB, 0, len * 0.8, 60, 9);
+      for (let s = -len * 0.3; s <= len * 0.3 + 1; s += len * 0.3) tiered('roof', hA + T.r.ua * s, hB + T.r.ub * s, 9, len * 0.26, 80, 3, 8);
+    } else if (style === 'wave') {
+      wave('roof', cA, cB, roofY, len + 20, dep + 16, Math.max(12, dep * 0.14), 3);
+    } else if (style === 'glass') {
+      box('roof', cA, cB, roofY, len + 16, dep + 14, 1.6);
+      for (let k = -2; k <= 2; k++) box('glass', cA, cB + nb * k * dep * 0.17, roofY + 1.6, len - 30, 3, 0.8);
+    } else if (style === 'gonjong') {
+      // rumah gadang: three bays of roofs that sweep up into horns
+      const bays = [[-len * 0.31, len * 0.3, 0.8], [0, len * 0.36, 1], [len * 0.31, len * 0.3, 0.8]];
+      for (const [s, l, k] of bays) horned('roof', cA + s, cB, roofY, l, dep * 0.95, 9 * k, 1.1, 10 * k);
+      box('accent', cA, cB, roofY - 1.4, len, dep + 2, 1.4);
+    } else if (style === 'batak') {
+      // rumah bolon: one big saddle roof, gables leaning out
+      horned('roof', cA, cB, roofY, len * 0.8, dep * 1.05, 14, 0.9, 14);
+      box('accent', cA, cB, roofY - 2, len, dep + 1, 2);
+    } else if (style === 'limas') {
+      // Palembang limas: a steep hip roof with a second, pointed tier and "simbar" spikes
+      const th = Math.max(8, dep * 0.2);
+      pyramid('roof', cA, cB, roofY, len, dep + 10, th, 0.55);
+      pyramid('roof2', cA, cB, roofY + th * 0.85, len * 0.5, (dep + 10) * 0.55, th * 1.1, 0.12);
+      for (const s of [-1, -0.5, 0.5, 1]) B.accent.push(place(new THREE.ConeGeometry(1.2, 7, 6).translate(0, 3.5, 0), cA + s * len * 0.22, cB, y + roofY + th * 1.8));
+    } else if (style === 'siger') {
+      pyramid('roof', cA, cB, roofY, len, dep + 8, Math.max(7, dep * 0.14), 0.55);
+      // the Lampung siger (crown) standing over the entrance on both fronts
+      for (const e of [0, 1]) crown(face.a + na * (e ? dep + 2 : -2), face.b + nb * (e ? dep + 2 : -2), roofY, Math.min(90, len * 0.55), 24, 0);
+    } else if (style === 'domes') {
+      box('roof', cA, cB, roofY, len + 6, dep + 6, 1.2);
+      onion('roof', cA, cB, roofY + 1.2, Math.min(14, dep * 0.22));
+      for (const s of [-1, 1]) for (const k of [0.22, 0.4]) onion('roof', cA + s * len * k, cB, roofY + 1.2, Math.min(8, dep * 0.13));
+    } else if (style === 'selembayung') {
+      const n = len > 200 ? 3 : 2;
+      for (let i = 0; i < n; i++) {
+        const s = (i - (n - 1) / 2) * (len / n);
+        const gh = Math.max(10, dep * 0.32);
+        gable('roof', cA + s, cB, roofY, len / n - 8, dep + 8, gh);
+        for (const e of [-1, 1]) crossBars(cA + s + e * (len / n - 8) / 2, cB, roofY, dep, gh);
+      }
+    } else if (style === 'tiered') {
+      tiered('roof', cA, cB, roofY, len, dep + 10, 3, Math.max(6, dep * 0.15));
+    } else if (style === 'modern') {
+      box('roof', cA, cB, roofY, len + 10, dep + 24, 1.4);
+    } else { // melayu: a row of steep pitched roofs
+      const n = Math.max(2, Math.round(len / 70));
+      for (let i = 0; i < n; i++) { const s = (i - (n - 1) / 2) * (len / n); gable(i % 2 ? 'roof2' : 'roof', cA + s, cB, roofY, len / n - 4, dep + 8, Math.max(9, dep * 0.3)); }
+      box('accent', cA, cB, roofY - 0.8, len, dep + 1, 0.8);
+    }
+    // the name sign over the apron side
+    signs.push({ text: look.sign || ap.name.toUpperCase(), sub: multi ? T.name.toUpperCase() : `${ap.id} · ${ap.icao}`, a: face.a - na * 0.6, b: face.b - nb * 0.6, h: H + (style === 'glass' ? 4 : 2), len: Math.min(len * 0.6, 90), na, nb });
+  }
+  // control tower
+  const tw0 = ap.layout.tower || { a: (ap.terminals[0] && ap.terminals[0].s1 != null ? ap.terminals[0].s1 + 120 : 600), d: (ap.terminals[0] && ap.terminals[0].d ? ap.terminals[0].d + 260 : 520), h: 40 };
+  let tA = tw0.a, tB = ap.side * tw0.d;
+  const tH = ap.towerG ? ap.towerG.h : tw0.h || 40;
+  if (ap.chart && ap.chart.tower) [tA, tB] = ap.chart.tower;
+  if (ap.aero && ap.towerG) { [tA, tB] = ap.towerG.pts; } // v1.11: placed in the graph (WIBB, next to the terminal)
+  else if (ap.aero) { // v1.8: the tower near the ARP, on the first spot clear of any paving and building
+    const o = ap.toLocal(ap.arp.x, ap.arp.z);
+    [tA, tB] = [o.a, o.b];
+    search: for (let rr = 0; rr <= 600; rr += 30) for (let k = 0; k < Math.max(1, rr / 10); k++) {
+      const t = (k / Math.max(1, rr / 10)) * Math.PI * 2, a = o.a + Math.cos(t) * rr, b = o.b + Math.sin(t) * rr;
+      if (!ap.isPaved(a, b, 25) && !ap.buildingsG.some((q) => inPoly2(a, b, q.pts))) { tA = a; tB = b; break search; }
+    }
+  }
+  if (look.style === 'changi') {
+    // slender shaft and a flared top like Changi's tower
+    B.wall.push(place(new THREE.CylinderGeometry(3.4, 4.6, tH, 12).translate(0, tH / 2, 0), tA, tB, y));
+    const prof = [[3.4, 0], [6, 2], [12, 5], [13, 9], [11.5, 13], [4, 14]].map(([px, py]) => new THREE.Vector2(px, py));
+    B.wall.push(place(new THREE.LatheGeometry(prof, 16), tA, tB, y + tH));
+    B.glass.push(place(new THREE.CylinderGeometry(11, 12.6, 3.4, 16).translate(0, 1.7, 0), tA, tB, y + tH + 8.5));
+  } else {
+    B.wall.push(place(new THREE.CylinderGeometry(3, 4, tH, 10).translate(0, tH / 2, 0), tA, tB, y));
+    B.glass.push(place(new THREE.CylinderGeometry(8, 6.5, 7, 10).translate(0, 3.5, 0), tA, tB, y + tH));
+    if (look.style === 'cgk') tiered('roof2', tA, tB, y + tH + 7 - y, 18, 18, 2, 4);
+    else B.roof2.push(place(new THREE.CylinderGeometry(4, 9, 2.5, 10).translate(0, 1.25, 0), tA, tB, y + tH + 7));
+  }
+  // Changi: the Jewel (glass dome with a rain vortex) in front of Terminal 1
+  if (ap.layout.jewel) {
+    let jA = ap.layout.jewel.a, jB = ap.side * ap.layout.jewel.d;
+    if (ap.chart && ap.chart.jewel) [jA, jB] = ap.chart.jewel;
+    const prof = [[14, 26], [24, 36], [44, 40], [64, 32], [76, 16], [80, 0]].map(([px, py]) => new THREE.Vector2(px, py));
+    B.glass.push(place(new THREE.LatheGeometry(prof, 24), jA, jB, y));
+    B.wall.push(place(new THREE.CylinderGeometry(9, 12, 26, 12).translate(0, 13, 0), jA, jB, y));
+  }
+  // hangars and fuel farm away from the terminal (chart airports have their own buildings)
+  const t0 = ap.chart || ap.aero ? null : ap.terminals[0];
+  if (!ap.chart && !ap.aero) {
+  const hb = ap.side * ((t0 ? t0.d : 280) + 230);
+  const nh = ap.layout.hangars || 2;
+  for (let i = 0; i < nh; i++) {
+    const a = (t0 ? t0.s0 : -600) - 220 - i * 170;
+    box('metal', a, hb, 0, 110, 120, 20);
+    gable('roof2', a, hb, 20, 112, 122, 8);
+  }
+  for (let i = 0; i < 3; i++) B.metal.push(place(new THREE.CylinderGeometry(12, 12, 11, 14).translate(0, 5.5, 0), (t0 ? t0.s1 : 600) + 260 + i * 34, ap.side * ((t0 ? t0.d : 280) + 260), y));
+  }
+
+  // Chart buildings: footprints from the chart extruded to their height, a roof slab, and the airport's
+  // identity on the main terminals (CGK pendopo roofs and the T3 wave, KNO wave, PLM limas, BDO julang
+  // ngapak gables, Changi glass); the name sign faces the stands.
+  // v1.8 graph aerodromes: terminal footprints from the graph's structures, built as dark brown Javanese
+  // joglo pavilions (src/joglo.js); the name sign on the face toward the terminal's stands.
+  function graphBuildings() {
+    for (const bd of ap.buildingsG) {
+      // v1.8b: CGK Terminal 3 is a glass box under a cantilevered white roof (src/terminal3.js); the rest stay joglo
+      // v1.11: Kualanamu's main terminal is built the same way (glass hall under a white cantilevered roof)
+      const isT3 = (ap.id === 'CGK' && /^TERMINAL\s*3$/i.test(bd.name || '')) || (ap.id === 'KNO' && /TERMINAL/i.test(bd.name || ''));
+      // v1.11: a contemporary glass terminal with a winged aluminium roof where the graph says so (WIBB)
+      const isWing = bd.style === 'contemporary-glass-wing';
+      const R = bd.roof || {};
+      const J = isWing ? buildWingTerminal(bd.pts, { wallH: R.wallHeightM, mainW: R.mainWidthM, overhang: R.overhangM, wingsAt: R.wingsAt || 'ends' })
+        : isT3 ? buildTerminal3(bd.pts) : buildJoglo(bd.pts, { anchor: bd.anchor });
+      const parts = isWing ? [['glass', 't3glass'], ['main', 't3roof'], ['alu', 'alu'], ['dark', 'dark']]
+        : isT3 ? [['glass', 't3glass'], ['roof', 't3roof'], ['fascia', 't3fascia'], ['dark', 'dark']]
+        : [['walls', 'jwall'], ['roofs', 'jroof'], ['roofs2', 'jroof2'], ['wood', 'jwood'], ['glass', 'jglass']];
+      for (const [k, part] of parts) for (const g of J[k] || []) B[part].push(place(g, 0, 0, y));
+      // stands of this terminal (building "TERMINAL 1" ↔ node terminal "Terminal 1")
+      const T = ap.terminals.find((t) => t.name.toUpperCase() === bd.name.toUpperCase());
+      const sts = T ? T.stands : [];
+      if (!sts.length) continue;
+      let na = 0, nb = 0; for (const st of sts) { na += st.na; nb += st.nb; }
+      const L0 = Math.hypot(na, nb); if (!L0) continue; na /= L0; nb /= L0;
+      // polygon edge facing the stands (outward normal closest to -n), longest such edge
+      const P = bd.pts, n = P.length;
+      let cx = 0, cy = 0; for (const [a, b] of P) { cx += a / n; cy += b / n; }
+      let best = null;
+      for (let k = 0; k < n; k++) {
+        const [a0, b0] = P[k], [a1, b1] = P[(k + 1) % n], len = Math.hypot(a1 - a0, b1 - b0);
+        let ea = -(b1 - b0) / len, eb = (a1 - a0) / len;
+        const ma = (a0 + a1) / 2, mb = (b0 + b1) / 2;
+        if ((ma - cx) * ea + (mb - cy) * eb < 0) { ea = -ea; eb = -eb; }
+        const score = -(ea * na + eb * nb) * Math.min(len, 300);
+        if (!best || score > best.score) best = { score, ma, mb, ea, eb, len };
+      }
+      if (best) signs.push({ text: look.sign || 'SOEKARNO-HATTA', sub: bd.name.toUpperCase(), a: best.ma + best.ea * 1.2, b: best.mb + best.eb * 1.2, h: 13, len: Math.min(90, best.len * 0.5), na: -best.ea, nb: -best.eb });
+    }
+    // v1.8b: passenger boarding bridges at every passenger stand (src/jetbridge.js)
+    const JB = buildJetBridges(ap.stands.map((st) => ({ ...st, termName: ap.terminals[st.term]?.name })), ap.buildingsG);
+    for (const [k, part] of [['white', 'jbwhite'], ['dark', 'jbdark'], ['glass', 'jbglass']]) for (const g of JB[k]) B[part].push(place(g, 0, 0, y));
+    ap.jetBridges = JB.info;
+  }
+
+  function chartBuildings() {
+    const C = ap.chart, st = look.style || '';
+    const sorted = C.bld.map((b, i) => ({ ...b, i })).sort((p, q) => q.m2 - p.m2);
+    const main = new Set(sorted.filter((b) => b.m2 > 6000).slice(0, 4).map((b) => b.i));
+    C.bld.forEach((bd, i) => {
+      const P = bd.p, n = P.length;
+      const isMain = main.has(i);
+      const glassy = st === 'changi' && bd.m2 > 3000;
+      let H = bd.h;
+      if (st === 'cgk' && isMain && bd.obb[4] / Math.max(1, bd.obb[5]) < 4) H = 9; // pavilion rings are low
+      const wall = [], pos = [];
+      for (let k = 0; k < n; k++) {
+        const [a0, b0] = P[k], [a1, b1] = P[(k + 1) % n];
+        pos.push(a0, 0, b0, a1, 0, b1, a1, H, b1, a0, 0, b0, a1, H, b1, a0, H, b0);
+      }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+      wall.push(g);
+      for (const w of wall) B[glassy ? 'glass' : 'wall'].push(place(w, 0, 0, y));
+      // roof slab (triangulated footprint)
+      const v2 = P.map(([a, b]) => new THREE.Vector2(a, b));
+      const tri = THREE.ShapeUtils.triangulateShape(v2, []);
+      const rp = [];
+      for (const [i0, i1, i2] of tri) for (const k of [i0, i2, i1]) rp.push(P[k][0], H, P[k][1]);
+      const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3)); rg.computeVertexNormals();
+      B[isMain ? 'roof' : 'roof2'].push(place(rg, 0, 0, y + 0.05));
+      if (!isMain) return;
+      const [ca, cb, ua, ub, hl, hw] = bd.obb, rot = Math.atan2(-ub, ua), L = hl * 2, D = hw * 2;
+      const elong = hl / Math.max(1, hw);
+      if (st === 'cgk') {
+        if (elong >= 4) wave('roof', ca, cb, H, L * 0.98, D + 10, 9, 3, rot); // Terminal 3
+        else { // Terminal 1 / 2: Javanese tiered roofs along the ring
+          let last = null;
+          for (const [a, b] of P) { if (last && Math.hypot(a - last[0], b - last[1]) < 42) continue; tiered('roof', a, b, H, 26, 26, 2, 6); last = [a, b]; }
+        }
+      } else if (st === 'wave' || ap.layout.terminals?.[0]?.style === 'wave') wave('roof', ca, cb, H, L, D + 12, 10, 2, rot);
+      else if (st === 'limas' || ap.layout.terminals?.[0]?.style === 'limas') tiered('roof', ca, cb, H, L * 0.95, D + 10, 3, Math.max(7, D * 0.18), rot);
+      else if (st === 'julang') horned('roof', ca, cb, H, L * 0.9, D + 10, Math.max(8, D * 0.22), 0.5, 10, rot);
+      else if (st === 'joglo') { // Javanese joglo: a steep, tall centre (brunjung) over a wide low skirt
+        tiered('roof', ca, cb, H, L * 0.98, D + 12, 1, Math.max(4, D * 0.1), rot);
+        tiered('roof2', ca, cb, H + Math.max(4, D * 0.1), L * 0.55, D * 0.6 + 6, 2, Math.max(6, D * 0.2), rot);
+      }
+      else if (st === 'changi') { /* flat glass halls */ }
+      else gable('roof', ca, cb, H, L, D + 8, Math.max(8, D * 0.25), rot);
+    });
+    // sign on the largest terminal, facing its stands
+    const big = sorted[0];
+    if (big) {
+      const [ca, cb, ua, ub, hl, hw] = big.obb;
+      let na = 0, nb = 0;
+      for (const s of ap.stands) { const d = Math.hypot(s.a - ca, s.b - cb); if (d < hl + 400) { na += s.na; nb += s.nb; } }
+      const L = Math.hypot(na, nb);
+      if (L > 0) {
+        na /= L; nb /= L;
+        const off = Math.abs(na * -ub + nb * ua) > 0.5 ? hw : hl; // distance from the centre to the face toward the stands
+        signs.push({ text: look.sign || ap.name.toUpperCase(), sub: `${ap.id} · ${ap.icao}`, a: ca - na * (off + 0.6), b: cb - nb * (off + 0.6), h: big.h + 2, len: Math.min(90, hl * 1.2), na, nb });
+      }
+    }
+  }
+
+  const C = (v, d) => new THREE.Color(v || d);
+  const mats = {
+    wall: lam(C(look.wall, '#e6e2da')), glass: lam(C(look.glass, '#5f7f9c')), roof: lam(C(look.roof, '#9aa6b1'), { side: THREE.DoubleSide }),
+    roof2: lam(C(look.roof2, '#7a8590'), { side: THREE.DoubleSide }), accent: lam(C(look.accent, '#d8a63c'), { side: THREE.DoubleSide }),
+    metal: lam(C('#b9c1c8'), { side: THREE.DoubleSide }), dark: lam(C('#333333')),
+    jwall: lam(C(JOGLO_COLORS.wall)), jroof: lam(C(JOGLO_COLORS.roof), { side: THREE.DoubleSide, flatShading: true }),
+    jroof2: lam(C(JOGLO_COLORS.roof2), { side: THREE.DoubleSide, flatShading: true }), jwood: lam(C(JOGLO_COLORS.wood)), jglass: lam(C(JOGLO_COLORS.glass)),
+  };
+  nightMats.push([mats.glass, new THREE.Color(0xc9a060)]);
+  nightMats.push([mats.jglass, new THREE.Color(0xd8a050)]);
+  // v1.8b: T3 curtain wall (texture in world metres, warm glow at night) and the jet bridges
+  if (B.t3glass.length) {
+    const tex = t3GlassTexture();
+    mats.t3glass = lam(0xffffff, { map: tex, emissiveMap: tex, emissive: 0x000000 });
+    mats.t3roof = lam(C('#f4f4f1')); mats.t3fascia = lam(C('#c3c8cd'), { side: THREE.DoubleSide });
+    mats.alu = lam(C('#c4cbd1'), { side: THREE.DoubleSide }); // v1.11 brushed aluminium (winged roof)
+    nightMats.push([mats.t3glass, new THREE.Color(0x8c6a40)]);
+  }
+  mats.jbwhite = lam(C(JETBRIDGE_COLORS.white)); mats.jbdark = lam(C(JETBRIDGE_COLORS.dark)); mats.jbglass = lam(C(JETBRIDGE_COLORS.glass));
+  nightMats.push([mats.jbglass, new THREE.Color(0xb88a50)]);
+  for (const [k, list] of Object.entries(B)) if (list.length) add(merge(list), mats[k]);
+  // signs (one texture per terminal)
+  for (const s of signs) {
+    const h = 4.2, w = s.len;
+    const g = new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0);
+    // face the apron: plane normal toward -n (toward the runway)
+    const ang = Math.atan2(-s.na, -s.nb); // rotation about y in the runway frame
+    const m = new THREE.MeshLambertMaterial({ map: signTexture(s.text, s.sub), emissive: 0x000000 });
+    m.emissiveMap = m.map; nightMats.push([m, new THREE.Color(0xffffff)]);
+    add(place(g, s.a, s.b, y + s.h, ang + Math.PI / 2 * 0), m);
+  }
+
+  // ---------------- lights ----------------
+  // v1.8c: crisp lights: a hard-edged disc sprite (PT, no mipmaps) at small pixel sizes instead of the soft
+  // gaussian DOT, so each light reads as a sharp point and neighbours stay apart at distance.
+  const PT = sharpDot(), ptMat = (o) => new THREE.PointsMaterial({ sizeAttenuation: false, map: PT, transparent: true, depthWrite: false, alphaTest: 0.3, ...o });
+  const lightPts = [], lightCols = [];
+  const pushL = (a, b, h, c) => { const p = W(a, b); lightPts.push(p.x, y + h, p.z); lightCols.push(c[0], c[1], c[2]); };
+  // v1.9: approach lights and PAPI on every runway (procedures land on any of them); positions are worked
+  // out in each runway's own frame (ap.runwayOps) and brought back into the airport frame
+  const views = ap.runways.map((r) => ap.runwayOps(r.idents[0]));
+  const VL = (v, a, b) => { const w = v.toWorld(a, b); return ap.toLocal(w.x, w.z); };
+  const pushV = (v, a, b, h, c) => { const l = VL(v, a, b); pushL(l.a, l.b, h, c); };
+  for (const v of views) for (const dir of [0, 1]) { // approach lights
+    const sg = dir ? -1 : 1, thrA = -sg * v.L2;
+    for (let d = 60; d <= 900; d += 30) {
+      for (const bb of [-1.5, 0, 1.5]) pushV(v, thrA - sg * d, bb, 1.5 + d * 0.003, [1, 0.95, 0.85]);
+      if (d === 300) for (let bb = -15; bb <= 15; bb += 1.5) pushV(v, thrA - sg * d, bb, 2.4, [1, 0.95, 0.85]);
+    }
+  }
+  for (const r of ap.runways) { // edge + threshold lights on every runway
+    for (let s = -r.L2; s <= r.L2; s += 60) for (const t of [-r.W2 - 2, r.W2 + 2]) { const p = ap.rwPoint(r, s, t); pushL(p.a, p.b, 0.5, [1, 1, 0.9]); }
+    for (const sg of [-1, 1]) for (let t = -r.W2; t <= r.W2; t += 3) { const p = ap.rwPoint(r, sg * (r.L2 - 1), t); pushL(p.a, p.b, 0.4, [0.3, 1, 0.4]); }
+  }
+  const lg = new THREE.BufferGeometry();
+  lg.setAttribute('position', new THREE.Float32BufferAttribute(lightPts, 3));
+  lg.setAttribute('color', new THREE.Float32BufferAttribute(lightCols, 3));
+  const lights = new THREE.Points(lg, ptMat({ size: 3, vertexColors: true }));
+  grp.add(lights);
+
+  // PAPI on every runway, both directions (left of the landing direction)
+  const pp = [], pc = [], units = [];
+  for (const v of views) for (const dir of [0, 1]) {
+    const sg = dir ? -1 : 1, thrA = -sg * v.L2;
+    for (let i = 0; i < 4; i++) {
+      const l = VL(v, thrA + sg * v.aimDist, -(v.W2 + 15 + i * 9) * sg);
+      const p = W(l.a, l.b);
+      pp.push(p.x, y + 1.2, p.z); pc.push(1, 0.2, 0.2);
+      units.push(place(new THREE.BoxGeometry(1.6, 1.1, 2.5).translate(0, 0.55, 0), l.a, l.b, y));
+    }
+  }
+  add(merge(units), lam(0x333333));
+  const pg = new THREE.BufferGeometry();
+  pg.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3));
+  pg.setAttribute('color', new THREE.Float32BufferAttribute(pc, 3));
+  const papiPts = new THREE.Points(pg, ptMat({ size: 5, vertexColors: true, fog: false }));
+  papiPts.renderOrder = 5;
+  grp.add(papiPts);
+
+  // night: taxiway edges (blue), taxi centrelines (green), runway ends (red), active runway centreline
+  const np = [], nc = [];
+  const pushN = (a, b, h, c) => { const p = W(a, b); np.push(p.x, y + h, p.z); nc.push(c[0], c[1], c[2]); };
+  const BLUE = [0.25, 0.45, 1], GRN = [0.3, 1, 0.45], RED = [1, 0.15, 0.1];
+  const rgl = []; // runway guard lights (wig-wag pairs, animated)
+  if (ap.aero) graphLights();
+  for (const o of ap.aero ? [] : pairs) {
+    if (ap.chart) { // centre-line lights only (edges of a chart's free-form paving are not modelled)
+      const L = o.hl * 2; if (L < 8) continue;
+      const ua = (o.B.a - o.A.a) / L, ub = (o.B.b - o.A.b) / L;
+      for (let t = 4; t < L; t += 30) pushN(o.A.a + ua * t, o.A.b + ub * t, 0.25, GRN);
+      continue;
+    }
+    if (o.kind !== 'taxiway') continue;
+    for (let t = -o.hl; t <= o.hl; t += 45) for (const v of [-o.hw - 1, o.hw + 1]) pushN(o.a + o.ua * t - o.ub * v, o.b + o.ub * t + o.ua * v, 0.4, BLUE);
+    if (o.A && o.B) { const L = o.hl * 2 - 23; for (let t = -L / 2; t <= L / 2; t += 18) pushN(o.a + o.ua * t, o.b + o.ub * t, 0.25, GRN); }
+  }
+  const nTaxi = np.length / 3; // v1.11: what follows belongs to the runway (red ends, centreline), not the taxiways
+  for (const r of ap.runways) for (const sg of [-1, 1]) for (let t = -r.W2; t <= r.W2; t += 3) { const p = ap.rwPoint(r, sg * (r.L2 + 1), t); pushN(p.a, p.b, 0.4, RED); }
+  for (let a = -ap.L2 + 15; a < ap.L2; a += 30) pushN(a, 0, 0.2, [0.95, 0.95, 0.85]);
+  // v1.8 graph aerodromes — taxiway lighting per edge of the graph:
+  //   edge lights (blue) both sides, evenly spaced on each edge up to the intersections;
+  //   centre-line lights (green) twice as dense; lead-on/lead-off lights (alternating green/yellow) on the
+  //   connectors from the runway centre line to the holding position; clearance bars (3 amber in-pavement)
+  //   ahead of taxiway intersections; runway guard lights (flashing amber pairs) and stop bars (red, across
+  //   the taxiway) at every runway holding position.
+  function graphLights() {
+    // light points sit ≥ 0.65 m up: the paving's polygon offset would hide in-pavement heights at grazing angles
+    const lift = (a, b, h, c) => pushN(a, b, h + 0.45, c);
+    const LT = ap.aero.lights || {}, eSp = LT.edgeSpacingM ?? 50, cSp = LT.centrelineSpacingM ?? eSp / 2, lSp = LT.leadOnSpacingM ?? 15;
+    const AMBER = [1, 0.72, 0.1], YEL = [1, 0.85, 0.15];
+    const deg = new Map();
+    for (const e of ap.gEdges) for (const P of [e.A, e.B]) deg.set(P.id, (deg.get(P.id) || 0) + 1);
+    const wMax = new Map();
+    for (const e of ap.gEdges) if (e.type !== 'runway') for (const P of [e.A, e.B]) wMax.set(P.id, Math.max(wMax.get(P.id) || 0, e.w));
+    const fil = ap.aero.pavement?.filletExtraM ?? 10;
+    const done = new Set(); // centre-line light at a node only once
+    for (const e of ap.gEdges) {
+      if (e.type === 'runway' || e.sub === 'gate_lead') continue;
+      const L = e.len; if (L < 8) continue;
+      const ua = (e.B.a - e.A.a) / L, ub = (e.B.b - e.A.b) / L, hw = e.w / 2;
+      const at = (t, v) => ({ a: e.A.a + ua * t - ub * v, b: e.A.b + ub * t + ua * v });
+      // where the edge lights start and stop: the runway edge, an intersection mouth, or a dead end
+      const trim = (P) => e.trim && P.kind !== 'runway' && (deg.get(P.id) || 0) > 2 ? (P === e.A ? e.trim.A : e.trim.B) : P.kind === 'runway' ? rwOf(P).W2 + 4 : (deg.get(P.id) || 0) <= 1 ? 0 : (deg.get(P.id) === 2 ? 0 : (wMax.get(P.id) || e.w) / 2 + fil);
+      const t0 = trim(e.A), t1 = L - trim(e.B);
+      if (t1 - t0 > 4) {
+        const n = Math.max(1, Math.ceil((t1 - t0) / eSp));
+        for (let i = 0; i <= n; i++) { const t = t0 + ((t1 - t0) * i) / n; for (const v of [-hw - 1, hw + 1]) { const p = at(t, v); lift(p.a, p.b, 0.4, BLUE); } }
+      }
+      // centre line: from the runway centre line (connectors) or the node, evenly at half the edge spacing
+      const rwEnd = e.A.kind === 'runway' ? 'A' : e.B.kind === 'runway' ? 'B' : null;
+      const hold = rwEnd ? Math.min(holdM, L - 12) : 0;
+      const n = Math.max(1, Math.ceil(L / cSp));
+      for (let i = 0; i <= n; i++) {
+        const t = (L * i) / n;
+        if ((i === 0 || i === n)) { const P = i ? e.B : e.A; if (P.kind === 'runway' || done.has(P.id)) continue; done.add(P.id); }
+        const dr = rwEnd === 'A' ? t : rwEnd === 'B' ? L - t : Infinity; // distance from the runway centre line
+        if (dr < hold) continue; // lead-on section drawn below
+        const p = at(t, 0); lift(p.a, p.b, 0.25, GRN);
+      }
+      if (rwEnd) {
+        const R = rwEnd === 'A' ? e.A : e.B, Q = rwEnd === 'A' ? e.B : e.A;
+        const qa = (Q.a - R.a) / L, qb = (Q.b - R.b) / L, r = rwOf(R);
+        // lead-on / lead-off: alternating green and yellow, runway centre line → holding position
+        const m = Math.max(2, Math.round(hold / lSp));
+        for (let i = 1; i < m; i++) { const d = (hold * i) / m; if (d < 3) continue; lift(R.a + qa * d, R.b + qb * d, 0.25, i % 2 ? YEL : GRN); }
+        // stop bar (red) across the taxiway at the holding position, plus an elevated red at each end
+        const ha = R.a + qa * hold, hb = R.b + qb * hold, pa = -qb, pb = qa;
+        for (let v = -hw + 1.5; v <= hw - 1.5 + 1e-6; v += 3) lift(ha + pa * v, hb + pb * v, 0.3, RED);
+        for (const v of [-hw - 2, hw + 2]) lift(ha + pa * v, hb + pb * v, 0.9, RED);
+        // runway guard lights: elevated amber pairs either side, just behind the stop bar (flashing)
+        const ga = ha + qa * 4, gb = hb + qb * 4;
+        for (const v of [-hw - 3, hw + 3]) { const P2 = W(ga + pa * v, gb + pb * v); rgl.push([P2.x, y + 1.3, P2.z, v < 0 ? 0 : 1]); }
+        void r;
+      }
+      // clearance bars (3 amber in-pavement lights) ahead of a taxiway intersection
+      for (const [P, from] of [[e.A, 0], [e.B, L]]) {
+        if (P.kind === 'runway' || (deg.get(P.id) || 0) < 3 || L < 80) continue;
+        const d = (wMax.get(P.id) || e.w) / 2 + fil + 12, t = from ? L - d : d;
+        for (const v of [-1.5, 0, 1.5]) { const p = at(t, v); lift(p.a, p.b, 0.28, AMBER); }
+      }
+    }
+  }
+  // v1.11: taxiway lights are a dimmer, smaller set than the runway's (real taxiway edge/centre-line lights are
+  // far less intense than runway edge lights), and they fade out with distance; the runway set stays.
+  const nightSet = (from, to, size, gain, opacity) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(np.slice(from * 3, to * 3), 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(nc.slice(from * 3, to * 3).map((c) => c * gain), 3));
+    const p = new THREE.Points(g, nudge(ptMat({ size, vertexColors: true, opacity })));
+    p.visible = false; grp.add(p); return p;
+  };
+  const TAXI_SIZE = ap.aero ? 4 : 3.5, TAXI_OP = 0.75;
+  const taxiPts = nightSet(0, nTaxi, TAXI_SIZE, 0.55, TAXI_OP);
+  const rwyNightPts = nightSet(nTaxi, np.length / 3, 5, 1, 1);
+  // sequenced flashers ("rabbit") on the active runway's approach lights
+  const rabbitMat = ptMat({ size: 10, color: 0xffffff });
+  const rabbits = [0, 1].map((dir) => {
+    const sg = dir ? -1 : 1, thrA = -sg * ap.L2, pts = [];
+    for (let d = 900; d >= 330; d -= 30) { const p = W(thrA - sg * d, 0); pts.push(p.x, y + 2.5 + d * 0.003, p.z); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    g.setDrawRange(0, 1);
+    const p = new THREE.Points(g, rabbitMat); p.visible = false; p.frustumCulled = false; grp.add(p);
+    return { p, n: pts.length / 3 };
+  });
+
+  // runway guard lights: two Points sets that flash alternately (wig-wag)
+  const rglSets = [0, 1].map((side) => {
+    const pts = rgl.filter((q) => q[3] === side).flatMap((q) => [q[0], q[1], q[2]]);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    const p = new THREE.Points(g, nudge(ptMat({ color: 0xffb21a, size: 5, opacity: 0.85 })));
+    p.visible = false; grp.add(p); return p;
+  });
+
+  // windsock
+  const ws = ap.rwPoint(ap.runways[0], -ap.L2 + 300, -ap.side * (ap.W2 + 90));
+  const pole = place(new THREE.CylinderGeometry(0.15, 0.15, 7, 6).translate(0, 3.5, 0), ws.a, ws.b, y);
+  const sock = place(new THREE.ConeGeometry(0.8, 4, 8, 1, true).rotateZ(Math.PI / 2).translate(2, 6.6, 0), ws.a, ws.b, y);
+  add(pole, mats.metal); add(sock, lam(0xff6a00, { side: THREE.DoubleSide }));
+
+  grp.traverse((o) => { if (o.isMesh || o.isPoints) { o.matrixAutoUpdate = false; o.updateMatrix(); } if (o.isMesh) o.layers.set(1); });
+  grp.updateMatrixWorld(true);
+
+  // PAPI colours from the pilot eye position
+  const colAttr = pg.getAttribute('color');
+  const updatePapi = (eye) => {
+    views.forEach((v, k) => {
+      for (const dir of [0, 1]) {
+        const info = v.approachInfo(dir, eye.x, eye.y, eye.z);
+        for (let i = 0; i < 4; i++) { const w = info.papi[i]; colAttr.setXYZ((k * 2 + dir) * 4 + i, 1, w ? 1 : 0.12, w ? 1 : 0.1); }
+      }
+    });
+    colAttr.needsUpdate = true;
+  };
+  // v1.11 distance haze: from ~4 km to ~25 km from the camera the airport sinks into the haze: building and
+  // apron colours blend toward the fog colour, the night glow of terminals and aprons fades, taxiway lights fade
+  // out and runway lights shrink a little. Runway paving and runway lights keep the runway readable from cruise.
+  const cx = ap.x, cz = ap.z;
+  const hazeMats = [];
+  { const seen = new Set();
+    grp.traverse((o) => { if (!o.isMesh || o.userData.runway) return; for (const m of [].concat(o.material)) if (m && m.color && !rwMats.has(m) && !seen.has(m)) { seen.add(m); hazeMats.push([m, m.color.clone()]); } }); }
+  let distK = 0, nightK = 0;
+  const applyNight = () => {
+    const far = 1 - 0.8 * distK;
+    for (const [m, c, rwy] of nightMats) m.emissive.copy(c).multiplyScalar(nightK * (rwy ? 1 : far));
+    const tv = nightK > 0 && distK < 0.97;
+    taxiPts.visible = tv; taxiPts.material.opacity = TAXI_OP * (1 - distK);
+    for (const p of rglSets) p.material.opacity = 0.85 * (1 - distK);
+    rwyNightPts.visible = nightK > 0;
+    for (const r of rabbits) r.p.visible = nightK > 0;
+    const shrink = 1 - 0.4 * distK;
+    lights.material.size = (3 + 3 * nightK) * shrink; lights.material.opacity = 1 - 0.3 * distK;
+    rwyNightPts.material.size = 5 * shrink; rwyNightPts.material.opacity = 1 - 0.3 * distK;
+    taxiPts.material.size = TAXI_SIZE * shrink;
+    rabbitMat.size = 10 * (1 - 0.6 * distK); rabbitMat.opacity = 1 - 0.4 * distK;
+    papiPts.material.size = 5 + 2 * nightK;
+  };
+  const setNight = (k) => { nightK = k; applyNight(); };
+  let hazeT = -1, hazeCol = new THREE.Color();
+  const setDistance = (cam, fogColor, t) => {
+    if (!cam) return;
+    const d = Math.hypot(cam.x - cx, cam.y - y, cam.z - cz), u = Math.min(1, Math.max(0, (d - 4000) / 21000));
+    const k = Math.round(u * u * (3 - 2 * u) * 50) / 50; // smoothstep, in steps of 0.02
+    const colChanged = fogColor && !fogColor.equals(hazeCol) && t - hazeT > 0.5;
+    if (k === distK && !colChanged) return;
+    distK = k; hazeT = t; if (fogColor) hazeCol.copy(fogColor);
+    const h = 0.7 * k;
+    for (const [m, c] of hazeMats) {
+      m.color.copy(c).lerp(hazeCol, h); // a textured material's colour tints its texture the same way
+    }
+    applyNight();
+  };
+  const updateLights = (t, cam, fogColor) => {
+    setDistance(cam, fogColor, t);
+    if (rgl.length) { const ph = Math.floor(t * 2) % 2; rglSets[0].visible = nightK > 0 && distK < 0.97 && ph === 0; rglSets[1].visible = nightK > 0 && distK < 0.97 && ph === 1; }
+    for (const r of rabbits) { if (!r.p.visible) continue; r.p.geometry.setDrawRange(Math.floor(((t * 2) % 1) * r.n), 1); } };
+  return { group: grp, updatePapi, setNight, updateLights };
+}
+
+// v1.8c light sprite: a solid disc with a narrow anti-aliased rim (radius 0.40 of the quad, rim to 0.46)
+// on a 128 px canvas, sampled without mipmaps so small points stay hard-edged instead of blurring into blobs.
+let SHARP = null;
+function sharpDot() {
+  if (SHARP) return SHARP;
+  const S = 128, c = canvas(S, S), x = c.getContext('2d'), img = x.createImageData(S, S);
+  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+    const r = Math.hypot(i + 0.5 - S / 2, j + 0.5 - S / 2) / S; // 0 … 0.5 at the quad edge
+    const a = r <= 0.40 ? 1 : r >= 0.46 ? 0 : 1 - (r - 0.40) / 0.06;
+    const o = (j * S + i) * 4; img.data[o] = img.data[o + 1] = img.data[o + 2] = 255; img.data[o + 3] = Math.round(a * 255);
+  }
+  x.putImageData(img, 0, 0);
+  SHARP = new THREE.CanvasTexture(c);
+  SHARP.generateMipmaps = false; SHARP.minFilter = THREE.LinearFilter; SHARP.magFilter = THREE.LinearFilter;
+  return SHARP;
+}
+
+// Light points are drawn a few metres toward the camera: the paving's polygon offset grows at grazing
+// angles and would otherwise swallow lights that sit just above the pavement (buildings still hide them).
+function nudge(m, metres = 4) {
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      mvPosition.xyz *= max(0.05, 1.0 - ${metres.toFixed(1)} / max(length(mvPosition.xyz), 0.001));
+      gl_Position = projectionMatrix * mvPosition;`);
+  };
+  return m;
+}
+
+function inPoly2(a, b, pts) {
+  let c = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > b) !== (yj > b) && a < ((xj - xi) * (b - yi)) / (yj - yi) + xi) c = !c; }
+  return c;
+}
+
+export { canvas, DOT };

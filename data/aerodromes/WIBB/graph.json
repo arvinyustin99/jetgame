@@ -1,0 +1,774 @@
+{
+  "schemaVersion": "2.0-arp-polar",
+  "metadata": {
+    "id": "WIBB",
+    "airportTitle": "Sultan Syarif Kasim II International Airport",
+    "icao": "WIBB",
+    "iata": "PKU",
+    "country": "Indonesia",
+    "nearestCapital": {
+      "city": "Pekanbaru (Provincial Capital) • 945 km NW of Jakarta",
+      "distanceKm": 8.5,
+      "bearingFromCapital": "S"
+    },
+    "timezone": "Asia/Jakarta (UTC+7)",
+    "arp": {
+      "latitude": 0.460833,
+      "longitude": 101.444444,
+      "elevationFt": 102
+    },
+    "scaleMetersPerPixel": 2.8
+  },
+  "focusPresets": [
+    {
+      "id": "all",
+      "label": "Full Airport (RWY 18/36)",
+      "bearingDeg": 38.87,
+      "distanceM": 100,
+      "spanM": 2550
+    },
+    {
+      "id": "apron",
+      "label": "East Apron, Terminal & TWY A/B/D",
+      "bearingDeg": 16.797,
+      "distanceM": 548.18,
+      "spanM": 940
+    },
+    {
+      "id": "twyc",
+      "label": "RWY 18, TWY C & West Apron",
+      "bearingDeg": 353.06,
+      "distanceM": 900.94,
+      "spanM": 1050
+    },
+    {
+      "id": "rwy36",
+      "label": "RWY 36 Threshold (Backtrack)",
+      "bearingDeg": 182,
+      "distanceM": 850,
+      "spanM": 1050
+    }
+  ],
+  "runways": [
+    {
+      "name": "RWY 18/36",
+      "lengthM": 2240,
+      "widthM": 45,
+      "surface": "ASPHALT",
+      "halves": [
+        {
+          "designator": "RWY18",
+          "bearingDeg": 182,
+          "thrNodeId": "RWY18_THR",
+          "entryNodeIds": [
+            "RWY_A"
+          ]
+        },
+        {
+          "designator": "RWY36",
+          "bearingDeg": 2,
+          "thrNodeId": "RWY36_THR",
+          "entryNodeIds": [
+            "RWY_B"
+          ]
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "RWY18_THR",
+      "type": "runway",
+      "bearingDeg": 2,
+      "distanceM": 1120,
+      "runway": "RWY 18/36",
+      "half": "RWY18",
+      "subtype": "threshold"
+    },
+    {
+      "id": "RWY_A",
+      "type": "runway",
+      "bearingDeg": 2,
+      "distanceM": 760,
+      "runway": "RWY 18/36",
+      "half": "RWY18/RWY36",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RWY_B",
+      "type": "runway",
+      "bearingDeg": 2,
+      "distanceM": 340,
+      "runway": "RWY 18/36",
+      "half": "RWY18/RWY36",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RWY_MID",
+      "type": "runway",
+      "bearingDeg": 0,
+      "distanceM": 0,
+      "runway": "RWY 18/36",
+      "half": "RWY18/RWY36",
+      "subtype": "runway_node"
+    },
+    {
+      "id": "RWY36_THR",
+      "type": "runway",
+      "bearingDeg": 182,
+      "distanceM": 1120,
+      "runway": "RWY 18/36",
+      "half": "RWY36",
+      "subtype": "threshold"
+    },
+    {
+      "id": "D_NORTH_END",
+      "type": "taxiway",
+      "bearingDeg": 9.573,
+      "distanceM": 872.61,
+      "terminal": "East Apron",
+      "apron": "East Apron",
+      "subtype": "primary"
+    },
+    {
+      "id": "D_D01",
+      "type": "taxiway",
+      "bearingDeg": 10.081,
+      "distanceM": 818.12,
+      "terminal": "East Apron",
+      "apron": "East Apron",
+      "subtype": "primary"
+    },
+    {
+      "id": "D_A",
+      "type": "taxiway",
+      "bearingDeg": 10.604,
+      "distanceM": 768.65,
+      "terminal": "East Apron",
+      "apron": "East Apron",
+      "subtype": "primary"
+    },
+    {
+      "id": "D_D03",
+      "type": "taxiway",
+      "bearingDeg": 11.462,
+      "distanceM": 699.52,
+      "terminal": "East Apron",
+      "apron": "East Apron",
+      "subtype": "primary"
+    },
+    {
+      "id": "D_D04",
+      "type": "taxiway",
+      "bearingDeg": 12.508,
+      "distanceM": 630.58,
+      "terminal": "East Apron",
+      "apron": "East Apron",
+      "subtype": "primary"
+    },
+    {
+      "id": "D_D05",
+      "type": "taxiway",
+      "bearingDeg": 13.81,
+      "distanceM": 561.89,
+      "terminal": "East Apron",
+      "apron": "East Apron",
+      "subtype": "primary"
+    },
+    {
+      "id": "D_D06",
+      "type": "taxiway",
+      "bearingDeg": 15.473,
+      "distanceM": 493.58,
+      "terminal": "East Apron",
+      "apron": "East Apron",
+      "subtype": "primary"
+    },
+    {
+      "id": "D_D07",
+      "type": "taxiway",
+      "bearingDeg": 17.668,
+      "distanceM": 425.82,
+      "terminal": "East Apron",
+      "apron": "East Apron",
+      "subtype": "primary"
+    },
+    {
+      "id": "D_B",
+      "type": "taxiway",
+      "bearingDeg": 20.687,
+      "distanceM": 358.92,
+      "terminal": "East Apron",
+      "apron": "East Apron",
+      "subtype": "primary"
+    },
+    {
+      "id": "D_B09",
+      "type": "taxiway",
+      "bearingDeg": 23.631,
+      "distanceM": 311.97,
+      "terminal": "East Apron",
+      "apron": "East Apron",
+      "subtype": "primary"
+    },
+    {
+      "id": "D_B10",
+      "type": "taxiway",
+      "bearingDeg": 26.53,
+      "distanceM": 277,
+      "terminal": "East Apron",
+      "apron": "East Apron",
+      "subtype": "primary"
+    },
+    {
+      "id": "D_SOUTH_END",
+      "type": "taxiway",
+      "bearingDeg": 30.142,
+      "distanceM": 243.82,
+      "terminal": "East Apron",
+      "apron": "East Apron",
+      "subtype": "primary"
+    },
+    {
+      "id": "C_250",
+      "type": "taxiway",
+      "bearingDeg": 350.883,
+      "distanceM": 948.29,
+      "apron": "West Apron (Closed)",
+      "subtype": "cross"
+    },
+    {
+      "id": "C_END",
+      "type": "taxiway",
+      "bearingDeg": 341.428,
+      "distanceM": 1248.83,
+      "subtype": "cross"
+    },
+    {
+      "id": "GATE_D01",
+      "type": "gate",
+      "bearingDeg": 18.095,
+      "distanceM": 847.4,
+      "subtype": "parking",
+      "terminal": "East Apron",
+      "apron": "East Apron",
+      "priority": false
+    },
+    {
+      "id": "GATE_D02",
+      "type": "gate",
+      "bearingDeg": 19.088,
+      "distanceM": 799.48,
+      "subtype": "parking",
+      "terminal": "East Apron",
+      "apron": "East Apron",
+      "priority": false
+    },
+    {
+      "id": "GATE_D03",
+      "type": "gate",
+      "bearingDeg": 20.697,
+      "distanceM": 732.86,
+      "subtype": "parking",
+      "terminal": "East Apron",
+      "apron": "East Apron",
+      "priority": false
+    },
+    {
+      "id": "GATE_D04",
+      "type": "gate",
+      "bearingDeg": 22.625,
+      "distanceM": 666.93,
+      "subtype": "parking",
+      "terminal": "East Apron",
+      "apron": "East Apron",
+      "priority": false
+    },
+    {
+      "id": "GATE_D05",
+      "type": "gate",
+      "bearingDeg": 24.973,
+      "distanceM": 601.93,
+      "subtype": "parking",
+      "terminal": "Main Terminal",
+      "apron": "East Apron",
+      "priority": true
+    },
+    {
+      "id": "GATE_D06",
+      "type": "gate",
+      "bearingDeg": 27.883,
+      "distanceM": 538.17,
+      "subtype": "parking",
+      "terminal": "Main Terminal",
+      "apron": "East Apron",
+      "priority": true
+    },
+    {
+      "id": "GATE_D07",
+      "type": "gate",
+      "bearingDeg": 31.562,
+      "distanceM": 476.17,
+      "subtype": "parking",
+      "terminal": "Main Terminal",
+      "apron": "East Apron",
+      "priority": true
+    },
+    {
+      "id": "GATE_B09",
+      "type": "gate",
+      "bearingDeg": 38.484,
+      "distanceM": 299.43,
+      "subtype": "parking",
+      "terminal": "East Apron",
+      "apron": "East Apron"
+    },
+    {
+      "id": "GATE_B10",
+      "type": "gate",
+      "bearingDeg": 43.288,
+      "distanceM": 269.82,
+      "subtype": "parking",
+      "terminal": "East Apron",
+      "apron": "East Apron"
+    }
+  ],
+  "edges": [
+    {
+      "id": "RWY18_36_1",
+      "label": "RWY18_36_1",
+      "baseName": "RWY18_36",
+      "from": "RWY18_THR",
+      "to": "RWY_A",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 18/36"
+    },
+    {
+      "id": "RWY18_36_2",
+      "label": "RWY18_36_2",
+      "baseName": "RWY18_36",
+      "from": "RWY_A",
+      "to": "RWY_B",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 18/36"
+    },
+    {
+      "id": "RWY18_36_3",
+      "label": "RWY18_36_3",
+      "baseName": "RWY18_36",
+      "from": "RWY_B",
+      "to": "RWY_MID",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 18/36"
+    },
+    {
+      "id": "RWY18_36_4",
+      "label": "RWY18_36_4",
+      "baseName": "RWY18_36",
+      "from": "RWY_MID",
+      "to": "RWY36_THR",
+      "type": "runway",
+      "isConnectedToRunway": false,
+      "runway": "RWY 18/36"
+    },
+    {
+      "id": "D_1",
+      "label": "D_1",
+      "baseName": "D",
+      "from": "D_NORTH_END",
+      "to": "D_D01",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "primary"
+    },
+    {
+      "id": "D_2",
+      "label": "D_2",
+      "baseName": "D",
+      "from": "D_D01",
+      "to": "D_A",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "primary"
+    },
+    {
+      "id": "D_3",
+      "label": "D_3",
+      "baseName": "D",
+      "from": "D_A",
+      "to": "D_D03",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "primary"
+    },
+    {
+      "id": "D_4",
+      "label": "D_4",
+      "baseName": "D",
+      "from": "D_D03",
+      "to": "D_D04",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "primary"
+    },
+    {
+      "id": "D_5",
+      "label": "D_5",
+      "baseName": "D",
+      "from": "D_D04",
+      "to": "D_D05",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "primary"
+    },
+    {
+      "id": "D_6",
+      "label": "D_6",
+      "baseName": "D",
+      "from": "D_D05",
+      "to": "D_D06",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "primary"
+    },
+    {
+      "id": "D_7",
+      "label": "D_7",
+      "baseName": "D",
+      "from": "D_D06",
+      "to": "D_D07",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "primary"
+    },
+    {
+      "id": "D_8",
+      "label": "D_8",
+      "baseName": "D",
+      "from": "D_D07",
+      "to": "D_B",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "primary"
+    },
+    {
+      "id": "D_9",
+      "label": "D_9",
+      "baseName": "D",
+      "from": "D_B",
+      "to": "D_B09",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "primary"
+    },
+    {
+      "id": "D_10",
+      "label": "D_10",
+      "baseName": "D",
+      "from": "D_B09",
+      "to": "D_B10",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "primary"
+    },
+    {
+      "id": "D_11",
+      "label": "D_11",
+      "baseName": "D",
+      "from": "D_B10",
+      "to": "D_SOUTH_END",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "primary"
+    },
+    {
+      "id": "A_1",
+      "label": "A_1",
+      "baseName": "A",
+      "from": "RWY_A",
+      "to": "D_A",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "exit"
+    },
+    {
+      "id": "B_1",
+      "label": "B_1",
+      "baseName": "B",
+      "from": "RWY_B",
+      "to": "D_B",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "exit"
+    },
+    {
+      "id": "C_1",
+      "label": "C_1",
+      "baseName": "C",
+      "from": "RWY_A",
+      "to": "C_250",
+      "type": "taxiway",
+      "isConnectedToRunway": true,
+      "subtype": "cross"
+    },
+    {
+      "id": "C_2",
+      "label": "C_2",
+      "baseName": "C",
+      "from": "C_250",
+      "to": "C_END",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "cross"
+    },
+    {
+      "id": "D01_1",
+      "label": "D01_1",
+      "baseName": "D01",
+      "from": "D_D01",
+      "to": "GATE_D01",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary",
+      "priority": false
+    },
+    {
+      "id": "D02_1",
+      "label": "D02_1",
+      "baseName": "D02",
+      "from": "D_A",
+      "to": "GATE_D02",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary",
+      "priority": false
+    },
+    {
+      "id": "D03_1",
+      "label": "D03_1",
+      "baseName": "D03",
+      "from": "D_D03",
+      "to": "GATE_D03",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary",
+      "priority": false
+    },
+    {
+      "id": "D04_1",
+      "label": "D04_1",
+      "baseName": "D04",
+      "from": "D_D04",
+      "to": "GATE_D04",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary",
+      "priority": false
+    },
+    {
+      "id": "D05_1",
+      "label": "D05_1",
+      "baseName": "D05",
+      "from": "D_D05",
+      "to": "GATE_D05",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary",
+      "priority": true
+    },
+    {
+      "id": "D06_1",
+      "label": "D06_1",
+      "baseName": "D06",
+      "from": "D_D06",
+      "to": "GATE_D06",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary",
+      "priority": true
+    },
+    {
+      "id": "D07_1",
+      "label": "D07_1",
+      "baseName": "D07",
+      "from": "D_D07",
+      "to": "GATE_D07",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary",
+      "priority": true
+    },
+    {
+      "id": "B09_1",
+      "label": "B09_1",
+      "baseName": "B09",
+      "from": "D_B09",
+      "to": "GATE_B09",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary"
+    },
+    {
+      "id": "B10_1",
+      "label": "B10_1",
+      "baseName": "B10",
+      "from": "D_B10",
+      "to": "GATE_B10",
+      "type": "taxiway",
+      "isConnectedToRunway": false,
+      "subtype": "secondary"
+    }
+  ],
+  "structures": {
+    "perimeter": [
+      {
+        "bearingDeg": 339.011,
+        "distanceM": 1433.88
+      },
+      {
+        "bearingDeg": 21.213,
+        "distanceM": 1397.86
+      },
+      {
+        "bearingDeg": 162.787,
+        "distanceM": 1397.86
+      },
+      {
+        "bearingDeg": 196.444,
+        "distanceM": 1363.08
+      }
+    ],
+    "aprons": [
+      {
+        "name": "EAST APRON",
+        "points": [
+          {
+            "bearingDeg": 8.766,
+            "distanceM": 891.21
+          },
+          {
+            "bearingDeg": 18.074,
+            "distanceM": 921
+          },
+          {
+            "bearingDeg": 57.539,
+            "distanceM": 309.27
+          },
+          {
+            "bearingDeg": 32.964,
+            "distanceM": 204.08
+          }
+        ],
+        "labelAnchor": {
+          "bearingDeg": 46.326,
+          "distanceM": 300.54
+        }
+      },
+      {
+        "name": "WEST APRON (NON-FUNCTIONAL)",
+        "points": [
+          {
+            "bearingDeg": 352.802,
+            "distanceM": 877.47
+          },
+          {
+            "bearingDeg": 347.528,
+            "distanceM": 1000.22
+          },
+          {
+            "bearingDeg": 342.437,
+            "distanceM": 950.2
+          },
+          {
+            "bearingDeg": 347.272,
+            "distanceM": 819.99
+          }
+        ],
+        "labelAnchor": {
+          "bearingDeg": 347.413,
+          "distanceM": 910.1
+        }
+      }
+    ],
+    "buildings": [
+      {
+        "name": "MAIN TERMINAL",
+        "points": [
+          {
+            "bearingDeg": 26.248,
+            "distanceM": 630.64
+          },
+          {
+            "bearingDeg": 32.225,
+            "distanceM": 665.47
+          },
+          {
+            "bearingDeg": 43.028,
+            "distanceM": 510.34
+          },
+          {
+            "bearingDeg": 35.93,
+            "distanceM": 464.01
+          }
+        ],
+        "labelAnchor": {
+          "bearingDeg": 33.747,
+          "distanceM": 564.45
+        },
+        "style": "contemporary-glass-wing",
+        "description": "Contemporary terminal, not traditional: a thin facade with the walls covered in glass. The roof has three parts: a main central part 30 m wide spanning the building east-west across its middle, covered slightly by curved aluminium roofs reaching to the northern and southern ends, so from above the building looks as if it has wings. The roof overhangs the walls.",
+        "roof": {
+          "mainWidthM": 30,
+          "wings": "curved aluminium, reaching north and south from the main part, overlapping it slightly",
+          "overhangM": 13,
+          "wallHeightM": 15,
+          "wingsAt": "ends"
+        }
+      }
+    ],
+    "jetbridges": [
+      {
+        "from": {
+          "bearingDeg": 27.043,
+          "distanceM": 611.69
+        },
+        "to": {
+          "bearingDeg": 25.322,
+          "distanceM": 603.5
+        }
+      },
+      {
+        "from": {
+          "bearingDeg": 30.136,
+          "distanceM": 549.07
+        },
+        "to": {
+          "bearingDeg": 28.264,
+          "distanceM": 539.93
+        }
+      },
+      {
+        "from": {
+          "bearingDeg": 34.011,
+          "distanceM": 488.46
+        },
+        "to": {
+          "bearingDeg": 31.979,
+          "distanceM": 478.16
+        }
+      }
+    ],
+    "tower": {
+      "name": "CONTROL TOWER",
+      "position": {
+        "bearingDeg": 45.0,
+        "distanceM": 467.0
+      },
+      "heightM": 45,
+      "note": "next to the terminal building, beyond its south end on the landside"
+    }
+  }
+}

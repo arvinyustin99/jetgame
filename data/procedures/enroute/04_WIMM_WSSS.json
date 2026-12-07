@@ -1,0 +1,161 @@
+{
+  "route": {
+    "01": {
+      "WIMM": {
+        "next": [
+          "MOZES"
+        ]
+      },
+      "MOZES": {
+        "next": [
+          "AKPAG"
+        ]
+      },
+      "AKPAG": {
+        "next": [
+          "MIBEL"
+        ]
+      },
+      "MIBEL": {
+        "next": [
+          "ASUNA"
+        ]
+      },
+      "ASUNA": {
+        "next": [
+          "WSSS"
+        ]
+      },
+      "WSSS": {
+        "next": []
+      }
+    },
+    "02": {
+      "WIMM": {
+        "next": [
+          "PUGER"
+        ]
+      },
+      "PUGER": {
+        "next": [
+          "VESIS"
+        ]
+      },
+      "VESIS": {
+        "next": [
+          "INTOT"
+        ]
+      },
+      "INTOT": {
+        "next": [
+          "VKL"
+        ]
+      },
+      "VKL": {
+        "next": [
+          "ARAMA"
+        ]
+      },
+      "ARAMA": {
+        "next": [
+          "TEBUN"
+        ]
+      },
+      "TEBUN": {
+        "next": []
+      }
+    },
+    "03": {
+      "WIMM": {
+        "next": [
+          "PUGER"
+        ]
+      },
+      "PUGER": {
+        "next": [
+          "VESIS"
+        ]
+      },
+      "VESIS": {
+        "next": [
+          "INTOT"
+        ]
+      },
+      "INTOT": {
+        "next": [
+          "VKL"
+        ]
+      },
+      "VKL": {
+        "next": [
+          "ARAMA"
+        ]
+      },
+      "ARAMA": {
+        "next": [
+          "LELIB"
+        ]
+      },
+      "LELIB": {
+        "next": []
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "MOZES",
+      "latitude": "N02 42.82",
+      "longitude": "E099 55.87"
+    },
+    {
+      "name": "AKPAG",
+      "latitude": "N02 21.40",
+      "longitude": "E100 31.80"
+    },
+    {
+      "name": "MIBEL",
+      "latitude": "N01 23.85",
+      "longitude": "E102 08.27"
+    },
+    {
+      "name": "ASUNA",
+      "latitude": "N00 59.80",
+      "longitude": "E103 09.90"
+    },
+    {
+      "name": "PUGER",
+      "latitude": "N03 23.98",
+      "longitude": "E100 17.52"
+    },
+    {
+      "name": "VESIS",
+      "latitude": "N03 04.77",
+      "longitude": "E100 58.68"
+    },
+    {
+      "name": "INTOT",
+      "latitude": "N03 00.42",
+      "longitude": "E101 08.12"
+    },
+    {
+      "name": "ARAMA",
+      "latitude": "N01 36.90",
+      "longitude": "E103 07.20"
+    },
+    {
+      "name": "VKL",
+      "latitude": "N02 43.47",
+      "longitude": "E101 44.28"
+    },
+    {
+      "name": "TEBUN",
+      "latitude": "N01 14.92",
+      "longitude": "E103 15.95"
+    },
+    {
+      "name": "LELIB",
+      "latitude": "N01 27.48",
+      "longitude": "E103 24.83"
+    }
+  ]
+}

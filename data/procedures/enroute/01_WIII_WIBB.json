@@ -1,0 +1,58 @@
+{
+    "route": {
+        "01": {
+            "WIII": {
+                "next": [
+                    "DOLTA"
+                ]
+            },
+            "DOLTA": {
+                "next": [
+                    "DOMIL"
+                ]
+            },
+            "DOMIL": {
+                "next": [
+                    "PLB"
+                ]
+            },
+            "PLB": {
+                "next": [
+                    "JMB"
+                ]
+            },
+            "JMB": {
+                "next": [
+                    "KUALA"
+                ]
+            },
+            "KUALA": {
+                "next": [
+                    "WIBB"
+                ]
+            }
+        }
+    },
+    "waypoints": [
+        {
+            "name": "PLB",
+            "latitude": "S02 52.72",
+            "longitude": "E104 39.1"
+        },
+        {
+            "name": "JMB",
+            "latitude": "S01 38.16",
+            "longitude": "E103 38.70"
+        },
+        {
+            "name": "KUALA",
+            "latitude": "N01 05.80",
+            "longitude": "E101 09.40"
+        },
+        {
+            "name": "DOMIL",
+            "latitude": "S03 55.14",
+            "longitude": " E105 14.28"
+        }
+    ]
+}

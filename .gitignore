@@ -1,0 +1,19 @@
+# dependencies (restore with: npm install)
+node_modules/
+
+# build output (rebuild with: node build.mjs)
+dist/
+
+# generated reports from tools/
+tools/out/
+tools/procedures/out/
+
+# data backups made before edits (git history replaces these)
+**/_backup-*/
+
+# music tracks: kept locally in assets/ (copied into dist/ by the build), not published
+assets/*.mp3
+!assets/click_menu_music.mp3
+
+# macOS
+.DS_Store

@@ -1,0 +1,513 @@
+import { TIMES_OF_DAY, APPROACH_BOXES, FIXED_DEPARTURES, AIRCRAFT } from './config.js';
+import { ROUTEMAP } from './gen/routemap-data.js';
+import { project, unproject } from './geo.js';
+import { glidePathAlt } from './airport.js';
+import { DEG, FT, NM, angDiffDeg, hash2, isaDensity } from './util.js';
+import { PROCEDURES } from './gen/procedures-data.js';
+import { planProcedures, chooseRunway, enrouteIds, procedureOptions } from './procedures.js';
+
+const r5 = (v) => Math.round(v / 5) * 5;
+const SRC_LABEL = (t = '') => (/real/i.test(t) && !/from real/i.test(t) ? 'Real flight plan' : /extrapolated/i.test(t) ? 'Extrapolated' : 'Airway route');
+
+// Pilot Mode flies the 76 real routes between Java, Sumatra and Singapore (v1.7; 46 before) (data/ → gen/routemap-data.js).
+// Each route becomes a chain of boxes at its waypoints: the extrapolated departure fix on the runway heading,
+// the real enroute fixes and VORs, an optional join point and the 12 NM fix; the mission adds the final
+// approach boxes on the arrival runway. Box speeds are indicated airspeed: cruise TAS (M0.78) is converted
+// with IAS ≈ TAS·√σ.
+function boxSpd(alt, kt, type) {
+  const sig = isaDensity(alt * FT) / 1.225;
+  const ias = type === 'T' ? kt * Math.sqrt(sig) : kt;
+  const half = alt >= 20000 ? 12 : 15;
+  return [r5(ias - half), r5(ias + half)];
+}
+
+// v1.9 descent planning. The waypoint file models the descent as a constant 3° path from cruise, which at
+// cruise ground speeds (TAS 450–480 kt) asks 2,300–2,400 fpm per leg (CGK-SIN PARDI → FIR11 → REPOV), and the
+// boxes are flown as hard altitudes, so a late start turned into a 3,000+ fpm dive. Descent altitudes are
+// now "at or below" ceilings: walking back from the 12 NM fix, a box may sit no higher than the next box plus
+// what the leg allows at ≤ 3° and ≤ DESC_FPM at the planned ground speed (the next box's IAS as TAS, no wind).
+// Climb boxes are never raised; a box the chain lowers is a top of descent moved earlier (3:1 or flatter,
+// with the 250 kt segment below 10,000 ft flown at its own lower ground speed). Cruise boxes that come down
+// keep their Mach (TAS), so their IAS window is recomputed. The last box (12 NM fix, 3,500 ft) is kept, except
+// that a real fix inside 12 NM is not left above the 3° glide path (SIN-CGK PAKAR 9.7 NM).
+export const DESC_FPM = 2000;
+const DESC_FT_PER_NM = Math.tan(3 * DEG) * NM / FT; // 318 ft/NM = 3°
+const tasKt = (ias, altFt) => ias / Math.sqrt(isaDensity(Math.max(0, altFt) * FT) / 1.225);
+const legGs = (b, altFt) => tasKt((b.spd[0] + b.spd[1]) / 2, altFt);
+function planDescent(boxes, B, thr) {
+  const n = boxes.length, last = boxes[n - 1];
+  if (!n) return;
+  if (last.kind === 'iaf') {
+    const gp = Math.floor(glidePathAlt(B, Math.hypot(last.x - thr.x, last.z - thr.z)) / FT / 100) * 100;
+    if (gp < last.alt) { last.altPub = last.alt; last.alt = gp; }
+    // v1.11: a final-approach fix published below the 3° path (PKU FI18 2,000 ft at ~10 NM) is raised onto it,
+    // so the aircraft is not left level under the glide slope at the 8 NM approach box; boxes behind it follow
+    else if (gp > last.alt && Math.hypot(last.x - thr.x, last.z - thr.z) < 14 * NM) {
+      last.altPub = last.alt; last.alt = gp;
+      for (let i = n - 2; i >= 0 && boxes[i].alt < boxes[i + 1].alt; i--) { boxes[i].altPub ??= boxes[i].alt; boxes[i].alt = boxes[i + 1].alt; }
+    }
+  }
+  for (let i = n - 2; i >= 0; i--) {
+    const a = boxes[i], b = boxes[i + 1];
+    const dNm = Math.hypot(b.x - a.x, b.z - a.z) / NM;
+    let ceil = b.alt + dNm * DESC_FT_PER_NM;
+    for (let k = 0; k < 3; k++) ceil = b.alt + dNm * Math.min(DESC_FT_PER_NM, (DESC_FPM * 60) / legGs(b, (Math.min(a.alt, ceil) + b.alt) / 2));
+    if (a.alt > ceil) {
+      a.altPub = a.alt;
+      a.alt = Math.floor(ceil / 100) * 100;
+      if (a.tas) a.spd = boxSpd(a.alt, a.tas, 'T');
+    }
+  }
+  // planned vertical speed into each box (fpm at the planned ground speed): the advisor and autopilot use it
+  for (let i = 1; i < n; i++) {
+    const a = boxes[i - 1], b = boxes[i];
+    const min = Math.hypot(b.x - a.x, b.z - a.z) / NM / legGs(b, (a.alt + b.alt) / 2) * 60;
+    b.vs = Math.round((b.alt - a.alt) / Math.max(min, 0.1) / 10) * 10;
+  }
+}
+
+// v1.9 charted procedures (flight_route.md, src/procedures.js): where data/procedures has an enroute route for
+// the city pair, the route is the SID from the departure runway (A2), the enroute fixes, and the STAR into the
+// arrival runway (A3). A2 / A3 start as the route's runways; one without a usable procedure is replaced by a
+// runway that has one, picked with a seed from the route id (stable, so the board, preview and flight agree).
+// Box altitudes honour the restrictions: SID altitudes are minimums (the box sits on the planned climb, or the
+// minimum if higher), STAR altitudes maximums (the box is capped and then planDescent smooths the descent);
+// speeds are maximums. Charted fixes without coordinates are left out (flown direct).
+const CLIMB_FT_PER_NM = 320; // planned climb: 1,000 ft at the runway end, then ≈ 2,500 fpm at 250–290 kt
+const CRUISE_TAS = 450;
+const FINAL_KEEP_NM = 9; // STAR fixes closer than this to the threshold give way to the approach boxes
+function seedOf(str) { let h = 2166136261; for (const ch of str) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return h; }
+function procedurePlan(r, A, B, routeId = null) {
+  if (!A.icao || !B.icao) return null;
+  const plan = planProcedures(PROCEDURES, A.icao, B.icao, routeId);
+  if (!plan) return null;
+  const tag = routeId ? `${r.id}/${routeId}` : r.id;
+  const dep = chooseRunway(plan.dep.filter((d) => A.runwayByIdent(d.rw)), r.depRwy, seedOf(tag + '/dep'));
+  const arr = chooseRunway(plan.arr.filter((d) => B.runwayByIdent(d.rw)), r.arrRwy, seedOf(tag + '/arr'));
+  if (!dep && !arr) return null;
+  return { plan, dep, arr };
+}
+function iasWindow(alt, ias, max) {
+  let [lo, hi] = boxSpd(alt, ias, 'I');
+  if (max && hi > max) { lo -= hi - max; hi = max; }
+  return [lo, hi];
+}
+function procedureBoxes(P, r, Av, depDir, Bv, arrDir) {
+  const elevFt = A_ELEV(Av);
+  const cruise = /^FL/.test(r.cruise) ? +r.cruise.slice(2) * 100 : parseInt(r.cruise, 10) || 35000;
+  const sid = P.dep ? P.dep.best.seq.filter((q) => q.kind !== 'rwy') : [];
+  const star = P.arr ? P.arr.best.seq.filter((q) => q.kind !== 'rwy') : [];
+  const used = new Set([...sid, ...star].map((q) => q.id));
+  const mid = P.plan.chain.slice(1, -1).filter((id) => !used.has(id)).map((id) => ({ id, pos: P.plan.fix[id] || null, kind: 'enroute' }));
+  // the enroute fixes between the SID's last fix and the STAR's first one, in route order
+  const order = P.plan.chain;
+  const midAfter = (id) => order.indexOf(id);
+  const sidEnd = sid.length ? midAfter(sid[sid.length - 1].id) : 0, starStart = star.length ? midAfter(star[0].id) : order.length - 1;
+  const seq = [...sid.map((q) => ({ ...q, role: q.kind === 'enroute' ? 'enr' : 'sid' })),
+    ...mid.filter((q) => midAfter(q.id) > Math.max(0, sidEnd) && midAfter(q.id) < (starStart < 0 ? order.length : starStart)).map((q) => ({ ...q, role: 'enr' })),
+    ...star.map((q) => ({ ...q, role: q.kind === 'enroute' ? 'enr' : 'star' }))];
+  const thrA = Av.toWorld(-(depDir ? -1 : 1) * Av.L2, 0);
+  const { sg: sgB, thrA: tB } = Bv.rwyEnd(arrDir), thrB = Bv.toWorld(tB, 0);
+  const boxes = [];
+  let d = 0, px = thrA.x, pz = thrA.z, prevAlt = elevFt;
+  for (const q of seq) {
+    if (!q.pos) continue;
+    const p = project(q.pos.lat, q.pos.lon), x = Math.round(p.x), z = Math.round(p.z);
+    if (q.role === 'star' && Math.hypot(x - thrB.x, z - thrB.z) < FINAL_KEEP_NM * NM) continue;
+    d += Math.hypot(x - px, z - pz) / NM; px = x; pz = z;
+    const climb = Math.min(cruise, elevFt + 1000 + d * CLIMB_FT_PER_NM);
+    let alt, spd, tas = null;
+    if (q.role === 'sid' || q.role === 'star') {
+      alt = q.role === 'sid' ? Math.max(q.altFt || 0, climb, prevAlt) : Math.min(q.altFt ?? cruise, climb);
+      if (alt >= 26000 && !q.spdKt) { tas = CRUISE_TAS; spd = boxSpd(alt, tas, 'T'); } // high up: the cruise Mach
+      else spd = iasWindow(alt, alt < 10000 ? 250 : q.role === 'sid' ? 290 : 280, q.spdKt);
+    } else {
+      alt = climb; tas = CRUISE_TAS; spd = boxSpd(alt, tas, 'T');
+    }
+    alt = Math.round(alt / 100) * 100; prevAlt = q.role === 'sid' ? alt : prevAlt;
+    boxes.push({ name: q.id, x, z, alt, spd, kind: q.role === 'sid' ? 'dep' : q.role === 'star' ? 'star' : 'enr', verified: true, tas,
+      restr: [q.alt, q.spd].filter(Boolean).join(' ') || null, altMode: q.altMode || null, lat: q.pos.lat, lon: q.pos.lon, rAlt: q.altFt || null, rSpd: q.spdKt || null, inh: q.inherited || [], desc: q.role === 'sid' ? P.dep.best.proc : q.role === 'star' ? P.arr.best.proc : 'Enroute' });
+  }
+  // the last box is the approach entry: the STAR's last fix outside the finals, or a 12 NM fix on the centreline
+  if (!P.arr || !boxes.length || boxes[boxes.length - 1].kind !== 'star') {
+    const p = Bv.toWorld(tB - sgB * 12 * NM, 0);
+    boxes.push({ name: `${Bv.ident(arrDir)} 12NM`, x: Math.round(p.x), z: Math.round(p.z), alt: 3500, spd: [180, 220], kind: 'iaf', verified: false, tas: null });
+  } else boxes[boxes.length - 1].kind = 'iaf';
+  return { boxes, cruise };
+}
+const A_ELEV = (ap) => ap.elev / FT;
+
+function buildRoute(r, A, B, routeId = null) {
+  const P = procedurePlan(r, A, B, routeId);
+  const RA = A.runwayFor(P && P.dep ? P.dep.rw : r.depRwy), RB = B.runwayFor(P && P.arr ? P.arr.rw : r.arrRwy);
+  const Av = RA.ops, Bv = RB.ops, depDir = RA.dir, arrDir = RB.dir;
+  const wps = r.wp.slice(1, -1);
+  const boxes = P ? procedureBoxes(P, r, Av, depDir, Bv, arrDir).boxes : wps.map((w, i) => {
+    const [code, lat, lon, alt, kt, type, , desc, , , verified] = w;
+    const p = project(lat, lon);
+    const kind = i === 0 ? 'dep' : i === wps.length - 1 ? 'iaf' : /J$/.test(code) && !verified ? 'join' : 'enr';
+    return { name: code, x: Math.round(p.x), z: Math.round(p.z), alt, spd: boxSpd(alt, kt, type), kind, verified: !!verified, desc, tas: type === 'T' ? kt : null };
+  });
+  const { sg: sgB, thrA } = Bv.rwyEnd(arrDir);
+  const sgA = depDir ? -1 : 1;
+  const thrB = Bv.toWorld(thrA, 0);
+  planDescent(boxes, Bv, thrB);
+  const profile = [
+    { ...Av.toWorld(-sgA * Av.L2, 0), alt: A.elev },
+    { ...Av.toWorld(sgA * Av.L2, 0), alt: A.elev + 150 },
+    ...boxes.map((b) => ({ x: b.x, z: b.z, alt: b.alt * FT })),
+    { ...Bv.toWorld(thrA - sgB * 8 * NM, 0), alt: glidePathAlt(Bv, 8 * NM) },
+    { x: thrB.x, z: thrB.z, alt: B.elev },
+  ];
+  // real approach fixes (detailed routes) rename and move the matching final boxes, e.g. LELON 7.8 DME, LASIN FAF
+  // (the route file's approach fixes belong to its own arrival runway: not used when a STAR changed it)
+  const af = new Map((P && P.arr && P.arr.rw !== r.arrRwy ? [] : r.af || []).map((f) => [f.box, f]));
+  if (P && P.arr) for (const q of P.arr.best.seq) {
+    // STAR fixes on the final approach course (within 0.6 NM of the centreline) name the nearest approach box
+    if (q.kind !== 'star' || !q.pos) continue;
+    const w = project(q.pos.lat, q.pos.lon), l = Bv.toLocal(w.x, w.z);
+    const nm = ((l.a - thrA) * -sgB) / NM;
+    if (Math.abs(l.b) > 0.6 * NM || nm < 0.5 || nm > FINAL_KEEP_NM) continue;
+    const ab = APPROACH_BOXES.reduce((p, c) => (Math.abs(c.nm - nm) < Math.abs(p.nm - nm) ? c : p));
+    if (Math.abs(ab.nm - nm) < 1.5 && !af.has(ab.nm)) af.set(ab.nm, { box: ab.nm, nm: +nm.toFixed(1), code: q.id });
+  }
+  const finals = APPROACH_BOXES.map((ab) => {
+    const f = af.get(ab.nm), nm = f ? f.nm : ab.nm;
+    const p = Bv.toWorld(thrA - sgB * nm * NM, 0);
+    return { x: p.x, z: p.z, alt: glidePathAlt(Bv, nm * NM) / FT, spd: ab.spd, name: f ? f.code : `${ab.nm} NM`, nm, real: !!f };
+  });
+  const diff = difficulty([...boxes, ...finals]);
+  const cruise = /^FL/.test(r.cruise) ? +r.cruise.slice(2) * 100 : parseInt(r.cruise, 10) || Math.max(...boxes.map((b) => b.alt));
+  const via = boxes.filter((b) => b.kind === 'enr').map((b) => b.name);
+  let distNm = Math.round(r.pathNm || r.nm), routeString = r.routeString;
+  if (P) {
+    const pts = profile.slice(1, -1);
+    distNm = Math.round(pts.reduce((s, p, i) => (i ? s + Math.hypot(p.x - pts[i - 1].x, p.z - pts[i - 1].z) : 0), 0) / NM);
+    routeString = [P.dep ? `${P.dep.best.proc.replace(/^DEPT\s+/, '')}` : '', ...P.plan.chain.slice(1, -1).filter((id) => !(P.dep && P.dep.best.skips === id)), P.arr ? `${P.arr.best.proc.replace(/^(APCH|ARR)\s+/, '')}` : ''].filter(Boolean).join(' ');
+  }
+  const chartWp = P ? chartWaypoints(P, r, A, B, Av, depDir, Bv, arrDir, boxes, finals, cruise) : null;
+  return {
+    chartWp,
+    id: r.id, from: A.id, to: B.id, variant: 'real', variantLabel: r.airway || 'Direct', airway: r.airway,
+    source: P ? 'Charted SID/STAR' : SRC_LABEL(r.src && r.src.type), sourceType: P ? 'procedures' : r.src ? r.src.type : '', sourceRef: r.src ? r.src.reference : '', sourceNote: r.src ? r.src.note : '',
+    routeString, via, depDir, arrDir, depRwy: Av.idents[depDir], arrRwy: Bv.idents[arrDir],
+    enroute: P ? P.plan.routeId : null, enrouteChain: P ? P.plan.chain : null,
+    sid: P && P.dep ? P.dep.best.proc : null, star: P && P.arr ? P.arr.best.proc : null,
+    // the route file's own departure fix on its own runway (the Changi climb-out scenario flies it)
+    fileDep: wps[0] ? (() => { const [code, lat, lon, alt, kt, type] = wps[0], p = project(lat, lon); return { name: code, x: Math.round(p.x), z: Math.round(p.z), alt, spd: boxSpd(alt, kt, type), kind: 'dep', verified: true }; })() : null,
+    fileDepRwy: r.depRwy,
+    runwayChanged: P ? { dep: !!(P.dep && P.dep.changed), arr: !!(P.arr && P.arr.changed), wantDep: r.depRwy, wantArr: r.arrRwy } : null,
+    boxes, profile, finals, distNm, gcNm: r.nm, blockMin: r.min || Math.round(20 + r.nm / 7), cruise,
+    daily: r.daily, airlines: r.airlines, corridor: r.corridor,
+    difficultyRaw: diff.raw, hardest: diff.hardest, difficulty: 0,
+  };
+}
+
+// The charted route as Route Map waypoints (the route file's wp tuple: code, lat, lon, alt ft, kt, I/T, phase,
+// description, airway, level text, verified): runway, SID, enroute, STAR, the final approach fixes, runway.
+function chartWaypoints(P, r, A, B, Av, depDir, Bv, arrDir, boxes, finals, cruise) {
+  const lvl = (ft) => (ft >= 18000 ? `FL${Math.round(ft / 100)}` : `${Math.round(ft)} FT`);
+  const thr = (ap, v, dir) => unproject(v.toWorld((dir ? 1 : -1) * v.L2, 0).x, v.toWorld((dir ? 1 : -1) * v.L2, 0).z);
+  const restr = (b) => {
+    const t = [];
+    if (b.rAlt) t.push(`${b.altMode === 'min' ? 'at or above' : 'at or below'} ${lvl(b.rAlt).replace(' FT', ' ft')}${b.inh.includes('alt') ? ' (carried)' : ''}`);
+    if (b.rSpd) t.push(`max ${b.rSpd} kt${b.inh.includes('spd') ? ' (carried)' : ''}`);
+    return t.length ? ` · ${t.join(', ')}` : '';
+  };
+  const nice = (proc) => proc.replace(/^DEPT\s+/, 'SID ').replace(/^(APCH|ARR)\s+/, 'STAR ').replace(/_/g, ' ');
+  const da = thr(A, Av, depDir), aa = (() => { const { thrA } = Bv.rwyEnd(arrDir), w = Bv.toWorld(thrA, 0); return unproject(w.x, w.z); })();
+  const out = [[A.icao, da.lat, da.lon, 0, 160, 'I', 0, `${A.name} (Departure, runway ${Av.idents[depDir]})`, '', '0 FT', 1]];
+  for (const b of boxes) {
+    if (b.lat == null) continue;
+    const ph = b.kind === 'dep' ? 0 : b.kind === 'enr' ? (b.alt >= cruise - 500 ? 2 : out[out.length - 1][6] >= 2 ? 2 : 1) : 3;
+    const kt = b.tas || (b.rSpd ? Math.min(b.rSpd, b.spd[1]) : (b.spd[0] + b.spd[1]) / 2), st = b.tas ? 'T' : 'I'; // planned speed: the box middle, or the charted max
+    const desc = b.kind === 'enr' ? `Enroute fix ${b.name}` : `${nice(b.desc)}${restr(b)}`;
+    out.push([b.name, b.lat, b.lon, b.alt, Math.round(kt), st, ph, desc, b.kind === 'enr' ? r.airway || '' : b.kind === 'dep' ? 'SID' : 'STAR', lvl(b.alt), 1]);
+  }
+  for (const f of finals) {
+    const g = unproject(f.x, f.z);
+    const alt = Math.round(f.alt / 10) * 10;
+    out.push([f.name, g.lat, g.lon, alt, Math.round((f.spd[0] + f.spd[1]) / 2 / 5) * 5, 'I', 4, f.real ? `Charted fix ${f.name}, ${f.nm} NM final runway ${Bv.idents[arrDir]}` : `Final approach, ${f.nm} NM from runway ${Bv.idents[arrDir]}`, 'Final', lvl(alt), f.real ? 1 : 0]);
+  }
+  out.push([B.icao, aa.lat, aa.lon, 0, 145, 'I', 4, `${B.name} (Arrival, runway ${Bv.idents[arrDir]})`, '', '0 FT', 1]);
+  return out;
+}
+
+// Sharpest transitions between consecutive boxes: heading change at a box, altitude change per NM and
+// speed-window change per NM. The raw score is turned into 0–5 dots by rank across the network.
+export function difficulty(boxes) {
+  const legs = [];
+  for (let i = 0; i < boxes.length - 1; i++) {
+    const a = boxes[i], b = boxes[i + 1];
+    const dNm = Math.max(0.3, Math.hypot(b.x - a.x, b.z - a.z) / NM);
+    let turn = 0;
+    if (i > 0) {
+      const p = boxes[i - 1];
+      const h1 = Math.atan2(a.x - p.x, -(a.z - p.z)) / DEG, h2 = Math.atan2(b.x - a.x, -(b.z - a.z)) / DEG;
+      turn = Math.abs(angDiffDeg(h2, h1));
+    }
+    const altRate = Math.abs(b.alt - a.alt) / dNm;
+    const spdRate = Math.abs((b.spd[0] + b.spd[1]) / 2 - (a.spd[0] + a.spd[1]) / 2) / dNm;
+    const parts = { turn: turn / 30, alt: altRate / 350, speed: spdRate / 6 };
+    const m = Math.max(parts.turn, parts.alt, parts.speed);
+    const sum = parts.turn + parts.alt + parts.speed;
+    legs.push({ score: m + 0.35 * (sum - m), parts, from: a.name, to: b.name });
+  }
+  const sorted = [...legs].sort((p, q) => q.score - p.score);
+  const top = sorted.slice(0, 3);
+  const raw = 0.55 * top[0].score + 0.45 * (top.reduce((s, l) => s + l.score, 0) / top.length);
+  const h = sorted[0];
+  const kind = Object.entries(h.parts).sort((p, q) => q[1] - p[1])[0][0];
+  return { raw, hardest: { from: h.from || 'final', to: h.to || 'final', kind } };
+}
+
+export function buildRoutes(airports) {
+  const byId = Object.fromEntries(airports.map((a) => [a.id, a]));
+  const routes = ROUTEMAP.routes.filter((r) => byId[r.from] && byId[r.to]).map((r) => buildVariants(r, byId[r.from], byId[r.to]));
+  routes.forEach((r, i) => { for (const v of r.variants || [r]) { v.index = i; v.fromAp = byId[r.from]; v.toAp = byId[r.to]; } });
+  // dots by rank: the network spans 0–5 evenly, longer real routes are not automatically harder
+  const order = [...routes].sort((a, b) => a.difficultyRaw - b.difficultyRaw);
+  order.forEach((r, i) => { r.difficulty = Math.min(5, Math.floor((i / order.length) * 6)); for (const v of r.variants || []) v.difficulty = r.difficulty; });
+  return routes;
+}
+
+// v1.10: a city pair with several enroute routes (data/procedures/enroute, "01", "02", …) gets one complete
+// route per enroute route. Routes that differ only in their last fix before the destination (WIMM_WSSS 02 and
+// 03: same path, TEBUN or LELIB arrival) form one group; groups are equally likely and so are the routes in a
+// group (WIMM→WSSS: 01 50 %, 02 25 %, 03 25 %; WSSS→WIMM: 01 50 %, 02 50 %). Each flight on the board draws
+// one with a seed (pickVariant), so the board, preview and flight agree. The first is the route's default.
+function buildVariants(r, A, B) {
+  const ids = A.icao && B.icao ? enrouteIds(PROCEDURES, A.icao, B.icao) : [];
+  if (ids.length < 2) return buildRoute(r, A, B);
+  const vs = ids.map((id) => buildRoute(r, A, B, id)).filter((v) => v.enroute);
+  if (vs.length < 2) return vs[0] || buildRoute(r, A, B);
+  const key = (v) => v.enrouteChain.slice(0, -2).join(' ');
+  const groups = [...new Set(vs.map(key))];
+  for (const v of vs) {
+    const g = vs.filter((q) => key(q) === key(v)).length;
+    v.weight = 1 / groups.length / g;
+    v.variantLabel = `${r.airway || 'Direct'} · route ${v.enroute}`;
+  }
+  for (const v of vs) v.variants = vs;
+  // the network-wide difficulty rank uses the default; the others share its dots
+  return vs[0];
+}
+export function pickVariant(r, key) {
+  if (!r.variants) return r;
+  let u = hash2(key, r.index * 131 + 17, 5);
+  for (const v of r.variants) { u -= v.weight; if (u <= 0) return v; }
+  return r.variants[r.variants.length - 1];
+}
+
+// Daily board: one departure per time slot at every airport. Destinations are drawn by popularity
+// (average daily flights), so busy routes such as CGK–KNO or CGK–SIN come up more often.
+export function scheduleFor(routes, airportId, day) {
+  const mine = routes.filter((r) => r.from === airportId);
+  if (!mine.length) return [];
+  const total = mine.reduce((s, r) => s + r.daily, 0);
+  const used = new Map();
+  const out = TIMES_OF_DAY.map((t, i) => {
+    let u = hash2(day * 13 + i * 7, airportId.charCodeAt(0) * 31 + airportId.charCodeAt(1) * 7 + airportId.charCodeAt(2), 3) * total;
+    let r = mine[mine.length - 1];
+    for (const q of mine) { u -= q.daily; if (u <= 0) { r = q; break; } }
+    // avoid the same route three times in one day when there is a choice
+    if ((used.get(r.id) || 0) >= 2 && mine.length > 2) r = mine.find((q) => (used.get(q.id) || 0) < 2) || r;
+    used.set(r.id, (used.get(r.id) || 0) + 1);
+    return { route: pickVariant(r, day * 977 + i * 101 + airportId.charCodeAt(0)), slot: t.id, dep: t.clock, flightNo: `JL ${100 + r.index * 7 + i}`, aircraft: assignAircraft(r, day * 31 + i) };
+  });
+  // fixed departures (Jakarta ⇄ Singapore five times a day)
+  for (const f of FIXED_DEPARTURES) {
+    const r = mine.find((q) => q.id === f.route);
+    if (!r) continue;
+    f.times.forEach(([clock, tod], k) => out.push({ route: pickVariant(r, day * 977 + 5003 + k * 101), slot: tod, dep: clock, flightNo: `JL ${f.flight + k * 2}`, aircraft: f.aircraft[k], fixed: true }));
+  }
+  return out;
+}
+
+// Equipment per flight: the type a real airline would likely put on the route — wide-bodies only on the long,
+// busy international legs, the 757-300 only from long runways, A320/737 family everywhere else.
+export function assignAircraft(r, key) {
+  const A = r.fromAp, B = r.toAp;
+  const minRwy = Math.min(A ? A.length : 3000, B ? B.length : 3000);
+  const ok = (id) => AIRCRAFT[id] && minRwy >= AIRCRAFT[id].minRunway;
+  let pool;
+  if (r.distNm >= 420 && r.daily >= 8) pool = ['b788', 'b772', 'a21n', 'b38m', 'b738', 'a320'];
+  else if (r.distNm >= 400) pool = ['b739', 'b38m', 'a21n', 'b753', 'b738', 'a320'];
+  else pool = ['b738', 'a320', 'b739', 'b38m', 'a21n'];
+  pool = pool.filter(ok);
+  if (!pool.length) pool = ['b738'];
+  return pool[Math.floor(hash2(key, r.index * 17 + 3, 5) * pool.length) % pool.length];
+}
+
+// Scenario stages are defined against real airports/routes (config.js); fill in runway directions,
+// climb-out boxes and the airborne start of the landing stage.
+export function prepareStages(stages, airports, routes) {
+  const ap = (id) => airports.find((a) => a.id === id);
+  for (const st of stages) {
+    const A = ap(st.from);
+    if (st.depRwy) st.depDir = Math.max(0, A.idents.indexOf(st.depRwy));
+    if (st.arrRwy) st.arrDir = Math.max(0, ap(st.to).idents.indexOf(st.arrRwy));
+    // stands are picked the same way as in Pilot Mode (random, 1.6× weight near the runway end), with a fixed seed
+    if (st.start.type === 'gate') {
+      st.start.gate = A.pickStand(st.gateSeed || 1, A.departureTarget(st.depDir || 0));
+      st.subtitle = `${A.id} ${A.name.replace(/ Intl$/, '')} · gate ${A.standName(st.start.gate)} → RWY ${A.ident(st.depDir || 0)}`;
+    }
+    if (st.sid) {
+      const r = routes.find((q) => q.id === st.sid.route);
+      const sg = st.depDir ? -1 : 1;
+      st.boxes = st.sid.steps.map(([nm, alt, spd]) => {
+        const p = A.toWorld(sg * (A.L2 + nm * NM), 0);
+        return { name: `${A.id} D${nm}`, x: Math.round(p.x), z: Math.round(p.z), alt: Math.round((A.elev / FT + alt) / 100) * 100, spd, kind: 'dep' };
+      });
+      if (r && r.fileDep && r.fileDepRwy === A.ident(st.depDir || 0)) st.boxes.push({ ...r.fileDep });
+      // v1.7: fly the boxes in the order they lie along the climb-out (SIN: D3 → ELMIN → D6), so a route
+      // fix that sits between two DME boxes is never skipped; altitudes never step down along the way
+      const along = (b) => { const l = A.toLocal(b.x, b.z); return sg * l.a; };
+      st.boxes.sort((p, q) => along(p) - along(q));
+      for (let i = 1; i < st.boxes.length; i++) if (st.boxes[i].alt < st.boxes[i - 1].alt) st.boxes[i] = { ...st.boxes[i], alt: st.boxes[i - 1].alt + 500 };
+    }
+    if (st.start.type === 'air' && st.start.route) {
+      const r = routes.find((q) => q.id === st.start.route);
+      st.arrDir = r.arrDir; st.arrRwy = r.arrRwy;
+      // walk back from the 12 NM fix along the route
+      const bs = r.boxes, iaf = bs[bs.length - 1];
+      let left = st.start.before * NM, k = bs.length - 1, px = iaf.x, pz = iaf.z, alt = iaf.alt;
+      while (k > 0 && left > 0) {
+        const q = bs[k - 1], L = Math.hypot(q.x - bs[k].x, q.z - bs[k].z);
+        const t = Math.min(1, left / L);
+        px = bs[k].x + (q.x - bs[k].x) * t; pz = bs[k].z + (q.z - bs[k].z) * t;
+        alt = bs[k].alt + (q.alt - bs[k].alt) * t;
+        left -= L * t; if (left > 0) k--;
+      }
+      const hdg = (Math.atan2(iaf.x - px, -(iaf.z - pz)) / DEG + 360) % 360;
+      const startAlt = Math.round(Math.min(alt, iaf.alt + st.start.before * 320) / 100) * 100;
+      Object.assign(st.start, { x: Math.round(px), z: Math.round(pz), alt: startAlt, hdg, flaps: false, gear: false, thrust: 0.3 });
+      st.boxes = [{ ...iaf }];
+      const B = ap(st.to);
+      const RB = B.runwayFor(r.arrRwy);
+      st.arrGate = B.pickStand(st.gateSeed || 1, RB.ops.arrivalTarget(RB.dir));
+      st.desc = st.desc.replace('your gate', `gate ${B.standName(st.arrGate)}`);
+      st.profile = [{ x: px, z: pz, alt: startAlt * FT }, { x: iaf.x, z: iaf.z, alt: iaf.alt * FT }];
+    }
+  }
+  return stages;
+}
+
+// Terrain profiles for the scenario stages (kept below the climb-out and the arrival leg)
+export function scenarioProfiles(stages, airports) {
+  const out = [];
+  for (const st of stages) {
+    const A = airports.find((a) => a.id === st.from);
+    if (st.sid && st.boxes) {
+      const sg = st.depDir ? -1 : 1;
+      out.push([{ ...A.toWorld(-sg * A.L2, 0), alt: A.elev }, { ...A.toWorld(sg * A.L2, 0), alt: A.elev + 150 }, ...st.boxes.map((b) => ({ x: b.x, z: b.z, alt: b.alt * FT }))]);
+    }
+    if (st.profile) out.push(st.profile);
+  }
+  return out;
+}
+
+// v1.11 Scenario Mode "Airport scenario": the player picks an airport with a node-and-edge graph and charted
+// procedures (WIII, WIBB, WIMM), a mode (taxi gate → runway, take-off flying a SID, landing flying a STAR to a
+// gate), the runway, the SID / STAR and the gate; any of them may be "random". Returns the options available and
+// builds the stage; random picks use `seed` (a new one per start, so every start is a new combination).
+export const CUSTOM_AIRPORTS = ['CGK', 'PKU', 'KNO'];
+export function customOptions(A) {
+  if (!A || !A.icao) return null;
+  const o = procedureOptions(PROCEDURES, A.icao);
+  const has = (rw) => !!A.runwayByIdent(rw);
+  const sids = o.sids.filter((q) => has(q.rw)), stars = o.stars.filter((q) => has(q.rw));
+  const allRw = A.runways.flatMap((r) => r.idents);
+  return {
+    sids, stars,
+    runways: { taxi: allRw, takeoff: [...new Set(sids.map((q) => q.rw))].sort(), landing: [...new Set(stars.map((q) => q.rw))].sort() },
+    gates: A.stands.map((st, i) => ({ i, name: st.name, cargo: !!st.cargo })),
+  };
+}
+function rnd(seed) { let x = (seed >>> 0) || 1; return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; }
+export function buildCustomStage(opts, airports) {
+  const A = airports.find((a) => a.id === opts.ap);
+  const O = customOptions(A);
+  if (!O) return null;
+  const R = rnd(opts.seed || 1), pick = (arr) => arr[Math.floor(R() * arr.length) % arr.length];
+  const mode = opts.mode || 'taxi';
+  const rwList = O.runways[mode].length ? O.runways[mode] : O.runways.taxi;
+  const rw = opts.rw && opts.rw !== 'random' && rwList.includes(opts.rw) ? opts.rw : pick(rwList);
+  const RW = A.runwayFor(rw), V = RW.ops, dir = RW.dir;
+  const procs = (mode === 'takeoff' ? O.sids : mode === 'landing' ? O.stars : []).filter((q) => q.rw === rw);
+  const proc = procs.length ? (opts.proc != null && opts.proc !== 'random' && procs[+opts.proc] ? procs[+opts.proc] : pick(procs)) : null;
+  const pax = O.gates.filter((g) => !g.cargo);
+  const gatePool = pax.length ? pax : O.gates;
+  const gate = opts.gate != null && opts.gate !== 'random' && A.stands[+opts.gate] ? +opts.gate : pick(gatePool).i;
+  const elevFt = A.elev / FT, name = A.name.replace(/ Intl$/, '');
+  const chosen = { rw, proc: proc ? proc.label : null, gate: A.standName(gate), random: { rw: opts.rw === 'random' || !opts.rw, proc: opts.proc === 'random' || opts.proc == null, gate: opts.gate === 'random' || opts.gate == null } };
+  const base = { id: `custom-${A.id}-${mode}-${rw}-${proc ? proc.label : '-'}-${gate}`, custom: true, customOpts: { ...opts }, chosen, from: A.id, to: A.id, route: [], minutes: mode === 'taxi' ? '3–6' : mode === 'takeoff' ? '4–8' : '6–10' };
+  if (mode === 'taxi') {
+    return { ...base, name: 'Airport scenario · Taxiing', subtitle: `${A.id} ${name} · gate ${A.standName(gate)} → RWY ${rw}`,
+      desc: `Push back is done. Follow the taxi signs from gate ${A.standName(gate)} to runway ${rw} (hierarchical ground routing: apron → taxiways, shortest runway backtrack first) and line up.`,
+      depRwy: rw, depDir: dir, start: { type: 'gate', gate }, approach: false, endAt: 'lineup' };
+  }
+  if (mode === 'takeoff') {
+    const thr = V.toWorld(-(dir ? -1 : 1) * V.L2, 0);
+    const boxes = []; let d = 0, px = thr.x, pz = thr.z, prev = elevFt;
+    for (const q of proc ? proc.seq : []) {
+      if (!q.pos) continue;
+      const p = project(q.pos.lat, q.pos.lon), x = Math.round(p.x), z = Math.round(p.z);
+      d += Math.hypot(x - px, z - pz) / NM; px = x; pz = z;
+      const climb = Math.min(24000, elevFt + 1000 + d * CLIMB_FT_PER_NM);
+      const alt = Math.round(Math.max(q.altFt || 0, climb, prev) / 100) * 100; prev = alt;
+      boxes.push({ name: q.id, x, z, alt, spd: iasWindow(alt, alt < 10000 ? 250 : 290, q.spdKt), kind: 'dep', verified: true, restr: [q.alt, q.spd].filter(Boolean).join(' ') || null, desc: proc.proc });
+    }
+    if (!boxes.length) { // no charted fix with coordinates: DME climb-out boxes on the runway heading
+      const sg = dir ? -1 : 1;
+      for (const [nm, alt] of [[3, 1500], [6, 3000]]) { const p = V.toWorld(sg * (V.L2 + nm * NM), 0); boxes.push({ name: `${A.id} D${nm}`, x: Math.round(p.x), z: Math.round(p.z), alt: Math.round((elevFt + alt) / 100) * 100, spd: [170, 230], kind: 'dep' }); }
+    }
+    return { ...base, name: 'Airport scenario · Take-off', subtitle: `${A.id} ${name} · RWY ${rw} · ${proc ? proc.label : 'runway heading'}`,
+      desc: `Lined up on runway ${rw}. Take off and fly the ${proc ? proc.label : 'climb-out'}: ${boxes.map((b) => b.name).join(' → ')}.`,
+      depRwy: rw, depDir: dir, start: { type: 'runway' }, boxes, approach: false };
+  }
+  // landing: start 8 NM before the STAR's first fix, fly the STAR, the finals, land and taxi to the gate
+  const { sg, thrA } = V.rwyEnd(dir), thrB = V.toWorld(thrA, 0);
+  const boxes = [];
+  for (const q of proc ? proc.seq : []) {
+    if (!q.pos) continue;
+    const p = project(q.pos.lat, q.pos.lon), x = Math.round(p.x), z = Math.round(p.z);
+    if (Math.hypot(x - thrB.x, z - thrB.z) < FINAL_KEEP_NM * NM) continue;
+    boxes.push({ name: q.id, x, z, alt: q.altFt || 99999, rAlt: q.altFt || null, spd: null, rSpd: q.spdKt || null, kind: 'star', verified: true, restr: [q.alt, q.spd].filter(Boolean).join(' ') || null, desc: proc.proc });
+  }
+  // a STAR that ends beside or past the field (CGK 07L ALAMO … INDIA on the downwind) leaves the last part to
+  // radar vectors: two boxes stand in for them, the end of the downwind (16 NM out, 3.5 NM to that side) and a
+  // fix on the final course at 11 NM, so the turn onto final is about 35°
+  const lastB = boxes[boxes.length - 1];
+  if (lastB) {
+    const l = V.toLocal(lastB.x, lastB.z), out = ((l.a - thrA) * -sg) / NM;
+    if (Math.abs(l.b) > 1.5 * NM || out < 9) {
+      const side = l.b >= 0 ? 1 : -1, d1 = V.toWorld(thrA - sg * 16 * NM, side * 3.5 * NM), f1 = V.toWorld(thrA - sg * 11 * NM, 0);
+      boxes.push({ name: `${V.ident(dir)} BASE`, x: Math.round(d1.x), z: Math.round(d1.z), alt: 99999, kind: 'star', verified: false, rSpd: null, desc: 'vectors to final' });
+      boxes.push({ name: `${V.ident(dir)} 11NM`, x: Math.round(f1.x), z: Math.round(f1.z), alt: 99999, kind: 'iaf', verified: false, rSpd: null, desc: 'vectors to final' });
+    }
+  }
+  const p12 = V.toWorld(thrA - sg * 12 * NM, 0);
+  if (!boxes.length || Math.hypot(boxes[boxes.length - 1].x - thrB.x, boxes[boxes.length - 1].z - thrB.z) > 25 * NM)
+    boxes.push({ name: `${V.ident(dir)} 12NM`, x: Math.round(p12.x), z: Math.round(p12.z), alt: 3500, kind: 'iaf', verified: false, rSpd: null });
+  // altitudes: at or below the charted maximum, a ≤ 300 ft/NM descent walking back from the last box
+  let nxtAlt = null, nx = thrB.x, nz = thrB.z;
+  for (let i = boxes.length - 1; i >= 0; i--) {
+    const b = boxes[i], legNm = Math.hypot(nx - b.x, nz - b.z) / NM;
+    const cap = nxtAlt == null ? elevFt + legNm * 300 : nxtAlt + legNm * 300;
+    b.alt = Math.round(Math.max(nxtAlt ?? elevFt + 1500, Math.min(b.alt, cap, 24000)) / 100) * 100;
+    nxtAlt = b.alt; nx = b.x; nz = b.z;
+  }
+  for (const b of boxes) b.spd = iasWindow(b.alt, b.alt < 10000 ? (b.kind === 'iaf' ? 210 : 250) : 280, b.rSpd);
+  boxes[boxes.length - 1].kind = 'iaf';
+  planDescent(boxes, V, thrB);
+  const f0 = boxes[0], f1 = boxes[1] || thrB;
+  const h0 = Math.atan2(f1.x - f0.x, -(f1.z - f0.z));
+  const sx = f0.x - Math.sin(h0) * 8 * NM, sz = f0.z + Math.cos(h0) * 8 * NM;
+  const startAlt = Math.round((f0.alt + Math.min(1500, 8 * 250)) / 100) * 100; // 8 NM out, a gentle descent into the first box
+  const hdg = (h0 / DEG + 360) % 360;
+  return { ...base, name: 'Airport scenario · Landing', subtitle: `${A.id} ${name} · ${proc ? proc.label : 'straight-in'} · RWY ${rw} → gate ${A.standName(gate)}`,
+    desc: `Airborne 8 NM before ${f0.name}. Fly ${proc ? proc.label : 'the approach'} (${boxes.map((b) => b.name).join(' → ')}), the finals to runway ${rw}, land and taxi to gate ${A.standName(gate)}.`,
+    arrRwy: rw, arrDir: dir, start: { type: 'air', x: Math.round(sx), z: Math.round(sz), alt: startAlt, hdg, ias: startAlt >= 10000 ? 280 : 240, flaps: false, gear: false, thrust: 0.35 },
+    boxes, approach: true, arrGate: gate };
+}

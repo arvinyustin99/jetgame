@@ -1,0 +1,194 @@
+// Real airport layouts. Runways come from OurAirports survey data (data/airports.json: the active runway
+// plus every other open runway). What is described here, per airport, is how the ground side sits around
+// them, from public descriptions (OpenStreetMap could not be reached when this was built, so terminal
+// positions are approximate, closest at CGK and SIN):
+//   side       which side of the active runway the terminal area is on (-1 = left of the first runway
+//              direction, +1 = right)
+//   par        parallel taxiway {off: centreline distance m, side, f0, f1: extent as a fraction of half the
+//              runway} — null = no parallel taxiway, aircraft backtrack on the runway and turn on the pads
+//   exits      runway connectors as fractions of half the runway length (−1 / +1 = the ends)
+//   terminals  {name, pre (gate prefix), a (m along the active runway from its midpoint), d (m from the
+//              runway centreline to the apron taxilane), n (contact stands), depth (m), rw/side to face
+//              another runway}
+//   others     settings for the other runways (parallel taxiways)
+//   links      cross taxiways from the active runway's parallel to another runway's parallel at a
+//   look       the building style that gives the airport its identity, colours, and the name sign
+// Stand geometry: stop point 100 m from the taxilane toward the terminal, terminal face 55 m beyond it,
+// stands 65 m apart (code C, 737-800).
+export const STAND = { lead: 100, face: 55, pitch: 65 };
+
+export const LAYOUTS = {
+  // Soekarno-Hatta: two parallel runways 2.4 km apart (+ the third runway 06/24 north of them); Terminals 1
+  // and 2 between them, each a group of gate pavilions with Javanese tiered (joglo) roofs, Terminal 3 to the
+  // east with its long wave roof; cross taxiways at both ends of the terminal area.
+  CGK: {
+    side: -1, par: { off: 190 }, exits: [-1, -0.72, -0.4, -0.05, 0.3, 0.62, 1],
+    terminals: [
+      { name: 'Terminal 1', pre: 'A', a: -640, d: 330, n: 9, depth: 140, style: 'pavilions' },
+      { name: 'Terminal 2', pre: 'D', a: 360, d: 330, n: 9, depth: 140, style: 'pavilions' },
+      { name: 'Terminal 3', pre: 'G', a: 1300, d: 330, n: 7, depth: 110, style: 'wave' },
+    ],
+    others: { '07L': { par: { side: 1, off: 190 }, exits: [-1, -0.5, 0, 0.5, 1] }, '06': { par: { side: -1, off: 190 }, exits: [-1, 0, 1] } },
+    links: [{ a: -1640, to: '07L' }, { a: 1780, to: '07L' }],
+    complex: { a0: -1150, a1: 1620, d0: 640, d1: 1700 },
+    tower: { a: -140, d: 820, h: 72 },
+    look: { roof: '#6b3f26', roof2: '#4e2d1b', wall: '#efe4d2', glass: '#5b7f9c', sign: 'SOEKARNO-HATTA', style: 'cgk' },
+  },
+  // Changi: runways 02L/20R and 02C/20C 1.6 km apart and staggered, 02R/20L to the east (Changi East);
+  // Terminals 1–3 between 02L and 02C (T3 facing 02L), T4 in the south; the control tower and the Jewel dome.
+  SIN: {
+    side: -1, par: { off: 190 }, exits: [-1, -0.64, -0.28, 0.08, 0.44, 0.78, 1],
+    terminals: [
+      { name: 'Terminal 4', pre: 'G', a: -1380, d: 330, n: 5, depth: 90, style: 'glass' },
+      { name: 'Terminal 2', pre: 'E', a: -330, d: 330, n: 8, depth: 170, style: 'glass' },
+      { name: 'Terminal 1', pre: 'C', a: 520, d: 330, n: 7, depth: 170, style: 'glass' },
+      { name: 'Terminal 3', pre: 'A', a: 1200, rw: '02L', side: 1, d: 330, n: 8, depth: 170, style: 'glass' },
+    ],
+    others: { '02L': { par: { side: 1, off: 190 } }, '02R': { par: { side: -1, off: 190 }, exits: [-1, -0.3, 0.3, 1] } },
+    links: [{ a: -120, to: '02L' }, { a: 2260, to: '02L' }],
+    tower: { a: 60, d: 760, h: 80 },
+    jewel: { a: 560, d: 820 },
+    look: { roof: '#e8ecef', roof2: '#cfd6dc', wall: '#dfe5ea', glass: '#6f97b4', sign: 'SINGAPORE CHANGI', style: 'changi' },
+  },
+  // Halim Perdanakusuma: air force base and city airport; civil terminal west of the middle, military hangars.
+  HLP: {
+    side: -1, par: { off: 175 }, exits: [-1, -0.55, -0.1, 0.4, 1],
+    terminals: [{ name: 'Terminal', pre: '', a: -380, d: 300, n: 6, depth: 70, style: 'modern' }],
+    hangars: 5,
+    look: { roof: '#9aa6b1', roof2: '#6f7d89', wall: '#e6e8ea', glass: '#5d7f99', sign: 'HALIM PERDANAKUSUMA', style: 'modern' },
+  },
+  // Kualanamu: one 3,750 m runway, terminal with a long curved roof north-west of it, rail link to Medan.
+  KNO: {
+    side: -1, par: { off: 200 }, exits: [-1, -0.56, -0.18, 0.22, 0.6, 1],
+    terminals: [{ name: 'Terminal', pre: '', a: 180, d: 340, n: 10, depth: 120, style: 'wave' }],
+    look: { roof: '#c9d2d8', roof2: '#9fb0bb', wall: '#eef1f2', glass: '#5b7f9c', sign: 'KUALANAMU', style: 'wave' },
+  },
+  // Sultan Mahmud Badaruddin II, Palembang: terminal south of the runway with Palembang limas roofs.
+  PLM: {
+    side: 1, par: { off: 180 }, exits: [-1, -0.5, 0, 0.5, 1],
+    terminals: [{ name: 'Terminal', pre: '', a: 260, d: 300, n: 7, depth: 80, style: 'limas' }],
+    look: { roof: '#8c3a24', roof2: '#6d2a19', wall: '#f2e7d5', glass: '#5b7f9c', accent: '#d9a441', sign: 'SULTAN MAHMUD BADARUDDIN II', style: 'limas' },
+  },
+  // Hang Nadim, Batam: 4,025 m runway along the east coast, terminal on the inland side with Malay roofs.
+  BTH: {
+    side: -1, par: { off: 200 }, exits: [-1, -0.58, -0.2, 0.2, 0.58, 1],
+    terminals: [{ name: 'Terminal', pre: '', a: 150, d: 330, n: 8, depth: 90, style: 'melayu' }],
+    look: { roof: '#2f6f8f', roof2: '#245a74', wall: '#f1ede4', glass: '#5b7f9c', accent: '#e0b23c', sign: 'HANG NADIM', style: 'melayu' },
+  },
+  // Radin Inten II, Lampung: the terminal front carries the Lampung siger (crown).
+  TKG: {
+    side: 1, par: { off: 170 }, exits: [-1, -0.4, 0.4, 1],
+    terminals: [{ name: 'Terminal', pre: '', a: 0, d: 290, n: 6, depth: 75, style: 'siger' }],
+    look: { roof: '#b23a2b', roof2: '#8a2a1e', wall: '#f3ead8', glass: '#5b7f9c', accent: '#e2b23a', sign: 'RADIN INTEN II', style: 'siger' },
+  },
+  // Minangkabau, Padang: runway along the coast, terminal inland with the rumah gadang gonjong (horn) roofs.
+  PDG: {
+    side: -1, par: { off: 180 }, exits: [-1, -0.45, 0.1, 0.55, 1],
+    terminals: [{ name: 'Terminal', pre: '', a: -150, d: 300, n: 7, depth: 80, style: 'gonjong' }],
+    look: { roof: '#4a2a22', roof2: '#3a201a', wall: '#f0e3cc', glass: '#5b7f9c', accent: '#c9932f', sign: 'MINANGKABAU', style: 'gonjong' },
+  },
+  // Sultan Thaha, Jambi: Jambi "kajang leko" roofs with curved gable ends.
+  DJB: {
+    side: -1, par: { off: 170 }, exits: [-1, -0.3, 0.45, 1],
+    terminals: [{ name: 'Terminal', pre: '', a: 130, d: 280, n: 5, depth: 70, style: 'melayu' }],
+    look: { roof: '#7a3524', roof2: '#5e2819', wall: '#f2e8d6', glass: '#5b7f9c', accent: '#d8a63c', sign: 'SULTAN THAHA', style: 'melayu' },
+  },
+  // Sultan Syarif Kasim II, Pekanbaru: Riau Malay roofs with crossed selembayung ornaments.
+  PKU: {
+    side: -1, par: { off: 175 }, exits: [-1, -0.42, 0.1, 0.5, 1],
+    terminals: [{ name: 'Terminal', pre: '', a: 0, d: 290, n: 7, depth: 85, style: 'selembayung' }],
+    look: { roof: '#1f6b4e', roof2: '#17523c', wall: '#f2ecdf', glass: '#5b7f9c', accent: '#e3b53f', sign: 'SULTAN SYARIF KASIM II', style: 'selembayung' },
+  },
+  // Depati Amir, Pangkalpinang (Bangka).
+  PGK: {
+    side: -1, par: { off: 160 }, exits: [-1, -0.2, 0.35, 1],
+    terminals: [{ name: 'Terminal', pre: '', a: 0, d: 260, n: 4, depth: 60, style: 'melayu' }],
+    look: { roof: '#2f5f86', roof2: '#244a68', wall: '#f1ece2', glass: '#5b7f9c', accent: '#d9b04a', sign: 'DEPATI AMIR', style: 'melayu' },
+  },
+  // Sultan Iskandar Muda, Banda Aceh: terminal crowned by black domes like the Baiturrahman mosque.
+  BTJ: {
+    side: 1, par: { off: 180 }, exits: [-1, -0.35, 0.35, 1],
+    terminals: [{ name: 'Terminal', pre: '', a: 0, d: 290, n: 5, depth: 75, style: 'domes' }],
+    look: { roof: '#26282c', roof2: '#1a1b1e', wall: '#f4f1ea', glass: '#5b7f9c', accent: '#d6b25a', sign: 'SULTAN ISKANDAR MUDA', style: 'domes' },
+  },
+  // Fatmawati Soekarno, Bengkulu: tiered "bubungan lima" roof.
+  BKS: {
+    side: -1, par: { off: 160 }, exits: [-1, -0.1, 0.45, 1],
+    terminals: [{ name: 'Terminal', pre: '', a: 0, d: 260, n: 4, depth: 60, style: 'tiered' }],
+    look: { roof: '#7b2f22', roof2: '#5d2318', wall: '#f2e7d4', glass: '#5b7f9c', accent: '#d7a43b', sign: 'FATMAWATI SOEKARNO', style: 'tiered' },
+  },
+  // H.A.S. Hanandjoeddin, Belitung.
+  TJQ: {
+    side: 1, par: { off: 160 }, exits: [-1, -0.2, 0.4, 1],
+    terminals: [{ name: 'Terminal', pre: '', a: 0, d: 260, n: 4, depth: 60, style: 'melayu' }],
+    look: { roof: '#2c6e7a', roof2: '#21545d', wall: '#f1ece2', glass: '#5b7f9c', accent: '#d9b04a', sign: 'H.A.S. HANANDJOEDDIN', style: 'melayu' },
+  },
+  // Silangit, Toba plateau: small terminal under a Batak (rumah bolon) saddle roof; no parallel taxiway.
+  DTB: {
+    side: -1, par: null, exits: [-1, 1],
+    terminals: [{ name: 'Terminal', pre: '', a: 150, d: 230, n: 4, depth: 60, style: 'batak' }],
+    look: { roof: '#3b2a24', roof2: '#2a1d18', wall: '#efe6d6', glass: '#5b7f9c', accent: '#c4352b', sign: 'SILANGIT', style: 'batak' },
+  },
+  // Raja Haji Fisabilillah, Tanjungpinang (Bintan).
+  TNJ: {
+    side: -1, par: { off: 160 }, exits: [-1, -0.15, 0.45, 1],
+    terminals: [{ name: 'Terminal', pre: '', a: 120, d: 260, n: 4, depth: 60, style: 'selembayung' }],
+    look: { roof: '#2a6a4a', roof2: '#1f5038', wall: '#f2ecdf', glass: '#5b7f9c', accent: '#e3b53f', sign: 'RAJA HAJI FISABILILLAH', style: 'selembayung' },
+  },
+  // Silampari, Lubuklinggau: small terminal, no parallel taxiway.
+  LLJ: {
+    side: -1, par: null, exits: [-1, 1],
+    terminals: [{ name: 'Terminal', pre: '', a: 0, d: 220, n: 3, depth: 50, style: 'limas' }],
+    look: { roof: '#86372a', roof2: '#68291e', wall: '#f2e7d5', glass: '#5b7f9c', accent: '#d9a441', sign: 'SILAMPARI', style: 'limas' },
+  },
+  // Bandung (v1.6): built from the supplied BDO.svg (gen/charts.js); no parallel taxiway, turn pads at both
+  // ends, terminal south of the runway. Sundanese julang ngapak gables (roof ends flared like wings).
+  BDO: {
+    side: 1, par: null, exits: [-1, 1], pads: true,
+    terminals: [{ name: 'Terminal', pre: '', a: 0, d: 200, n: 3, depth: 60, style: 'julang' }],
+    look: { roof: '#6e3b24', roof2: '#4f2a19', wall: '#f1e9da', glass: '#5b7f9c', accent: '#c9973a', sign: 'HUSEIN SASTRANEGARA', style: 'julang' },
+  },
+  // v1.7 airports, all built from the supplied charts (gen/charts.js). side: the terminal side of the runway
+  // (sign of the chart stands' b; the turn pads go on that side and the layout sheets put it at the top);
+  // pads: backtrack on the runway and turn on the pads.
+  // Yogyakarta International (Kulon Progo): full parallel taxiway, long terminal north of runway 11/29,
+  // a wide modern roof stepped like a Javanese joglo.
+  YIA: {
+    side: -1, par: null, exits: [-1, 1], padMesh: true,
+    terminals: [{ name: 'Terminal', pre: '', a: 0, d: 300, n: 8, depth: 90, style: 'joglo' }],
+    look: { roof: '#8d939a', roof2: '#6f767e', wall: '#efeae0', glass: '#5b7f9c', accent: '#c9973a', sign: 'YOGYAKARTA INTERNATIONAL', style: 'joglo' },
+  },
+  // Adisutjipto, Yogyakarta: air force base; the civil apron is north of runway 09/27 under a joglo roof,
+  // no civil parallel taxiway (aircraft backtrack).
+  JOG: {
+    side: -1, par: null, exits: [-1, 1], pads: true,
+    terminals: [{ name: 'Terminal', pre: '', a: 0, d: 200, n: 6, depth: 60, style: 'joglo' }],
+    look: { roof: '#7a3a26', roof2: '#5a2a1a', wall: '#f1e7d4', glass: '#5b7f9c', accent: '#c9973a', sign: 'ADISUTJIPTO', style: 'joglo' },
+  },
+  // Adi Soemarmo, Surakarta (Solo): apron north of runway 08/26 near the 08 end, joglo roof, backtrack.
+  SOC: {
+    side: -1, par: null, exits: [-1, 1], pads: true,
+    terminals: [{ name: 'Terminal', pre: '', a: 0, d: 200, n: 6, depth: 60, style: 'joglo' }],
+    look: { roof: '#5c3426', roof2: '#43251a', wall: '#f2ead9', glass: '#5b7f9c', accent: '#d2a447', sign: 'ADI SOEMARMO', style: 'joglo' },
+  },
+  // Ahmad Yani, Semarang: civil and main aprons south-west of runway 13/31 as drawn on the supplied chart,
+  // no parallel taxiway (backtrack).
+  SRG: {
+    side: 1, par: null, exits: [-1, 1], pads: true,
+    terminals: [{ name: 'Terminal', pre: '', a: 0, d: 200, n: 5, depth: 60, style: 'gable' }],
+    look: { roof: '#3f6f8f', roof2: '#2f5670', wall: '#f1ede4', glass: '#5b7f9c', accent: '#d8b04a', sign: 'AHMAD YANI', style: 'gable' },
+  },
+  // Pondok Cabe, South Tangerang: small field (2,000 m), hangars and apron on the west side, backtrack.
+  PCB: {
+    side: 1, par: null, exits: [-1, 1], pads: true,
+    terminals: [{ name: 'Terminal', pre: '', a: 0, d: 200, n: 4, depth: 50, style: 'gable' }],
+    look: { roof: '#9a4b32', roof2: '#7a3a26', wall: '#efe8dc', glass: '#5b7f9c', accent: '#d8a63c', sign: 'PONDOK CABE', style: 'gable' },
+  },
+  // Kertajati (West Java International, Majalengka): parallel taxiway NP, apron and terminal off its west
+  // link; the terminal roof sweeps up like a peacock's tail.
+  KJT: {
+    side: 1, par: null, exits: [-1, 1], padMesh: true,
+    terminals: [{ name: 'Terminal', pre: '', a: 0, d: 300, n: 8, depth: 90, style: 'wave' }],
+    look: { roof: '#d7dde2', roof2: '#a9b5be', wall: '#eef1f2', glass: '#4f7593', accent: '#2e8a8a', sign: 'KERTAJATI', style: 'wave' },
+  },
+};

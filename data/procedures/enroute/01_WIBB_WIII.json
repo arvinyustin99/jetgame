@@ -1,0 +1,116 @@
+{
+  "route": {
+    "01": {
+      "WIBB": {
+        "next": [
+          "ISROR"
+        ]
+      },
+      "ISROR": {
+        "next": [
+          "JMB"
+        ]
+      },
+      "JMB": {
+        "next": [
+          "PLB"
+        ]
+      },
+      "PLB": {
+        "next": [
+          "BORAS"
+        ]
+      },
+      "BORAS": {
+        "next": [
+          "BIDAK"
+        ]
+      },
+      "BIDAK": {
+        "next": [
+          "BUNIK"
+        ]
+      },
+      "BUNIK": {
+        "next": [
+          "WIII"
+        ]
+      },
+      "WIII": {
+        "next": []
+      }
+    },
+    "02": {
+      "WIBB": {
+        "next": [
+          "JATAM"
+        ]
+      },
+      "JATAM": {
+        "next": [
+          "JMB"
+        ]
+      },
+      "JMB": {
+        "next": [
+          "PLB"
+        ]
+      },
+      "PLB": {
+        "next": [
+          "AMBOY"
+        ]
+      },
+      "AMBOY": {
+        "next": [
+          "WIII"
+        ]
+      },
+      "WIII": {
+        "next": []
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "JMB",
+      "latitude": "S01 38.16",
+      "longitude": "E103 38.70"
+    },
+    {
+      "name": "PLB",
+      "latitude": "S02 52.72",
+      "longitude": "E104 39.1"
+    },
+    {
+      "name": "BORAS",
+      "latitude": "S03 36.38",
+      "longitude": "E105 31.16"
+    },
+    {
+      "name": "BIDAK",
+      "latitude": "S04 02.29",
+      "longitude": "E106 01.55"
+    },
+    {
+      "name": "BIKAL",
+      "latitude": "S04 52.44",
+      "longitude": "E106 28.06"
+    },
+    {
+      "name": "OVSET",
+      "latitude": "S01 33.54",
+      "longitude": "E102 41.34"
+    },
+    {
+      "name": "ENSAV",
+      "latitude": "S04 05.58",
+      "longitude": "E105 03.33"
+    },
+    {
+      "name": "AMBOY",
+      "latitude": "S04 08.00",
+      "longitude": "E105 56.00"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "icao": "WIBB",
+  "iata": "PKU",
+  "name": "Sultan Syarif Kasim II International Airport",
+  "graph": "graph.json",
+  "waypoints": "waypoints.csv",
+  "activeRunway": "RWY 18/36",
+  "idents": {
+    "RWY 18/36": [
+      "18",
+      "36"
+    ]
+  },
+  "pavement": {
+    "note": "ICAO aerodrome reference code 4E (A330 capable). Runway widths come from graph.json runways[].widthM; taxiway widths are Code E values (Annex 14: 23 m).",
+    "taxiwayWidthM": 23,
+    "taxiwayShoulderM": 10.5,
+    "primaryWidthM": 23,
+    "secondaryWidthM": 23,
+    "gateLeadWidthM": 18,
+    "runwayShoulderM": 7.5,
+    "filletExtraM": 10
+  },
+  "lights": {
+    "note": "Taxiway edge (blue) spacing; centreline (green) is twice as dense. Holding position for a code 4 precision-approach runway sits 90 m from the runway centreline.",
+    "edgeSpacingM": 50,
+    "centrelineSpacingM": 25,
+    "leadOnSpacingM": 15,
+    "holdingPositionM": 90,
+    "intersectionClearanceM": 18
+  }
+}

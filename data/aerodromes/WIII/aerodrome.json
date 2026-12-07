@@ -1,0 +1,27 @@
+{
+  "icao": "WIII",
+  "iata": "CGK",
+  "name": "Soekarno-Hatta International Airport",
+  "graph": "graph.json",
+  "waypoints": "waypoints.csv",
+  "activeRunway": "RWY 07R/25L",
+  "idents": { "RWY 06/24": ["06", "24"], "RWY 07L/25R": ["07L", "25R"], "RWY 07R/25L": ["07R", "25L"] },
+  "pavement": {
+    "note": "ICAO aerodrome reference code 4E/4F (B777/B747/A380 capable). Runway widths come from graph.json runways[].widthM; taxiway widths below are Code E values (Annex 14: 23 m, 44 m overall with shoulders).",
+    "taxiwayWidthM": 23,
+    "taxiwayShoulderM": 10.5,
+    "primaryWidthM": 23,
+    "secondaryWidthM": 23,
+    "gateLeadWidthM": 18,
+    "runwayShoulderM": 7.5,
+    "filletExtraM": 10
+  },
+  "lights": {
+    "note": "Taxiway edge (blue) spacing; centreline (green) is twice as dense. Holding position for a code 4 precision-approach runway sits 90 m from the runway centreline.",
+    "edgeSpacingM": 50,
+    "centrelineSpacingM": 25,
+    "leadOnSpacingM": 15,
+    "holdingPositionM": 90,
+    "intersectionClearanceM": 18
+  }
+}

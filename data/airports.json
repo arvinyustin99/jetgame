@@ -1,0 +1,556 @@
+{
+ "source": "OurAirports (public domain) runway thresholds; lengths checked against Wikipedia, SkyVector and Flight Plan Database (see notes)",
+ "projection": {
+  "lat0": -0.3,
+  "lon0": 101,
+  "note": "game world: equirectangular, x east, z south, metres (src/geo.js)"
+ },
+ "airports": {
+  "CGK": {
+   "iata": "CGK",
+   "icao": "WIII",
+   "name": "Soekarno-Hatta International Airport",
+   "city": "Jakarta / Tangerang",
+   "lat": -6.13646,
+   "lon": 106.659,
+   "elevation_ft": 34,
+   "runway": {
+    "idents": [
+     "07R",
+     "25L"
+    ],
+    "heading_true": 67.6,
+    "length_m": 3660,
+    "width_m": 60
+   },
+   "note": "Southern runway 07R/25L (terminals lie between the two main runways)",
+   "other_runways": [
+    {
+     "idents": [
+      "06",
+      "24"
+     ],
+     "le": [
+      -6.113886,
+      106.644592
+     ],
+     "he": [
+      -6.103842,
+      106.669769
+     ],
+     "length_m": 3000,
+     "width_m": 60
+    },
+    {
+     "idents": [
+      "07L",
+      "25R"
+     ],
+     "le": [
+      -6.12106,
+      106.639
+     ],
+     "he": [
+      -6.10899,
+      106.668999
+     ],
+     "length_m": 3600,
+     "width_m": 60
+    }
+   ]
+  },
+  "HLP": {
+   "iata": "HLP",
+   "icao": "WIHH",
+   "name": "Halim Perdanakusuma International Airport",
+   "city": "Jakarta",
+   "lat": -6.266605,
+   "lon": 106.890999,
+   "elevation_ft": 84,
+   "runway": {
+    "idents": [
+     "06",
+     "24"
+    ],
+    "heading_true": 64.8,
+    "length_m": 3000,
+    "width_m": 45
+   },
+   "note": "",
+   "other_runways": []
+  },
+  "KNO": {
+   "iata": "KNO",
+   "icao": "WIMM",
+   "name": "Kualanamu International Airport",
+   "city": "Medan / Deli Serdang",
+   "lat": 3.637872,
+   "lon": 98.87053,
+   "elevation_ft": 23,
+   "runway": {
+    "idents": [
+     "05",
+     "23"
+    ],
+    "heading_true": 44.8,
+    "length_m": 3750,
+    "width_m": 60
+   },
+   "note": "",
+   "other_runways": []
+  },
+  "PLM": {
+   "iata": "PLM",
+   "icao": "WIPP",
+   "name": "Sultan Mahmud Badaruddin II Airport",
+   "city": "Palembang",
+   "lat": -2.89825,
+   "lon": 104.700001,
+   "elevation_ft": 49,
+   "runway": {
+    "idents": [
+     "11",
+     "29"
+    ],
+    "heading_true": 113.7,
+    "length_m": 3000,
+    "width_m": 45
+   },
+   "note": "Extended to 3,000 m (Wikipedia, SkyVector)",
+   "other_runways": []
+  },
+  "BTH": {
+   "iata": "BTH",
+   "icao": "WIDD",
+   "name": "Hang Nadim International Airport",
+   "city": "Batam",
+   "lat": 1.12103,
+   "lon": 104.119,
+   "elevation_ft": 126,
+   "runway": {
+    "idents": [
+     "04",
+     "22"
+    ],
+    "heading_true": 41.5,
+    "length_m": 4025,
+    "width_m": 45
+   },
+   "note": "",
+   "other_runways": []
+  },
+  "TKG": {
+   "iata": "TKG",
+   "icao": "WILL",
+   "name": "Radin Inten II International Airport",
+   "city": "Bandar Lampung",
+   "lat": -5.247039,
+   "lon": 105.182938,
+   "elevation_ft": 282,
+   "runway": {
+    "idents": [
+     "14",
+     "32"
+    ],
+    "heading_true": 139.8,
+    "length_m": 2770,
+    "width_m": 45
+   },
+   "note": "",
+   "other_runways": []
+  },
+  "PDG": {
+   "iata": "PDG",
+   "icao": "WIEE",
+   "name": "Minangkabau International Airport",
+   "city": "Padang / Padang Pariaman",
+   "lat": -0.786917,
+   "lon": 100.281002,
+   "elevation_ft": 18,
+   "runway": {
+    "idents": [
+     "15",
+     "33"
+    ],
+    "heading_true": 156.1,
+    "length_m": 3000,
+    "width_m": 45
+   },
+   "note": "",
+   "other_runways": []
+  },
+  "DJB": {
+   "iata": "DJB",
+   "icao": "WIJJ",
+   "name": "Sultan Thaha Airport",
+   "city": "Jambi",
+   "lat": -1.63802,
+   "lon": 103.644001,
+   "elevation_ft": 82,
+   "runway": {
+    "idents": [
+     "13",
+     "31"
+    ],
+    "heading_true": 129.3,
+    "length_m": 2600,
+    "width_m": 45
+   },
+   "note": "",
+   "other_runways": []
+  },
+  "PKU": {
+   "iata": "PKU",
+   "icao": "WIBB",
+   "name": "Sultan Syarif Kasim II International Airport",
+   "city": "Pekanbaru",
+   "lat": 0.460785,
+   "lon": 101.4445,
+   "elevation_ft": 102,
+   "runway": {
+    "idents": [
+     "18",
+     "36"
+    ],
+    "heading_true": 182.8,
+    "length_m": 2600,
+    "width_m": 30
+   },
+   "note": "Extended to 2,600 m (Wikipedia)",
+   "other_runways": []
+  },
+  "PGK": {
+   "iata": "PGK",
+   "icao": "WIKK",
+   "name": "Depati Amir Airport",
+   "city": "Pangkalpinang",
+   "lat": -2.1622,
+   "lon": 106.139,
+   "elevation_ft": 109,
+   "runway": {
+    "idents": [
+     "16",
+     "34"
+    ],
+    "heading_true": 167.1,
+    "length_m": 2250,
+    "width_m": 45
+   },
+   "note": "",
+   "other_runways": []
+  },
+  "BTJ": {
+   "iata": "BTJ",
+   "icao": "WITT",
+   "name": "Sultan Iskandar Muda International Airport",
+   "city": "Banda Aceh",
+   "lat": 5.523525,
+   "lon": 95.420399,
+   "elevation_ft": 65,
+   "runway": {
+    "idents": [
+     "17",
+     "35"
+    ],
+    "heading_true": 168.3,
+    "length_m": 3000,
+    "width_m": 45
+   },
+   "note": "",
+   "other_runways": []
+  },
+  "BKS": {
+   "iata": "BKS",
+   "icao": "WIGG",
+   "name": "Fatmawati Soekarno Airport",
+   "city": "Bengkulu",
+   "lat": -3.8637,
+   "lon": 102.338997,
+   "elevation_ft": 50,
+   "runway": {
+    "idents": [
+     "13",
+     "31"
+    ],
+    "heading_true": 133.4,
+    "length_m": 2250,
+    "width_m": 30
+   },
+   "note": "No threshold coordinates in OurAirports; runway centred on the airport reference point",
+   "other_runways": []
+  },
+  "TJQ": {
+   "iata": "TJQ",
+   "icao": "WIKT",
+   "name": "H A S Hanandjoeddin International Airport",
+   "city": "Tanjung Pandan",
+   "lat": -2.744039,
+   "lon": 107.754509,
+   "elevation_ft": 164,
+   "runway": {
+    "idents": [
+     "18",
+     "36"
+    ],
+    "heading_true": 176.2,
+    "length_m": 2500,
+    "width_m": 45
+   },
+   "note": "",
+   "other_runways": []
+  },
+  "DTB": {
+   "iata": "DTB",
+   "icao": "WIMN",
+   "name": "Silangit Airport",
+   "city": "Siborong-Borong",
+   "lat": 2.259735,
+   "lon": 98.9888,
+   "elevation_ft": 4660,
+   "runway": {
+    "idents": [
+     "09",
+     "27"
+    ],
+    "heading_true": 91.9,
+    "length_m": 2650,
+    "width_m": 30
+   },
+   "note": "09/27, 2,650 m x 45 m (Wikipedia, CAPA)",
+   "other_runways": []
+  },
+  "TNJ": {
+   "iata": "TNJ",
+   "icao": "WIDN",
+   "name": "Raja Haji Fisabilillah International Airport",
+   "city": "Tanjungpinang",
+   "lat": 0.922683,
+   "lon": 104.532501,
+   "elevation_ft": 52,
+   "runway": {
+    "idents": [
+     "04",
+     "22"
+    ],
+    "heading_true": 42,
+    "length_m": 2256,
+    "width_m": 30
+   },
+   "note": "",
+   "other_runways": []
+  },
+  "LLJ": {
+   "iata": "LLJ",
+   "icao": "WIPB",
+   "name": "Silampari Airport",
+   "city": "Lubuklinggau",
+   "lat": -3.28767,
+   "lon": 102.914585,
+   "elevation_ft": 371,
+   "runway": {
+    "idents": [
+     "02",
+     "20"
+    ],
+    "heading_true": 18,
+    "length_m": 2220,
+    "width_m": 30
+   },
+   "note": "Thresholds and 2,220 m length from SkyVector",
+   "other_runways": []
+  },
+  "BDO": {
+   "iata": "BDO",
+   "icao": "WICC",
+   "name": "Husein Sastranegara International Airport",
+   "city": "Bandung",
+   "lat": -6.900625,
+   "lon": 107.5765,
+   "elevation_ft": 2436,
+   "runway": {
+    "idents": [
+     "11",
+     "29"
+    ],
+    "heading_true": 109.3,
+    "length_m": 2250,
+    "width_m": 45
+   },
+   "note": "Runway 11/29, 2,250 m x 45 m at 2,436 ft; no parallel taxiway, so departures backtrack on the runway (added in v1.6)",
+   "other_runways": []
+  },
+  "SIN": {
+   "iata": "SIN",
+   "icao": "WSSS",
+   "name": "Singapore Changi Airport",
+   "city": "Singapore",
+   "lat": 1.345465,
+   "lon": 103.992001,
+   "elevation_ft": 22,
+   "runway": {
+    "idents": [
+     "02C",
+     "20C"
+    ],
+    "heading_true": 22.8,
+    "length_m": 4000,
+    "width_m": 60
+   },
+   "note": "Runway 02C/20C (terminals lie between 02L/20R and 02C/20C)",
+   "other_runways": [
+    {
+     "idents": [
+      "02L",
+      "20R"
+     ],
+     "le": [
+      1.34897,
+      103.977997
+     ],
+     "he": [
+      1.38241,
+      103.991997
+     ],
+     "length_m": 4000,
+     "width_m": 60
+    },
+    {
+     "idents": [
+      "02R",
+      "20L"
+     ],
+     "le": [
+      1.32239,
+      104
+     ],
+     "he": [
+      1.35568,
+      104.014
+     ],
+     "length_m": 4000,
+     "width_m": 60
+    }
+   ]
+  },
+  "YIA": {
+   "iata": "YIA",
+   "icao": "WAHI",
+   "name": "Yogyakarta International Airport",
+   "city": "Kulon Progo / Yogyakarta",
+   "lat": -7.905308,
+   "lon": 110.05725,
+   "elevation_ft": 24,
+   "runway": {
+    "idents": [
+     "11",
+     "29"
+    ],
+    "heading_true": 110.2,
+    "length_m": 3250,
+    "width_m": 45
+   },
+   "note": "Runway 11/29, 3,250 m x 45 m; thresholds from the supplied AIP chart (added in v1.7)",
+   "other_runways": []
+  },
+  "JOG": {
+   "iata": "JOG",
+   "icao": "WAHH",
+   "name": "Adisutjipto International Airport",
+   "city": "Yogyakarta",
+   "lat": -7.788165,
+   "lon": 110.432,
+   "elevation_ft": 379,
+   "runway": {
+    "idents": [
+     "09",
+     "27"
+    ],
+    "heading_true": 88.1,
+    "length_m": 2200,
+    "width_m": 45
+   },
+   "note": "Runway 09/27, 2,200 m x 45 m, joint civil / air force (added in v1.7)",
+   "other_runways": []
+  },
+  "SOC": {
+   "iata": "SOC",
+   "icao": "WAHQ",
+   "name": "Adi Soemarmo International Airport",
+   "city": "Surakarta (Solo)",
+   "lat": -7.51605,
+   "lon": 110.7565,
+   "elevation_ft": 421,
+   "runway": {
+    "idents": [
+     "08",
+     "26"
+    ],
+    "heading_true": 77.4,
+    "length_m": 2600,
+    "width_m": 45
+   },
+   "note": "Runway 08/26, 2,600 m x 45 m (added in v1.7)",
+   "other_runways": []
+  },
+  "SRG": {
+   "iata": "SRG",
+   "icao": "WAHS",
+   "name": "Jenderal Ahmad Yani Airport",
+   "city": "Semarang",
+   "lat": -6.969833,
+   "lon": 110.372166,
+   "elevation_ft": 11,
+   "runway": {
+    "idents": [
+     "13",
+     "31"
+    ],
+    "heading_true": 130.5,
+    "length_m": 2680,
+    "width_m": 45
+   },
+   "note": "Runway 13/31, 2,680 m x 45 m (2,560 m usable for landing) (added in v1.7)",
+   "other_runways": []
+  },
+  "PCB": {
+   "iata": "PCB",
+   "icao": "WIHP",
+   "name": "Pondok Cabe Airport",
+   "city": "South Tangerang (Jakarta)",
+   "lat": -6.337084,
+   "lon": 106.764584,
+   "elevation_ft": 221,
+   "runway": {
+    "idents": [
+     "18",
+     "36"
+    ],
+    "heading_true": 183.7,
+    "length_m": 2000,
+    "width_m": 45
+   },
+   "note": "Runway 18/36 (183°/003°), 2,000 m x 45 m (added in v1.7)",
+   "other_runways": []
+  },
+  "KJT": {
+   "iata": "KJT",
+   "icao": "WICA",
+   "name": "Kertajati International Airport",
+   "city": "Majalengka",
+   "lat": -6.647417,
+   "lon": 108.165583,
+   "elevation_ft": 134,
+   "runway": {
+    "idents": [
+     "14",
+     "32"
+    ],
+    "heading_true": 140.2,
+    "length_m": 3000,
+    "width_m": 60
+   },
+   "note": "Runway 14/32, 3,000 m x 60 m (added in v1.7)",
+   "other_runways": []
+  }
+ }
+}

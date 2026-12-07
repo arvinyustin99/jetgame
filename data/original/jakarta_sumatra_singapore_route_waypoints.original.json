@@ -1,0 +1,5312 @@
+{
+  "metadata": {
+    "description": "Direct commercial flight routes and IFR waypoint profiles between Jakarta (CGK/HLP), Sumatra, and Singapore (SIN)",
+    "total_directional_routes": 46,
+    "altitude_unit": "feet (AMSL)",
+    "airspeed_unit": "knots (IAS during climb/descent, TAS during cruise)"
+  },
+  "routes": [
+    {
+      "route_id": "CGK-KNO",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "CGK",
+        "icao": "WIII",
+        "airport": "Soekarno-Hatta International Airport",
+        "city": "Jakarta / Tangerang"
+      },
+      "destination": {
+        "iata": "KNO",
+        "icao": "WIMM",
+        "airport": "Kualanamu International Airport",
+        "city": "Medan / Deli Serdang"
+      },
+      "distance_nm": 749.0,
+      "est_flight_duration_min": 135,
+      "daily_flights_avg": 26.5,
+      "ats_airway": "W12 / G579",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIII",
+          "description": "Soekarno-Hatta International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W12 / G579",
+          "position": {
+            "latitude": -6.1256,
+            "longitude": 106.6558
+          },
+          "altitude_ft": 1534,
+          "flight_level": "1534 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "TKG",
+          "description": "Lampung VOR/DME",
+          "phase": "Climb",
+          "airway": "W12 / G579",
+          "position": {
+            "latitude": -5.2414,
+            "longitude": 105.1778
+          },
+          "altitude_ft": 19000,
+          "flight_level": "FL190",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "PLB",
+          "description": "Palembang VOR/DME",
+          "phase": "Cruise",
+          "airway": "W12 / G579",
+          "position": {
+            "latitude": -2.8975,
+            "longitude": 104.7006
+          },
+          "altitude_ft": 38000,
+          "flight_level": "FL380",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "JMB",
+          "description": "Jambi VOR/DME",
+          "phase": "Cruise",
+          "airway": "W12 / G579",
+          "position": {
+            "latitude": -1.6378,
+            "longitude": 103.6442
+          },
+          "altitude_ft": 38000,
+          "flight_level": "FL380",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "PKU",
+          "description": "Pekanbaru VOR/DME",
+          "phase": "Cruise",
+          "airway": "W12 / G579",
+          "position": {
+            "latitude": 0.4611,
+            "longitude": 101.4447
+          },
+          "altitude_ft": 38000,
+          "flight_level": "FL380",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 6,
+          "code": "SIB",
+          "description": "Silangit VOR/DME",
+          "phase": "STAR / Descent",
+          "airway": "W12 / G579",
+          "position": {
+            "latitude": 2.2594,
+            "longitude": 98.995
+          },
+          "altitude_ft": 16000,
+          "flight_level": "16000 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 7,
+          "code": "WIMM",
+          "description": "Kualanamu International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W12 / G579",
+          "position": {
+            "latitude": 3.6422,
+            "longitude": 98.8853
+          },
+          "altitude_ft": 1523,
+          "flight_level": "1523 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "KNO-CGK",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "KNO",
+        "icao": "WIMM",
+        "airport": "Kualanamu International Airport",
+        "city": "Medan / Deli Serdang"
+      },
+      "destination": {
+        "iata": "CGK",
+        "icao": "WIII",
+        "airport": "Soekarno-Hatta International Airport",
+        "city": "Jakarta / Tangerang"
+      },
+      "distance_nm": 749.0,
+      "est_flight_duration_min": 135,
+      "daily_flights_avg": 26.5,
+      "ats_airway": "W12 / G579",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIMM",
+          "description": "Kualanamu International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W12 / G579",
+          "position": {
+            "latitude": 3.6422,
+            "longitude": 98.8853
+          },
+          "altitude_ft": 1523,
+          "flight_level": "1523 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "SIB",
+          "description": "Silangit VOR/DME",
+          "phase": "Climb",
+          "airway": "W12 / G579",
+          "position": {
+            "latitude": 2.2594,
+            "longitude": 98.995
+          },
+          "altitude_ft": 19000,
+          "flight_level": "FL190",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "PKU",
+          "description": "Pekanbaru VOR/DME",
+          "phase": "Cruise",
+          "airway": "W12 / G579",
+          "position": {
+            "latitude": 0.4611,
+            "longitude": 101.4447
+          },
+          "altitude_ft": 37000,
+          "flight_level": "FL370",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "PASPU",
+          "description": "PASPU Singapore FIR Entry",
+          "phase": "Cruise",
+          "airway": "W12 / G579",
+          "position": {
+            "latitude": 0.7283,
+            "longitude": 103.9597
+          },
+          "altitude_ft": 37000,
+          "flight_level": "FL370",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "PLB",
+          "description": "Palembang VOR/DME",
+          "phase": "Cruise",
+          "airway": "W12 / G579",
+          "position": {
+            "latitude": -2.8975,
+            "longitude": 104.7006
+          },
+          "altitude_ft": 37000,
+          "flight_level": "FL370",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 6,
+          "code": "TKG",
+          "description": "Lampung VOR/DME",
+          "phase": "STAR / Descent",
+          "airway": "W12 / G579",
+          "position": {
+            "latitude": -5.2414,
+            "longitude": 105.1778
+          },
+          "altitude_ft": 16000,
+          "flight_level": "16000 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 7,
+          "code": "WIII",
+          "description": "Soekarno-Hatta International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W12 / G579",
+          "position": {
+            "latitude": -6.1256,
+            "longitude": 106.6558
+          },
+          "altitude_ft": 1534,
+          "flight_level": "1534 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "CGK-PLM",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "CGK",
+        "icao": "WIII",
+        "airport": "Soekarno-Hatta International Airport",
+        "city": "Jakarta / Tangerang"
+      },
+      "destination": {
+        "iata": "PLM",
+        "icao": "WIPP",
+        "airport": "Sultan Mahmud Badaruddin II International Airport",
+        "city": "Palembang"
+      },
+      "distance_nm": 226.4,
+      "est_flight_duration_min": 68,
+      "daily_flights_avg": 16.5,
+      "ats_airway": "W11 / W14",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIII",
+          "description": "Soekarno-Hatta International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W11 / W14",
+          "position": {
+            "latitude": -6.1256,
+            "longitude": 106.6558
+          },
+          "altitude_ft": 1534,
+          "flight_level": "1534 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "LOKEK",
+          "description": "RNAV Enroute Fix LOKEK",
+          "phase": "Climb",
+          "airway": "W11 / W14",
+          "position": {
+            "latitude": -5.7386,
+            "longitude": 106.4201
+          },
+          "altitude_ft": 16500,
+          "flight_level": "16500 FT",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "MEFIC",
+          "description": "RNAV Enroute Fix MEFIC",
+          "phase": "Cruise",
+          "airway": "W11 / W14",
+          "position": {
+            "latitude": -4.9644,
+            "longitude": 105.9496
+          },
+          "altitude_ft": 30000,
+          "flight_level": "FL300",
+          "recommended_airspeed_kts": 435,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "NUZOV",
+          "description": "RNAV Enroute Fix NUZOV",
+          "phase": "Cruise",
+          "airway": "W11 / W14",
+          "position": {
+            "latitude": -4.0607,
+            "longitude": 105.4021
+          },
+          "altitude_ft": 30000,
+          "flight_level": "FL300",
+          "recommended_airspeed_kts": 435,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "PIVUN",
+          "description": "RNAV Enroute Fix PIVUN",
+          "phase": "STAR / Descent",
+          "airway": "W11 / W14",
+          "position": {
+            "latitude": -3.3504,
+            "longitude": 104.9728
+          },
+          "altitude_ft": 13500,
+          "flight_level": "13500 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 6,
+          "code": "WIPP",
+          "description": "Sultan Mahmud Badaruddin II International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W11 / W14",
+          "position": {
+            "latitude": -2.8983,
+            "longitude": 104.6999
+          },
+          "altitude_ft": 1537,
+          "flight_level": "1537 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "PLM-CGK",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "PLM",
+        "icao": "WIPP",
+        "airport": "Sultan Mahmud Badaruddin II International Airport",
+        "city": "Palembang"
+      },
+      "destination": {
+        "iata": "CGK",
+        "icao": "WIII",
+        "airport": "Soekarno-Hatta International Airport",
+        "city": "Jakarta / Tangerang"
+      },
+      "distance_nm": 226.4,
+      "est_flight_duration_min": 68,
+      "daily_flights_avg": 16.5,
+      "ats_airway": "W11 / W14",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIPP",
+          "description": "Sultan Mahmud Badaruddin II International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W11 / W14",
+          "position": {
+            "latitude": -2.8983,
+            "longitude": 104.6999
+          },
+          "altitude_ft": 1537,
+          "flight_level": "1537 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "LOYEG",
+          "description": "RNAV Enroute Fix LOYEG",
+          "phase": "Climb",
+          "airway": "W11 / W14",
+          "position": {
+            "latitude": -3.2858,
+            "longitude": 104.9338
+          },
+          "altitude_ft": 17050,
+          "flight_level": "17050 FT",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "METIY",
+          "description": "RNAV Enroute Fix METIY",
+          "phase": "Cruise",
+          "airway": "W11 / W14",
+          "position": {
+            "latitude": -4.0607,
+            "longitude": 105.4021
+          },
+          "altitude_ft": 31000,
+          "flight_level": "FL310",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "NUPOR",
+          "description": "RNAV Enroute Fix NUPOR",
+          "phase": "Cruise",
+          "airway": "W11 / W14",
+          "position": {
+            "latitude": -4.9644,
+            "longitude": 105.9496
+          },
+          "altitude_ft": 31000,
+          "flight_level": "FL310",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "PIKUK",
+          "description": "RNAV Enroute Fix PIKUK",
+          "phase": "STAR / Descent",
+          "airway": "W11 / W14",
+          "position": {
+            "latitude": -5.6741,
+            "longitude": 106.3808
+          },
+          "altitude_ft": 13950,
+          "flight_level": "13950 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 6,
+          "code": "WIII",
+          "description": "Soekarno-Hatta International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W11 / W14",
+          "position": {
+            "latitude": -6.1256,
+            "longitude": 106.6558
+          },
+          "altitude_ft": 1534,
+          "flight_level": "1534 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "CGK-BTH",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "CGK",
+        "icao": "WIII",
+        "airport": "Soekarno-Hatta International Airport",
+        "city": "Jakarta / Tangerang"
+      },
+      "destination": {
+        "iata": "BTH",
+        "icao": "WIDD",
+        "airport": "Hang Nadim International Airport",
+        "city": "Batam"
+      },
+      "distance_nm": 460.9,
+      "est_flight_duration_min": 105,
+      "daily_flights_avg": 15.5,
+      "ats_airway": "W45 / G462",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIII",
+          "description": "Soekarno-Hatta International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W45 / G462",
+          "position": {
+            "latitude": -6.1256,
+            "longitude": 106.6558
+          },
+          "altitude_ft": 1534,
+          "flight_level": "1534 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "TUTEH",
+          "description": "RNAV Enroute Fix TUTEH",
+          "phase": "Climb",
+          "airway": "W45 / G462",
+          "position": {
+            "latitude": -5.2564,
+            "longitude": 106.3493
+          },
+          "altitude_ft": 18700,
+          "flight_level": "FL187",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "VIPIZ",
+          "description": "RNAV Enroute Fix VIPIZ",
+          "phase": "Cruise",
+          "airway": "W45 / G462",
+          "position": {
+            "latitude": -3.5175,
+            "longitude": 105.7387
+          },
+          "altitude_ft": 34000,
+          "flight_level": "FL340",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "WAKOS",
+          "description": "RNAV Enroute Fix WAKOS",
+          "phase": "Cruise",
+          "airway": "W45 / G462",
+          "position": {
+            "latitude": -1.4883,
+            "longitude": 105.0292
+          },
+          "altitude_ft": 34000,
+          "flight_level": "FL340",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "XOFUL",
+          "description": "RNAV Enroute Fix XOFUL",
+          "phase": "STAR / Descent",
+          "airway": "W45 / G462",
+          "position": {
+            "latitude": 0.1063,
+            "longitude": 104.4727
+          },
+          "altitude_ft": 15300,
+          "flight_level": "15300 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 6,
+          "code": "WIDD",
+          "description": "Hang Nadim International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W45 / G462",
+          "position": {
+            "latitude": 1.121,
+            "longitude": 104.1186
+          },
+          "altitude_ft": 1626,
+          "flight_level": "1626 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "BTH-CGK",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "BTH",
+        "icao": "WIDD",
+        "airport": "Hang Nadim International Airport",
+        "city": "Batam"
+      },
+      "destination": {
+        "iata": "CGK",
+        "icao": "WIII",
+        "airport": "Soekarno-Hatta International Airport",
+        "city": "Jakarta / Tangerang"
+      },
+      "distance_nm": 460.9,
+      "est_flight_duration_min": 105,
+      "daily_flights_avg": 15.5,
+      "ats_airway": "W45 / G462",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIDD",
+          "description": "Hang Nadim International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W45 / G462",
+          "position": {
+            "latitude": 1.121,
+            "longitude": 104.1186
+          },
+          "altitude_ft": 1626,
+          "flight_level": "1626 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "TOQEP",
+          "description": "RNAV Enroute Fix TOQEP",
+          "phase": "Climb",
+          "airway": "W45 / G462",
+          "position": {
+            "latitude": 0.2512,
+            "longitude": 104.4221
+          },
+          "altitude_ft": 19000,
+          "flight_level": "FL190",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "VELIH",
+          "description": "RNAV Enroute Fix VELIH",
+          "phase": "Cruise",
+          "airway": "W45 / G462",
+          "position": {
+            "latitude": -1.4883,
+            "longitude": 105.0292
+          },
+          "altitude_ft": 35000,
+          "flight_level": "FL350",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "WUGOZ",
+          "description": "RNAV Enroute Fix WUGOZ",
+          "phase": "Cruise",
+          "airway": "W45 / G462",
+          "position": {
+            "latitude": -3.5175,
+            "longitude": 105.7387
+          },
+          "altitude_ft": 35000,
+          "flight_level": "FL350",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "XIBUS",
+          "description": "RNAV Enroute Fix XIBUS",
+          "phase": "STAR / Descent",
+          "airway": "W45 / G462",
+          "position": {
+            "latitude": -5.1115,
+            "longitude": 106.2983
+          },
+          "altitude_ft": 15750,
+          "flight_level": "15750 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 6,
+          "code": "WIII",
+          "description": "Soekarno-Hatta International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W45 / G462",
+          "position": {
+            "latitude": -6.1256,
+            "longitude": 106.6558
+          },
+          "altitude_ft": 1534,
+          "flight_level": "1534 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "CGK-TKG",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "CGK",
+        "icao": "WIII",
+        "airport": "Soekarno-Hatta International Airport",
+        "city": "Jakarta / Tangerang"
+      },
+      "destination": {
+        "iata": "TKG",
+        "icao": "WILL",
+        "airport": "Radin Inten II Airport",
+        "city": "Bandar Lampung"
+      },
+      "distance_nm": 102.9,
+      "est_flight_duration_min": 50,
+      "daily_flights_avg": 15.0,
+      "ats_airway": "W11",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIII",
+          "description": "Soekarno-Hatta International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W11",
+          "position": {
+            "latitude": -6.1256,
+            "longitude": 106.6558
+          },
+          "altitude_ft": 1534,
+          "flight_level": "1534 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "CADEF",
+          "description": "RNAV Enroute Fix CADEF",
+          "phase": "Climb",
+          "airway": "W11",
+          "position": {
+            "latitude": -6.0022,
+            "longitude": 106.4488
+          },
+          "altitude_ft": 13200,
+          "flight_level": "13200 FT",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "DOYIX",
+          "description": "RNAV Enroute Fix DOYIX",
+          "phase": "Cruise",
+          "airway": "W11",
+          "position": {
+            "latitude": -5.6844,
+            "longitude": 105.9168
+          },
+          "altitude_ft": 24000,
+          "flight_level": "FL240",
+          "recommended_airspeed_kts": 435,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "FETOQ",
+          "description": "RNAV Enroute Fix FETOQ",
+          "phase": "STAR / Descent",
+          "airway": "W11",
+          "position": {
+            "latitude": -5.3839,
+            "longitude": 105.4149
+          },
+          "altitude_ft": 10800,
+          "flight_level": "10800 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 5,
+          "code": "WILL",
+          "description": "Radin Inten II Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W11",
+          "position": {
+            "latitude": -5.2423,
+            "longitude": 105.1789
+          },
+          "altitude_ft": 1782,
+          "flight_level": "1782 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "TKG-CGK",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "TKG",
+        "icao": "WILL",
+        "airport": "Radin Inten II Airport",
+        "city": "Bandar Lampung"
+      },
+      "destination": {
+        "iata": "CGK",
+        "icao": "WIII",
+        "airport": "Soekarno-Hatta International Airport",
+        "city": "Jakarta / Tangerang"
+      },
+      "distance_nm": 102.9,
+      "est_flight_duration_min": 50,
+      "daily_flights_avg": 15.0,
+      "ats_airway": "W11",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WILL",
+          "description": "Radin Inten II Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W11",
+          "position": {
+            "latitude": -5.2423,
+            "longitude": 105.1789
+          },
+          "altitude_ft": 1782,
+          "flight_level": "1782 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "CILEQ",
+          "description": "RNAV Enroute Fix CILEQ",
+          "phase": "Climb",
+          "airway": "W11",
+          "position": {
+            "latitude": -5.3662,
+            "longitude": 105.3854
+          },
+          "altitude_ft": 13750,
+          "flight_level": "13750 FT",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "DAGIJ",
+          "description": "RNAV Enroute Fix DAGIJ",
+          "phase": "Cruise",
+          "airway": "W11",
+          "position": {
+            "latitude": -5.6844,
+            "longitude": 105.9168
+          },
+          "altitude_ft": 25000,
+          "flight_level": "FL250",
+          "recommended_airspeed_kts": 435,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "FOBOB",
+          "description": "RNAV Enroute Fix FOBOB",
+          "phase": "STAR / Descent",
+          "airway": "W11",
+          "position": {
+            "latitude": -5.9845,
+            "longitude": 106.4192
+          },
+          "altitude_ft": 11250,
+          "flight_level": "11250 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 5,
+          "code": "WIII",
+          "description": "Soekarno-Hatta International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W11",
+          "position": {
+            "latitude": -6.1256,
+            "longitude": 106.6558
+          },
+          "altitude_ft": 1534,
+          "flight_level": "1534 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "CGK-PDG",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "CGK",
+        "icao": "WIII",
+        "airport": "Soekarno-Hatta International Airport",
+        "city": "Jakarta / Tangerang"
+      },
+      "destination": {
+        "iata": "PDG",
+        "icao": "WIEE",
+        "airport": "Minangkabau International Airport",
+        "city": "Padang / Padang Pariaman"
+      },
+      "distance_nm": 498.6,
+      "est_flight_duration_min": 108,
+      "daily_flights_avg": 12.0,
+      "ats_airway": "W11 / W19",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIII",
+          "description": "Soekarno-Hatta International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W11 / W19",
+          "position": {
+            "latitude": -6.1256,
+            "longitude": 106.6558
+          },
+          "altitude_ft": 1534,
+          "flight_level": "1534 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "TEXEZ",
+          "description": "RNAV Enroute Fix TEXEZ",
+          "phase": "Climb",
+          "airway": "W11 / W19",
+          "position": {
+            "latitude": -5.5941,
+            "longitude": 106.0144
+          },
+          "altitude_ft": 18700,
+          "flight_level": "FL187",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "VUSIS",
+          "description": "RNAV Enroute Fix VUSIS",
+          "phase": "Cruise",
+          "airway": "W11 / W19",
+          "position": {
+            "latitude": -4.5289,
+            "longitude": 104.7349
+          },
+          "altitude_ft": 34000,
+          "flight_level": "FL340",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "PLB",
+          "description": "Palembang VOR/DME",
+          "phase": "Cruise",
+          "airway": "W11 / W19",
+          "position": {
+            "latitude": -2.8975,
+            "longitude": 104.7006
+          },
+          "altitude_ft": 34000,
+          "flight_level": "FL340",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "XAJUD",
+          "description": "RNAV Enroute Fix XAJUD",
+          "phase": "Cruise",
+          "airway": "W11 / W19",
+          "position": {
+            "latitude": -2.1786,
+            "longitude": 101.9321
+          },
+          "altitude_ft": 34000,
+          "flight_level": "FL340",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 6,
+          "code": "YODAW",
+          "description": "RNAV Enroute Fix YODAW",
+          "phase": "STAR / Descent",
+          "airway": "W11 / W19",
+          "position": {
+            "latitude": -1.3758,
+            "longitude": 100.9791
+          },
+          "altitude_ft": 15300,
+          "flight_level": "15300 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 7,
+          "code": "WIEE",
+          "description": "Minangkabau International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W11 / W19",
+          "position": {
+            "latitude": -0.7869,
+            "longitude": 100.2806
+          },
+          "altitude_ft": 1516,
+          "flight_level": "1516 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "PDG-CGK",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "PDG",
+        "icao": "WIEE",
+        "airport": "Minangkabau International Airport",
+        "city": "Padang / Padang Pariaman"
+      },
+      "destination": {
+        "iata": "CGK",
+        "icao": "WIII",
+        "airport": "Soekarno-Hatta International Airport",
+        "city": "Jakarta / Tangerang"
+      },
+      "distance_nm": 498.6,
+      "est_flight_duration_min": 108,
+      "daily_flights_avg": 12.0,
+      "ats_airway": "W11 / W19",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIEE",
+          "description": "Minangkabau International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W11 / W19",
+          "position": {
+            "latitude": -0.7869,
+            "longitude": 100.2806
+          },
+          "altitude_ft": 1516,
+          "flight_level": "1516 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "TIMEW",
+          "description": "RNAV Enroute Fix TIMEW",
+          "phase": "Climb",
+          "airway": "W11 / W19",
+          "position": {
+            "latitude": -1.3223,
+            "longitude": 100.9156
+          },
+          "altitude_ft": 19000,
+          "flight_level": "FL190",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "VAHIP",
+          "description": "RNAV Enroute Fix VAHIP",
+          "phase": "Cruise",
+          "airway": "W11 / W19",
+          "position": {
+            "latitude": -2.3925,
+            "longitude": 102.1864
+          },
+          "altitude_ft": 35000,
+          "flight_level": "FL350",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "BKL",
+          "description": "Bengkulu VOR/DME",
+          "phase": "Cruise",
+          "airway": "W11 / W19",
+          "position": {
+            "latitude": -3.8633,
+            "longitude": 102.3386
+          },
+          "altitude_ft": 35000,
+          "flight_level": "FL350",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "TKG",
+          "description": "Lampung VOR/DME",
+          "phase": "Cruise",
+          "airway": "W11 / W19",
+          "position": {
+            "latitude": -5.2414,
+            "longitude": 105.1778
+          },
+          "altitude_ft": 35000,
+          "flight_level": "FL350",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 6,
+          "code": "YUSAS",
+          "description": "RNAV Enroute Fix YUSAS",
+          "phase": "STAR / Descent",
+          "airway": "W11 / W19",
+          "position": {
+            "latitude": -5.5409,
+            "longitude": 105.9503
+          },
+          "altitude_ft": 15750,
+          "flight_level": "15750 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 7,
+          "code": "WIII",
+          "description": "Soekarno-Hatta International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W11 / W19",
+          "position": {
+            "latitude": -6.1256,
+            "longitude": 106.6558
+          },
+          "altitude_ft": 1534,
+          "flight_level": "1534 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "CGK-DJB",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "CGK",
+        "icao": "WIII",
+        "airport": "Soekarno-Hatta International Airport",
+        "city": "Jakarta / Tangerang"
+      },
+      "destination": {
+        "iata": "DJB",
+        "icao": "WIJJ",
+        "airport": "Sultan Thaha Airport",
+        "city": "Jambi"
+      },
+      "distance_nm": 324.2,
+      "est_flight_duration_min": 85,
+      "daily_flights_avg": 10.5,
+      "ats_airway": "W14 / W21",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIII",
+          "description": "Soekarno-Hatta International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W14 / W21",
+          "position": {
+            "latitude": -6.1256,
+            "longitude": 106.6558
+          },
+          "altitude_ft": 1534,
+          "flight_level": "1534 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "LEGER",
+          "description": "RNAV Enroute Fix LEGER",
+          "phase": "Climb",
+          "airway": "W14 / W21",
+          "position": {
+            "latitude": -5.5877,
+            "longitude": 106.2925
+          },
+          "altitude_ft": 18700,
+          "flight_level": "FL187",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "TKG",
+          "description": "Lampung VOR/DME",
+          "phase": "Cruise",
+          "airway": "W14 / W21",
+          "position": {
+            "latitude": -5.2414,
+            "longitude": 105.1778
+          },
+          "altitude_ft": 34000,
+          "flight_level": "FL340",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "PLB",
+          "description": "Palembang VOR/DME",
+          "phase": "Cruise",
+          "airway": "W14 / W21",
+          "position": {
+            "latitude": -2.8975,
+            "longitude": 104.7006
+          },
+          "altitude_ft": 34000,
+          "flight_level": "FL340",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "PARUV",
+          "description": "RNAV Enroute Fix PARUV",
+          "phase": "STAR / Descent",
+          "airway": "W14 / W21",
+          "position": {
+            "latitude": -2.2668,
+            "longitude": 104.0643
+          },
+          "altitude_ft": 15300,
+          "flight_level": "15300 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 6,
+          "code": "WIJJ",
+          "description": "Sultan Thaha Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W14 / W21",
+          "position": {
+            "latitude": -1.638,
+            "longitude": 103.6444
+          },
+          "altitude_ft": 1582,
+          "flight_level": "1582 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "DJB-CGK",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "DJB",
+        "icao": "WIJJ",
+        "airport": "Sultan Thaha Airport",
+        "city": "Jambi"
+      },
+      "destination": {
+        "iata": "CGK",
+        "icao": "WIII",
+        "airport": "Soekarno-Hatta International Airport",
+        "city": "Jakarta / Tangerang"
+      },
+      "distance_nm": 324.2,
+      "est_flight_duration_min": 85,
+      "daily_flights_avg": 10.5,
+      "ats_airway": "W14 / W21",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIJJ",
+          "description": "Sultan Thaha Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W14 / W21",
+          "position": {
+            "latitude": -1.638,
+            "longitude": 103.6444
+          },
+          "altitude_ft": 1582,
+          "flight_level": "1582 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "LECEY",
+          "description": "RNAV Enroute Fix LECEY",
+          "phase": "Climb",
+          "airway": "W14 / W21",
+          "position": {
+            "latitude": -2.177,
+            "longitude": 104.0043
+          },
+          "altitude_ft": 19000,
+          "flight_level": "FL190",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "PLB",
+          "description": "Palembang VOR/DME",
+          "phase": "Cruise",
+          "airway": "W14 / W21",
+          "position": {
+            "latitude": -2.8975,
+            "longitude": 104.7006
+          },
+          "altitude_ft": 35000,
+          "flight_level": "FL350",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "TKG",
+          "description": "Lampung VOR/DME",
+          "phase": "Cruise",
+          "airway": "W14 / W21",
+          "position": {
+            "latitude": -5.2414,
+            "longitude": 105.1778
+          },
+          "altitude_ft": 35000,
+          "flight_level": "FL350",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "PANUC",
+          "description": "RNAV Enroute Fix PANUC",
+          "phase": "STAR / Descent",
+          "airway": "W14 / W21",
+          "position": {
+            "latitude": -5.4981,
+            "longitude": 106.232
+          },
+          "altitude_ft": 15750,
+          "flight_level": "15750 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 6,
+          "code": "WIII",
+          "description": "Soekarno-Hatta International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W14 / W21",
+          "position": {
+            "latitude": -6.1256,
+            "longitude": 106.6558
+          },
+          "altitude_ft": 1534,
+          "flight_level": "1534 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "CGK-PKU",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "CGK",
+        "icao": "WIII",
+        "airport": "Soekarno-Hatta International Airport",
+        "city": "Jakarta / Tangerang"
+      },
+      "destination": {
+        "iata": "PKU",
+        "icao": "WIBB",
+        "airport": "Sultan Syarif Kasim II International Airport",
+        "city": "Pekanbaru"
+      },
+      "distance_nm": 503.9,
+      "est_flight_duration_min": 105,
+      "daily_flights_avg": 11.0,
+      "ats_airway": "W14 / W22",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIII",
+          "description": "Soekarno-Hatta International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W14 / W22",
+          "position": {
+            "latitude": -6.1256,
+            "longitude": 106.6558
+          },
+          "altitude_ft": 1534,
+          "flight_level": "1534 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "LUGER",
+          "description": "RNAV Enroute Fix LUGER",
+          "phase": "Climb",
+          "airway": "W14 / W22",
+          "position": {
+            "latitude": -5.4683,
+            "longitude": 106.1312
+          },
+          "altitude_ft": 18700,
+          "flight_level": "FL187",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "MIBIK",
+          "description": "RNAV Enroute Fix MIBIK",
+          "phase": "Cruise",
+          "airway": "W14 / W22",
+          "position": {
+            "latitude": -4.1525,
+            "longitude": 105.0852
+          },
+          "altitude_ft": 34000,
+          "flight_level": "FL340",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "PLB",
+          "description": "Palembang VOR/DME",
+          "phase": "Cruise",
+          "airway": "W14 / W22",
+          "position": {
+            "latitude": -2.8975,
+            "longitude": 104.7006
+          },
+          "altitude_ft": 34000,
+          "flight_level": "FL340",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "PORUV",
+          "description": "RNAV Enroute Fix PORUV",
+          "phase": "Cruise",
+          "airway": "W14 / W22",
+          "position": {
+            "latitude": -1.2535,
+            "longitude": 102.7948
+          },
+          "altitude_ft": 34000,
+          "flight_level": "FL340",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 6,
+          "code": "QEMAN",
+          "description": "RNAV Enroute Fix QEMAN",
+          "phase": "STAR / Descent",
+          "airway": "W14 / W22",
+          "position": {
+            "latitude": -0.2645,
+            "longitude": 102.0157
+          },
+          "altitude_ft": 15300,
+          "flight_level": "15300 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 7,
+          "code": "WIBB",
+          "description": "Sultan Syarif Kasim II International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W14 / W22",
+          "position": {
+            "latitude": 0.4608,
+            "longitude": 101.4445
+          },
+          "altitude_ft": 1602,
+          "flight_level": "1602 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "PKU-CGK",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "PKU",
+        "icao": "WIBB",
+        "airport": "Sultan Syarif Kasim II International Airport",
+        "city": "Pekanbaru"
+      },
+      "destination": {
+        "iata": "CGK",
+        "icao": "WIII",
+        "airport": "Soekarno-Hatta International Airport",
+        "city": "Jakarta / Tangerang"
+      },
+      "distance_nm": 503.9,
+      "est_flight_duration_min": 105,
+      "daily_flights_avg": 11.0,
+      "ats_airway": "W14 / W22",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIBB",
+          "description": "Sultan Syarif Kasim II International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W14 / W22",
+          "position": {
+            "latitude": 0.4608,
+            "longitude": 101.4445
+          },
+          "altitude_ft": 1602,
+          "flight_level": "1602 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "LEVEN",
+          "description": "RNAV Enroute Fix LEVEN",
+          "phase": "Climb",
+          "airway": "W14 / W22",
+          "position": {
+            "latitude": -0.1986,
+            "longitude": 101.9638
+          },
+          "altitude_ft": 19000,
+          "flight_level": "FL190",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "JMB",
+          "description": "Jambi VOR/DME",
+          "phase": "Cruise",
+          "airway": "W14 / W22",
+          "position": {
+            "latitude": -1.6378,
+            "longitude": 103.6442
+          },
+          "altitude_ft": 35000,
+          "flight_level": "FL350",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "PLB",
+          "description": "Palembang VOR/DME",
+          "phase": "Cruise",
+          "airway": "W14 / W22",
+          "position": {
+            "latitude": -2.8975,
+            "longitude": 104.7006
+          },
+          "altitude_ft": 35000,
+          "flight_level": "FL350",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "TKG",
+          "description": "Lampung VOR/DME",
+          "phase": "Cruise",
+          "airway": "W14 / W22",
+          "position": {
+            "latitude": -5.2414,
+            "longitude": 105.1778
+          },
+          "altitude_ft": 35000,
+          "flight_level": "FL350",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 6,
+          "code": "QOBAK",
+          "description": "RNAV Enroute Fix QOBAK",
+          "phase": "STAR / Descent",
+          "airway": "W14 / W22",
+          "position": {
+            "latitude": -5.4026,
+            "longitude": 106.0788
+          },
+          "altitude_ft": 15750,
+          "flight_level": "15750 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 7,
+          "code": "WIII",
+          "description": "Soekarno-Hatta International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W14 / W22",
+          "position": {
+            "latitude": -6.1256,
+            "longitude": 106.6558
+          },
+          "altitude_ft": 1534,
+          "flight_level": "1534 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "CGK-PGK",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "CGK",
+        "icao": "WIII",
+        "airport": "Soekarno-Hatta International Airport",
+        "city": "Jakarta / Tangerang"
+      },
+      "destination": {
+        "iata": "PGK",
+        "icao": "WIKK",
+        "airport": "Depati Amir Airport",
+        "city": "Pangkalpinang"
+      },
+      "distance_nm": 240.0,
+      "est_flight_duration_min": 75,
+      "daily_flights_avg": 9.5,
+      "ats_airway": "W45",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIII",
+          "description": "Soekarno-Hatta International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W45",
+          "position": {
+            "latitude": -6.1256,
+            "longitude": 106.6558
+          },
+          "altitude_ft": 1534,
+          "flight_level": "1534 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "LAREV",
+          "description": "RNAV Enroute Fix LAREV",
+          "phase": "Climb",
+          "airway": "W45",
+          "position": {
+            "latitude": -5.65,
+            "longitude": 106.5935
+          },
+          "altitude_ft": 16500,
+          "flight_level": "16500 FT",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "MOMIN",
+          "description": "RNAV Enroute Fix MOMIN",
+          "phase": "Cruise",
+          "airway": "W45",
+          "position": {
+            "latitude": -4.6988,
+            "longitude": 106.4692
+          },
+          "altitude_ft": 30000,
+          "flight_level": "FL300",
+          "recommended_airspeed_kts": 435,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "NEHOG",
+          "description": "RNAV Enroute Fix NEHOG",
+          "phase": "Cruise",
+          "airway": "W45",
+          "position": {
+            "latitude": -3.5891,
+            "longitude": 106.3246
+          },
+          "altitude_ft": 30000,
+          "flight_level": "FL300",
+          "recommended_airspeed_kts": 435,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "PUCUY",
+          "description": "RNAV Enroute Fix PUCUY",
+          "phase": "STAR / Descent",
+          "airway": "W45",
+          "position": {
+            "latitude": -2.7171,
+            "longitude": 106.2112
+          },
+          "altitude_ft": 13500,
+          "flight_level": "13500 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 6,
+          "code": "WIKK",
+          "description": "Depati Amir Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W45",
+          "position": {
+            "latitude": -2.1622,
+            "longitude": 106.1392
+          },
+          "altitude_ft": 1609,
+          "flight_level": "1609 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "PGK-CGK",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "PGK",
+        "icao": "WIKK",
+        "airport": "Depati Amir Airport",
+        "city": "Pangkalpinang"
+      },
+      "destination": {
+        "iata": "CGK",
+        "icao": "WIII",
+        "airport": "Soekarno-Hatta International Airport",
+        "city": "Jakarta / Tangerang"
+      },
+      "distance_nm": 240.0,
+      "est_flight_duration_min": 75,
+      "daily_flights_avg": 9.5,
+      "ats_airway": "W45",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIKK",
+          "description": "Depati Amir Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W45",
+          "position": {
+            "latitude": -2.1622,
+            "longitude": 106.1392
+          },
+          "altitude_ft": 1609,
+          "flight_level": "1609 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "LOGER",
+          "description": "RNAV Enroute Fix LOGER",
+          "phase": "Climb",
+          "airway": "W45",
+          "position": {
+            "latitude": -2.6378,
+            "longitude": 106.201
+          },
+          "altitude_ft": 17050,
+          "flight_level": "17050 FT",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "MEBIK",
+          "description": "RNAV Enroute Fix MEBIK",
+          "phase": "Cruise",
+          "airway": "W45",
+          "position": {
+            "latitude": -3.5891,
+            "longitude": 106.3246
+          },
+          "altitude_ft": 31000,
+          "flight_level": "FL310",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "NUWOC",
+          "description": "RNAV Enroute Fix NUWOC",
+          "phase": "Cruise",
+          "airway": "W45",
+          "position": {
+            "latitude": -4.6988,
+            "longitude": 106.4692
+          },
+          "altitude_ft": 31000,
+          "flight_level": "FL310",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "PIRUV",
+          "description": "RNAV Enroute Fix PIRUV",
+          "phase": "STAR / Descent",
+          "airway": "W45",
+          "position": {
+            "latitude": -5.5707,
+            "longitude": 106.5831
+          },
+          "altitude_ft": 13950,
+          "flight_level": "13950 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 6,
+          "code": "WIII",
+          "description": "Soekarno-Hatta International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W45",
+          "position": {
+            "latitude": -6.1256,
+            "longitude": 106.6558
+          },
+          "altitude_ft": 1534,
+          "flight_level": "1534 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "CGK-BTJ",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "CGK",
+        "icao": "WIII",
+        "airport": "Soekarno-Hatta International Airport",
+        "city": "Jakarta / Tangerang"
+      },
+      "destination": {
+        "iata": "BTJ",
+        "icao": "WITT",
+        "airport": "Sultan Iskandar Muda International Airport",
+        "city": "Banda Aceh"
+      },
+      "distance_nm": 970.9,
+      "est_flight_duration_min": 170,
+      "daily_flights_avg": 5.0,
+      "ats_airway": "W12 / A457",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIII",
+          "description": "Soekarno-Hatta International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W12 / A457",
+          "position": {
+            "latitude": -6.1256,
+            "longitude": 106.6558
+          },
+          "altitude_ft": 1534,
+          "flight_level": "1534 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "TKG",
+          "description": "Lampung VOR/DME",
+          "phase": "Climb",
+          "airway": "W12 / A457",
+          "position": {
+            "latitude": -5.2414,
+            "longitude": 105.1778
+          },
+          "altitude_ft": 19000,
+          "flight_level": "FL190",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "PLB",
+          "description": "Palembang VOR/DME",
+          "phase": "Cruise",
+          "airway": "W12 / A457",
+          "position": {
+            "latitude": -2.8975,
+            "longitude": 104.7006
+          },
+          "altitude_ft": 38000,
+          "flight_level": "FL380",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "MKB",
+          "description": "Minangkabau VOR/DME",
+          "phase": "Cruise",
+          "airway": "W12 / A457",
+          "position": {
+            "latitude": -0.7867,
+            "longitude": 100.2803
+          },
+          "altitude_ft": 38000,
+          "flight_level": "FL380",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "SIB",
+          "description": "Silangit VOR/DME",
+          "phase": "Cruise",
+          "airway": "W12 / A457",
+          "position": {
+            "latitude": 2.2594,
+            "longitude": 98.995
+          },
+          "altitude_ft": 38000,
+          "flight_level": "FL380",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 6,
+          "code": "HUKAB",
+          "description": "RNAV Enroute Fix HUKAB",
+          "phase": "STAR / Descent",
+          "airway": "W12 / A457",
+          "position": {
+            "latitude": 4.2444,
+            "longitude": 96.661
+          },
+          "altitude_ft": 16000,
+          "flight_level": "16000 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 7,
+          "code": "WITT",
+          "description": "Sultan Iskandar Muda International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W12 / A457",
+          "position": {
+            "latitude": 5.5235,
+            "longitude": 95.4204
+          },
+          "altitude_ft": 1565,
+          "flight_level": "1565 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "BTJ-CGK",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "BTJ",
+        "icao": "WITT",
+        "airport": "Sultan Iskandar Muda International Airport",
+        "city": "Banda Aceh"
+      },
+      "destination": {
+        "iata": "CGK",
+        "icao": "WIII",
+        "airport": "Soekarno-Hatta International Airport",
+        "city": "Jakarta / Tangerang"
+      },
+      "distance_nm": 970.9,
+      "est_flight_duration_min": 170,
+      "daily_flights_avg": 5.0,
+      "ats_airway": "W12 / A457",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WITT",
+          "description": "Sultan Iskandar Muda International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W12 / A457",
+          "position": {
+            "latitude": 5.5235,
+            "longitude": 95.4204
+          },
+          "altitude_ft": 1565,
+          "flight_level": "1565 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "COWET",
+          "description": "RNAV Enroute Fix COWET",
+          "phase": "Climb",
+          "airway": "W12 / A457",
+          "position": {
+            "latitude": 4.3608,
+            "longitude": 96.5484
+          },
+          "altitude_ft": 19000,
+          "flight_level": "FL190",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "MDN",
+          "description": "Medan VOR/DME",
+          "phase": "Cruise",
+          "airway": "W12 / A457",
+          "position": {
+            "latitude": 3.6419,
+            "longitude": 98.885
+          },
+          "altitude_ft": 37000,
+          "flight_level": "FL370",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "PKU",
+          "description": "Pekanbaru VOR/DME",
+          "phase": "Cruise",
+          "airway": "W12 / A457",
+          "position": {
+            "latitude": 0.4611,
+            "longitude": 101.4447
+          },
+          "altitude_ft": 37000,
+          "flight_level": "FL370",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "JMB",
+          "description": "Jambi VOR/DME",
+          "phase": "Cruise",
+          "airway": "W12 / A457",
+          "position": {
+            "latitude": -1.6378,
+            "longitude": 103.6442
+          },
+          "altitude_ft": 37000,
+          "flight_level": "FL370",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 6,
+          "code": "TKG",
+          "description": "Lampung VOR/DME",
+          "phase": "STAR / Descent",
+          "airway": "W12 / A457",
+          "position": {
+            "latitude": -5.2414,
+            "longitude": 105.1778
+          },
+          "altitude_ft": 16000,
+          "flight_level": "16000 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 7,
+          "code": "WIII",
+          "description": "Soekarno-Hatta International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W12 / A457",
+          "position": {
+            "latitude": -6.1256,
+            "longitude": 106.6558
+          },
+          "altitude_ft": 1534,
+          "flight_level": "1534 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "CGK-BKS",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "CGK",
+        "icao": "WIII",
+        "airport": "Soekarno-Hatta International Airport",
+        "city": "Jakarta / Tangerang"
+      },
+      "destination": {
+        "iata": "BKS",
+        "icao": "WIGG",
+        "airport": "Fatmawati Soekarno Airport",
+        "city": "Bengkulu"
+      },
+      "distance_nm": 291.7,
+      "est_flight_duration_min": 85,
+      "daily_flights_avg": 5.0,
+      "ats_airway": "W11 / W18",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIII",
+          "description": "Soekarno-Hatta International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W11 / W18",
+          "position": {
+            "latitude": -6.1256,
+            "longitude": 106.6558
+          },
+          "altitude_ft": 1534,
+          "flight_level": "1534 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "CUWET",
+          "description": "RNAV Enroute Fix CUWET",
+          "phase": "Climb",
+          "airway": "W11 / W18",
+          "position": {
+            "latitude": -5.8557,
+            "longitude": 106.1361
+          },
+          "altitude_ft": 16500,
+          "flight_level": "16500 FT",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "TKG",
+          "description": "Lampung VOR/DME",
+          "phase": "Cruise",
+          "airway": "W11 / W18",
+          "position": {
+            "latitude": -5.2414,
+            "longitude": 105.1778
+          },
+          "altitude_ft": 30000,
+          "flight_level": "FL300",
+          "recommended_airspeed_kts": 435,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "FAMOF",
+          "description": "RNAV Enroute Fix FAMOF",
+          "phase": "Cruise",
+          "airway": "W11 / W18",
+          "position": {
+            "latitude": -4.6812,
+            "longitude": 103.8897
+          },
+          "altitude_ft": 30000,
+          "flight_level": "FL300",
+          "recommended_airspeed_kts": 435,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "GOHUX",
+          "description": "RNAV Enroute Fix GOHUX",
+          "phase": "STAR / Descent",
+          "airway": "W11 / W18",
+          "position": {
+            "latitude": -4.182,
+            "longitude": 102.9417
+          },
+          "altitude_ft": 13500,
+          "flight_level": "13500 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 6,
+          "code": "WIGG",
+          "description": "Fatmawati Soekarno Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W11 / W18",
+          "position": {
+            "latitude": -3.8637,
+            "longitude": 102.339
+          },
+          "altitude_ft": 1550,
+          "flight_level": "1550 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "BKS-CGK",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "BKS",
+        "icao": "WIGG",
+        "airport": "Fatmawati Soekarno Airport",
+        "city": "Bengkulu"
+      },
+      "destination": {
+        "iata": "CGK",
+        "icao": "WIII",
+        "airport": "Soekarno-Hatta International Airport",
+        "city": "Jakarta / Tangerang"
+      },
+      "distance_nm": 291.7,
+      "est_flight_duration_min": 85,
+      "daily_flights_avg": 5.0,
+      "ats_airway": "W11 / W18",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIGG",
+          "description": "Fatmawati Soekarno Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W11 / W18",
+          "position": {
+            "latitude": -3.8637,
+            "longitude": 102.339
+          },
+          "altitude_ft": 1550,
+          "flight_level": "1550 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "CAPEJ",
+          "description": "RNAV Enroute Fix CAPEJ",
+          "phase": "Climb",
+          "airway": "W11 / W18",
+          "position": {
+            "latitude": -4.1365,
+            "longitude": 102.8555
+          },
+          "altitude_ft": 17050,
+          "flight_level": "17050 FT",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "DOKIB",
+          "description": "RNAV Enroute Fix DOKIB",
+          "phase": "Cruise",
+          "airway": "W11 / W18",
+          "position": {
+            "latitude": -4.6812,
+            "longitude": 103.8897
+          },
+          "altitude_ft": 31000,
+          "flight_level": "FL310",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "TKG",
+          "description": "Lampung VOR/DME",
+          "phase": "Cruise",
+          "airway": "W11 / W18",
+          "position": {
+            "latitude": -5.2414,
+            "longitude": 105.1778
+          },
+          "altitude_ft": 31000,
+          "flight_level": "FL310",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "GUZUM",
+          "description": "RNAV Enroute Fix GUZUM",
+          "phase": "STAR / Descent",
+          "airway": "W11 / W18",
+          "position": {
+            "latitude": -5.8107,
+            "longitude": 106.0496
+          },
+          "altitude_ft": 13950,
+          "flight_level": "13950 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 6,
+          "code": "WIII",
+          "description": "Soekarno-Hatta International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W11 / W18",
+          "position": {
+            "latitude": -6.1256,
+            "longitude": 106.6558
+          },
+          "altitude_ft": 1534,
+          "flight_level": "1534 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "CGK-TJQ",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "CGK",
+        "icao": "WIII",
+        "airport": "Soekarno-Hatta International Airport",
+        "city": "Jakarta / Tangerang"
+      },
+      "destination": {
+        "iata": "TJQ",
+        "icao": "WIKT",
+        "airport": "H.A.S. Hanandjoeddin International Airport",
+        "city": "Tanjung Pandan"
+      },
+      "distance_nm": 213.3,
+      "est_flight_duration_min": 68,
+      "daily_flights_avg": 5.0,
+      "ats_airway": "W45 / W33",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIII",
+          "description": "Soekarno-Hatta International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W45 / W33",
+          "position": {
+            "latitude": -6.1256,
+            "longitude": 106.6558
+          },
+          "altitude_ft": 1534,
+          "flight_level": "1534 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "LUKEK",
+          "description": "RNAV Enroute Fix LUKEK",
+          "phase": "Climb",
+          "airway": "W45 / W33",
+          "position": {
+            "latitude": -5.6525,
+            "longitude": 106.8103
+          },
+          "altitude_ft": 17050,
+          "flight_level": "17050 FT",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "MIFIC",
+          "description": "RNAV Enroute Fix MIFIC",
+          "phase": "Cruise",
+          "airway": "W45 / W33",
+          "position": {
+            "latitude": -4.4359,
+            "longitude": 107.2066
+          },
+          "altitude_ft": 31000,
+          "flight_level": "FL310",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "NAZOV",
+          "description": "RNAV Enroute Fix NAZOV",
+          "phase": "STAR / Descent",
+          "airway": "W45 / W33",
+          "position": {
+            "latitude": -3.2866,
+            "longitude": 107.5797
+          },
+          "altitude_ft": 13950,
+          "flight_level": "13950 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 5,
+          "code": "WIKT",
+          "description": "H.A.S. Hanandjoeddin International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W45 / W33",
+          "position": {
+            "latitude": -2.7457,
+            "longitude": 107.7549
+          },
+          "altitude_ft": 1664,
+          "flight_level": "1664 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "TJQ-CGK",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "TJQ",
+        "icao": "WIKT",
+        "airport": "H.A.S. Hanandjoeddin International Airport",
+        "city": "Tanjung Pandan"
+      },
+      "destination": {
+        "iata": "CGK",
+        "icao": "WIII",
+        "airport": "Soekarno-Hatta International Airport",
+        "city": "Jakarta / Tangerang"
+      },
+      "distance_nm": 213.3,
+      "est_flight_duration_min": 68,
+      "daily_flights_avg": 5.0,
+      "ats_airway": "W45 / W33",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIKT",
+          "description": "H.A.S. Hanandjoeddin International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W45 / W33",
+          "position": {
+            "latitude": -2.7457,
+            "longitude": 107.7549
+          },
+          "altitude_ft": 1664,
+          "flight_level": "1664 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "LANEC",
+          "description": "RNAV Enroute Fix LANEC",
+          "phase": "Climb",
+          "airway": "W45 / W33",
+          "position": {
+            "latitude": -3.219,
+            "longitude": 107.6016
+          },
+          "altitude_ft": 16500,
+          "flight_level": "16500 FT",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "MOJIV",
+          "description": "RNAV Enroute Fix MOJIV",
+          "phase": "Cruise",
+          "airway": "W45 / W33",
+          "position": {
+            "latitude": -4.4359,
+            "longitude": 107.2066
+          },
+          "altitude_ft": 30000,
+          "flight_level": "FL300",
+          "recommended_airspeed_kts": 435,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "NEDON",
+          "description": "RNAV Enroute Fix NEDON",
+          "phase": "STAR / Descent",
+          "airway": "W45 / W33",
+          "position": {
+            "latitude": -5.5849,
+            "longitude": 106.8324
+          },
+          "altitude_ft": 13500,
+          "flight_level": "13500 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 5,
+          "code": "WIII",
+          "description": "Soekarno-Hatta International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W45 / W33",
+          "position": {
+            "latitude": -6.1256,
+            "longitude": 106.6558
+          },
+          "altitude_ft": 1534,
+          "flight_level": "1534 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "CGK-DTB",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "CGK",
+        "icao": "WIII",
+        "airport": "Soekarno-Hatta International Airport",
+        "city": "Jakarta / Tangerang"
+      },
+      "destination": {
+        "iata": "DTB",
+        "icao": "WIMN",
+        "airport": "Raja Sisingamangaraja XII Airport (Silangit)",
+        "city": "Siborong-Borong"
+      },
+      "distance_nm": 681.5,
+      "est_flight_duration_min": 125,
+      "daily_flights_avg": 4.5,
+      "ats_airway": "W12 / W16",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIII",
+          "description": "Soekarno-Hatta International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W12 / W16",
+          "position": {
+            "latitude": -6.1256,
+            "longitude": 106.6558
+          },
+          "altitude_ft": 1534,
+          "flight_level": "1534 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "TKG",
+          "description": "Lampung VOR/DME",
+          "phase": "Climb",
+          "airway": "W12 / W16",
+          "position": {
+            "latitude": -5.2414,
+            "longitude": 105.1778
+          },
+          "altitude_ft": 19000,
+          "flight_level": "FL190",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "PLB",
+          "description": "Palembang VOR/DME",
+          "phase": "Cruise",
+          "airway": "W12 / W16",
+          "position": {
+            "latitude": -2.8975,
+            "longitude": 104.7006
+          },
+          "altitude_ft": 38000,
+          "flight_level": "FL380",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "JMB",
+          "description": "Jambi VOR/DME",
+          "phase": "Cruise",
+          "airway": "W12 / W16",
+          "position": {
+            "latitude": -1.6378,
+            "longitude": 103.6442
+          },
+          "altitude_ft": 38000,
+          "flight_level": "FL380",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "MKB",
+          "description": "Minangkabau VOR/DME",
+          "phase": "Cruise",
+          "airway": "W12 / W16",
+          "position": {
+            "latitude": -0.7867,
+            "longitude": 100.2803
+          },
+          "altitude_ft": 38000,
+          "flight_level": "FL380",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 6,
+          "code": "YODAW",
+          "description": "RNAV Enroute Fix YODAW",
+          "phase": "STAR / Descent",
+          "airway": "W12 / W16",
+          "position": {
+            "latitude": 1.3366,
+            "longitude": 99.8363
+          },
+          "altitude_ft": 16000,
+          "flight_level": "16000 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 7,
+          "code": "WIMN",
+          "description": "Raja Sisingamangaraja XII Airport (Silangit) (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W12 / W16",
+          "position": {
+            "latitude": 2.2597,
+            "longitude": 98.9953
+          },
+          "altitude_ft": 6152,
+          "flight_level": "6152 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "DTB-CGK",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "DTB",
+        "icao": "WIMN",
+        "airport": "Raja Sisingamangaraja XII Airport (Silangit)",
+        "city": "Siborong-Borong"
+      },
+      "destination": {
+        "iata": "CGK",
+        "icao": "WIII",
+        "airport": "Soekarno-Hatta International Airport",
+        "city": "Jakarta / Tangerang"
+      },
+      "distance_nm": 681.5,
+      "est_flight_duration_min": 125,
+      "daily_flights_avg": 4.5,
+      "ats_airway": "W12 / W16",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIMN",
+          "description": "Raja Sisingamangaraja XII Airport (Silangit) (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W12 / W16",
+          "position": {
+            "latitude": 2.2597,
+            "longitude": 98.9953
+          },
+          "altitude_ft": 6152,
+          "flight_level": "6152 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "TEBES",
+          "description": "RNAV Enroute Fix TEBES",
+          "phase": "Climb",
+          "airway": "W12 / W16",
+          "position": {
+            "latitude": 1.4205,
+            "longitude": 99.7599
+          },
+          "altitude_ft": 19000,
+          "flight_level": "FL190",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "PKU",
+          "description": "Pekanbaru VOR/DME",
+          "phase": "Cruise",
+          "airway": "W12 / W16",
+          "position": {
+            "latitude": 0.4611,
+            "longitude": 101.4447
+          },
+          "altitude_ft": 37000,
+          "flight_level": "FL370",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "JMB",
+          "description": "Jambi VOR/DME",
+          "phase": "Cruise",
+          "airway": "W12 / W16",
+          "position": {
+            "latitude": -1.6378,
+            "longitude": 103.6442
+          },
+          "altitude_ft": 37000,
+          "flight_level": "FL370",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "PLB",
+          "description": "Palembang VOR/DME",
+          "phase": "Cruise",
+          "airway": "W12 / W16",
+          "position": {
+            "latitude": -2.8975,
+            "longitude": 104.7006
+          },
+          "altitude_ft": 37000,
+          "flight_level": "FL370",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 6,
+          "code": "TKG",
+          "description": "Lampung VOR/DME",
+          "phase": "STAR / Descent",
+          "airway": "W12 / W16",
+          "position": {
+            "latitude": -5.2414,
+            "longitude": 105.1778
+          },
+          "altitude_ft": 16000,
+          "flight_level": "16000 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 7,
+          "code": "WIII",
+          "description": "Soekarno-Hatta International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W12 / W16",
+          "position": {
+            "latitude": -6.1256,
+            "longitude": 106.6558
+          },
+          "altitude_ft": 1534,
+          "flight_level": "1534 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "CGK-TNJ",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "CGK",
+        "icao": "WIII",
+        "airport": "Soekarno-Hatta International Airport",
+        "city": "Jakarta / Tangerang"
+      },
+      "destination": {
+        "iata": "TNJ",
+        "icao": "WIDN",
+        "airport": "Raja Haji Fisabilillah Airport",
+        "city": "Tanjungpinang"
+      },
+      "distance_nm": 441.9,
+      "est_flight_duration_min": 100,
+      "daily_flights_avg": 2.0,
+      "ats_airway": "W45 / G462",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIII",
+          "description": "Soekarno-Hatta International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W45 / G462",
+          "position": {
+            "latitude": -6.1256,
+            "longitude": 106.6558
+          },
+          "altitude_ft": 1534,
+          "flight_level": "1534 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "CASEB",
+          "description": "RNAV Enroute Fix CASEB",
+          "phase": "Climb",
+          "airway": "W45 / G462",
+          "position": {
+            "latitude": -5.2801,
+            "longitude": 106.3993
+          },
+          "altitude_ft": 18700,
+          "flight_level": "FL187",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "DONIT",
+          "description": "RNAV Enroute Fix DONIT",
+          "phase": "Cruise",
+          "airway": "W45 / G462",
+          "position": {
+            "latitude": -3.5887,
+            "longitude": 105.8882
+          },
+          "altitude_ft": 34000,
+          "flight_level": "FL340",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "FEJOM",
+          "description": "RNAV Enroute Fix FEJOM",
+          "phase": "Cruise",
+          "airway": "W45 / G462",
+          "position": {
+            "latitude": -1.615,
+            "longitude": 105.2943
+          },
+          "altitude_ft": 34000,
+          "flight_level": "FL340",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "BUNTA",
+          "description": "BUNTA FIR Boundary Fix",
+          "phase": "STAR / Descent",
+          "airway": "W45 / G462",
+          "position": {
+            "latitude": -0.5167,
+            "longitude": 105.1333
+          },
+          "altitude_ft": 15300,
+          "flight_level": "15300 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 6,
+          "code": "WIDN",
+          "description": "Raja Haji Fisabilillah Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W45 / G462",
+          "position": {
+            "latitude": 0.9227,
+            "longitude": 104.5322
+          },
+          "altitude_ft": 1555,
+          "flight_level": "1555 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "TNJ-CGK",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "TNJ",
+        "icao": "WIDN",
+        "airport": "Raja Haji Fisabilillah Airport",
+        "city": "Tanjungpinang"
+      },
+      "destination": {
+        "iata": "CGK",
+        "icao": "WIII",
+        "airport": "Soekarno-Hatta International Airport",
+        "city": "Jakarta / Tangerang"
+      },
+      "distance_nm": 441.9,
+      "est_flight_duration_min": 100,
+      "daily_flights_avg": 2.0,
+      "ats_airway": "W45 / G462",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIDN",
+          "description": "Raja Haji Fisabilillah Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W45 / G462",
+          "position": {
+            "latitude": 0.9227,
+            "longitude": 104.5322
+          },
+          "altitude_ft": 1555,
+          "flight_level": "1555 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "COPEJ",
+          "description": "RNAV Enroute Fix COPEJ",
+          "phase": "Climb",
+          "airway": "W45 / G462",
+          "position": {
+            "latitude": 0.0768,
+            "longitude": 104.7862
+          },
+          "altitude_ft": 19000,
+          "flight_level": "FL190",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "DEKIB",
+          "description": "RNAV Enroute Fix DEKIB",
+          "phase": "Cruise",
+          "airway": "W45 / G462",
+          "position": {
+            "latitude": -1.615,
+            "longitude": 105.2943
+          },
+          "altitude_ft": 35000,
+          "flight_level": "FL350",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "FUFOT",
+          "description": "RNAV Enroute Fix FUFOT",
+          "phase": "Cruise",
+          "airway": "W45 / G462",
+          "position": {
+            "latitude": -3.5887,
+            "longitude": 105.8882
+          },
+          "altitude_ft": 35000,
+          "flight_level": "FL350",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "GIZUM",
+          "description": "RNAV Enroute Fix GIZUM",
+          "phase": "STAR / Descent",
+          "airway": "W45 / G462",
+          "position": {
+            "latitude": -5.1391,
+            "longitude": 106.3566
+          },
+          "altitude_ft": 15750,
+          "flight_level": "15750 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 6,
+          "code": "WIII",
+          "description": "Soekarno-Hatta International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W45 / G462",
+          "position": {
+            "latitude": -6.1256,
+            "longitude": 106.6558
+          },
+          "altitude_ft": 1534,
+          "flight_level": "1534 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "CGK-LLJ",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "CGK",
+        "icao": "WIII",
+        "airport": "Soekarno-Hatta International Airport",
+        "city": "Jakarta / Tangerang"
+      },
+      "destination": {
+        "iata": "LLJ",
+        "icao": "WIPB",
+        "airport": "Silampari Airport",
+        "city": "Lubuklinggau"
+      },
+      "distance_nm": 281.4,
+      "est_flight_duration_min": 75,
+      "daily_flights_avg": 1.0,
+      "ats_airway": "W11 / W25",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIII",
+          "description": "Soekarno-Hatta International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W11 / W25",
+          "position": {
+            "latitude": -6.1256,
+            "longitude": 106.6558
+          },
+          "altitude_ft": 1534,
+          "flight_level": "1534 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "LUGER",
+          "description": "RNAV Enroute Fix LUGER",
+          "phase": "Climb",
+          "airway": "W11 / W25",
+          "position": {
+            "latitude": -5.7859,
+            "longitude": 106.205
+          },
+          "altitude_ft": 16500,
+          "flight_level": "16500 FT",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "TKG",
+          "description": "Lampung VOR/DME",
+          "phase": "Cruise",
+          "airway": "W11 / W25",
+          "position": {
+            "latitude": -5.2414,
+            "longitude": 105.1778
+          },
+          "altitude_ft": 30000,
+          "flight_level": "FL300",
+          "recommended_airspeed_kts": 435,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "NAWOC",
+          "description": "RNAV Enroute Fix NAWOC",
+          "phase": "Cruise",
+          "airway": "W11 / W25",
+          "position": {
+            "latitude": -4.3102,
+            "longitude": 104.2574
+          },
+          "altitude_ft": 30000,
+          "flight_level": "FL300",
+          "recommended_airspeed_kts": 435,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "PORUV",
+          "description": "RNAV Enroute Fix PORUV",
+          "phase": "STAR / Descent",
+          "airway": "W11 / W25",
+          "position": {
+            "latitude": -3.6843,
+            "longitude": 103.4358
+          },
+          "altitude_ft": 13500,
+          "flight_level": "13500 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 6,
+          "code": "WIPB",
+          "description": "Silampari Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W11 / W25",
+          "position": {
+            "latitude": -3.2856,
+            "longitude": 102.9136
+          },
+          "altitude_ft": 1936,
+          "flight_level": "1936 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "LLJ-CGK",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "LLJ",
+        "icao": "WIPB",
+        "airport": "Silampari Airport",
+        "city": "Lubuklinggau"
+      },
+      "destination": {
+        "iata": "CGK",
+        "icao": "WIII",
+        "airport": "Soekarno-Hatta International Airport",
+        "city": "Jakarta / Tangerang"
+      },
+      "distance_nm": 281.4,
+      "est_flight_duration_min": 75,
+      "daily_flights_avg": 1.0,
+      "ats_airway": "W11 / W25",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIPB",
+          "description": "Silampari Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W11 / W25",
+          "position": {
+            "latitude": -3.2856,
+            "longitude": 102.9136
+          },
+          "altitude_ft": 1936,
+          "flight_level": "1936 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "LIVEN",
+          "description": "RNAV Enroute Fix LIVEN",
+          "phase": "Climb",
+          "airway": "W11 / W25",
+          "position": {
+            "latitude": -3.6274,
+            "longitude": 103.3612
+          },
+          "altitude_ft": 17050,
+          "flight_level": "17050 FT",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "MAQIG",
+          "description": "RNAV Enroute Fix MAQIG",
+          "phase": "Cruise",
+          "airway": "W11 / W25",
+          "position": {
+            "latitude": -4.3102,
+            "longitude": 104.2574
+          },
+          "altitude_ft": 31000,
+          "flight_level": "FL310",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "TKG",
+          "description": "Lampung VOR/DME",
+          "phase": "Cruise",
+          "airway": "W11 / W25",
+          "position": {
+            "latitude": -5.2414,
+            "longitude": 105.1778
+          },
+          "altitude_ft": 31000,
+          "flight_level": "FL310",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "PEGUR",
+          "description": "RNAV Enroute Fix PEGUR",
+          "phase": "STAR / Descent",
+          "airway": "W11 / W25",
+          "position": {
+            "latitude": -5.7293,
+            "longitude": 106.1299
+          },
+          "altitude_ft": 13950,
+          "flight_level": "13950 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 6,
+          "code": "WIII",
+          "description": "Soekarno-Hatta International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W11 / W25",
+          "position": {
+            "latitude": -6.1256,
+            "longitude": 106.6558
+          },
+          "altitude_ft": 1534,
+          "flight_level": "1534 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "HLP-PLM",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "HLP",
+        "icao": "WIHH",
+        "airport": "Halim Perdanakusuma International Airport",
+        "city": "Jakarta"
+      },
+      "destination": {
+        "iata": "PLM",
+        "icao": "WIPP",
+        "airport": "Sultan Mahmud Badaruddin II International Airport",
+        "city": "Palembang"
+      },
+      "distance_nm": 241.0,
+      "est_flight_duration_min": 70,
+      "daily_flights_avg": 3.0,
+      "ats_airway": "W11 / W14",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIHH",
+          "description": "Halim Perdanakusuma International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W11 / W14",
+          "position": {
+            "latitude": -6.2666,
+            "longitude": 106.891
+          },
+          "altitude_ft": 1584,
+          "flight_level": "1584 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "LOVEN",
+          "description": "RNAV Enroute Fix LOVEN",
+          "phase": "Climb",
+          "airway": "W11 / W14",
+          "position": {
+            "latitude": -5.8628,
+            "longitude": 106.6269
+          },
+          "altitude_ft": 16500,
+          "flight_level": "16500 FT",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "MEQIG",
+          "description": "RNAV Enroute Fix MEQIG",
+          "phase": "Cruise",
+          "airway": "W11 / W14",
+          "position": {
+            "latitude": -5.0548,
+            "longitude": 106.0997
+          },
+          "altitude_ft": 30000,
+          "flight_level": "FL300",
+          "recommended_airspeed_kts": 435,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "NULOY",
+          "description": "RNAV Enroute Fix NULOY",
+          "phase": "Cruise",
+          "airway": "W11 / W14",
+          "position": {
+            "latitude": -4.1116,
+            "longitude": 105.4864
+          },
+          "altitude_ft": 30000,
+          "flight_level": "FL300",
+          "recommended_airspeed_kts": 435,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "PIGUR",
+          "description": "RNAV Enroute Fix PIGUR",
+          "phase": "STAR / Descent",
+          "airway": "W11 / W14",
+          "position": {
+            "latitude": -3.3702,
+            "longitude": 105.0055
+          },
+          "altitude_ft": 13500,
+          "flight_level": "13500 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 6,
+          "code": "WIPP",
+          "description": "Sultan Mahmud Badaruddin II International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W11 / W14",
+          "position": {
+            "latitude": -2.8983,
+            "longitude": 104.6999
+          },
+          "altitude_ft": 1537,
+          "flight_level": "1537 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "PLM-HLP",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "PLM",
+        "icao": "WIPP",
+        "airport": "Sultan Mahmud Badaruddin II International Airport",
+        "city": "Palembang"
+      },
+      "destination": {
+        "iata": "HLP",
+        "icao": "WIHH",
+        "airport": "Halim Perdanakusuma International Airport",
+        "city": "Jakarta"
+      },
+      "distance_nm": 241.0,
+      "est_flight_duration_min": 70,
+      "daily_flights_avg": 3.0,
+      "ats_airway": "W11 / W14",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIPP",
+          "description": "Sultan Mahmud Badaruddin II International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W11 / W14",
+          "position": {
+            "latitude": -2.8983,
+            "longitude": 104.6999
+          },
+          "altitude_ft": 1537,
+          "flight_level": "1537 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "LOYEG",
+          "description": "RNAV Enroute Fix LOYEG",
+          "phase": "Climb",
+          "airway": "W11 / W14",
+          "position": {
+            "latitude": -3.3028,
+            "longitude": 104.9618
+          },
+          "altitude_ft": 17050,
+          "flight_level": "17050 FT",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "METIY",
+          "description": "RNAV Enroute Fix METIY",
+          "phase": "Cruise",
+          "airway": "W11 / W14",
+          "position": {
+            "latitude": -4.1116,
+            "longitude": 105.4864
+          },
+          "altitude_ft": 31000,
+          "flight_level": "FL310",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "NUPOR",
+          "description": "RNAV Enroute Fix NUPOR",
+          "phase": "Cruise",
+          "airway": "W11 / W14",
+          "position": {
+            "latitude": -5.0548,
+            "longitude": 106.0997
+          },
+          "altitude_ft": 31000,
+          "flight_level": "FL310",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "PIKUK",
+          "description": "RNAV Enroute Fix PIKUK",
+          "phase": "STAR / Descent",
+          "airway": "W11 / W14",
+          "position": {
+            "latitude": -5.7955,
+            "longitude": 106.5829
+          },
+          "altitude_ft": 13950,
+          "flight_level": "13950 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 6,
+          "code": "WIHH",
+          "description": "Halim Perdanakusuma International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W11 / W14",
+          "position": {
+            "latitude": -6.2666,
+            "longitude": 106.891
+          },
+          "altitude_ft": 1584,
+          "flight_level": "1584 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "HLP-KNO",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "HLP",
+        "icao": "WIHH",
+        "airport": "Halim Perdanakusuma International Airport",
+        "city": "Jakarta"
+      },
+      "destination": {
+        "iata": "KNO",
+        "icao": "WIMM",
+        "airport": "Kualanamu International Airport",
+        "city": "Medan / Deli Serdang"
+      },
+      "distance_nm": 764.4,
+      "est_flight_duration_min": 140,
+      "daily_flights_avg": 1.0,
+      "ats_airway": "W12 / G579",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIHH",
+          "description": "Halim Perdanakusuma International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W12 / G579",
+          "position": {
+            "latitude": -6.2666,
+            "longitude": 106.891
+          },
+          "altitude_ft": 1584,
+          "flight_level": "1584 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "TKG",
+          "description": "Lampung VOR/DME",
+          "phase": "Climb",
+          "airway": "W12 / G579",
+          "position": {
+            "latitude": -5.2414,
+            "longitude": 105.1778
+          },
+          "altitude_ft": 19000,
+          "flight_level": "FL190",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "PKP",
+          "description": "Pangkalpinang VOR/DME",
+          "phase": "Cruise",
+          "airway": "W12 / G579",
+          "position": {
+            "latitude": -2.1619,
+            "longitude": 106.1389
+          },
+          "altitude_ft": 38000,
+          "flight_level": "FL380",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "JMB",
+          "description": "Jambi VOR/DME",
+          "phase": "Cruise",
+          "airway": "W12 / G579",
+          "position": {
+            "latitude": -1.6378,
+            "longitude": 103.6442
+          },
+          "altitude_ft": 38000,
+          "flight_level": "FL380",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "PKU",
+          "description": "Pekanbaru VOR/DME",
+          "phase": "Cruise",
+          "airway": "W12 / G579",
+          "position": {
+            "latitude": 0.4611,
+            "longitude": 101.4447
+          },
+          "altitude_ft": 38000,
+          "flight_level": "FL380",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 6,
+          "code": "SIB",
+          "description": "Silangit VOR/DME",
+          "phase": "STAR / Descent",
+          "airway": "W12 / G579",
+          "position": {
+            "latitude": 2.2594,
+            "longitude": 98.995
+          },
+          "altitude_ft": 16000,
+          "flight_level": "16000 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 7,
+          "code": "WIMM",
+          "description": "Kualanamu International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W12 / G579",
+          "position": {
+            "latitude": 3.6422,
+            "longitude": 98.8853
+          },
+          "altitude_ft": 1523,
+          "flight_level": "1523 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "KNO-HLP",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "KNO",
+        "icao": "WIMM",
+        "airport": "Kualanamu International Airport",
+        "city": "Medan / Deli Serdang"
+      },
+      "destination": {
+        "iata": "HLP",
+        "icao": "WIHH",
+        "airport": "Halim Perdanakusuma International Airport",
+        "city": "Jakarta"
+      },
+      "distance_nm": 764.4,
+      "est_flight_duration_min": 140,
+      "daily_flights_avg": 1.0,
+      "ats_airway": "W12 / G579",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIMM",
+          "description": "Kualanamu International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W12 / G579",
+          "position": {
+            "latitude": 3.6422,
+            "longitude": 98.8853
+          },
+          "altitude_ft": 1523,
+          "flight_level": "1523 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "SIB",
+          "description": "Silangit VOR/DME",
+          "phase": "Climb",
+          "airway": "W12 / G579",
+          "position": {
+            "latitude": 2.2594,
+            "longitude": 98.995
+          },
+          "altitude_ft": 19000,
+          "flight_level": "FL190",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "PKU",
+          "description": "Pekanbaru VOR/DME",
+          "phase": "Cruise",
+          "airway": "W12 / G579",
+          "position": {
+            "latitude": 0.4611,
+            "longitude": 101.4447
+          },
+          "altitude_ft": 37000,
+          "flight_level": "FL370",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "PASPU",
+          "description": "PASPU Singapore FIR Entry",
+          "phase": "Cruise",
+          "airway": "W12 / G579",
+          "position": {
+            "latitude": 0.7283,
+            "longitude": 103.9597
+          },
+          "altitude_ft": 37000,
+          "flight_level": "FL370",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "PLB",
+          "description": "Palembang VOR/DME",
+          "phase": "Cruise",
+          "airway": "W12 / G579",
+          "position": {
+            "latitude": -2.8975,
+            "longitude": 104.7006
+          },
+          "altitude_ft": 37000,
+          "flight_level": "FL370",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 6,
+          "code": "TKG",
+          "description": "Lampung VOR/DME",
+          "phase": "STAR / Descent",
+          "airway": "W12 / G579",
+          "position": {
+            "latitude": -5.2414,
+            "longitude": 105.1778
+          },
+          "altitude_ft": 16000,
+          "flight_level": "16000 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 7,
+          "code": "WIHH",
+          "description": "Halim Perdanakusuma International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W12 / G579",
+          "position": {
+            "latitude": -6.2666,
+            "longitude": 106.891
+          },
+          "altitude_ft": 1584,
+          "flight_level": "1584 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "HLP-PDG",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "HLP",
+        "icao": "WIHH",
+        "airport": "Halim Perdanakusuma International Airport",
+        "city": "Jakarta"
+      },
+      "destination": {
+        "iata": "PDG",
+        "icao": "WIEE",
+        "airport": "Minangkabau International Airport",
+        "city": "Padang / Padang Pariaman"
+      },
+      "distance_nm": 514.8,
+      "est_flight_duration_min": 110,
+      "daily_flights_avg": 1.0,
+      "ats_airway": "W11 / W19",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIHH",
+          "description": "Halim Perdanakusuma International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W11 / W19",
+          "position": {
+            "latitude": -6.2666,
+            "longitude": 106.891
+          },
+          "altitude_ft": 1584,
+          "flight_level": "1584 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "TEJED",
+          "description": "RNAV Enroute Fix TEJED",
+          "phase": "Climb",
+          "airway": "W11 / W19",
+          "position": {
+            "latitude": -5.7212,
+            "longitude": 106.2257
+          },
+          "altitude_ft": 18700,
+          "flight_level": "FL187",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "TKG",
+          "description": "Lampung VOR/DME",
+          "phase": "Cruise",
+          "airway": "W11 / W19",
+          "position": {
+            "latitude": -5.2414,
+            "longitude": 105.1778
+          },
+          "altitude_ft": 34000,
+          "flight_level": "FL340",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "PLB",
+          "description": "Palembang VOR/DME",
+          "phase": "Cruise",
+          "airway": "W11 / W19",
+          "position": {
+            "latitude": -2.8975,
+            "longitude": 104.7006
+          },
+          "altitude_ft": 34000,
+          "flight_level": "FL340",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "XATUH",
+          "description": "RNAV Enroute Fix XATUH",
+          "phase": "Cruise",
+          "airway": "W11 / W19",
+          "position": {
+            "latitude": -2.2156,
+            "longitude": 101.9927
+          },
+          "altitude_ft": 34000,
+          "flight_level": "FL340",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 6,
+          "code": "YOPAZ",
+          "description": "RNAV Enroute Fix YOPAZ",
+          "phase": "STAR / Descent",
+          "airway": "W11 / W19",
+          "position": {
+            "latitude": -1.3915,
+            "longitude": 101.0047
+          },
+          "altitude_ft": 15300,
+          "flight_level": "15300 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 7,
+          "code": "WIEE",
+          "description": "Minangkabau International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W11 / W19",
+          "position": {
+            "latitude": -0.7869,
+            "longitude": 100.2806
+          },
+          "altitude_ft": 1516,
+          "flight_level": "1516 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "PDG-HLP",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "PDG",
+        "icao": "WIEE",
+        "airport": "Minangkabau International Airport",
+        "city": "Padang / Padang Pariaman"
+      },
+      "destination": {
+        "iata": "HLP",
+        "icao": "WIHH",
+        "airport": "Halim Perdanakusuma International Airport",
+        "city": "Jakarta"
+      },
+      "distance_nm": 514.8,
+      "est_flight_duration_min": 110,
+      "daily_flights_avg": 1.0,
+      "ats_airway": "W11 / W19",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIEE",
+          "description": "Minangkabau International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W11 / W19",
+          "position": {
+            "latitude": -0.7869,
+            "longitude": 100.2806
+          },
+          "altitude_ft": 1516,
+          "flight_level": "1516 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "TIMEW",
+          "description": "RNAV Enroute Fix TIMEW",
+          "phase": "Climb",
+          "airway": "W11 / W19",
+          "position": {
+            "latitude": -1.3365,
+            "longitude": 100.9389
+          },
+          "altitude_ft": 19000,
+          "flight_level": "FL190",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "VAHIP",
+          "description": "RNAV Enroute Fix VAHIP",
+          "phase": "Cruise",
+          "airway": "W11 / W19",
+          "position": {
+            "latitude": -2.4352,
+            "longitude": 102.2564
+          },
+          "altitude_ft": 35000,
+          "flight_level": "FL350",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "PLB",
+          "description": "Palembang VOR/DME",
+          "phase": "Cruise",
+          "airway": "W11 / W19",
+          "position": {
+            "latitude": -2.8975,
+            "longitude": 104.7006
+          },
+          "altitude_ft": 35000,
+          "flight_level": "FL350",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "TKG",
+          "description": "Lampung VOR/DME",
+          "phase": "Cruise",
+          "airway": "W11 / W19",
+          "position": {
+            "latitude": -5.2414,
+            "longitude": 105.1778
+          },
+          "altitude_ft": 35000,
+          "flight_level": "FL350",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 6,
+          "code": "YUSAS",
+          "description": "RNAV Enroute Fix YUSAS",
+          "phase": "STAR / Descent",
+          "airway": "W11 / W19",
+          "position": {
+            "latitude": -5.6666,
+            "longitude": 106.1593
+          },
+          "altitude_ft": 15750,
+          "flight_level": "15750 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 7,
+          "code": "WIHH",
+          "description": "Halim Perdanakusuma International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W11 / W19",
+          "position": {
+            "latitude": -6.2666,
+            "longitude": 106.891
+          },
+          "altitude_ft": 1584,
+          "flight_level": "1584 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "HLP-PKU",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "HLP",
+        "icao": "WIHH",
+        "airport": "Halim Perdanakusuma International Airport",
+        "city": "Jakarta"
+      },
+      "destination": {
+        "iata": "PKU",
+        "icao": "WIBB",
+        "airport": "Sultan Syarif Kasim II International Airport",
+        "city": "Pekanbaru"
+      },
+      "distance_nm": 519.3,
+      "est_flight_duration_min": 105,
+      "daily_flights_avg": 1.0,
+      "ats_airway": "W14 / W22",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIHH",
+          "description": "Halim Perdanakusuma International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W14 / W22",
+          "position": {
+            "latitude": -6.2666,
+            "longitude": 106.891
+          },
+          "altitude_ft": 1584,
+          "flight_level": "1584 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "LUREV",
+          "description": "RNAV Enroute Fix LUREV",
+          "phase": "Climb",
+          "airway": "W14 / W22",
+          "position": {
+            "latitude": -5.5954,
+            "longitude": 106.3425
+          },
+          "altitude_ft": 18700,
+          "flight_level": "FL187",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "TKG",
+          "description": "Lampung VOR/DME",
+          "phase": "Cruise",
+          "airway": "W14 / W22",
+          "position": {
+            "latitude": -5.2414,
+            "longitude": 105.1778
+          },
+          "altitude_ft": 34000,
+          "flight_level": "FL340",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "PLB",
+          "description": "Palembang VOR/DME",
+          "phase": "Cruise",
+          "airway": "W14 / W22",
+          "position": {
+            "latitude": -2.8975,
+            "longitude": 104.7006
+          },
+          "altitude_ft": 34000,
+          "flight_level": "FL340",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "JMB",
+          "description": "Jambi VOR/DME",
+          "phase": "Cruise",
+          "airway": "W14 / W22",
+          "position": {
+            "latitude": -1.6378,
+            "longitude": 103.6442
+          },
+          "altitude_ft": 34000,
+          "flight_level": "FL340",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 6,
+          "code": "QEXAR",
+          "description": "RNAV Enroute Fix QEXAR",
+          "phase": "STAR / Descent",
+          "airway": "W14 / W22",
+          "position": {
+            "latitude": -0.2801,
+            "longitude": 102.0414
+          },
+          "altitude_ft": 15300,
+          "flight_level": "15300 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 7,
+          "code": "WIBB",
+          "description": "Sultan Syarif Kasim II International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W14 / W22",
+          "position": {
+            "latitude": 0.4608,
+            "longitude": 101.4445
+          },
+          "altitude_ft": 1602,
+          "flight_level": "1602 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "PKU-HLP",
+      "corridor": "Jakarta - Sumatra",
+      "origin": {
+        "iata": "PKU",
+        "icao": "WIBB",
+        "airport": "Sultan Syarif Kasim II International Airport",
+        "city": "Pekanbaru"
+      },
+      "destination": {
+        "iata": "HLP",
+        "icao": "WIHH",
+        "airport": "Halim Perdanakusuma International Airport",
+        "city": "Jakarta"
+      },
+      "distance_nm": 519.3,
+      "est_flight_duration_min": 105,
+      "daily_flights_avg": 1.0,
+      "ats_airway": "W14 / W22",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIBB",
+          "description": "Sultan Syarif Kasim II International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W14 / W22",
+          "position": {
+            "latitude": 0.4608,
+            "longitude": 101.4445
+          },
+          "altitude_ft": 1602,
+          "flight_level": "1602 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "LEVEN",
+          "description": "RNAV Enroute Fix LEVEN",
+          "phase": "Climb",
+          "airway": "W14 / W22",
+          "position": {
+            "latitude": -0.2128,
+            "longitude": 101.9871
+          },
+          "altitude_ft": 19000,
+          "flight_level": "FL190",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "JMB",
+          "description": "Jambi VOR/DME",
+          "phase": "Cruise",
+          "airway": "W14 / W22",
+          "position": {
+            "latitude": -1.6378,
+            "longitude": 103.6442
+          },
+          "altitude_ft": 35000,
+          "flight_level": "FL350",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "PLB",
+          "description": "Palembang VOR/DME",
+          "phase": "Cruise",
+          "airway": "W14 / W22",
+          "position": {
+            "latitude": -2.8975,
+            "longitude": 104.7006
+          },
+          "altitude_ft": 35000,
+          "flight_level": "FL350",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "TKG",
+          "description": "Lampung VOR/DME",
+          "phase": "Cruise",
+          "airway": "W14 / W22",
+          "position": {
+            "latitude": -5.2414,
+            "longitude": 105.1778
+          },
+          "altitude_ft": 35000,
+          "flight_level": "FL350",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 6,
+          "code": "QOBAK",
+          "description": "RNAV Enroute Fix QOBAK",
+          "phase": "STAR / Descent",
+          "airway": "W14 / W22",
+          "position": {
+            "latitude": -5.5283,
+            "longitude": 106.2877
+          },
+          "altitude_ft": 15750,
+          "flight_level": "15750 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 7,
+          "code": "WIHH",
+          "description": "Halim Perdanakusuma International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W14 / W22",
+          "position": {
+            "latitude": -6.2666,
+            "longitude": 106.891
+          },
+          "altitude_ft": 1584,
+          "flight_level": "1584 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "CGK-SIN",
+      "corridor": "Jakarta - Singapore",
+      "origin": {
+        "iata": "CGK",
+        "icao": "WIII",
+        "airport": "Soekarno-Hatta International Airport",
+        "city": "Jakarta / Tangerang"
+      },
+      "destination": {
+        "iata": "SIN",
+        "icao": "WSSS",
+        "airport": "Singapore Changi Airport",
+        "city": "Singapore"
+      },
+      "distance_nm": 477.2,
+      "est_flight_duration_min": 105,
+      "daily_flights_avg": 32.0,
+      "ats_airway": "W45 / L644",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIII",
+          "description": "Soekarno-Hatta International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W45 / L644",
+          "position": {
+            "latitude": -6.1256,
+            "longitude": 106.6558
+          },
+          "altitude_ft": 1534,
+          "flight_level": "1534 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "COZEM",
+          "description": "RNAV Enroute Fix COZEM",
+          "phase": "Climb",
+          "airway": "W45 / L644",
+          "position": {
+            "latitude": -5.2272,
+            "longitude": 106.3339
+          },
+          "altitude_ft": 18700,
+          "flight_level": "FL187",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "DEVIF",
+          "description": "RNAV Enroute Fix DEVIF",
+          "phase": "Cruise",
+          "airway": "W45 / L644",
+          "position": {
+            "latitude": -3.4299,
+            "longitude": 105.6928
+          },
+          "altitude_ft": 34000,
+          "flight_level": "FL340",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "JMB",
+          "description": "Jambi VOR/DME",
+          "phase": "Cruise",
+          "airway": "W45 / L644",
+          "position": {
+            "latitude": -1.6378,
+            "longitude": 103.6442
+          },
+          "altitude_ft": 34000,
+          "flight_level": "FL340",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "TNJ",
+          "description": "Tanjungpinang VOR/DME",
+          "phase": "STAR / Descent",
+          "airway": "W45 / L644",
+          "position": {
+            "latitude": 0.9225,
+            "longitude": 104.5319
+          },
+          "altitude_ft": 15300,
+          "flight_level": "15300 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 6,
+          "code": "WSSS",
+          "description": "Singapore Changi Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W45 / L644",
+          "position": {
+            "latitude": 1.3644,
+            "longitude": 103.9915
+          },
+          "altitude_ft": 1522,
+          "flight_level": "1522 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "SIN-CGK",
+      "corridor": "Jakarta - Singapore",
+      "origin": {
+        "iata": "SIN",
+        "icao": "WSSS",
+        "airport": "Singapore Changi Airport",
+        "city": "Singapore"
+      },
+      "destination": {
+        "iata": "CGK",
+        "icao": "WIII",
+        "airport": "Soekarno-Hatta International Airport",
+        "city": "Jakarta / Tangerang"
+      },
+      "distance_nm": 477.2,
+      "est_flight_duration_min": 105,
+      "daily_flights_avg": 32.0,
+      "ats_airway": "W45 / L644",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WSSS",
+          "description": "Singapore Changi Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W45 / L644",
+          "position": {
+            "latitude": 1.3644,
+            "longitude": 103.9915
+          },
+          "altitude_ft": 1522,
+          "flight_level": "1522 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "TNJ",
+          "description": "Tanjungpinang VOR/DME",
+          "phase": "Climb",
+          "airway": "W45 / L644",
+          "position": {
+            "latitude": 0.9225,
+            "longitude": 104.5319
+          },
+          "altitude_ft": 19000,
+          "flight_level": "FL190",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "BUNTA",
+          "description": "BUNTA FIR Boundary Fix",
+          "phase": "Cruise",
+          "airway": "W45 / L644",
+          "position": {
+            "latitude": -0.5167,
+            "longitude": 105.1333
+          },
+          "altitude_ft": 35000,
+          "flight_level": "FL350",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "FAQOX",
+          "description": "RNAV Enroute Fix FAQOX",
+          "phase": "Cruise",
+          "airway": "W45 / L644",
+          "position": {
+            "latitude": -3.4299,
+            "longitude": 105.6928
+          },
+          "altitude_ft": 35000,
+          "flight_level": "FL350",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "GOLUQ",
+          "description": "RNAV Enroute Fix GOLUQ",
+          "phase": "STAR / Descent",
+          "airway": "W45 / L644",
+          "position": {
+            "latitude": -5.0774,
+            "longitude": 106.2804
+          },
+          "altitude_ft": 15750,
+          "flight_level": "15750 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 6,
+          "code": "WIII",
+          "description": "Soekarno-Hatta International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W45 / L644",
+          "position": {
+            "latitude": -6.1256,
+            "longitude": 106.6558
+          },
+          "altitude_ft": 1534,
+          "flight_level": "1534 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "KNO-SIN",
+      "corridor": "Sumatra - Singapore",
+      "origin": {
+        "iata": "KNO",
+        "icao": "WIMM",
+        "airport": "Kualanamu International Airport",
+        "city": "Medan / Deli Serdang"
+      },
+      "destination": {
+        "iata": "SIN",
+        "icao": "WSSS",
+        "airport": "Singapore Changi Airport",
+        "city": "Singapore"
+      },
+      "distance_nm": 335.4,
+      "est_flight_duration_min": 95,
+      "daily_flights_avg": 3.1,
+      "ats_airway": "A464 / B469",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIMM",
+          "description": "Kualanamu International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "A464 / B469",
+          "position": {
+            "latitude": 3.6422,
+            "longitude": 98.8853
+          },
+          "altitude_ft": 1523,
+          "flight_level": "1523 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "CUSEB",
+          "description": "RNAV Enroute Fix CUSEB",
+          "phase": "Climb",
+          "airway": "A464 / B469",
+          "position": {
+            "latitude": 3.37,
+            "longitude": 99.4991
+          },
+          "altitude_ft": 19000,
+          "flight_level": "FL190",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "DINIT",
+          "description": "RNAV Enroute Fix DINIT",
+          "phase": "Cruise",
+          "airway": "A464 / B469",
+          "position": {
+            "latitude": 2.8246,
+            "longitude": 100.7257
+          },
+          "altitude_ft": 35000,
+          "flight_level": "FL350",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "FAJOM",
+          "description": "RNAV Enroute Fix FAJOM",
+          "phase": "Cruise",
+          "airway": "A464 / B469",
+          "position": {
+            "latitude": 2.1866,
+            "longitude": 102.1552
+          },
+          "altitude_ft": 35000,
+          "flight_level": "FL350",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "GODUF",
+          "description": "RNAV Enroute Fix GODUF",
+          "phase": "STAR / Descent",
+          "airway": "A464 / B469",
+          "position": {
+            "latitude": 1.6844,
+            "longitude": 103.2776
+          },
+          "altitude_ft": 15750,
+          "flight_level": "15750 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 6,
+          "code": "WSSS",
+          "description": "Singapore Changi Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "A464 / B469",
+          "position": {
+            "latitude": 1.3644,
+            "longitude": 103.9915
+          },
+          "altitude_ft": 1522,
+          "flight_level": "1522 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "SIN-KNO",
+      "corridor": "Sumatra - Singapore",
+      "origin": {
+        "iata": "SIN",
+        "icao": "WSSS",
+        "airport": "Singapore Changi Airport",
+        "city": "Singapore"
+      },
+      "destination": {
+        "iata": "KNO",
+        "icao": "WIMM",
+        "airport": "Kualanamu International Airport",
+        "city": "Medan / Deli Serdang"
+      },
+      "distance_nm": 335.4,
+      "est_flight_duration_min": 95,
+      "daily_flights_avg": 3.1,
+      "ats_airway": "A464 / B469",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WSSS",
+          "description": "Singapore Changi Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "A464 / B469",
+          "position": {
+            "latitude": 1.3644,
+            "longitude": 103.9915
+          },
+          "altitude_ft": 1522,
+          "flight_level": "1522 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "CEPEJ",
+          "description": "RNAV Enroute Fix CEPEJ",
+          "phase": "Climb",
+          "airway": "A464 / B469",
+          "position": {
+            "latitude": 1.6387,
+            "longitude": 103.3796
+          },
+          "altitude_ft": 18700,
+          "flight_level": "FL187",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "DUKIB",
+          "description": "RNAV Enroute Fix DUKIB",
+          "phase": "Cruise",
+          "airway": "A464 / B469",
+          "position": {
+            "latitude": 2.1866,
+            "longitude": 102.1552
+          },
+          "altitude_ft": 34000,
+          "flight_level": "FL340",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "FIFOT",
+          "description": "RNAV Enroute Fix FIFOT",
+          "phase": "Cruise",
+          "airway": "A464 / B469",
+          "position": {
+            "latitude": 2.8246,
+            "longitude": 100.7257
+          },
+          "altitude_ft": 34000,
+          "flight_level": "FL340",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "GAZUM",
+          "description": "RNAV Enroute Fix GAZUM",
+          "phase": "STAR / Descent",
+          "airway": "A464 / B469",
+          "position": {
+            "latitude": 3.3246,
+            "longitude": 99.6014
+          },
+          "altitude_ft": 15300,
+          "flight_level": "15300 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 6,
+          "code": "WIMM",
+          "description": "Kualanamu International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "A464 / B469",
+          "position": {
+            "latitude": 3.6422,
+            "longitude": 98.8853
+          },
+          "altitude_ft": 1523,
+          "flight_level": "1523 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "PKU-SIN",
+      "corridor": "Sumatra - Singapore",
+      "origin": {
+        "iata": "PKU",
+        "icao": "WIBB",
+        "airport": "Sultan Syarif Kasim II International Airport",
+        "city": "Pekanbaru"
+      },
+      "destination": {
+        "iata": "SIN",
+        "icao": "WSSS",
+        "airport": "Singapore Changi Airport",
+        "city": "Singapore"
+      },
+      "distance_nm": 162.2,
+      "est_flight_duration_min": 70,
+      "daily_flights_avg": 0.7,
+      "ats_airway": "W22 / B469",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIBB",
+          "description": "Sultan Syarif Kasim II International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W22 / B469",
+          "position": {
+            "latitude": 0.4608,
+            "longitude": 101.4445
+          },
+          "altitude_ft": 1602,
+          "flight_level": "1602 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "COZEM",
+          "description": "RNAV Enroute Fix COZEM",
+          "phase": "Climb",
+          "airway": "W22 / B469",
+          "position": {
+            "latitude": 0.5874,
+            "longitude": 101.801
+          },
+          "altitude_ft": 17050,
+          "flight_level": "17050 FT",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "DEVIF",
+          "description": "RNAV Enroute Fix DEVIF",
+          "phase": "Cruise",
+          "airway": "W22 / B469",
+          "position": {
+            "latitude": 0.9128,
+            "longitude": 102.7178
+          },
+          "altitude_ft": 31000,
+          "flight_level": "FL310",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "FUQOX",
+          "description": "RNAV Enroute Fix FUQOX",
+          "phase": "STAR / Descent",
+          "airway": "W22 / B469",
+          "position": {
+            "latitude": 1.22,
+            "longitude": 103.5839
+          },
+          "altitude_ft": 13950,
+          "flight_level": "13950 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 5,
+          "code": "WSSS",
+          "description": "Singapore Changi Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W22 / B469",
+          "position": {
+            "latitude": 1.3644,
+            "longitude": 103.9915
+          },
+          "altitude_ft": 1522,
+          "flight_level": "1522 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "SIN-PKU",
+      "corridor": "Sumatra - Singapore",
+      "origin": {
+        "iata": "SIN",
+        "icao": "WSSS",
+        "airport": "Singapore Changi Airport",
+        "city": "Singapore"
+      },
+      "destination": {
+        "iata": "PKU",
+        "icao": "WIBB",
+        "airport": "Sultan Syarif Kasim II International Airport",
+        "city": "Pekanbaru"
+      },
+      "distance_nm": 162.2,
+      "est_flight_duration_min": 70,
+      "daily_flights_avg": 0.7,
+      "ats_airway": "W22 / B469",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WSSS",
+          "description": "Singapore Changi Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W22 / B469",
+          "position": {
+            "latitude": 1.3644,
+            "longitude": 103.9915
+          },
+          "altitude_ft": 1522,
+          "flight_level": "1522 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "CILEQ",
+          "description": "RNAV Enroute Fix CILEQ",
+          "phase": "Climb",
+          "airway": "W22 / B469",
+          "position": {
+            "latitude": 1.238,
+            "longitude": 103.6348
+          },
+          "altitude_ft": 16500,
+          "flight_level": "16500 FT",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "DAGIJ",
+          "description": "RNAV Enroute Fix DAGIJ",
+          "phase": "Cruise",
+          "airway": "W22 / B469",
+          "position": {
+            "latitude": 0.9128,
+            "longitude": 102.7178
+          },
+          "altitude_ft": 30000,
+          "flight_level": "FL300",
+          "recommended_airspeed_kts": 435,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "FOBOB",
+          "description": "RNAV Enroute Fix FOBOB",
+          "phase": "STAR / Descent",
+          "airway": "W22 / B469",
+          "position": {
+            "latitude": 0.6055,
+            "longitude": 101.8519
+          },
+          "altitude_ft": 13500,
+          "flight_level": "13500 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 5,
+          "code": "WIBB",
+          "description": "Sultan Syarif Kasim II International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W22 / B469",
+          "position": {
+            "latitude": 0.4608,
+            "longitude": 101.4445
+          },
+          "altitude_ft": 1602,
+          "flight_level": "1602 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "PLM-SIN",
+      "corridor": "Sumatra - Singapore",
+      "origin": {
+        "iata": "PLM",
+        "icao": "WIPP",
+        "airport": "Sultan Mahmud Badaruddin II International Airport",
+        "city": "Palembang"
+      },
+      "destination": {
+        "iata": "SIN",
+        "icao": "WSSS",
+        "airport": "Singapore Changi Airport",
+        "city": "Singapore"
+      },
+      "distance_nm": 259.4,
+      "est_flight_duration_min": 70,
+      "daily_flights_avg": 0.4,
+      "ats_airway": "W14 / L644",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIPP",
+          "description": "Sultan Mahmud Badaruddin II International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W14 / L644",
+          "position": {
+            "latitude": -2.8983,
+            "longitude": 104.6999
+          },
+          "altitude_ft": 1537,
+          "flight_level": "1537 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "CADEF",
+          "description": "RNAV Enroute Fix CADEF",
+          "phase": "Climb",
+          "airway": "W14 / L644",
+          "position": {
+            "latitude": -2.3868,
+            "longitude": 104.6148
+          },
+          "altitude_ft": 16500,
+          "flight_level": "16500 FT",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "DOYIX",
+          "description": "RNAV Enroute Fix DOYIX",
+          "phase": "Cruise",
+          "airway": "W14 / L644",
+          "position": {
+            "latitude": -1.3637,
+            "longitude": 104.4447
+          },
+          "altitude_ft": 30000,
+          "flight_level": "FL300",
+          "recommended_airspeed_kts": 435,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "FETOQ",
+          "description": "RNAV Enroute Fix FETOQ",
+          "phase": "Cruise",
+          "airway": "W14 / L644",
+          "position": {
+            "latitude": -0.1702,
+            "longitude": 104.2464
+          },
+          "altitude_ft": 30000,
+          "flight_level": "FL300",
+          "recommended_airspeed_kts": 435,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "TNJ",
+          "description": "Tanjungpinang VOR/DME",
+          "phase": "STAR / Descent",
+          "airway": "W14 / L644",
+          "position": {
+            "latitude": 0.9225,
+            "longitude": 104.5319
+          },
+          "altitude_ft": 13500,
+          "flight_level": "13500 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 6,
+          "code": "WSSS",
+          "description": "Singapore Changi Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W14 / L644",
+          "position": {
+            "latitude": 1.3644,
+            "longitude": 103.9915
+          },
+          "altitude_ft": 1522,
+          "flight_level": "1522 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "SIN-PLM",
+      "corridor": "Sumatra - Singapore",
+      "origin": {
+        "iata": "SIN",
+        "icao": "WSSS",
+        "airport": "Singapore Changi Airport",
+        "city": "Singapore"
+      },
+      "destination": {
+        "iata": "PLM",
+        "icao": "WIPP",
+        "airport": "Sultan Mahmud Badaruddin II International Airport",
+        "city": "Palembang"
+      },
+      "distance_nm": 259.4,
+      "est_flight_duration_min": 70,
+      "daily_flights_avg": 0.4,
+      "ats_airway": "W14 / L644",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WSSS",
+          "description": "Singapore Changi Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W14 / L644",
+          "position": {
+            "latitude": 1.3644,
+            "longitude": 103.9915
+          },
+          "altitude_ft": 1522,
+          "flight_level": "1522 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "REMES",
+          "description": "REMES Singapore FIR Fix",
+          "phase": "Climb",
+          "airway": "W14 / L644",
+          "position": {
+            "latitude": 1.1639,
+            "longitude": 104.4539
+          },
+          "altitude_ft": 17050,
+          "flight_level": "17050 FT",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "DUKIB",
+          "description": "RNAV Enroute Fix DUKIB",
+          "phase": "Cruise",
+          "airway": "W14 / L644",
+          "position": {
+            "latitude": -0.1702,
+            "longitude": 104.2464
+          },
+          "altitude_ft": 31000,
+          "flight_level": "FL310",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "FIFOT",
+          "description": "RNAV Enroute Fix FIFOT",
+          "phase": "Cruise",
+          "airway": "W14 / L644",
+          "position": {
+            "latitude": -1.3637,
+            "longitude": 104.4447
+          },
+          "altitude_ft": 31000,
+          "flight_level": "FL310",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "GAZUM",
+          "description": "RNAV Enroute Fix GAZUM",
+          "phase": "STAR / Descent",
+          "airway": "W14 / L644",
+          "position": {
+            "latitude": -2.3015,
+            "longitude": 104.6006
+          },
+          "altitude_ft": 13950,
+          "flight_level": "13950 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 6,
+          "code": "WIPP",
+          "description": "Sultan Mahmud Badaruddin II International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W14 / L644",
+          "position": {
+            "latitude": -2.8983,
+            "longitude": 104.6999
+          },
+          "altitude_ft": 1537,
+          "flight_level": "1537 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "PDG-SIN",
+      "corridor": "Sumatra - Singapore",
+      "origin": {
+        "iata": "PDG",
+        "icao": "WIEE",
+        "airport": "Minangkabau International Airport",
+        "city": "Padang / Padang Pariaman"
+      },
+      "destination": {
+        "iata": "SIN",
+        "icao": "WSSS",
+        "airport": "Singapore Changi Airport",
+        "city": "Singapore"
+      },
+      "distance_nm": 257.5,
+      "est_flight_duration_min": 85,
+      "daily_flights_avg": 0.4,
+      "ats_airway": "W19 / B469",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WIEE",
+          "description": "Minangkabau International Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W19 / B469",
+          "position": {
+            "latitude": -0.7869,
+            "longitude": 100.2806
+          },
+          "altitude_ft": 1516,
+          "flight_level": "1516 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "LUREV",
+          "description": "RNAV Enroute Fix LUREV",
+          "phase": "Climb",
+          "airway": "W19 / B469",
+          "position": {
+            "latitude": -0.5287,
+            "longitude": 100.7259
+          },
+          "altitude_ft": 17050,
+          "flight_level": "17050 FT",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "PKU",
+          "description": "Pekanbaru VOR/DME",
+          "phase": "Cruise",
+          "airway": "W19 / B469",
+          "position": {
+            "latitude": 0.4611,
+            "longitude": 101.4447
+          },
+          "altitude_ft": 31000,
+          "flight_level": "FL310",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "NAHOG",
+          "description": "RNAV Enroute Fix NAHOG",
+          "phase": "Cruise",
+          "airway": "W19 / B469",
+          "position": {
+            "latitude": 0.5901,
+            "longitude": 102.6554
+          },
+          "altitude_ft": 31000,
+          "flight_level": "FL310",
+          "recommended_airspeed_kts": 455,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "POCUY",
+          "description": "RNAV Enroute Fix POCUY",
+          "phase": "STAR / Descent",
+          "airway": "W19 / B469",
+          "position": {
+            "latitude": 1.0634,
+            "longitude": 103.4718
+          },
+          "altitude_ft": 13950,
+          "flight_level": "13950 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 6,
+          "code": "WSSS",
+          "description": "Singapore Changi Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W19 / B469",
+          "position": {
+            "latitude": 1.3644,
+            "longitude": 103.9915
+          },
+          "altitude_ft": 1522,
+          "flight_level": "1522 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    },
+    {
+      "route_id": "SIN-PDG",
+      "corridor": "Sumatra - Singapore",
+      "origin": {
+        "iata": "SIN",
+        "icao": "WSSS",
+        "airport": "Singapore Changi Airport",
+        "city": "Singapore"
+      },
+      "destination": {
+        "iata": "PDG",
+        "icao": "WIEE",
+        "airport": "Minangkabau International Airport",
+        "city": "Padang / Padang Pariaman"
+      },
+      "distance_nm": 257.5,
+      "est_flight_duration_min": 85,
+      "daily_flights_avg": 0.4,
+      "ats_airway": "W19 / B469",
+      "waypoints": [
+        {
+          "sequence": 1,
+          "code": "WSSS",
+          "description": "Singapore Changi Airport (Departure)",
+          "phase": "SID / Initial Climb",
+          "airway": "W19 / B469",
+          "position": {
+            "latitude": 1.3644,
+            "longitude": 103.9915
+          },
+          "altitude_ft": 1522,
+          "flight_level": "1522 FT",
+          "recommended_airspeed_kts": 220,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 2,
+          "code": "LUCEY",
+          "description": "RNAV Enroute Fix LUCEY",
+          "phase": "Climb",
+          "airway": "W19 / B469",
+          "position": {
+            "latitude": 1.1064,
+            "longitude": 103.546
+          },
+          "altitude_ft": 16500,
+          "flight_level": "16500 FT",
+          "recommended_airspeed_kts": 290,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 3,
+          "code": "MIXIR",
+          "description": "RNAV Enroute Fix MIXIR",
+          "phase": "Cruise",
+          "airway": "W19 / B469",
+          "position": {
+            "latitude": 0.5901,
+            "longitude": 102.6554
+          },
+          "altitude_ft": 30000,
+          "flight_level": "FL300",
+          "recommended_airspeed_kts": 435,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 4,
+          "code": "PKU",
+          "description": "Pekanbaru VOR/DME",
+          "phase": "Cruise",
+          "airway": "W19 / B469",
+          "position": {
+            "latitude": 0.4611,
+            "longitude": 101.4447
+          },
+          "altitude_ft": 30000,
+          "flight_level": "FL300",
+          "recommended_airspeed_kts": 435,
+          "airspeed_type": "TAS"
+        },
+        {
+          "sequence": 5,
+          "code": "PONUC",
+          "description": "RNAV Enroute Fix PONUC",
+          "phase": "STAR / Descent",
+          "airway": "W19 / B469",
+          "position": {
+            "latitude": -0.4857,
+            "longitude": 100.8001
+          },
+          "altitude_ft": 13500,
+          "flight_level": "13500 FT",
+          "recommended_airspeed_kts": 265,
+          "airspeed_type": "IAS"
+        },
+        {
+          "sequence": 6,
+          "code": "WIEE",
+          "description": "Minangkabau International Airport (Arrival)",
+          "phase": "Final Approach",
+          "airway": "W19 / B469",
+          "position": {
+            "latitude": -0.7869,
+            "longitude": 100.2806
+          },
+          "altitude_ft": 1516,
+          "flight_level": "1516 FT",
+          "recommended_airspeed_kts": 175,
+          "airspeed_type": "IAS"
+        }
+      ]
+    }
+  ]
+}

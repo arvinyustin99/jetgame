@@ -1,0 +1,81 @@
+{
+  "route": {
+    "01": {
+      "WSSS": {
+        "next": [
+          "PKP"
+        ]
+      },
+      "PKP": {
+        "next": [
+          "BOSLO"
+        ]
+      },
+      "BOSLO": {
+        "next": [
+          "BUNIK"
+        ]
+      },
+      "BUNIK": {
+        "next": [
+          "WIII"
+        ]
+      },
+      "WIII": {
+        "next": []
+      }
+    }
+  },
+  "02": {
+    "WSSS": {
+      "next": [
+        "ANITO"
+      ]
+    },
+    "ANITO": {
+      "next": [
+        "PKP"
+      ]
+    },
+    "PKP": {
+      "next": [
+        "BOSLO"
+      ]
+    },
+    "BOSLO": {
+      "next": [
+        "BUNIK"
+      ]
+    },
+    "BUNIK": {
+      "next": [
+        "WIII"
+      ]
+    },
+    "WIII": {
+      "next": []
+    }
+  },
+  "waypoints": [
+    {
+      "name": "ANITO",
+      "latitude": "S00 17.00",
+      "longitude": "E104 52.00"
+    },
+    {
+      "name": "PKP",
+      "latitude": "S02 10.03",
+      "longitude": "E106 08.53"
+    },
+    {
+      "name": "BOSLO",
+      "latitude": "S03 37.50",
+      "longitude": "E106 23.50"
+    },
+    {
+      "name": "BUNIK",
+      "latitude": "S04 51.70",
+      "longitude": "E106 37.40"
+    }
+  ]
+}

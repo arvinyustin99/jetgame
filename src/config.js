@@ -1,0 +1,363 @@
+// ---------------------------------------------------------------------------
+// Game data. Aircraft types are pure data so new types can be added later:
+// add an entry to AIRCRAFT (performance + geometry) and it shows up in the menu.
+// ---------------------------------------------------------------------------
+
+import { ROUTEMAP } from './gen/routemap-data.js';
+import { project } from './geo.js';
+import { FT } from './util.js';
+import { applyAerodrome } from './aerodrome.js';
+
+export const GAME_TITLE = 'JETLINE';
+export const GAME_SUBTITLE = 'Gate to Gate';
+export const WORLD_SEED = 7381;
+
+// v1.6: eight types. Every type inherits the 737-800's handling numbers and overrides its own
+// dimensions, weights, speeds, engines and cabin. Geometry (geo) drives the parametric 3D model:
+//   fusR fuselage radius (m) · sweep LE sweep factor vs the 737 · engX engine spanwise station ·
+//   fan fan diameter (m) · track main-gear half track · axles per main bogie · wheelR tyre radius ·
+//   stab tailplane span · flex wingtip upturn (m) · nacelle 'flat' (737 family) or 'round'.
+// cl0Flaps is solved so lift-off happens near VR at the game weight (CL needed at VR minus ~4.3° of AoA).
+// Seat maps: representative operators, rows as published (sources in CHANGELOG v1.6).
+const B738 = {
+  id: 'b738',
+  maker: 'Boeing',
+  name: '737-800',
+  category: 'Narrow-body twinjet',
+  // mass & geometry (SI)
+  mass: 65000, // kg, typical operating weight in game
+  mtow: 79016,
+  wingArea: 124.6,
+  span: 35.8,
+  length: 39.5,
+  height: 12.5,
+  oswald: 0.78,
+  // engines
+  engines: 2,
+  engineName: 'CFM56-7B27',
+  engineMaker: 'CFM International',
+  engineFamily: 'cfm',
+  thrustMax: 242000, // N, both engines, sea level static
+  idleThrust: 0.035,
+  spoolUp: 2.6,
+  spoolDown: 1.9,
+  // aerodynamics
+  cd0: 0.021,
+  cdFlaps: 0.055,
+  cdGear: 0.024,
+  cdSpoiler: 0.07,
+  cl0Clean: 0.3,
+  cl0Flaps: 1.0,
+  clAlphaPerDeg: 0.0925,
+  stallAoaClean: 14,
+  stallAoaFlaps: 15,
+  spoilerLiftAir: 0.15,
+  spoilerLiftGround: 0.55,
+  // speeds (knots)
+  vmo: 340,
+  vfe: 185,
+  vle: 270,
+  v1: 145,
+  vr: 150,
+  vref: 145,
+  v2: 160,
+  flapsUpSpeed: 180,
+  // handling
+  maxPitchRate: 4.5,
+  maxRollRate: 16,
+  bankHold: 35,
+  bankLimit: 50,
+  tailstrikePitch: 10,
+  wheelbase: 15.6,
+  cgHeight: 3.0, // fuselage centreline height above ground with gear down
+  maxSteer: 60,
+  muRoll: 0.015,
+  muBrake: 0.42,
+  gearTime: 7,
+  flapTime: 9,
+  qRef: 3200,
+  noseToCg: 18,
+  minRunway: 1800, // m, shortest runway the scheduler sends this type to
+  winglet: 'blended',
+  wingletName: 'Blended winglets (Aviation Partners)',
+  geo: { fusR: 1.88, sweep: 1, engX: 4.95, fan: 1.55, track: 2.86, axles: 1, wheelR: 0.57, stab: 14.35, flex: 0, nacelle: 'flat', chevron: false },
+  operator: 'Garuda Indonesia (2-class)',
+  cabin: [
+    { cls: 'J', name: 'Business', layout: 'AC DF', rows: [6, 8], pitch: 42 },
+    { cls: 'Y', name: 'Economy', layout: 'ABC DEF', rows: [21, 45], pitch: 31, exits: [30, 31] },
+  ],
+  model: 'b738',
+};
+
+const type = (o) => ({ ...B738, ...o, geo: { ...B738.geo, ...(o.geo || {}) }, model: o.id });
+
+export const AIRCRAFT = {
+  b738: B738,
+  b739: type({
+    id: 'b739', name: '737-900ER', category: 'Narrow-body twinjet, stretched',
+    mass: 72000, mtow: 85139, wingArea: 124.6, span: 35.8, length: 42.1, height: 12.5,
+    engineName: 'CFM56-7B26', thrustMax: 2 * 121400, cl0Flaps: 1.06,
+    v1: 150, vr: 155, v2: 162, vref: 150, vfe: 180,
+    maxPitchRate: 4.3, maxRollRate: 15, tailstrikePitch: 9, wheelbase: 17.2, noseToCg: 19.2, minRunway: 2100,
+    geo: { doors: [6.6] },
+    operator: 'Lion Air (all-economy)',
+    cabin: [{ cls: 'Y', name: 'Economy', layout: 'ABC DEF', rows: [1, 39], skip: [13, 14], pitch: 28, exits: [20, 21, 32], partial: { 1: 'BC', 30: 'ABCDE', 31: 'BCDE' } }],
+  }),
+  // v1.8: the 737 MAX 9 is replaced by the 737 MAX 8, drawn from the supplied GLB model (Lion Air livery).
+  // Boeing / SKYbrary: length 39.52 m, span 35.9 m, height 12.3 m, MTOW 82,191 kg, 2 × CFM LEAP-1B (130 kN),
+  // wing 127 m² (same wing as the MAX 9), wheelbase as the 737-800. cl0Flaps solved for lift-off at VR.
+  b38m: type({
+    id: 'b38m', name: '737 MAX 8', category: 'Narrow-body twinjet, re-engined',
+    mass: 66000, mtow: 82191, wingArea: 127, span: 35.9, length: 39.5, height: 12.3,
+    engineName: 'LEAP-1B27', engineFamily: 'cfm', thrustMax: 2 * 130000, cl0Flaps: 1.06, cd0: 0.0205,
+    spoolUp: 2.9, spoolDown: 2.1,
+    v1: 143, vr: 147, v2: 155, vref: 144,
+    maxPitchRate: 4.5, maxRollRate: 16, tailstrikePitch: 10, wheelbase: 15.6, cgHeight: 3.45, noseToCg: 18.55, minRunway: 1900,
+    winglet: 'split', wingletName: 'Advanced Technology split-tip winglets',
+    geo: { fan: 1.76, chevron: true },
+    glb: 'b38m', modelCredit: '"737 MAX Lion Air" by Oyan3D (Sketchfab), CC-BY-4.0',
+    operator: 'Lion Air (all-economy)',
+    cabin: [{ cls: 'Y', name: 'Economy', layout: 'ABC DEF', rows: [1, 32], skip: [13, 14], pitch: 29, exits: [16, 17] }],
+  }),
+  b788: type({
+    id: 'b788', name: '787-8 Dreamliner', category: 'Wide-body twinjet',
+    mass: 170000, mtow: 227930, wingArea: 377, span: 60.1, length: 56.7, height: 16.9, oswald: 0.82,
+    engineName: 'Trent 1000', engineMaker: 'Rolls-Royce', engineFamily: 'rr', thrustMax: 2 * 284000,
+    spoolUp: 3.3, spoolDown: 2.4, cd0: 0.018, cl0Flaps: 0.81, cl0Clean: 0.28,
+    vmo: 340, vfe: 180, vle: 270, v1: 145, vr: 150, v2: 158, vref: 140, flapsUpSpeed: 190,
+    maxPitchRate: 3.8, maxRollRate: 13, tailstrikePitch: 10.5, wheelbase: 22.8, cgHeight: 4.6, maxSteer: 65, noseToCg: 25.6,
+    gearTime: 9, flapTime: 11, minRunway: 2500,
+    winglet: 'raked', wingletName: 'Raked wingtips (no winglet)',
+    glb: 'b788', glbLivery: true, modelCredit: '"Boeing 787 Dreamliner" by iSteven (Sketchfab), CC-BY-NC-4.0',
+    geo: { fusR: 2.88, sweep: 1.25, engX: 9.8, fan: 2.85, track: 4.9, axles: 2, wheelR: 0.64, stab: 19.6, flex: 1.3, nacelle: 'round', chevron: true, doors: [-12.0, 6.8], owExits: false, winPitch: 0.61, winW: 0.28, winH: 0.47 },
+    operator: 'Scoot (2-class)',
+    cabin: [
+      { cls: 'J', name: 'ScootPlus', layout: 'AC DEF HK', rows: [1, 3], pitch: 38 },
+      { cls: 'Y', name: 'Economy', layout: 'ABC DEF HJK', rows: [6, 41], skip: [13], pitch: 31, exits: [21], partial: { 41: 'ABC DE HJK' } },
+    ],
+  }),
+  b772: type({
+    id: 'b772', name: '777-200', category: 'Wide-body twinjet',
+    mass: 200000, mtow: 247200, wingArea: 427.8, span: 60.9, length: 63.7, height: 18.5, oswald: 0.8,
+    engineName: 'PW4077', engineMaker: 'Pratt & Whitney', engineFamily: 'pw', thrustMax: 2 * 342500,
+    spoolUp: 3.6, spoolDown: 2.6, cd0: 0.0185, cl0Flaps: 0.78, cl0Clean: 0.27,
+    vmo: 330, vfe: 180, vle: 270, v1: 150, vr: 155, v2: 162, vref: 140, flapsUpSpeed: 195,
+    maxPitchRate: 3.5, maxRollRate: 12, tailstrikePitch: 11, wheelbase: 25.9, cgHeight: 5.1, maxSteer: 70, noseToCg: 29,
+    gearTime: 10, flapTime: 12, minRunway: 2800,
+    winglet: 'none', wingletName: 'None (plain raked tip)',
+    geo: { fusR: 3.1, sweep: 1.22, engX: 9.9, fan: 2.84, track: 5.5, axles: 3, wheelR: 0.66, stab: 21.5, flex: 0.6, nacelle: 'round', doors: [-14.5, 7.8], owExits: false, winPitch: 0.533, winW: 0.26, winH: 0.38 },
+    operator: 'Singapore Airlines (regional, 2-class)',
+    cabin: [
+      { cls: 'J', name: 'Business', layout: 'AC DEF HK', rows: [11, 16], pitch: 50, partial: { 16: 'AHK' } },
+      { cls: 'Y', name: 'Economy', layout: 'ABC DEF HJK', rows: [31, 56], pitch: 32, exits: [41], partial: { 56: 'DEF' } },
+    ],
+  }),
+  b753: type({
+    id: 'b753', name: '757-300', category: 'Narrow-body twinjet, long fuselage',
+    mass: 105000, mtow: 123600, wingArea: 185.25, span: 41.1, length: 54.4, height: 13.6,
+    engineName: 'RB211-535E4', engineMaker: 'Rolls-Royce', engineFamily: 'rr', thrustMax: 2 * 191700,
+    spoolUp: 2.8, spoolDown: 2.0, cd0: 0.0205, cl0Flaps: 1.17,
+    vmo: 350, vfe: 180, vle: 270, v1: 136, vr: 148, v2: 155, vref: 140,
+    maxPitchRate: 4.1, maxRollRate: 14, tailstrikePitch: 8.5, wheelbase: 22.4, cgHeight: 3.95, noseToCg: 25.5,
+    gearTime: 8, flapTime: 10, minRunway: 2300,
+    wingletName: 'Blended winglets (Aviation Partners retrofit)',
+    geo: { engX: 7.3, fan: 1.88, track: 3.66, axles: 2, wheelR: 0.55, stab: 15.2, nacelle: 'round', doors: [-8.5, 9.6] },
+    operator: 'United Airlines (2-class)',
+    cabin: [
+      { cls: 'F', name: 'First', layout: 'AC DF', rows: [1, 6], pitch: 38 },
+      { cls: 'Y', name: 'Economy / Economy Plus', layout: 'ABC DEF', rows: [7, 43], skip: [13], pitch: 31, exits: [21, 22, 35], partial: { 7: 'DEF', 22: 'BCDE', 43: 'ABCDE' } },
+    ],
+  }),
+  a320: type({
+    id: 'a320', maker: 'Airbus', name: 'A320-200', category: 'Narrow-body twinjet',
+    mass: 64000, mtow: 78000, wingArea: 122.6, span: 35.8, length: 37.6, height: 11.8,
+    engineName: 'IAE V2527-A5', engineMaker: 'International Aero Engines (Pratt & Whitney-led)', engineFamily: 'pw', thrustMax: 2 * 117900,
+    cl0Flaps: 1.15, v1: 140, vr: 143, v2: 148, vref: 136, vmo: 350, vfe: 177, vle: 250,
+    maxRollRate: 15, tailstrikePitch: 11.5, wheelbase: 12.6, cgHeight: 3.4, noseToCg: 16.8,
+    winglet: 'sharklet', wingletName: 'Sharklets',
+    geo: { fusR: 1.98, engX: 5.75, fan: 1.61, track: 3.8, wheelR: 0.58, stab: 12.45, nacelle: 'round', winPitch: 0.533, winW: 0.23, winH: 0.33 },
+    operator: 'Citilink (all-economy)',
+    cabin: [{ cls: 'Y', name: 'Economy', layout: 'ABC DEF', rows: [1, 30], pitch: 28, exits: [11, 12] }],
+  }),
+  a21n: type({
+    id: 'a21n', maker: 'Airbus', name: 'A321neo', category: 'Narrow-body twinjet, re-engined',
+    mass: 80000, mtow: 97000, wingArea: 122.4, span: 35.8, length: 44.5, height: 11.8,
+    engineName: 'PW1133G-JM', engineMaker: 'Pratt & Whitney (geared turbofan)', engineFamily: 'gtf', thrustMax: 2 * 147300,
+    spoolUp: 3.0, spoolDown: 2.2, cd0: 0.0205, cl0Flaps: 1.31,
+    v1: 147, vr: 152, v2: 158, vref: 146, vmo: 350, vfe: 177, vle: 250,
+    maxPitchRate: 4.2, maxRollRate: 15, tailstrikePitch: 9.5, wheelbase: 16.9, cgHeight: 3.4, noseToCg: 20.3, minRunway: 2100,
+    winglet: 'sharklet', wingletName: 'Sharklets',
+    geo: { fusR: 1.98, engX: 5.75, fan: 2.06, track: 3.8, wheelR: 0.6, stab: 12.45, nacelle: 'round', doors: [-6.8, 5.6], owExits: false, winPitch: 0.533, winW: 0.23, winH: 0.33 },
+    operator: 'AirAsia (all-economy)',
+    cabin: [{ cls: 'Y', name: 'Economy', layout: 'ABC DEF', rows: [1, 40], pitch: 29, exits: [10, 11, 25, 26], partial: { 1: 'DEF', 40: 'ABCDE' } }],
+  }),
+};
+// saves and careers from before v1.8 may name the retired 737 MAX 9: they fly the MAX 8 (not listed twice)
+Object.defineProperty(AIRCRAFT, 'b39m', { value: AIRCRAFT.b38m, enumerable: false });
+
+// Seat list for a cabin definition: [{row, letter, cls, x (0..1 across), exit}]
+export function seatMap(spec) {
+  const seats = [];
+  for (const c of spec.cabin) {
+    const skip = new Set(c.skip || []);
+    for (let r = c.rows[0]; r <= c.rows[1]; r++) {
+      if (skip.has(r)) continue;
+      const lay = (c.partial && c.partial[r]) || null;
+      const full = c.layout.replace(/ /g, '');
+      for (const L of full) {
+        if (lay && !lay.includes(L)) continue;
+        seats.push({ row: r, letter: L, cls: c.cls, exit: (c.exits || []).includes(r) });
+      }
+    }
+  }
+  return seats;
+}
+export function seatCount(spec) { return seatMap(spec).length; }
+
+// Fictional airlines only.
+export const LIVERIES = [
+  { id: 'azura', name: 'Azura Sky', reg: 'PK-AZR', style: 'swoosh', body: '#f7f8fa', belly: '#dfe5ea', primary: '#0b9fb5', secondary: '#08506e', accent: '#ffc83d', engine: '#0b9fb5', winglet: '#0b9fb5', title: '#08506e', logo: 'wave' },
+  { id: 'kestrel', name: 'Kestrel Air', reg: 'PK-KTA', style: 'tailwrap', body: '#ffffff', belly: '#2a3348', primary: '#f26b1d', secondary: '#20283a', accent: '#ffffff', engine: '#20283a', winglet: '#f26b1d', title: '#20283a', logo: 'bird' },
+  { id: 'monsoon', name: 'Monsoon Airways', reg: 'PK-MSW', style: 'stripe', body: '#f4f6f9', belly: '#f4f6f9', primary: '#1f3c99', secondary: '#ffd23f', accent: '#ffd23f', engine: '#1f3c99', winglet: '#ffd23f', title: '#1f3c99', logo: 'sun' },
+  { id: 'coral', name: 'Coral Wings', reg: 'PK-CRW', style: 'belly', body: '#ffffff', belly: '#ff6f61', primary: '#ff6f61', secondary: '#7a1f3d', accent: '#ffd1c2', engine: '#7a1f3d', winglet: '#ff6f61', title: '#7a1f3d', logo: 'petal' },
+  { id: 'equator', name: 'Equator Jet', reg: 'PK-EQJ', style: 'swoosh', body: '#f5f7f5', belly: '#d8e2da', primary: '#1e9b52', secondary: '#0c4a2a', accent: '#c7e86b', engine: '#f5f7f5', winglet: '#1e9b52', title: '#0c4a2a', logo: 'globe' },
+  { id: 'plain', name: 'Ferry White', reg: 'PK-FRY', style: 'plain', body: '#ffffff', belly: '#c9ced6', primary: '#5a6472', secondary: '#9aa3ad', accent: '#d6262e', engine: '#c9ced6', winglet: '#ffffff', title: '#5a6472', logo: 'stripes' },
+];
+
+// Real airports (data/airports.json via src/gen/routemap-data.js): position = midpoint of the active runway,
+// heading = true heading of idents[0], elevation; every other open runway (rwOther, world coordinates of its
+// thresholds) is drawn too. The ground layout (taxiways, aprons, terminals, stands, identity buildings) is
+// in layouts.js. Local frame: a = along the active runway (positive toward idents[0]), b = right of it.
+const shortName = (n) => n.replace(/ International Airport$/, ' Intl').replace(/ Airport$/, '').replace(/^Sultan Mahmud Badaruddin II/, 'S. M. Badaruddin II');
+export const AIRPORTS = Object.values(ROUTEMAP.airports).map((a) => {
+  const p = project(a.lat, a.lon);
+  const P = ([lat, lon]) => project(lat, lon);
+  return {
+    id: a.iata, icao: a.icao, name: shortName(a.name), fullName: a.name, city: a.city, lat: a.lat, lon: a.lon,
+    x: p.x, z: p.z, heading: a.rwy.hdg, elev: a.elevFt * FT, length: a.rwy.len, width: a.rwy.wid, idents: a.rwy.idents,
+    rwOther: (a.rwOther || []).map((r) => ({ idents: r.idents, le: P(r.le), he: P(r.he), len: r.len, wid: r.wid })),
+    daily: a.dep,
+  };
+}).map(applyAerodrome); // v1.8: graph-built aerodromes (data/aerodromes) take their runways from the graph
+
+// Times of day. v1.8: a flight starts in its slot's preset and the game clock (departure + simulated time)
+// moves it on: when the clock reaches the next preset's `clock` the scene blends to it over ~5 s.
+// The preset drives colours only; the sun's position comes from the clock (world.js sunDirFromClock:
+// ~3°N, rises due east at 06:00, 3° south of the zenith at noon, sets due west at 18:00). sunElev/sunAz
+// (degrees, azimuth clockwise from north) are that model's values at `clock`, kept for reference.
+// night => night HUD + airport/city lights (switched at the midpoint of a blend).
+export const TIMES_OF_DAY = [
+  { id: 'dawn', name: 'Dawn', clock: 5 * 60 + 10, sunElev: -12.5, sunAz: 89, night: false,
+    sky: { top: '#1c2950', mid: '#4b5d8f', hor: '#e2a3a0' }, glow: '#ff9c7a', glowAmt: 0.9, fog: '#8f8fa6', stars: 0.35,
+    sun: { color: '#9fb0e0', int: 0.55 }, hemi: { sky: '#8a98c8', ground: '#3a3a4a', int: 0.75 }, water: '#2a3f66', city: 0.6, sunDisk: 0 },
+  { id: 'sunrise', name: 'Sunrise', clock: 6 * 60, sunElev: 0, sunAz: 90, night: false,
+    sky: { top: '#3f64a8', mid: '#93a9d2', hor: '#ffbf7a' }, glow: '#ff8a3c', glowAmt: 1.0, fog: '#d6b49a', stars: 0,
+    sun: { color: '#ffb06a', int: 1.5 }, hemi: { sky: '#c9c4d8', ground: '#5a4f45', int: 0.95 }, water: '#3d5f8a', city: 0.15, sunDisk: 1 },
+  { id: 'morning', name: 'Morning', clock: 8 * 60 + 30, sunElev: 37, sunAz: 92, night: false,
+    sky: { top: '#3d78c4', mid: '#8fb7e3', hor: '#cfe0ee' }, glow: '#fff0d0', glowAmt: 0.25, fog: '#c9dbea', stars: 0,
+    sun: { color: '#fff1da', int: 2.3 }, hemi: { sky: '#cfe3ff', ground: '#5d6b45', int: 1.2 }, water: '#2a6f95', city: 0, sunDisk: 1 },
+  { id: 'noon', name: 'Noon', clock: 12 * 60, sunElev: 87, sunAz: 180, night: false,
+    sky: { top: '#2a68c2', mid: '#7fb0ea', hor: '#dde9f3' }, glow: '#ffffff', glowAmt: 0.1, fog: '#d3e2ee', stars: 0,
+    sun: { color: '#ffffff', int: 2.8 }, hemi: { sky: '#d9eaff', ground: '#66734c', int: 1.3 }, water: '#22709e', city: 0, sunDisk: 1 },
+  { id: 'afternoon', name: 'Afternoon', clock: 15 * 60, sunElev: 45, sunAz: 267, night: false,
+    sky: { top: '#3a72b8', mid: '#9cbbd8', hor: '#eadcb6' }, glow: '#ffd890', glowAmt: 0.45, fog: '#dccfae', stars: 0,
+    sun: { color: '#ffe0a8', int: 2.3 }, hemi: { sky: '#e3dcc8', ground: '#6a6a45', int: 1.15 }, water: '#2f6a8a', city: 0, sunDisk: 1 },
+  { id: 'daybreak', name: 'Daybreak', clock: 18 * 60 + 10, sunElev: -2.5, sunAz: 270, night: true,
+    sky: { top: '#141a44', mid: '#4a3f7a', hor: '#ff8a56' }, glow: '#ff6a3a', glowAmt: 1.1, fog: '#5c4a6a', stars: 0.3,
+    sun: { color: '#ff9a70', int: 0.45 }, hemi: { sky: '#6a5a9a', ground: '#2a2230', int: 0.55 }, water: '#2a2c55', city: 0.8, sunDisk: 0 },
+  { id: 'night', name: 'Night', clock: 20 * 60 + 30, sunElev: -37, sunAz: 272, night: true,
+    sky: { top: '#03060f', mid: '#0a1430', hor: '#1b2a48' }, glow: '#2a3a66', glowAmt: 0.25, fog: '#0d1626', stars: 1,
+    sun: { color: '#8fa6ff', int: 0.3 }, hemi: { sky: '#33406a', ground: '#0c0c14', int: 0.35 }, water: '#0b1a30', city: 1, sunDisk: 0,
+    moon: { elev: 38, az: 150 } },
+];
+export const TOD = Object.fromEntries(TIMES_OF_DAY.map((t) => [t.id, t]));
+
+// Final approach boxes, distance from threshold on a 3 deg glide path.
+// Fixed daily departures on top of the popularity-weighted slot schedule (v1.6): Jakarta ⇄ Singapore at
+// 05:00, 09:00, 11:00, 14:00 and 19:00 both ways. tod = sky preset used for that departure time.
+export const FIXED_DEPARTURES = [
+  { route: 'CGK-SIN', flight: 951, times: [[300, 'dawn'], [540, 'morning'], [660, 'noon'], [840, 'afternoon'], [1140, 'night']], aircraft: ['a320', 'b772', 'b738', 'b788', 'a21n'] },
+  { route: 'SIN-CGK', flight: 952, times: [[300, 'dawn'], [540, 'morning'], [660, 'noon'], [840, 'afternoon'], [1140, 'night']], aircraft: ['b739', 'b788', 'a21n', 'b772', 'b38m'] },
+];
+
+export const APPROACH_BOXES = [
+  { nm: 8, spd: [160, 200] },
+  { nm: 6, spd: [145, 185] },
+  { nm: 4, spd: [140, 165] },
+  { nm: 2.5, spd: [138, 160] },
+  { nm: 1.5, spd: [138, 158] },
+  { nm: 0.8, spd: [135, 155] },
+];
+
+export const BOX_WIDTH_FT = 1000;
+export const BOX_HEIGHT_FT = 600;
+export const APP_BOX_HEIGHT_FT = 300;
+
+// Scenario Mode: scored single phases at real airports. Positions, boxes and the arrival leg are
+// filled in from the real routes at start-up (routes.js prepareStages).
+export const STAGES = [
+
+  {
+    id: 'taxi',
+    name: 'Taxiing',
+    subtitle: 'CGK Soekarno-Hatta · gate → RWY 25L',
+    desc: 'Push back is done at Jakarta. Follow the taxi direction signs through every checkpoint and line up on runway 25L.',
+    gateSeed: 11,
+    from: 'CGK', to: 'CGK', depRwy: '25L',
+    start: { type: 'gate', gate: 0 },
+    route: [],
+    approach: false,
+    endAt: 'lineup',
+    minutes: '3–5',
+  },
+  {
+    id: 'departure',
+    name: 'Take-off',
+    subtitle: 'SIN Singapore Changi RWY 02C',
+    desc: 'Lined up on Changi runway 02C. Take off, clean up the aircraft and fly the climb-out in order: SIN D3, the SID fix ELMIN, then SIN D6.',
+    from: 'SIN', to: 'SIN', depRwy: '02C',
+    start: { type: 'runway' },
+    route: [],
+    // DME-style climb-out boxes on the runway heading, then the route's real departure fix
+    sid: { route: 'SIN-CGK', steps: [[3, 1500, [170, 215]], [6, 2500, [190, 230]]] },
+    approach: false,
+    minutes: '4–5',
+  },
+  {
+    id: 'approach',
+    name: 'Landing',
+    subtitle: 'PLM Palembang RWY 29',
+    desc: 'Arriving from Jakarta over DOMIL. Fly the 12 NM fix, configure, follow the glide path and PAPI, land, taxi in and park at your gate.',
+    gateSeed: 23,
+    from: 'PLM', to: 'PLM', arrRwy: '29',
+    // start 9 NM before the route's 12 NM fix, on the inbound leg
+    start: { type: 'air', route: 'CGK-PLM', before: 9, ias: 230 },
+    route: [],
+    approach: true,
+    arrGate: 0,
+    minutes: '6–8',
+  },
+  {
+    // v1.6: Bandung has no parallel taxiway — enter mid-runway, backtrack, turn on the pad, full-length take-off
+    id: 'bdo-backtrack',
+    name: 'Bandung backtrack',
+    subtitle: 'BDO Husein Sastranegara · gate → RWY 29',
+    desc: 'Bandung sits about 740 m up in a ring of volcanoes and has no parallel taxiway. Taxi onto the runway in the middle, backtrack to the far end, swing out onto the pad in the cul-de-sac, roll back onto the centre line and use the full 2,250 m for take-off on runway 29. Then climb out over the basin through the D3 and D6 boxes to the first fix towards Singapore.',
+    gateSeed: 5,
+    from: 'BDO', to: 'BDO', depRwy: '29',
+    start: { type: 'gate', gate: 0 },
+    route: [],
+    sid: { route: 'BDO-SIN', steps: [[3, 1500, [170, 215]], [6, 3000, [190, 230]]] },
+    approach: false,
+    minutes: '7–9',
+  },
+  {
+    // v1.11: built from the form under the list (routes.js buildCustomStage): WIII, WIBB or WIMM, taxi / take-off /
+    // landing, runway, SID / STAR and gate, each of them may be random
+    id: 'custom', custom: true, placeholder: true,
+    name: 'Airport scenario',
+    subtitle: 'CGK · PKU · KNO — pick the mode, runway, SID / STAR and gate (or random)',
+    desc: 'Taxi from a gate to the runway, take off and fly a SID, or fly a STAR, land and taxi to a gate, at Soekarno-Hatta, Pekanbaru or Kualanamu. Taxi routes come from the airport\'s node-and-edge graph.',
+    from: 'CGK', to: 'CGK', start: { type: 'none' }, route: [], approach: false, minutes: '3–10',
+  },
+];

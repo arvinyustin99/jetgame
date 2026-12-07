@@ -1,0 +1,86 @@
+{
+    "route": {
+        "01": {
+            "WIII": {
+                "next": [
+                    "DOLTA"
+                ]
+            },
+            "DOLTA": {
+                "next": [
+                    "DOMIL"
+                ]
+            },
+            "DOMIL": {
+                "next": [
+                    "PLB"
+                ]
+            },
+            "PLB": {
+                "next": [
+                    "JATAM"
+                ]
+            },
+            "JATAM": {
+                "next": [
+                    "PKU"
+                ]
+            },
+            "PKU": {
+                "next": [
+                    "PUGER"
+                ]
+            },
+            "PUGER": {
+                "next": [
+                    "GOTLA"
+                ]
+            },
+            "GOTLA": {
+                "next": [
+                    "WIMM"
+                ]
+            },
+            "WIMM": {
+                "next": []
+            }
+        }
+    },
+    "waypoints": [
+        {
+            "name": "GOTLA",
+            "latitude": "N04 17.48",
+            "longitude": "E099 19.93"
+        },
+        {
+            "name": "PUGER",
+            "latitude": "N03 24.00",
+            "longitude": "E100 17.50"
+        },
+        {
+            "name": "PKU",
+            "latitude": "N00 25.53",
+            "longitude": "E101 26.52"
+        },
+        {
+            "name": "JATAM",
+            "latitude": "S01 04.34",
+            "longitude": "E102 53.67"
+        },
+        {
+            "name": "PLB",
+            "latitude": "S02 52.72",
+            "longitude": "E104 39.1"
+        },
+        {
+            "name": "DOMIL",
+            "latitude": "S03 55.14",
+            "longitude": " E105 14.28"
+        },
+        {
+            "name": "DOLTA",
+            "latitude": "S05 07.57",
+            "longitude": "E105 55.50"
+        }
+    ]
+}

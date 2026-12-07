@@ -1,0 +1,173 @@
+import { DEG, FT, KT, NM, FPM, clamp, wrapPi, angDiffDeg } from './util.js';
+
+// Test autopilot: drives the same inputs a player would. Enabled with ?autopilot
+// in the URL (or window.__jlAutopilot = true). Used to verify stages are flyable.
+export class Autopilot {
+  constructor(game) { this.g = game; this.flareStarted = false; this.i = 0; }
+
+  update(dt) {
+    const g = this.g, ac = g.ac, m = g.mission, inp = g.input, s = ac.spec;
+    if (!m || ac.crashed || m.done) return;
+    const ias = ac.ias / KT;
+    const ph = m.phase;
+    let pitchCmd = 0, rollCmd = 0, thr = inp.throttle, brk = 0, wb = 0;
+    const speedHold = (tgt) => { this.ti = clamp((this.ti || 0) + (tgt - ias) * dt * 0.004, -0.3, 0.5); thr = clamp(0.28 + (tgt - ias) * 0.03 + this.ti, 0, 1); if (ias > tgt + 10) brk = clamp((ias - tgt - 10) / 15, 0, 1); };
+    const steerTo = (tx, tz, maxBankDeg) => {
+      const brg = Math.atan2(tx - ac.x, -(tz - ac.z));
+      const err = wrapPi(brg - ac.psi) / DEG;
+      if (ac.onGround) return clamp(err / 20, -1, 1);
+      const bankCmd = clamp(err * 1.2, -maxBankDeg, maxBankDeg) * DEG;
+      return clamp((bankCmd - ac.phi) / (8 * DEG), -1, 1);
+    };
+    const pitchTo = (gammaCmd) => {
+      const thetaCmd = gammaCmd + ac.alpha;
+      return clamp((thetaCmd - ac.theta) / (2.5 * DEG), -1, 1);
+    };
+
+    if (ph === 'TAXI_OUT' || ph === 'TAXI_IN' || ph === 'PARKING' || ph === 'LINEUP') {
+      if (!ac.flapsDown && ph !== 'TAXI_IN' && ph !== 'PARKING') ac.setFlaps(true);
+      let tgt = m.nextTarget(ac);
+      if (ph === 'LINEUP') {
+        const ap = m.dep; const sg = m.depDir ? -1 : 1;
+        const p = ap.toWorld(ap.toLocal(ac.x, ac.z).a + sg * 120, 0);
+        tgt = { x: p.x, z: p.z, dist: 120 };
+      }
+      if (tgt) {
+        // pure pursuit: aim at a point a fixed distance ahead along the green line
+        let tx = tgt.x, tz = tgt.z;
+        const T0 = m.taxi;
+        if (T0 && ph !== 'LINEUP' && T0.line && T0.line.length > 1) {
+          const Ln = T0.line;
+          let best = 1e12, bi = T0.lineIdx || 0, bu = 0;
+          for (let k = Math.max(0, (T0.lineIdx || 0) - 2); k < Math.min(Ln.length - 1, (T0.lineIdx || 0) + 14); k++) {
+            const p0 = Ln[k], p1 = Ln[k + 1];
+            const dx = p1.x - p0.x, dz = p1.z - p0.z, L2 = dx * dx + dz * dz || 1;
+            const u = clamp(((ac.x - p0.x) * dx + (ac.z - p0.z) * dz) / L2, 0, 1);
+            const d = Math.hypot(p0.x + dx * u - ac.x, p0.z + dz * u - ac.z);
+            if (d < best) { best = d; bi = k; bu = u; }
+          }
+          T0.lineIdx = bi;
+          let px = Ln[bi].x + (Ln[bi + 1].x - Ln[bi].x) * bu, pz = Ln[bi].z + (Ln[bi + 1].z - Ln[bi].z) * bu;
+          let left = 10 + ac.V * 1.4;
+          for (let k = bi + 1; k < Ln.length && left > 0; k++) {
+            const q = Ln[k], d = Math.hypot(q.x - px, q.z - pz);
+            if (d >= left) { px += ((q.x - px) / d) * left; pz += ((q.z - pz) / d) * left; left = 0; }
+            else { left -= d; px = q.x; pz = q.z; }
+          }
+          tx = px; tz = pz;
+        }
+        rollCmd = steerTo(tx, tz);
+        const T = m.taxi;
+        let spd = 18;
+        const cn = T && T.corners && T.corners.find((c) => c.cp >= T.idx);
+        if (cn && Math.hypot(cn.start.x - ac.x, cn.start.z - ac.z) < 90 + 0) spd = 10;
+        if (cn && T.cps[cn.cp] && Math.hypot(T.cps[cn.cp].x - ac.x, T.cps[cn.cp].z - ac.z) < 60) spd = 10;
+        if (ph === 'LINEUP') spd = 6;
+        if (ph === 'PARKING' && m.docking) {
+          const rem = m.docking.remain;
+          spd = clamp(rem * 0.35, 0, 10);
+          if (rem < 0.5) spd = 0;
+        }
+        const err = spd - ias;
+        thr = err > 2 ? clamp(0.12 + err * 0.01, 0, 0.3) : 0;
+        wb = err < -2 || spd === 0 ? 1 : 0;
+        if (ph === 'PARKING' && m.docking && ac.V < 0.1 && m.docking.remain < 3 && m.docking.inArea) g.handleEvent('speedBrake');
+      }
+    } else if (ph === 'TAKEOFF' && ac.onGround) {
+      if (!ac.flapsDown) ac.setFlaps(true);
+      thr = 1;
+      const ap = m.dep; const lb = ap.toLocal(ac.x, ac.z).b * (m.depDir ? -1 : 1);
+      const herr = angDiffDeg(ap.runwayHeading(m.depDir), ac.psi / DEG);
+      rollCmd = clamp(herr / 6 - lb / 10, -1, 1);
+      if (ias > s.vr) pitchCmd = ac.theta < 9 * DEG ? 0.6 : 0;
+    } else if (!ac.onGround && (ph === 'TAKEOFF' || ph === 'ENROUTE' || ph === 'APPROACH' || ph === 'LANDING')) {
+      const agl = ac.agl / FT;
+      if (ac.gearDown && agl > 80 && ph !== 'APPROACH' && ph !== 'LANDING') ac.toggleGear();
+      if (ac.flapsDown && ((agl > 700 && ias > Math.min(172, s.vfe - 12)) || ias > s.vfe - 6) && ph !== 'APPROACH' && ph !== 'LANDING') ac.setFlaps(false);
+      const b = m.boxes[m.boxIdx];
+      if (ph === 'APPROACH' || ph === 'LANDING' || (b && b.kind === 'approach')) {
+        const info = m.arr.approachInfo(m.arrDir, ac.x, ac.y + 1, ac.z);
+        if (info.dGS < 11 * NM && ias < s.vfe - 5 && !ac.flapsDown) ac.setFlaps(true);
+        if (info.dGS < 7 * NM && !ac.gearDown) ac.toggleGear();
+        // localizer tracking
+        const rh = m.arr.runwayHeading(m.arrDir);
+        const intercept = clamp(-info.lat * 0.05, -35, 35); // v1.11: 0.03 → 0.05 (CGK PAKAR: 28° onto final 1.7 NM before the 8 NM box)
+        const want = (rh + intercept) * DEG;
+        const err = wrapPi(want - ac.psi) / DEG;
+        rollCmd = clamp((clamp(err * 1.5, -22, 22) * DEG - ac.phi) / (8 * DEG), -1, 1);
+        // glide path
+        // below the glide slope (the 12 NM fix is at 3,500 ft above the field): hold altitude until it is captured
+        const gp = info.gsDots < -0.7 && info.dGS > 5 * NM ? 0 : -3 * DEG + clamp(-info.gsDots * 0.35 * 5, -2.5, 2.5) * DEG; // v1.11: gain 2.2 → 5 (it settled ~0.5 dot low: 160 ft at 8 NM)
+        const tgtSpd = info.dGS > 6 * NM ? 175 : info.dGS > 3 * NM ? 155 : s.vref + 5;
+        if (agl > 45 && !this.flareStarted) {
+          pitchCmd = pitchTo(gp);
+          speedHold(tgtSpd);
+        } else {
+          this.flareStarted = true;
+          thr = 0;
+          const vs = ac.vs / FPM;
+          pitchCmd = vs < -180 ? 0.7 : vs > -80 ? -0.2 : 0;
+          if (ac.theta > 7 * DEG) pitchCmd = Math.min(pitchCmd, 0);
+        }
+      } else if (b) {
+        rollCmd = this.trackLegs(m, ac);
+        const dist = Math.hypot(b.x - ac.x, b.z - ac.z);
+        const tte = dist / Math.max(ac.V, 50);
+        const dh = b.y - ac.y;
+        // descents follow the planned ≤ 2,000 fpm profile (routes.js planDescent); 2,500 fpm is the most it asks
+        let vsCmd = clamp(dh / Math.max(tte * 0.8, 10), (ac.y > 3000 ? -2500 : -2000) * FPM, 2500 * FPM);
+        if (ac.flapsDown || ac.gearDown) vsCmd = Math.min(vsCmd, 2500 * FPM);
+        const gc = Math.asin(clamp(vsCmd / ac.V, -0.4, 0.4));
+        pitchCmd = pitchTo(gc);
+        speedHold((b.spd[0] + b.spd[1]) / 2);
+      }
+    } else if (ac.onGround && ph === 'LANDING' && m.taxi && ias < 30) {
+      const tgt = m.nextTarget(ac);
+      rollCmd = tgt ? steerTo(tgt.x, tgt.z) : 0;
+      thr = 0; brk = 0.5; wb = ias > 18 ? 1 : 0;
+    } else if (ac.onGround && (ph === 'LANDING' || ph === 'APPROACH')) {
+      thr = 0; brk = 1; wb = 1;
+      const ap = m.arr; const info = ap.approachInfo(m.arrDir, ac.x, ap.elev, ac.z);
+      const herr = angDiffDeg(ap.runwayHeading(m.arrDir), ac.psi / DEG);
+      rollCmd = clamp(herr / 6 - info.lat / 8, -1, 1);
+      pitchCmd = -0.3;
+    }
+    g.input.pitch = pitchCmd;
+    g.input.roll = rollCmd;
+    g.input.throttle = thr;
+    g.input.airbrake = brk;
+    g.input.brake = wb;
+    g.input.yaw = 0;
+    g.input.stick = { x: rollCmd, y: -pitchCmd };
+  }
+
+  // v1.10: lateral guidance between boxes. Tracks the leg into the active box (cross-track correction, not
+  // "point at the box", which cannot reach a fix a few NM after a turn at FL200+ where the radius is ~9 km),
+  // and starts the turn onto the next leg before the fix: a full fly-by lead when the corner it cuts stays
+  // inside CUT, otherwise a shorter lead that cuts about CUT and rejoins the new leg after the fix.
+  trackLegs(m, ac) {
+    const CUT = 60, BANK = 35 * DEG, ROLLIN = 1.5;
+    const i = m.boxIdx, C = m.boxes[i], N = m.boxes[i + 1];
+    if (this.legIdx !== i) { this.legIdx = i; if (!m.boxes[i - 1]) this.legFrom = { x: ac.x, z: ac.z }; }
+    const P = m.boxes[i - 1] || this.legFrom || { x: ac.x, z: ac.z };
+    const course = (a, b) => Math.atan2(b.x - a.x, -(b.z - a.z));
+    let A = P, B = C, c = course(P, C);
+    if (N) { // v1.11: also the turn onto final when the next box is the first approach box (CGK PAKAR)
+      const cn = course(C, N), th = Math.abs(wrapPi(cn - c));
+      const r = (ac.V * ac.V) / (9.81 * Math.tan(BANK));
+      // + the distance flown while the bank rolls in (~5 s from wings level to 30°)
+      const lead = Math.min(r * Math.tan(th / 2), Math.sqrt(2 * r * CUT)) + ac.V * ROLLIN * Math.min(1, th / (20 * DEG));
+      const togo = (C.x - ac.x) * Math.sin(c) - (C.z - ac.z) * Math.cos(c);
+      if (togo < lead) { A = C; B = N; c = cn; if (this.turnIdx !== i) { this.turnIdx = i; this.turning = true; } }
+    }
+    const xtk = (ac.x - A.x) * Math.cos(c) + (ac.z - A.z) * Math.sin(c); // + = right of the leg
+    // in the anticipated turn, roll straight onto the new course (a cross-track intercept from before the fix
+    // would hold the old heading); back to leg tracking once within 10° of it
+    if (this.turning && (this.turnIdx !== i && this.turnIdx !== i - 1 || Math.abs(wrapPi(c - ac.psi)) < 10 * DEG)) this.turning = false;
+    const want = this.turning ? c : c - clamp(xtk * 0.04, -45, 45) * DEG;
+    const err = wrapPi(want - ac.psi) / DEG;
+    const maxBank = this.turning ? 40 : 30; // 40° only inside an anticipated turn (bank limit 50°)
+    const bankCmd = clamp(err * (this.turning ? 4 : 2), -maxBank, maxBank) * DEG; // hold the bank until near the course
+    return clamp((bankCmd - ac.phi) / (8 * DEG), -1, 1);
+  }
+}

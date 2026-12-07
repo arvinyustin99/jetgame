@@ -1,0 +1,136 @@
+{
+  "route": {
+    "01": {
+      "WIII": {
+        "next": [
+          "DOLTA"
+        ]
+      },
+      "DOLTA": {
+        "next": [
+          "GUSKO"
+        ]
+      },
+      "GUSKO": {
+        "next": [
+          "PLB"
+        ]
+      },
+      "PLB": {
+        "next": [
+          "PARDI"
+        ]
+      },
+      "PARDI": {
+        "next": [
+          "REPOV"
+        ]
+      },
+      "REPOV": {
+        "next": [
+          "WSSS"
+        ]
+      },
+      "WSSS": {
+        "next": []
+      }
+    },
+    "02": {
+      "WIII": {
+        "next": [
+          "BIKAL"
+        ]
+      },
+      "BIKAL": {
+        "next": [
+          "BIDAK"
+        ]
+      },
+      "BIDAK": {
+        "next": [
+          "TODAK"
+        ]
+      },
+      "TODAK": {
+        "next": [
+          "NE"
+        ]
+      },
+      "NE": {
+        "next": [
+          "ASUNA"
+        ]
+      },
+      "ASUNA": {
+        "next": [
+          "WSSS"
+        ]
+      },
+      "WSSS": {
+        "next": []
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "DOLTA",
+      "latitude": "S05 07.57",
+      "longitude": "E105 55.50"
+    },
+    {
+      "name": "GUSKO",
+      "latitude": "S03 55.13",
+      "longitude": "E105 14.30"
+    },
+    {
+      "name": "PLB",
+      "latitude": "S02 52.72",
+      "longitude": "E104 39.19"
+    },
+    {
+      "name": "PARDI",
+      "latitude": "S00 34.00",
+      "longitude": "E104 13.00"
+    },
+    {
+      "name": "RENOV",
+      "latitude": "N00 16.38",
+      "longitude": "E104 03.00"
+    },
+    {
+      "name": "REMES",
+      "latitude": "N00 43.70",
+      "longitude": "E103 57.58"
+    },
+    {
+      "name": "ASUNA",
+      "latitude": "N00 59.80",
+      "longitude": "E103 09.90"
+    },
+    {
+      "name": "REPOV",
+      "latitude": "N00 16.38",
+      "longitude": "E104 03.00"
+    },
+    {
+      "name": "BIKAL",
+      "latitude": "S04 52.73",
+      "longitude": "E106 28.08"
+    },
+    {
+      "name": "BIDAK",
+      "latitude": "S04 02.48",
+      "longitude": "E106 01.92"
+    },
+    {
+      "name": "TODAK",
+      "latitude": "S02 31.31",
+      "longitude": "E105 23.28"
+    },
+    {
+      "name": "NE",
+      "latitude": "S00 28.98",
+      "longitude": "E104 34.56"
+    }
+  ]
+}

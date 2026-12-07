@@ -1,0 +1,605 @@
+{
+ "source": "OurAirports (public domain), https://github.com/davidmegginson/ourairports-data",
+ "airports": {
+  "CGK": {
+   "iata": "CGK",
+   "ourairports_ident": "WIII",
+   "gps_code": "WIII",
+   "name": "Soekarno-Hatta International Airport",
+   "lat": -6.12557,
+   "lon": 106.655998,
+   "elevation_ft": 34,
+   "runways": [
+    {
+     "le": "06",
+     "he": "24",
+     "length_ft": 9843.0,
+     "width_ft": 197.0,
+     "le_lat": -6.113886,
+     "le_lon": 106.644592,
+     "he_lat": -6.103842,
+     "he_lon": 106.669769,
+     "le_hdgT": 68.0,
+     "surface": "CONC"
+    },
+    {
+     "le": "07L",
+     "he": "25R",
+     "length_ft": 11811.0,
+     "width_ft": 197.0,
+     "le_lat": -6.12106,
+     "le_lon": 106.639,
+     "he_lat": -6.10899,
+     "he_lon": 106.668999,
+     "le_hdgT": 68.0,
+     "surface": "CON"
+    },
+    {
+     "le": "07R",
+     "he": "25L",
+     "length_ft": 12008.0,
+     "width_ft": 197.0,
+     "le_lat": -6.1426,
+     "le_lon": 106.643997,
+     "he_lat": -6.13032,
+     "he_lon": 106.674004,
+     "le_hdgT": 68.0,
+     "surface": "CON"
+    }
+   ]
+  },
+  "HLP": {
+   "iata": "HLP",
+   "ourairports_ident": "WIHH",
+   "gps_code": "WIHH",
+   "name": "Halim Perdanakusuma International Airport",
+   "lat": -6.266989,
+   "lon": 106.890318,
+   "elevation_ft": 84,
+   "runways": [
+    {
+     "le": "06",
+     "he": "24",
+     "length_ft": 9843.0,
+     "width_ft": 148.0,
+     "le_lat": -6.27223014831543,
+     "le_lon": 106.87899780273438,
+     "he_lat": -6.260980129241943,
+     "he_lon": 106.90299987792969,
+     "le_hdgT": 65.5,
+     "surface": "ASP"
+    }
+   ]
+  },
+  "KNO": {
+   "iata": "KNO",
+   "ourairports_ident": "WIMM",
+   "gps_code": "WIMM",
+   "name": "Kualanamu International Airport",
+   "lat": 3.637847,
+   "lon": 98.870566,
+   "elevation_ft": 23,
+   "runways": [
+    {
+     "le": "05",
+     "he": "23",
+     "length_ft": 12303.0,
+     "width_ft": 197.0,
+     "le_lat": 3.6259,
+     "le_lon": 98.858597,
+     "he_lat": 3.649844,
+     "he_lon": 98.882462,
+     "le_hdgT": null,
+     "surface": "asphalt/concrete"
+    }
+   ]
+  },
+  "PLM": {
+   "iata": "PLM",
+   "ourairports_ident": "WIPP",
+   "gps_code": "WIPP",
+   "name": "Sultan Mahmud Badaruddin II Airport",
+   "lat": -2.897653,
+   "lon": 104.698147,
+   "elevation_ft": 49,
+   "runways": [
+    {
+     "le": "11",
+     "he": "29",
+     "length_ft": 8202.0,
+     "width_ft": 148.0,
+     "le_lat": -2.8938701152801514,
+     "le_lon": 104.69000244140625,
+     "he_lat": -2.902630090713501,
+     "he_lon": 104.70999908447266,
+     "le_hdgT": 113.0,
+     "surface": "ASP"
+    }
+   ]
+  },
+  "BTH": {
+   "iata": "BTH",
+   "ourairports_ident": "WIDD",
+   "gps_code": "WIDD",
+   "name": "Hang Nadim International Airport",
+   "lat": 1.12103,
+   "lon": 104.119003,
+   "elevation_ft": 126,
+   "runways": [
+    {
+     "le": "04",
+     "he": "22",
+     "length_ft": 13218.0,
+     "width_ft": 148.0,
+     "le_lat": 1.10745,
+     "le_lon": 104.107002,
+     "he_lat": 1.13461,
+     "he_lon": 104.130997,
+     "le_hdgT": 42.0,
+     "surface": "ASP"
+    }
+   ]
+  },
+  "TKG": {
+   "iata": "TKG",
+   "ourairports_ident": "WILL",
+   "gps_code": "WILL",
+   "name": "Radin Inten II International Airport",
+   "lat": -5.246803,
+   "lon": 105.182531,
+   "elevation_ft": 282,
+   "runways": [
+    {
+     "le": "14",
+     "he": "32",
+     "length_ft": 9088.0,
+     "width_ft": 148.0,
+     "le_lat": -5.237503,
+     "le_lon": 105.174843,
+     "he_lat": -5.256575,
+     "he_lon": 105.191032,
+     "le_hdgT": 140.0,
+     "surface": "ASPH"
+    }
+   ]
+  },
+  "PDG": {
+   "iata": "PDG",
+   "ourairports_ident": "WIPT",
+   "gps_code": "WIEE",
+   "name": "Minangkabau International Airport",
+   "lat": -0.785964,
+   "lon": 100.280384,
+   "elevation_ft": 18,
+   "runways": [
+    {
+     "le": "15",
+     "he": "33",
+     "length_ft": 9843.0,
+     "width_ft": 148.0,
+     "le_lat": -0.775647,
+     "le_lon": 100.276001,
+     "he_lat": -0.798186,
+     "he_lon": 100.286003,
+     "le_hdgT": 155.0,
+     "surface": "ASP"
+    }
+   ]
+  },
+  "DJB": {
+   "iata": "DJB",
+   "ourairports_ident": "WIPA",
+   "gps_code": "WIJJ",
+   "name": "Sultan Thaha Airport",
+   "lat": -1.638685,
+   "lon": 103.645063,
+   "elevation_ft": 82,
+   "runways": [
+    {
+     "le": "13",
+     "he": "31",
+     "length_ft": 8537.0,
+     "width_ft": 148.0,
+     "le_lat": -1.6323000192642212,
+     "le_lon": 103.63700103759766,
+     "he_lat": -1.6437400579452515,
+     "he_lon": 103.6510009765625,
+     "le_hdgT": 130.0,
+     "surface": "ASP"
+    }
+   ]
+  },
+  "PKU": {
+   "iata": "PKU",
+   "ourairports_ident": "WIBB",
+   "gps_code": "WIBB",
+   "name": "Sultan Syarif Kasim II International Airport / Roesmin Nurjadin AFB",
+   "lat": 0.458647,
+   "lon": 101.444321,
+   "elevation_ft": 102,
+   "runways": [
+    {
+     "le": "18",
+     "he": "36",
+     "length_ft": 7360.0,
+     "width_ft": 98.0,
+     "le_lat": 0.47088301181793213,
+     "le_lon": 101.44499969482422,
+     "he_lat": 0.4506860077381134,
+     "he_lon": 101.44400024414062,
+     "le_hdgT": 182.0,
+     "surface": "ASP"
+    }
+   ]
+  },
+  "PGK": {
+   "iata": "PGK",
+   "ourairports_ident": "WIPK",
+   "gps_code": "WIKK",
+   "name": "Depati Amir Airport",
+   "lat": -2.1622,
+   "lon": 106.139,
+   "elevation_ft": 109,
+   "runways": [
+    {
+     "le": "16",
+     "he": "34",
+     "length_ft": 7382.0,
+     "width_ft": 148.0,
+     "le_lat": -2.1535,
+     "le_lon": 106.137001,
+     "he_lat": -2.1709,
+     "he_lon": 106.140999,
+     "le_hdgT": 165.0,
+     "surface": "ASP"
+    }
+   ]
+  },
+  "BTJ": {
+   "iata": "BTJ",
+   "ourairports_ident": "WITT",
+   "gps_code": "WITT",
+   "name": "Sultan Iskandar Muda International Airport",
+   "lat": 5.525087,
+   "lon": 95.41997,
+   "elevation_ft": 65,
+   "runways": [
+    {
+     "le": "17",
+     "he": "35",
+     "length_ft": 9843.0,
+     "width_ft": 148.0,
+     "le_lat": 5.534570217132568,
+     "le_lon": 95.41809844970703,
+     "he_lat": 5.512479782104492,
+     "he_lon": 95.42269897460938,
+     "le_hdgT": 168.3,
+     "surface": "ASP"
+    }
+   ]
+  },
+  "BKS": {
+   "iata": "BKS",
+   "ourairports_ident": "WIPL",
+   "gps_code": "WIGG",
+   "name": "Fatmawati Soekarno Airport",
+   "lat": -3.8637,
+   "lon": 102.338997,
+   "elevation_ft": 50,
+   "runways": [
+    {
+     "le": "13",
+     "he": "31",
+     "length_ft": 7345.0,
+     "width_ft": 98.0,
+     "le_lat": null,
+     "le_lon": null,
+     "he_lat": null,
+     "he_lon": null,
+     "le_hdgT": 133.4,
+     "surface": "ASP"
+    }
+   ]
+  },
+  "TJQ": {
+   "iata": "TJQ",
+   "ourairports_ident": "WIOD",
+   "gps_code": "WIKT",
+   "name": "H A S Hanandjoeddin International Airport",
+   "lat": -2.744109,
+   "lon": 107.754535,
+   "elevation_ft": 164,
+   "runways": [
+    {
+     "le": "18",
+     "he": "36",
+     "length_ft": 8202.0,
+     "width_ft": 148.0,
+     "le_lat": -2.732767,
+     "le_lon": 107.753761,
+     "he_lat": -2.755311,
+     "he_lon": 107.755257,
+     "le_hdgT": 176.0,
+     "surface": "ASP"
+    }
+   ]
+  },
+  "DTB": {
+   "iata": "DTB",
+   "ourairports_ident": "WIMN",
+   "gps_code": "WIMN",
+   "name": "Silangit Airport",
+   "lat": 2.25973,
+   "lon": 98.991898,
+   "elevation_ft": 4700,
+   "runways": [
+    {
+     "le": "09",
+     "he": "27",
+     "length_ft": 7875.0,
+     "width_ft": 98.0,
+     "le_lat": 2.260080099105835,
+     "le_lon": 98.97859954833984,
+     "he_lat": 2.259390115737915,
+     "he_lon": 98.9990005493164,
+     "le_hdgT": 93.0,
+     "surface": "ASP"
+    }
+   ]
+  },
+  "TNJ": {
+   "iata": "TNJ",
+   "ourairports_ident": "WIDN",
+   "gps_code": "WIDN",
+   "name": "Raja Haji Fisabilillah International Airport",
+   "lat": 0.92397,
+   "lon": 104.53341,
+   "elevation_ft": 52,
+   "runways": [
+    {
+     "le": "04",
+     "he": "22",
+     "length_ft": 7380.0,
+     "width_ft": 98.0,
+     "le_lat": 0.9165809750556946,
+     "le_lon": 104.5270004272461,
+     "he_lat": 0.9287859797477722,
+     "he_lon": 104.53800201416016,
+     "le_hdgT": 43.2,
+     "surface": "ASP"
+    }
+   ]
+  },
+  "LLJ": {
+   "iata": "LLJ",
+   "ourairports_ident": "WIPB",
+   "gps_code": "WIPB",
+   "name": "Silampari Airport",
+   "lat": -3.288165,
+   "lon": 102.91449,
+   "elevation_ft": 371,
+   "runways": [
+    {
+     "le": "02",
+     "he": "20",
+     "length_ft": 4428.0,
+     "width_ft": 99.0,
+     "le_lat": null,
+     "le_lon": null,
+     "he_lat": null,
+     "he_lon": null,
+     "le_hdgT": null,
+     "surface": "ASPHALT"
+    }
+   ]
+  },
+  "SIN": {
+   "iata": "SIN",
+   "ourairports_ident": "WSSS",
+   "gps_code": "WSSS",
+   "name": "Singapore Changi Airport",
+   "lat": 1.35019,
+   "lon": 103.994003,
+   "elevation_ft": 22,
+   "runways": [
+    {
+     "le": "02C",
+     "he": "20C",
+     "length_ft": 13123.0,
+     "width_ft": 197.0,
+     "le_lat": 1.3288,
+     "le_lon": 103.985001,
+     "he_lat": 1.36213,
+     "he_lon": 103.999001,
+     "le_hdgT": 23.0,
+     "surface": "PEM"
+    },
+    {
+     "le": "02L",
+     "he": "20R",
+     "length_ft": 13123.0,
+     "width_ft": 197.0,
+     "le_lat": 1.34897,
+     "le_lon": 103.977997,
+     "he_lat": 1.38241,
+     "he_lon": 103.991997,
+     "le_hdgT": 23.0,
+     "surface": "PEM"
+    },
+    {
+     "le": "02R",
+     "he": "20L",
+     "length_ft": 13123.0,
+     "width_ft": 197.0,
+     "le_lat": 1.32239,
+     "le_lon": 104.0,
+     "he_lat": 1.35568,
+     "he_lon": 104.014,
+     "le_hdgT": 23.0,
+     "surface": "ASP"
+    }
+   ]
+  },
+  "BDO": {
+   "iata": "BDO",
+   "ourairports_ident": "WICC",
+   "gps_code": "WICC",
+   "name": "Husein Sastranegara International Airport",
+   "lat": -6.90063,
+   "lon": 107.575996,
+   "elevation_ft": 2436,
+   "runways": [
+    {
+     "le": "11",
+     "he": "29",
+     "length_ft": 7381.0,
+     "width_ft": 148.0,
+     "le_lat": -6.89733,
+     "le_lon": 107.567001,
+     "he_lat": -6.90392,
+     "he_lon": 107.585999,
+     "le_hdgT": 109.0,
+     "surface": "ASP"
+    }
+   ]
+  },
+  "YIA": {
+   "iata": "YIA",
+   "ourairports_ident": "WAHI",
+   "gps_code": "WAHI",
+   "name": "Yogyakarta International Airport",
+   "lat": -7.905338,
+   "lon": 110.057264,
+   "elevation_ft": 24,
+   "runways": [
+    {
+     "le": "11",
+     "he": "29",
+     "length_ft": 10663.0,
+     "width_ft": 148.0,
+     "le_lat": -7.900258,
+     "le_lon": 110.043411,
+     "he_lat": -7.910358,
+     "he_lon": 110.071089,
+     "surface": "ASP"
+    }
+   ],
+   "source_v17": "AIP Indonesia WAHI aerodrome chart (supplied YIA.png): THR 11 07\u00b054'00.93\"S 110\u00b002'36.28\"E, THR 29 07\u00b054'37.29\"S 110\u00b004'15.92\"E, 3,250 x 45 m"
+  },
+  "JOG": {
+   "iata": "JOG",
+   "ourairports_ident": "WAHH",
+   "gps_code": "WAHH",
+   "name": "Adisutjipto International Airport",
+   "lat": -7.7882,
+   "lon": 110.4316,
+   "elevation_ft": 379,
+   "runways": [
+    {
+     "le": "09",
+     "he": "27",
+     "length_ft": 7218.0,
+     "width_ft": 148.0,
+     "le_lat": -7.7885,
+     "le_lon": 110.422,
+     "he_lat": -7.78783,
+     "he_lon": 110.442,
+     "surface": "ASP"
+    }
+   ],
+   "source_v17": "SkyVector WAHH: 09 S7\u00b047.31' E110\u00b025.32', 27 S7\u00b047.27' E110\u00b026.52', 2,200 x 45 m; chart JOG.png"
+  },
+  "SOC": {
+   "iata": "SOC",
+   "ourairports_ident": "WAHQ",
+   "gps_code": "WAHQ",
+   "name": "Adi Soemarmo International Airport",
+   "lat": -7.516,
+   "lon": 110.7575,
+   "elevation_ft": 421,
+   "runways": [
+    {
+     "le": "08",
+     "he": "26",
+     "length_ft": 8530.0,
+     "width_ft": 148.0,
+     "le_lat": -7.5186,
+     "le_lon": 110.745,
+     "he_lat": -7.5135,
+     "he_lon": 110.768,
+     "surface": "ASP"
+    }
+   ],
+   "source_v17": "OurAirports/sprinkle WAHQ thresholds; 2,600 x 45 m (chart SOC.png)"
+  },
+  "SRG": {
+   "iata": "SRG",
+   "ourairports_ident": "WAHS",
+   "gps_code": "WAHS",
+   "name": "Jenderal Ahmad Yani Airport",
+   "lat": -6.9707,
+   "lon": 110.3732,
+   "elevation_ft": 11,
+   "runways": [
+    {
+     "le": "13",
+     "he": "31",
+     "length_ft": 8399.0,
+     "width_ft": 148.0,
+     "le_lat": -6.962333,
+     "le_lon": 110.363333,
+     "he_lat": -6.977333,
+     "he_lon": 110.381,
+     "surface": "ASP"
+    }
+   ],
+   "source_v17": "SkyVector WAHS: 13 S6\u00b057.74' E110\u00b021.80', 31 S6\u00b058.64' E110\u00b022.86'; chart SRG.png (2,680 m, 2,560 m usable)"
+  },
+  "PCB": {
+   "iata": "PCB",
+   "ourairports_ident": "WIHP",
+   "gps_code": "WIHP",
+   "name": "Pondok Cabe Airport",
+   "lat": -6.337,
+   "lon": 106.765,
+   "elevation_ft": 221,
+   "runways": [
+    {
+     "le": "18",
+     "he": "36",
+     "length_ft": 6562.0,
+     "width_ft": 148.0,
+     "le_lat": -6.328,
+     "le_lon": 106.765167,
+     "he_lat": -6.346167,
+     "he_lon": 106.764,
+     "surface": "ASP"
+    }
+   ],
+   "source_v17": "SkyVector WIHP: 18 S6\u00b019.68' E106\u00b045.91', 36 S6\u00b020.77' E106\u00b045.84', 2,000 x 45 m; chart PCB.png (drawn rotated, 18 at the left)"
+  },
+  "KJT": {
+   "iata": "KJT",
+   "ourairports_ident": "WICA",
+   "gps_code": "WICA",
+   "name": "Kertajati International Airport",
+   "lat": -6.6474,
+   "lon": 108.1656,
+   "elevation_ft": 134,
+   "runways": [
+    {
+     "le": "14",
+     "he": "32",
+     "length_ft": 9843.0,
+     "width_ft": 197.0,
+     "le_lat": -6.637,
+     "le_lon": 108.156833,
+     "he_lat": -6.657833,
+     "he_lon": 108.174333,
+     "surface": "ASP"
+    }
+   ],
+   "source_v17": "SkyVector WICA: 14 S6\u00b038.22' E108\u00b09.41', 32 S6\u00b039.47' E108\u00b010.46', 3,000 x 60 m; chart KJT.png (schematic)"
+  }
+ }
+}

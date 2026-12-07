@@ -1,0 +1,681 @@
+# JETLINE — version history
+
+Every improvement request gets the next version number, **v1.X**. Each entry lists what was asked for, what was done, the changes by area, what improved (with measurements where there are any), fixes, and known limits. The current version is shown in the game's main menu and pause screen (`src/version.js`).
+
+v1.0–v1.3 were written up after the fact from the project's own docs (`OPTIMIZATION.md` rounds 1–3 and `PROMPT.md`). Smaller changes made between those milestones are grouped into the nearest version, so treat those four entries as summaries. From v1.4 on, every request gets its own entry.
+
+---
+
+## v1.11 — KNO, CGK and PKU from graphs, airport scenarios, airport lights and haze, oil palm estates (2026-12-06)
+
+**Asked for**
+1. Rebuild WIMM, WIII and WIBB from `airport/` (ARP bearing/distance graphs) with the Aerodrome Ground Routing spec: hierarchy levels; departure and arrival phases; no terminal shortcuts; lexicographic weights (departure: runway backtrack, then turn, then distance; arrival: turn, then distance); departure threshold omitted when the last runway edge into `*_THR` is under 250 m.
+2. Reload the waypoints from `airnav/` using the new WGS84 `new_latitude` / `new_longitude` columns.
+3. Load the more complete approaches and departures in `airchart/`, including the new WIBB chart.
+4. Enroute files renamed `XX_<origin>_<destination>`, where XX is the same in both directions.
+5. Screenshots of the routes and the autopilot, showing whether each route is feasible and flyable.
+6. Taxiway lights dimmer than runway lights in the evening and at night.
+7. A distant airport should not stand out clearly by day or glow at night when cruising; dim and obscure it, but keep the runway visible.
+8. Oil palm estates on about 30 % of Sumatra's land near the Malacca Strait shore around the flight routes, in 100 m × 100 m square blocks with trees in brick bond (each row shifted half the tree spacing). Later: above 10,000 ft only a cheap layer, no tree objects.
+9. Routes WIII⇄WIBB, WIMM⇄WIBB, WIMM⇄WIII.
+10. Scenario Mode: take-off, landing and taxi scenarios at WIII, WIBB and WIMM with a choice of runway, SID/STAR and gate, or "random".
+11. Later, during the work: WIBB→WIII without TIKHA, direct PLB → AMBOY, also in the enroute data.
+12. Later: KNO's terminal building like WIII's Terminal 3.
+13. Bug report after the build: landing at WIBB, the PAPI stayed up after touchdown and the advisor said "Positive climb". Once past the PAPI and below 100 ft, go to the braking stage; check the other airports too.
+14. `airport/WIBB.json`: the tower next to the terminal; the terminal is contemporary, not traditional. It has a thin facade and glass walls, and a three-part roof: a 30 m main part covered slightly by curved aluminium roofs that look like wings from above and overhang the walls. Then: rotate the roof 90° so the wings are at the north and south of the building.
+15. New enroute files `05_WIII_WIMM.json` and `05_WIMM_WIII.json` (WIMM ⇄ WIII).
+16. CGK→KNO: from PUGER, go to GOTLA instead of BIDSI. Then adjust the speed and altitude restrictions from PUGER to the final approach.
+
+**Done**
+- **Aerodromes:**
+  - `data/aerodromes/WIII/graph.json` is replaced by `airport/WIII.json`. New `WIMM/` (KNO, RWY 23/05) and `WIBB/` (PKU, RWY 18/36) are built from their graphs (`tools/aerodromes.mjs`).
+  - Fix positions in `waypoints.csv` come from `new_latitude` / `new_longitude`.
+  - Graph secondary edges that touch a stand are drawn as gate leads.
+- **Ground routing (`src/ground-routing.js`):**
+  - The departure cost is now lexicographic. Runway backtrack (metres taxied on the departure runway) comes first, then turning, then distance.
+  - Results report `runwayBacktrackM`.
+  - A forced runway exit that can't be reached (the far side of the landing runway) falls back to the next exit ahead, then to the router's own choice.
+- **Airnav (`tools/procedures/build-data.mjs`):**
+  - The decimal WGS84 columns are used when present, DMS otherwise. This corrects six WIII fixes that the old export had encoded wrongly: PAKAR, PILAR, BINAM, LOMBA, ADELA and ISYAK.
+  - The new exports dropped the game's fictional fixes, so SUNTO, TOBAK and TEGAR were re-applied in both copies. NOKTA, which the new WIII export lacks, is kept in the game copy.
+  - Old files are in `_backup-2026-12-06/airnav/`.
+- **Charts:** `WIBB_airchart.json` added: SIDs SALAX 1A, AKPER 1E, ISROR 1A/1B, JATAM 1B; STARs KUALA 1A/1B, ROKAN 1A/1B.
+- **Enroute:**
+  - Files named `NN_ORIG_DEST.json` are read. The pair key stays `ORIG_DEST`, and `pairId` / `file` are kept.
+  - The old `ORIG_DEST.json` copies were identical to `03_` / `04_` and were moved to `_backup-2026-12-06/enroute/`.
+- **Routes:**
+  - CGK→PKU 01: 25L → 36, ROKAN 1B.
+  - PKU→CGK 01: 18 → 25R, ISROR 1A … BUNIK.
+  - PKU→CGK 02: ISROR 1A, JATAM, JMB, PLB, AMBOY → 25R, after the TIKHA change.
+  - KNO→PKU 01: 05 → 18, ROKAN 1A.
+  - KNO→PKU 02: 05 → 18, KUALA 1A.
+  - PKU→KNO 01: 36 → 05, SALAX 1A.
+  - PKU→KNO 02: 36 → 05, AKPER 1E.
+  - KNO⇄PKU were added to the network (`data/extra_flight_routes.csv`, 244 NM). Their route-map waypoints go to `data/route_waypoints_extra.json`, because the main waypoint file is read-only.
+- **Fictional enroute edit (asked for):** WIBB→WIII route 02 no longer goes via TIKHA. PLB goes direct to AMBOY, changed in `jetline-data/enroute/` and `data/procedures/enroute/` (originals `_backup-2026-12-06/enroute/01_WIBB_WIII.before-TIKHA-removal.json`). The route had turns of 104° (TIKHA), 115° (AMBOY) and 82° (ALAMO) at FL370 within 95 NM, and the test autopilot missed AMBOY, ALAMO and GASPA. Now the planner picks the AMBOY–DENDY–DENOK arrival to 25R (98° at AMBOY, 658 NM), and every enroute box is hit.
+- **Airport scenario (Scenario Mode, last card):**
+  - Pick airport (CGK, PKU, KNO), mode (taxi, take-off, landing), runway, SID or STAR, and gate. Any of them can be "random". The choice is remembered, and Re-roll draws a new random combination.
+  - *Taxi* starts at the gate and ends lined up, routed by the ground router.
+  - *Take-off* starts on the runway and flies the SID's fixes, with DME boxes when there are none.
+  - *Landing* starts 8 NM before the STAR's first fix, then flies the STAR, the finals, the landing and the taxi to the gate.
+  - STAR fixes within 9 NM of the threshold give way to the approach boxes.
+  - A STAR that ends beside or past the field (CGK 07L ALAMO … INDIA, on the downwind) gets a downwind box (16 NM out, 3.5 NM abeam) and an 11 NM final box, standing in for radar vectors.
+  - A final-approach fix published below the 3° path within 14 NM (PKU FI18, 2,000 ft) is raised onto it.
+- **Landing bounce fix (`src/mission.js`, every airport):**
+  - Cause: in air-start stages (landing scenarios and approach stages), a bounce after touchdown fired `liftoff`, which switched the phase to ENROUTE ("Positive rate", "Positive climb — gear UP"). `stepAirborne` then put it back to APPROACH, so the PAPI came back. The next touchdown only showed "BOUNCE", so the rollout never started.
+  - Route flights were not affected, because their takeoff had already set the liftoff flag.
+  - Now `liftoff` during a landing is a bounce and the phase stays LANDING.
+  - Past the PAPI (aim point), on the runway axis and below 100 ft (or on the ground), the phase goes to LANDING: PAPI and approach guidance switch off, braking and rollout come next.
+  - A touchdown at the arrival airport after that point always counts as the landing, even if the runway-edge check misses it.
+  - The advisor's flare cue, the ground-proximity warnings' landing-configuration test and the test autopilot's flare also run in LANDING.
+- **WIBB terminal and tower:**
+  - `airport/WIBB.json` (both copies; original in `jetline-data/_backup-2026-12-06/airport/`) now gives the terminal `style: contemporary-glass-wing`, a description and `roof` dimensions (main part 30 m, wings 13 m overhang, walls 15 m).
+  - It also adds `structures.tower` (45°/467 m from the ARP, 45 m high), just south of the terminal on the landside.
+  - `src/terminal-wing.js` builds the terminal: glass curtain walls with thin mullions, a raised 30 m main roof with clerestory glazing, and two curved aluminium wings.
+  - The main roof spans the building east–west across its middle. The wings reach north and south (`roof.wingsAt: "ends"`; `"sides"` would put them on the long sides).
+  - Each wing overlaps the main roof slightly, arches and curves down past the end wall. It tapers and sweeps back beyond the wall, and overhangs every wall. Slim leaning columns hold the overhang.
+  - Graph aerodromes place the tower from `structures.tower` when it is given.
+- **CGK ⇄ KNO on charted routes (`05_WIII_WIMM.json`, `05_WIMM_WIII.json`, copied into `data/procedures/enroute/`):**
+  - CGK→KNO: RW25L SID, DOLTA, DOMIL, PLB, JATAM, PKU, PUGER, then APCH RWY05 (BIDSI, MAHIB, ZAIDA, POPAX) → 05. 830 NM, FL360, with an 88° turn at PUGER and a 65° turn at MAHIB.
+  - KNO→CGK: RWY05 SID … MEDIA, PKU, JATAM, PLB, DOMIL, DOLTA, APCH RW07L (12 NM final, BINAM) → 07L. 762 NM, FL370.
+- **CGK→KNO via GOTLA, with new restrictions (fictional data edits):**
+  - `05_WIII_WIMM.json` (both copies; original `05_WIII_WIMM.before-GOTLA.json` in the `_backup-2026-12-06/enroute/` folders): PUGER → GOTLA → WIMM, and waypoint GOTLA added. The route is now RW25L … PKU, PUGER, GOTLA, then APCH RWY05 (UVUPI, KANCA, AKING, POPAX) → 05. 871 NM.
+  - The planner (`starCandidates` in `src/procedures.js`) now starts the STAR one fix early when the enroute fix before the arrival waypoint is also the chart node before it. So the STAR starts at PUGER and PUGER's ≤FL230 applies, where before it was a FL360 cruise box. Across all 72 runway plans, only CGK→KNO changes.
+  - `data/procedures/airchart/WIMM_airchart.json` (original `WIMM_airchart.before-GOTLA-restrictions.json` in `data/procedures/_backup-2026-12-06/`):
+
+    | Fix | Leg | APCH RWY05, before | APCH RWY05, now |
+    |---|---|---|---|
+    | PUGER | – | ≤FL230 | ≤FL230 (280 kt, the default STAR speed) |
+    | GOTLA | 78.6 NM | ≤FL210 | ≤FL170, ≤250 kt |
+    | UVUPI | 8.8 NM | ≤FL180 | ≤FL150, ≤230 kt |
+    | KANCA | 40.5 NM | ≤6000 | ≤6000, ≤210 kt |
+    | AKING | 15.0 NM | ≤4000 | ≤4000, ≤190 kt |
+    | POPAX | 10.7 NM | ≤3000 | ≤3000, ≤190 kt (from AKING) |
+
+  - Every leg now descends at about 230 ft/NM or less. The aircraft is down to 250 kt before the 85° turn at GOTLA and the short GOTLA–UVUPI leg.
+  - APCH RWY23's GOTLA branch: GOTLA is ≤FL150 (was FL180) at ≤250 kt, which carries down to ASOTI and HORAS. This makes the 32 NM to ASOTI 6000 about 280 ft/NM.
+  - PUGER, POPAX, ASOTI and HORAS are shared with the WSSS→WIMM arrivals, so they get no speed of their own, and those plans are unchanged.
+- **KNO terminal:** the graph's MAIN TERMINAL is built like CGK Terminal 3: a glass curtain-wall hall under a white cantilevered roof (`buildTerminal3`), with a warm glow at night.
+- **Airport lights (`src/airport-mesh.js`):**
+  - Taxiway edge, centre-line, lead-on and clearance-bar lights are a separate set: 55 % intensity, 75 % opacity and a smaller point (4 px instead of 6). Runway guard lights are 5 px.
+  - Runway ends and the centre line moved to the runway set.
+- **Distance haze for airports:**
+  - From 4 km to 25 km from the camera, building, apron and taxiway colours blend up to 70 % toward the fog colour.
+  - Terminal and apron night glow fades by up to 80 %.
+  - Taxiway lights fade out completely.
+  - Runway, approach and strobe lights shrink by 40 % and fade by 30 %.
+  - Runway paving and runway lights are left alone, so the runway still reads from cruise.
+- **Oil palm estates (`src/field.js`, `src/chunks.js`):**
+  - Belt: Sumatra south-west of a line along the Malacca Strait, up to about 2.6° inland (North Sumatra's east coast and Riau, Pekanbaru included).
+  - Estates are 800 m cells, drawn for about 30 % of the belt's lowland (2–160 m, not forest, not towns). Each estate is made of 100 m blocks, with about 6 % left out (mills, housing, replanting).
+  - Blocks avoid airports, approach corridors and water.
+  - The terrain colour of an estate is an even, darker green; this is the only layer above 10,000 ft.
+  - Below 10,000 ft, each block is a flat tile painted with a 2 m laterite road around it and 11 × 13 crowns in brick bond (9.1 m along a row, 7.7 m between rows, alternate rows shifted half a tree).
+  - Below about 350 m AGL, the nearest tiles get 3D palms (26 triangles each) at the same positions as the painted crowns.
+- **Test autopilot (`?autopilot`, testing only):**
+  - Glide-slope correction gain 2.2 → 5. It used to settle about 0.5 dot low, 160 ft at the 8 NM box.
+  - Localizer intercept gain 0.03 → 0.05.
+  - It now leads the turn onto final when the next box is the first approach box.
+- **Version:** v1.11.
+
+**Verified**
+- Ground-routing tests: 14,117 assertions pass on all three aerodromes, every gate × runway half. Departures with zero backtrack: WIII 110/132, WIMM 26/26, WIBB 0/18 (WIBB has no parallel taxiway, so every departure backtracks the minimum).
+- Airport scenarios with the test autopilot:
+  - Taxi: CGK, PKU and KNO complete.
+  - Take-off: PKU 36 SALAX 1A, KNO 05 DUAMO and CGK 07L MUTIA complete with every box hit.
+  - Landing: KNO 23 TUNJA, KNO 05 ANJUA, PKU 18 KUALA 1A, PKU 36 KUALA 1B and CGK 07L ALAMO (via the downwind boxes) complete gate to gate with every box hit.
+- Landing bounce fix, test autopilot with a forced bounce right after touchdown at PKU 18, KNO 23 and CGK, plus a touchdown that the runway check rejects at PKU 36: every phase goes APPROACH → LANDING (past the PAPI, at 26 ft) → taxi in → parking → complete. KNO→PKU gate to gate is unchanged, with every box hit.
+- CGK→KNO and KNO→CGK (new 05 routes), test autopilot gate to gate: both complete with every box hit (largest error 89 m at PUGER); previews in `preview/v1.11/CGK-KNO-route01.png` and `KNO-CGK-route01.png`.
+- CGK→KNO via GOTLA with the new restrictions, test autopilot gate to gate: complete, every box hit with the speed in range. UVUPI was 837 m off before the change and is now PERFECT (0.09 of the box); PUGER, GOTLA, AKING and POPAX are GOOD; KANCA and the final boxes are GREAT or PERFECT. Preview re-captured in `preview/v1.11/CGK-KNO-route01.png`.
+- Route flights with the test autopilot, all 16 variants of CGK⇄PKU, KNO⇄PKU, CGK⇄SIN and KNO⇄SIN, gate to gate: every flight completes.
+  - After the final changes (TIKHA removed, turn onto final led) PKU→CGK 01 and 02, SIN→KNO, CGK→SIN and SIN→CGK hit every box.
+  - The 8 NM box at CGK 25R was 418 m off and is now 47 m off; at KNO 23, 162 ft low and now 11 ft.
+  - The only remaining miss is PANJA on PKU→KNO 02, 230 m off.
+- Screenshots in `preview/v1.11/`:
+  - route previews of every new variant;
+  - KNO at night close up and from FL350, and KNO by day from FL350;
+  - an estate from 300 m and the brick-bond blocks close up.
+
+**Known limits**
+- Fixes without coordinates in the new data: BB510, BB511, BB512, SIAK, FI36, D25PKU, LIMAU, BILIS, BANDO, SPADA, LEFTA, MOLDI. Procedure legs through them are skipped.
+- PKU→KNO 01 (SALAX 1A, AMVIL, MEDIA, NOKEL) zig-zags as charted: turns of 111° at AMVIL and 117° at NOKEL, 442 NM against 269 NM for route 02. The test autopilot still hits every box.
+- PKU→KNO 02: the 78° turn at PANJA is crossed 230 m off (box ±152 m).
+- KNO's V/W/Y aprons are narrow strips, as drawn in the graph.
+- Oil palm tiles sit 1 m above the terrain. On sloping ground at a coarse terrain level of detail, an edge can float or clip slightly. The estates are limited to lowland below 160 m.
+
+---
+
+## v1.10 — Medan ⇄ Singapore on charted routes, detailed corridor coast and towns (2026-12-05)
+
+**Asked for**
+- Rebuild WSSS→WIMM and WIMM→WSSS from the updated data (`WSSS_airchart.json` with LELIB and TEBUN approaches, `WSSS.csv` with TEKONG moved). First check that each WIMM/WSSS procedure connects to the start of the enroute and that the enroute ends in an approach.
+- Pick the enroute route per flight: WIMM→WSSS 50:50 between 01 and the PUGER route (02/03, which differ only in the arrival); WSSS→WIMM 50:50 between 01 and 02.
+- More detailed shoreline and scenery (villages, towns) along North Sumatra, the Malacca Strait, the Malay Peninsula, Kuala Lumpur, Johor Bahru, the Johor Strait, Batam and Singapore.
+- Screenshots of the route previews.
+
+**Done**
+- **Data:** the new jetline-data files are copied into `data/procedures/`. TEKONG was entered as `012491.67N,1040133.33E` (91.67 seconds); corrected to `012455.00N,1040120.00E` in jetline-data (original in `_backup-2026-12-05/`).
+- **Planner (`src/procedures.js`):**
+  - `planProcedures(D, orig, dst, routeId)` plans any enroute route; `enrouteIds()` lists them.
+  - A route that stops at the approach fix (WIMM_WSSS 02/03 end at TEBUN/LELIB, no WSSS node) gets the destination added.
+  - A runway named only in a `next` list (WIMM `POPAX → RWY05`, `HORAS → RWY23`, WSSS TEBUN_1A `SAMKO → RW02L`) now ends the tree. Without this, WIMM had no approach and TEBUN_1A was ignored.
+  - A SID that reaches the enroute's second fix on the chart ends there and skips the first (WIMM→WSSS 01: DEPT RWY05 … UBSES → AKPAG instead of a 120° turn back to MOZES).
+  - When a runway is randomized, runways whose procedure meets the route on the chart are preferred over ones that need a direct leg.
+- **Per-flight routes (`src/routes.js`):** a pair with several enroute routes builds one complete route per route (`route.variants`). Routes that differ only in the fix before the destination form a group; groups are equally likely, and so are the routes inside a group. `pickVariant` draws one per departure-board flight with a seed (day, slot, airport), so the board, preview and flight agree. Over 2,400 simulated flights: WIMM→WSSS 01 50 %, 02 25 %, 03 25 %; WSSS→WIMM 50 / 50. The preview footer and flight name show the route number and SID/STAR.
+- **Routes as built:**
+  - KNO→SIN 01: RWY05 SID … UBSES, AKPAG, MIBEL, ASUNA, ASUNA 2A → 02L (369 NM).
+  - KNO→SIN 02: RWY05 SID KURDE GOVDO PUGER, VESIS INTOT VKL ARAMA, TEBUN 1B → 20R (408 NM).
+  - KNO→SIN 03: same to ARAMA, LELIB 3B → 20C (352 NM).
+  - SIN→KNO 01: MIBEL 1F from 20R, AKPAG MOZES, APCH RWY23 (LAWAS ELMOM SUNTO HORAS) → 23 (397 NM).
+  - SIN→KNO 02: MASBO 3A from 02C, VKL VIDEX INTOT VESIS PUGER, APCH RWY23 (ELMOM SUNTO HORAS) → 23 (356 NM).
+- **Detailed coast:** `tools/extract-coast-detail.mjs` turns the OpenStreetMap coastline (Overpass, 0.8–4.3°N, 98.0–104.6°E, 2,180 ways) into `data/coast-detail.json` (simplified to 15 m, 27,812 points, 0.23 MB). `TerrainField.buildDetail` rasterizes it on a 100 m grid in the 1,190 tiles (6.4 km) the coast crosses, deciding land and sea from the side of each coastline segment, and the signed distance overrides the 1 km one near the shore. The Johor Strait (≈1–1.5 km wide), Singapore's reclaimed land, Batam's bays and the Klang islands now show. The beach/mangrove fringe on the detailed coast is 180 m instead of 2.5 km. Credit: "© OpenStreetMap contributors (ODbL)" in the Route Map footer.
+- **Towns and villages:** 67 towns added to `CITIES` (North Sumatra coast, Riau shore, Batam, Klang Valley, Peninsula west coast, Johor, Singapore's new towns), five skyline clusters (Petaling Jaya, Shah Alam, Putrajaya, Iskandar Puteri, Pasir Gudang), and `SETTLED` kampung belts where villages are as dense as on Java, but with zinc, red and teal roofs.
+- **Johor Strait crossings:** the Causeway (rock embankment with a road deck) and the Second Link (deck on twin piers arching to 26 m), `BRIDGES` in `region.js`.
+- **Version:** v1.10.
+- **Fictional WIMM arrival change (game simulation, asked for after the first build):** SUNTO moved 10 NM on 035° (to 034936.24N 0991618.28E) and a new fix **TOBAK** (035154.00N 0991218.00E, ≤5000 ft) added between SUNTO and HORAS on APCH RWY23. The 91° turn onto final at HORAS becomes three left turns of 48° (SUNTO), 47° (TOBAK) and 28° (HORAS). Restrictions stay a steady descent: ELMOM ≤10000, SUNTO ≤6000, TOBAK ≤5000 (≈217 ft/NM), HORAS ≤3000 (≈206 ft/NM); WIMM's chart has no speed limits, so none were added. Changed in both `jetline-data` (`airchart/WIMM_airchart.json`, `airnav/WIMM.csv`; originals in `_backup-2026-12-05/`) and `data/procedures/`. Both CSV rows are marked FICTIONAL.
+- **Fictional WIII arrival change (game simulation):** TEGAR moved 5 NM toward BUNIK along the BUNIK–TEGAR leg (from 055740.70S 1070604.80E to 055305.37S 1070405.12E) so the WSSS→WIII arrival to RWY25L (BUNIK, direct TEGAR, LOMBA, final) no longer has a sharp turn at TEGAR: 92° becomes 76°, with 22° at LOMBA onto final. The leg BUNIK–TEGAR is 66.9 NM (was 71.9) and TEGAR–LOMBA 18.9 NM; TEGAR keeps ≤7000 ft / ≤220 kt (≈212 ft/NM down to LOMBA ≤3000). Changed in `airnav/WIII.csv` in both `jetline-data` and `data/procedures/` (originals in `_backup-2026-12-05/airnav/`); the row is marked FICTIONAL. Test autopilot SIN→CGK 20R → 25L completes gate to gate with every box hit (after the guidance change below).
+- **Test autopilot lateral guidance (`src/autopilot.js`, `trackLegs`; testing tool only, gameplay unchanged):** it used to point the nose at the next box and turn only after passing a fix. It now tracks each leg with cross-track correction and starts the turn onto the next leg before the fix: a full fly-by lead where that cuts the corner by less than 60 m, otherwise a shorter lead that cuts about 60 m and rejoins the new leg after the fix. In the anticipated turn it holds up to 40° bank (30° otherwise; the aircraft limit is 50°), and the lead includes about 1.5 s of roll-in. This was needed for VIRET: 3.8 NM after the 38° turn at VASTI, at FL200+ and ~410 kt true airspeed the turn radius is about 8 km at 30° bank, so even a perfect 30° fly-by cuts VASTI by ~460 m.
+
+**Verified**
+- Test autopilot after the guidance change, 10 flights (SIN→CGK, CGK→SIN, SIN→KNO routes 01–02, KNO→SIN routes 01–03, CGK→KNO, CGK→TKG, HLP→PDG): all complete gate to gate and every enroute box is hit, the largest cross-track error 87 m (box ±152 m; VIRET 68 m, was 1,667 m). The only miss is the 8 NM box on SIN→KNO, 162 ft low, as described next.
+- Test autopilot, all five routes complete gate to gate and every box is hit, except on both SIN→KNO routes. Before the SUNTO/TOBAK change, the test autopilot overshot the 90° turn at HORAS. After it, the aircraft crosses the 8 NM approach box on the centreline (4 m off) but 162 ft below the glide path, so the box still scores as missed: the test autopilot descends early. A pilot holding 3000 ft at HORAS meets the glide slope at about 9.4 NM.
+- Ground-routing tests: 5,559 assertions pass. The production build passes (4,950 KB, up 237 KB).
+- Terrain build: about 0.6 s, of which the detailed coast takes about 0.4 s.
+- Route previews in `preview/procedures/wimm/`; scenery views in `preview/scenery/`.
+
+**Known limits**
+- WIMM has no SID from runway 23, so every WIMM departure uses runway 05.
+- TEBUN 1B ends at runway 20R through BIPOP, while ASUNA 2B and REPOV 2B use BIPOP for 20C; the game follows each chart as written.
+- No coordinates for DUAMO, MOLDI, TOGAR and WIRAN (WIMM procedure branches that these routes do not use).
+- The detailed coast covers the corridor only. Elsewhere it is still the 1 km Natural Earth coast. At 100 m cells, straight runs of coast show small steps from very low altitude.
+- VIRET on SIN→CGK (now resolved by the guidance change above): it was missed by the test autopilot, not because the fix is unused or the turn too sharp. VIRET is a real chart fix and the SID's ≥FL160 gate, 3.8 NM after VASTI. Flying over VASTI before turning, the autopilot crossed VIRET 1,667 m off the centreline (box ±152 m). With the new guidance it crosses 68 m off.
+- The Route Map draws each pair's first route (with the others listed in its routing line) and its coast is still Natural Earth.
+
+---
+
+## v1.9 — Charted SID/STAR routing, flights on any runway (2026-12-04)
+
+**Asked for** (data/procedures/flight_route.md)
+1. Pick the departure (SID) and arrival (STAR) procedures from the charts for the enroute route, replacing a runway that has none, and list the combinations that have no path.
+2. Fix the route data, then wire the selection into the game.
+
+**Done**
+- **Procedure data:** new `data/procedures/` holds the enroute routes (`enroute/<ORIG>_<DEST>.json`), the procedure trees (`airchart/<ICAO>_airchart.json`) and the fix lists (`airnav/<ICAO>.csv`) from jetline-data, plus the brief (`flight_route.md`). `tools/procedures/build-data.mjs` (run by `build.mjs`) writes `src/gen/procedures-data.js`. Fixes are looked up in airnav first, then in the enroute file's `waypoints`.
+- **Selection (`src/procedures.js`, shared by the game and the report tool):**
+  - The first enroute route with a next node after the origin gives the departure waypoint (after the origin) and the arrival waypoint (before the destination).
+  - SIDs match by their first node (runway); STARs match by the runway in their name or their last node.
+  - A procedure is joined at the waypoint, or flown direct from the nearest branch fix whose added turns stay within 120° (turns over 90° are flagged as sharp).
+  - Restrictions carry forward when null. SID altitudes are minimums; STAR altitudes and all speeds are maximums.
+- **Runways A2/A3:** the route keeps its runway if it has a procedure. Otherwise a runway that has one is picked with a seed from the route id, so the board, preview and flight agree.
+  - SIN→CGK: 20R (ANITO 8F) → PKP BOSLO BUNIK → APCH RW25L (TEGAR, LOMBA as the 8 NM final fix) to 25L.
+  - CGK→SIN: 25L (DEPT RW25L: ISYAK SIKAD DOLTA) → GUSKO PLB PARDI REPOV → APCH REPOV 2B to 20C.
+  - Other routes are unchanged (no enroute file).
+- **Boxes:**
+  - SID boxes sit on a planned climb (1,000 ft at the runway end, then 320 ft/NM), or at the minimum if higher.
+  - STAR boxes are capped at their maximums, then smoothed by the descent planner. Speed windows are capped at the speed restriction; above FL260 they use the cruise Mach.
+  - STAR fixes inside 9 NM give way to the approach boxes, and a STAR fix on the final course names the nearest approach box.
+  - The mission drops leading approach boxes that would need more than 45° onto final, so a STAR ending abeam the final (BIPOP) intercepts at 6 NM.
+- **Any runway:** `Airport.runwayOps(ident)` is a view of the airport in that runway's frame, so mission, autopilot, advisor, ILS and PAPI logic work on any runway. `departureRoute`/`arrivalRoute` taxi to and from any runway (chart, layout and graph networks). Approach lights and PAPIs are now on every runway.
+- **Data fixes (jetline-data, originals in `_backup-2026-12-04/`):**
+  - WIII "APCH RW25L" now ends at RW25L (it ended at RW25R).
+  - The six hand-added WIII fixes (PAKAR, PILAR, BINAM, LOMBA, ADELA, ISYAK) were decimal degrees in DMS columns; they are converted to DMS.
+  - NOKTA gets its own row (the position of the deleted NOKTA-TA).
+  - TEKONG (VTK DVOR, Singapore AIP) is added to WSSS.csv.
+- **Route Map:** SIN–CGK and CGK–SIN now draw the charted route the game flies: runway, SID, enroute fixes, STAR, final approach and runway (e.g. 20R → ANITO 8F … PKP BOSLO BUNIK → TEGAR, LOMBA → 25L). The waypoint table shows each fix's charted restriction (SID "at or above", STAR "at or below", max speed; "carried" when inherited from the previous fix). The profile and runway chips follow the same route. Built in `routes.js` (`chartWaypoints`, `route.chartWp`) and read by `routemap.js`.
+- **Report tool:** `node tools/procedures/resolve.mjs WSSS WIII` writes every runway against the procedures (JSON plus an HTML map) to `tools/procedures/out/`. Screenshots are in `preview/procedures/`.
+
+**Verified**
+- Test autopilot, gate to gate:
+  - SIN→CGK: 20R → 25L, all boxes except VIRET (3.8 NM after VASTI with a 38° turn; the test autopilot cuts it).
+  - CGK→SIN: 25L → 20C, all boxes.
+- The Changi climb-out scenario still flies SIN D3, ELMIN, SIN D6. CGK–KNO is unchanged.
+- Ground-routing tests: 5,559 assertions pass. The production build passes.
+- Route Map (browser): SIN–CGK shows 24 points (20R → 25L, 524 NM) and CGK–SIN 19 points (25L → 20C, 532 NM), with the charted restrictions in the table.
+
+**Known limits**
+- LIMAU, BILIS, BANDO (WIII 07L arrival), LEFTA (25L) and SPADA have no published coordinates and are flown direct past.
+- The WIII APCH RW25R branches ending at ESALA and CARTA never reach a runway and are not used.
+- Only WSSS⇄WIII have enroute files.
+
+---
+
+## v1.8 — Soekarno-Hatta rebuilt from a node-and-edge graph, hierarchical taxi routing, taxi placards, jet bridges (2026-12-03)
+
+**Asked for**
+1. Rebuild CGK (WIII) runways and taxiways from the supplied ARP-polar node-and-edge graph (`wiii_arp_polar_graph.json`, schema 2.0-arp-polar): paving is the edges widened by the aerodrome's own width spec, with no route added that the graph doesn't have.
+2. Taxiway lights: blue edge lights on both sides, evenly spaced up to each intersection; green centreline lights twice as dense; alternating green/yellow lead-on/lead-off lights to the runway; amber clearance bars and runway guard lights at holding positions, intersections and runway approaches; red stop bars.
+3. The supplied hierarchical pathfinding: tiers normal / runway / secondary / primary, departure and arrival phase rules (no shortcuts through terminal lanes), lexicographic cost (turn degrees first, then distance), Dijkstra state (node, via, previous edge, phase), and the departure threshold rule (leave out the threshold when the last edge is under 250 m).
+4. Replace the glowing taxi line with placards near the taxiway edge: ↑ straight, ← / → turns; a placard goes once half the aircraft has passed it and the next appears at once; turn placards just before the turn; ↑ placards may stand further ahead when no turn lies between.
+5. Put the WIII waypoint list (AirNav CSV) in a dedicated aerodrome folder.
+6. Terminals as dark brown traditional Joglo buildings.
+7. Afternoon and night previews before going on.
+- **Review round 1:** placards stand on the ground with no posts and are brighter; a white-grey passenger boarding bridge at every gate (door and window at the end, one column on wheels, a stair down from the cab); Terminal 3 a rectangular glass box (square pane grid) under a white cantilevered roof; taxiways contrast more with the grass, with a double yellow edge line outlined in black; intersections as polygons whose corners join each edge to the next instead of circles.
+- **Review round 2:** taxiways grey concrete, asphalt slightly darker, runways much darker than the taxiway asphalt.
+- Next version (not in v1.8): approaches and departures per runway, the player picks the approach, the destination runway is randomised and the waypoints from the cruise route to the approach start are filled in.
+
+**Done: aerodrome data** (`data/aerodromes/WIII/`, `tools/aerodromes.mjs`, `src/gen/aerodromes.js`, `src/aerodrome.js`)
+- `data/aerodromes/<ICAO>/` holds `graph.json` (the supplied graph), `waypoints.csv` (the AirNav export) and `aerodrome.json` (IATA, active runway 07R/25L, runway idents, pavement widths, light spacing). `build.mjs` runs `writeAerodromeModule()`, which validates the graph (schema version, dangling edges) and writes `src/gen/aerodromes.js`.
+- Projection exactly as the spec: east = d·sin θ, north = d·cos θ, lat = ARP lat + north / 111,320, lon = ARP lon + east / (111,320 · cos lat), then the game's own projection. The airport's position, heading (67.26°), length (3,674 m), width and other runways now come from the graph thresholds; CGK moved about 500 m and turned about 0.6° from the OurAirports values.
+- **Waypoints:** 186 parsed, 123 active. Coordinates are DDMMSS.ss; six rows without AIP references (PAKAR, PILAR, BINAM, LOMBA, ADELA, ISYAK) are decimal degrees with the point dropped (`060483.33S` = 6.048333° S) and are flagged `coordFormat: 'decimal', verified: false`.
+
+**Done: paving** (`src/airport.js` `buildGraphNetwork` / `buildGraphPaved`, `src/taxi-junctions.js`, `src/airport-mesh.js`, `src/minimap.js`)
+- Taxiways Code E: 23 m with 10.5 m shoulders, gate lead-ins 18 m, runway widths from the graph; aprons and terminal footprints from the graph's `structures`. Every edge drawn as given, nothing added.
+- **Junction polygons** (143 at CGK) instead of discs: incident edges sorted by angle; each neighbouring pair joined at the miter of one edge's left side and the next edge's right side, with a 10 m straight chamfer on inner corners, miters clipped beyond 90° on the outside of bends, and set-backs clamped to 0.48 × edge length. **Runway mouths** (28) join each connector's sides to the runway edge with the same chamfer. 24,682 / 24,682 sample points inside the polygons test paved; no gaps within 11.4 m of any junction node.
+- **Colours (graph aerodromes):** taxiways and junctions grey concrete `0x8a8c8c`, shoulders slightly darker asphalt `0x6c6e70`, aprons concrete `0x9c9d99`, runways much darker (`#222427` base instead of `#3b3d40`).
+- **Edge markings:** two yellow lines 0.3 m wide, 0.3 m apart, on a black band 0.3–1.8 m inside the edge (about twice the real width so they survive the low-res render), following the junction outlines and stopping at runways and aprons; 678 chains, about 59.8 km.
+
+**Done: lights** (`src/airport-mesh.js` `graphLights`)
+- Blue edge lights every 50 m on both sides, evenly spaced between junction set-backs; green centreline every 25 m; lead-on/lead-off alternating yellow/green every 15 m from the runway centreline to the holding position (90 m); red stop bar (every 3 m across, raised red at each end) and flashing amber runway guard lights at every holding position; amber three-light clearance bars ahead of junctions of three or more edges. Light points are 9 px at graph aerodromes so the colour survives, guard lights 11 px.
+
+**Done: routing** (`src/ground-routing.js`, `tools/test-ground-routing.mjs`)
+- `createGroundRouter(graph)` with `.departure({gateId, runway, via})` and `.arrival({runway, startNodeId, gateId, exitNodeId, via})`: tiers and phase rules from the spec, cost (turn degrees, then metres), state (node, previous edge, phase, via mask, crossing). The final alignment turn onto the take-off heading counts; crossing an inactive runway costs 45° and may run at most 450 m along it. Threshold rule: 07R departures line up at S9 (threshold leg 220 m), 25L at EC1. Arrivals vacate at the first exit the aircraft can still make. 5,559 test assertions pass (every gate to all six runway ends, 462 arrival cases).
+- Departures start at a random one of the 20 passenger stands; CARGO1 is never picked.
+
+**Done: taxi placards** (`src/taxi-signs.js`, `src/main.js`, `src/mission.js`, `src/advisor.js`)
+- One yellow 6.5 × 3.2 m board with a black arrow, a freestanding block on the ground at the taxiway edge (half-width + 7 m), unlit face at full brightness day and night. Turn signs 16 m before the arc on the turn side; ↑ 120 m into straights longer than 250 m, then every 400 m. A sign goes when half the body length has passed it and the next shows at once. Replaces the green taxi line at **every** airport (the minimap still shows the route); prompts say "taxi signs".
+
+**Done: buildings** (`src/joglo.js`, `src/terminal3.js`, `src/jetbridge.js`, `src/airport-mesh.js` `graphBuildings`)
+- Terminals 1 and 2: dark brown Joglo pavilions (main roof peak about 61–65 m, others about 37 m), pillar colonnade, glazed band glowing at night, "SOEKARNO-HATTA" sign facing the stands.
+- Terminal 3: the 1,024 × 60 m footprint extruded to 18 m, glass texture of 3.5 m square panes with a mullion grid (warm glow at night), flat white roof 16 m wider on every side with a fascia.
+- **Jet bridges** at 19 stands (J1 has no terminal, CARGO1 is cargo): 3 × 3 m white-grey tunnel with glass bands from a rotunda at the facade to a cab 11.5 m ahead of the gate node and 3.4 m left of the centreline, floor 4.0 m at the cab and 5.2 m at the terminal; door with canopy frame and a window beside it; one column on a four-wheel bogie; a 12-step service stair down to the apron. About 9,960 triangles for all bridges, 6 extra draw calls.
+
+**Done: 737 MAX 8 from a GLB model** (same version, later request; `src/glb-aircraft.js`, `src/config.js`, `src/aircraft-model.js`, `src/flight.js`, `src/main.js`, `build.mjs`, `data/models/B38M_LionAir.glb`)
+- **Asked for:** replace the 737 MAX 9 with the 737 MAX 8, specifications from online sources, drawn from the supplied GLB (keeping its look and Lion Air livery), with flap movement, air brake, gear and its animation, strobes and lights, logo lighting on the fuselage side between cockpit and wing at night, a moving rudder (yaw left moves it left, yaw right moves it right), and static rendering except for the moving parts, which update only when they move.
+- **Specification** (Boeing, SKYbrary): 39.5 × 35.9 × 12.3 m, MTOW 82,191 kg (game weight 66 t), 2 × CFM LEAP-1B27 at 130 kN, wing 127 m², wheelbase 15.6 m; V1/VR/V2 143/147/155 kt, VREF 144 kt, `cl0Flaps` 1.06 solved for lift-off at VR; minimum runway 1,900 m; Lion Air all-economy 180 seats (rows 1–32 without 13–14, overwing exits 16–17). `b38m` replaces `b39m` everywhere (departure-board pools, parked traffic, the SIN–CGK daily flight); `AIRCRAFT.b39m` stays as a hidden alias so older saves fly the MAX 8.
+- **Model:** "737 MAX Lion Air" by Oyan3D (Sketchfab), CC-BY-4.0, credited on the aircraft sheet. Embedded in the build (esbuild binary loader, +1.1 MB, `dist/index.html` 3,119 KB) and parsed once at boot; the parametric model stands in until then or if it fails. Scaled to 39.52 m, body origin 1 m ahead of the main gear: CG height 3.45 m, nose-to-CG 18.55 m, wheelbase 15.5 m in the model.
+- **Moving parts cut out of the solid model** with planes (triangles clipped, normals and UVs interpolated): 4 flaps (down 30° and 0.7 m aft) whose front edge follows the flap line on the wing texture, **12 spoiler panels — 6 per wing, one inboard and five outboard of the engine — cut along the panel lines scanned from the wing texture** (up to 48° with the air brake, a hair inside each line so the gaps between panels show), the rudder (±25° from a smoothed yaw input, `ac.rudderPos`), and the gear split left/right (mains retract inboard 86°, nose gear forward 92°, hidden when stowed; checked: stowed main wheels end inside the fuselage).
+- **Flap gap filled:** strips of upper and lower skin join the wing's cut edge (fixed) to the flap's front edge (moving), sampled at 13 stations per flap. They have no area when the flaps are up (hidden in the wing) and close the slot as the flaps run out; rewritten only while the flaps move, front-facing towards their skin side and lit like the wing skin.
+- **Lights:** nav red/green at the wingtips and white tail; double-flash strobes at the tips and tail in the air and on the take-off roll; alternating red beacons top and bottom; landing and taxi lights at night with gear down; **logo lighting** — a shader mask on the fuselage material lights the sides from behind the cockpit to the wing root in the livery's own colours at night.
+- **Rendering:** static parts merged to one mesh per material with `matrixAutoUpdate = false`; moving parts on pivots recomputed only when their value changes; lights only toggle visibility. About 14,300 triangles in 29 meshes (the parametric 737 is about 1,450 in 49).
+- **Verified:** model loads, livery intact (day and night views); flaps, spoilers, rudder (right yaw → right) and gear checked in the browser; autopilot take-off at SIN with the MAX 8 completed, lift-off at 153 kt, peak pitch 12.8°, no tail strike, all climb boxes flown.
+- **Limits:** the livery picker does not apply to the MAX 8 (it always wears the model's Lion Air livery — a real airline, unlike the game's fictional liveries, kept at your request); flap track fairings and gear doors do not move separately; the autopilot rotated at 152 kt (takeoff 170/200).
+
+**Round 3 (six parallel fixes)**
+- **Taxi route on the drawn taxiway (CGK):** `Airport.buildTaxiRoute()` cut straight across bends under 15° (the line skipped the node), so on EC1 it ran up to 109 m from SP1_EC1, and fixed 42 m corner arcs swung onto the grass at sharp turns into narrow forks. The line now passes through every node; corner arcs shrink (×0.85 steps, ≥ 6 m) until they stay on paving with 3 m to spare (`taxiArcRadius()`, tested with `isPaved()`). Checkpoints, placards (18.5 m off their own edge), autopilot and minimap follow. NP1_9 → EC1_C1: max 13.1 → 0.8 m off centreline; EC1_3 (SPE_EC1 → SP1_EC1): 49.5 → 0.0 m; 168 CGK routes, ≈ 343k samples, 0 off pavement.
+- **Descents:** the waypoint file's 3° descent altitudes are now "at or below" limits; `planDescent()` (src/routes.js) works back from the last fix so no leg needs more than 3° or 2,000 fpm at the planned ground speed (250 kt below 10,000 ft). Top of descent moves earlier (CGK-SIN PARDI FL360 → 33,600 ft); PAKAR on SIN-CGK is capped at the glide path. Worst planned leg 2,340 → 1,992 fpm; the advisor cue uses the route's rate and asks ≤ 2,500 fpm; autopilot descent limits 2,500 / 2,000 fpm (were 3,200 / 2,200).
+- **Sharper lights:** one hard-edged 128 px disc sprite without mipmaps (`sharpDot()`), alphaTest 0.3, slightly smaller point sizes (runway 3 / night 6 px, taxi 6 px, guard lights 7 px, rabbit 10 px).
+- **Terminal 3:** mullions 0.49 → 0.11 m, transoms 0.68 → 0.22 m, 1,024 px glass texture; a 2.4 m departures-level walkway at 14 m round the facade and slim railings (top rail, mid rail, balusters every 1.5 m) on the walkway and roof edge, merged into the existing metal mesh (no new draw calls).
+- **737 MAX 8 flap track fairings:** the six canoes (`Cube034_White_0`, three per wing) are cut at the flap line; the aft part rides on its flap's pivot and a skirt (rewritten only while the flaps move) keeps the two halves joined.
+- **Rear-view chase camera (hold B):** 60 m ahead of the nose and 12 m up, looking back, damped like the chase camera, ≥ 3.5 m above ground; release returns to the last forward camera (V never selects it, not saved). Terrain streaming already follows the render camera, so the rear view loads as fully as the forward one. **Tile cache** (src/chunks.js): tiles that leave the view are hidden instead of recycled, shown again on return, and evicted beyond reach + 4 km, beyond the horizon (√(2Rh) + 6.5 km) or least-recently-seen past 220. Six B flicks: 0 rebuilds (581 without the cache); forward flight cost unchanged.
+- **Clock-driven time of day:** the clock starts at the departure time (or the preset's clock) and runs with game time; when it reaches the next preset the scene blends to it over 5 s (sky, fog, lights, water, clouds, stars, city and airport lights; night flag flips at the midpoint). "LOCAL hh:mm" in the top bar. The sun's direction comes from the clock (3° N equinox model: rises due east at 06:00, 87° at noon, sets due west at 18:00) and is fixed to compass bearings (+x east, −z north), so turning moves it across the view; sky disc, glow, light and shadow share it.
+
+**787-8 from a GLB model**
+- Replaced the parametric 787-8 with the supplied model (`data/models/B788.glb`, "Boeing 787 Dreamliner" by iSteven, Sketchfab, CC-BY-NC-4.0, credited on the aircraft sheet). `src/glb-aircraft.js` now builds both GLB types from per-model config (root matrix fix, frame from the type's data when the model has no gear, thresholds in metres instead of model units, light spots per model).
+- **Livery:** the model's Boeing house colours are replaced by the player's livery: new cylindrical fuselage UVs and fin UVs in the livery painter's layout, `paintFuselage` / `paintTail` textures per instance, nacelles in the livery's engine colour. The aircraft sheet says "painted in your livery".
+- **Gear:** the model has none, so the parametric 787 gear (4-wheel bogies) is attached and retracts as before.
+- **Flaps** cut on the wing texture's flap lines (inboard to the flaperon, outboard to the aileron), 30° down with 0.2 m down / 0.9 m aft travel and the gap filler; the **flap track fairings** (three per wing) ride on their flaps with skirts; **six spoilers per wing** (two inboard, four outboard) with very thin seam lines drawn into the wing texture; **rudder** cut on the fin's hinge line.
+- **Lights:** nav at the raked tips, tail light at the tail cone, strobes, beacons, landing lights under the wing roots, taxi light at the nose gear, logo lighting on the forward fuselage sides.
+- **Windshield:** the 787's four-piece windshield (two front panes with a centre post, one side window each side) is traced onto the fuselage by ray-casting outlines from the front and side, then painted into the livery texture. The livery painter's generic cockpit strip is skipped on this model. The barrel is sliced every 0.75 m before the UVs are assigned, which removes a doubled cabin-window row. The static-mesh merge no longer spreads large vertex lists, which had overflowed the stack and quietly put the old parametric 787 back.
+- Verified: renders with flaps up/full, spoilers up, rudder, fin and registration close-ups, night lights, windshield front/side/¾ (`preview/v1.8c/b788-*.jpg`); the 737 MAX 8 renders unchanged; production build passes.
+
+**Verified**
+- `node build.mjs` succeeds (1,580 KB); no console errors at CGK (only the existing 404s for optional music files). Routing tests: 5,559 assertions pass.
+- Test autopilot taxi at CGK from a random stand to runway 25L: all 9 placards shown in order (← ← ↑ ↑ ↑ ↑ ↑ → →), lined up 0.0 m off the centreline, taxi-out 240 / 240, no penalties. Previews: `preview/v1.8/` (first pass) and `preview/v1.8b/` (review rounds).
+
+**Known limits**
+- Turn-first cost picks long sweeping routes when no exit is forced (a T2 gate to 25L goes round the east loop).
+- The bridge door offset is fixed, so on widebodies the cab sits beside the forward fuselage rather than the L1 door; docking at a bridged stand was checked numerically, not flown.
+- Edge lines shimmer into a dashed look beyond about 300 m.
+- Only CGK uses the graph format; the other airports are unchanged apart from the taxi placards.
+- 787-8 GLB: the model's flaps are narrow (≈ 1.1 m chord, as drawn on its texture); the fin logo is placed by the fin's bounding box; the gear is the parametric one, not part of the model.
+- Round 3: the Route Map screen still plots the published waypoint altitudes; the sun model ignores the season and the moon is fixed; the rear camera avoids the ground but not buildings; the 720p drawing-buffer cap still softens lights on large or retina windows; the fairing skirt is a straight band, not a real hinge.
+
+---
+
+## v1.7 — Central Java and Yogyakarta, six new airports, night sky, crisp pixels, route preview (2026-11-30)
+
+**Asked for** (13 items)
+1. The Bandung cul-de-sac: turn out beyond the runway edge, then come straight back up the middle of the runway.
+2. More city lights at night; no stars below 10,000 ft; a thick broken ("dispersed") cloud layer at 5,000–8,000 ft at night that hides the stars, with the stars visible above it.
+3. Boarding: just fill each seat's background with the occupied colour, with a sound effect.
+4. No anti-aliasing, except for the horizon line.
+5. Render 75 % more terrain ahead (OPTIMIZATION.md put it at 1.18–1.28× the cost).
+6. Take-off from Singapore: after SIN D3, ELMIN and SIN D6 were both active, and SIN D6 was judged missed. ELMIN must come after SIN D3, and SIN D6 only after ELMIN.
+7. Extend the map to Central Java, Yogyakarta and West Java from the real map, coloured by what is on the ground (houses, buildings, terrain, mountains, hills, trees).
+8. New routes: YIA (WAHI), JOG (WAHH), SOC (WAHQ), PCB (WIHP), SRG (WAHS), UPG (WAAA), KJT (WICA), from the supplied chart images, with the published approach and departure waypoints (YIA SIDs/STARs, PCB runway 18/36 at 183°/003°, KJT fixes SIRAW, AMPEL, PALIM, LACAP, GULSI, TANOT, runway 14/32).
+9. A main menu that fills most of the screen instead of leaving room for the wallpaper.
+10. In Pilot Mode, a panel that animates the selected route: from above like a map, and as an altitude chart.
+11. Version and zip as v1.7. 12. A changelog entry. 13. The regenerated build prompt.
+- Choices made with you: the six charts were attached (JOG, KJT, PCB, SOC, SRG, YIA); **Makassar (UPG) skipped this version**; the menu fills most of the screen; "crisp pixels, smooth horizon" — no smoothing anywhere except the HUD horizon line. Interpretations: stars fade in between 8,000 and 10,000 ft (none below 8,000, full at 10,000) at every time of day; the cloud layer is night only.
+
+**Done: Singapore take-off** (`src/routes.js` `prepareStages`)
+- The take-off stage's boxes are now sorted by distance along the departure runway and their altitudes made non-decreasing: **SIN D3 (1,500 ft) → ELMIN (1,900 ft) → SIN D6 (2,500 ft)**. Before, ELMIN came from the route (first) and the D3/D6 boxes were added around it, so ELMIN and D6 were live together and D6, far ahead, was judged missed. The stage text says the order.
+
+**Done: Bandung cul-de-sac** (`src/airport.js` `fixUturns`)
+- A U-turn at a runway end is now a cul-de-sac: a small swing to the far side, out onto the pad beyond the runway edge, round, and back onto the centre line already aligned, then straight down the middle to line up. Turn points [m back from the end, m towards the pad]: [25, −10], [10, 6], [12, 34], [33, 45], [58, 28], [82, 6], [100, 0]. Used at every backtrack airport (BDO, JOG, SOC, SRG, PCB) and at YIA and KJT ends that need it, where pads are now paved too (`padMesh`).
+
+**Done: world** (`src/geo.js`, `src/region.js`, `src/field.js`, `src/chunks.js`, `tools/extract-coast.mjs`, `data/urban.json`)
+- **Region east to 111.9°E and south to 8.45°S** (1,927 × 1,666 km grid cells): Central Java, Yogyakarta, the rest of West Java and the western edge of East Java, with the Natural Earth coastline re-extracted to 113°E.
+- **Relief from the real map:** Slamet 3,428 m, Sumbing 3,371, Lawu 3,265, Merbabu 3,145, Sindoro 3,136, Merapi 2,930, Prau/Dieng, Wilis, Ungaran, Telomoyo, Muria, Galunggung, Sawal, Tampomas, Cakrabuana; the North and South Serayu ranges, the Menoreh hills, the Southern Mountains (Gunung Kidul to Pacitan), the Kendeng hills, the southern West Java hills; the Dieng plateau, Kedu plain, Tasikmalaya and the Yogyakarta–Surakarta plain.
+- **Towns and built-up areas:** 54 towns (Semarang, Yogyakarta, Surakarta, Cirebon, Purwokerto, Tegal, Pekalongan, Tasikmalaya, Cilacap, Kudus, Magelang, Salatiga, Madiun, Garut, Karawang and the regency towns) plus the Natural Earth urban-area polygons rasterised into the city grid; skylines in Semarang, Yogyakarta, Solo and Cirebon.
+- **Coloured by land cover** on Java: villages of clay-tile roofs (some zinc) under home-garden trees, paddies with dry fields and cane, farmed hills, teak and vegetable terraces, the pale Gunung Kidul karst, fish ponds on the north coast, black volcanic sand on the south coast. Village houses are small and tile-coloured; trees cluster round the villages. The minimap and far terrain get the same tints.
+
+**Done: airports and routes** (`tools/charts/build_charts.py`, `src/gen/charts.js`, `src/layouts.js`, `src/airport-mesh.js`, `tools/real-routes.mjs`, `data/extra_flight_routes.csv`)
+- **Six new airports traced from your charts:** YIA (16 stands, full parallel taxiway, joglo-stepped modern roof), JOG (civil apron north, 11 stands, air force side south, joglo roof), SOC (9 stands, joglo roof), SRG (civil and main aprons, 8 stands), PCB (8 stands; the chart is drawn rotated, runway 18 at the left), KJT (8 stands; schematic taxi diagram scaled to the 3,000 m runway, wave roof). New chart tools: a grey-paving mask inside a region of interest that skips legends, tables and insets; black arrows and labels printed across taxiways filled back in; open-before-close for charts with grid lines; partial runs merge into `charts.js`.
+- **Runways:** YIA 11/29 3,250 × 45 m; JOG 09/27 2,200 m; SOC 08/26 2,600 m; SRG 13/31 2,680 m (2,560 m usable); PCB 18/36 2,000 m; KJT 14/32 3,000 × 60 m. JOG, SOC, SRG and PCB backtrack (no parallel taxiway).
+- **24 new directed routes** (76 routes, 24 airports in all): CGK/HLP⇄YIA, CGK/HLP⇄SRG, CGK⇄SOC, BTH⇄YIA, BTH⇄SRG, KJT⇄KNO, KJT⇄BTH, SRG⇄KJT, PCB⇄JOG and HLP⇄JOG, on airways W17, G461, W13 and B469 with Java navaids CA, CLP, BND, IMU, BA. **YIA** flies its published procedures (RWY 29: PAWON SERMO BRAMA BETHA RINCH PROGO or VEREL NOPEM AFNOP PIRGO; RWY 11: NASWA ROVIN BRAMA; arrivals GUDEG BOTAX then ASIAM KATON to 11 or DEHEN to 29); **KJT** uses SIRAW, AMPEL, LACAP, PALIM, GULSI, TANOT. Join points get unique names.
+
+**Done: night** (`src/world.js`)
+- **Stars** only above the cloud layer: zero below 8,000 ft, full from 10,000 ft (camera altitude).
+- **Dispersed cloud deck** at night: broken sheets at 5,200 and 8,000 ft, anchored to the ground so the gaps stay put as you fly through; from below it covers the sky, from above the city lights show through the gaps.
+- **About twice the lights:** 440k (the v1.6 rules would give 228k on the new map): denser cities, the urban areas lit, more and bigger villages (much more on Java), 3 px points.
+
+**Done: rendering** (`template.html`, `src/hud.js`, `src/world.js`)
+- **No anti-aliasing:** the 3D view is scaled up with hard pixels (`image-rendering: pixelated`); the HUD's edges are snapped to hard alpha steps by an SVG filter; the minimap is pixelated. **The HUD horizon line alone stays smooth** (drawn on its own canvas at device resolution).
+- **Terrain +75 % ahead** (`TERRAIN_EXT = 0.75`).
+
+**Done: menu, boarding** (`template.html`, `src/route-preview.js`, `src/boarding.js`, `src/audio.js`)
+- **Main menu fills most of the screen:** three columns (modes, scenarios / career board · route preview, aircraft, liveries · sound, options, records) over the photo; two columns below 1,180 px, one below 760 px.
+- **Route preview** in Pilot Mode: picking a departure animates it on a north-up map (coast, the route through its fixes, both airports, scale) and on the altitude profile (terrain under the route, fixes, flight levels), one aircraft marker moving on both.
+- **Boarding:** no passenger figures; empty seats are outlines, taken seats fill with the occupied colour; a soft click per seat and the two-tone cabin chime when the doors close.
+
+**Improvement (measured, see `OPTIMIZATION.md` round 6)**
+
+| | Result |
+|---|---|
+| Terrain +75 % vs the old full circle | 1.04–1.24× GPU time at the six test moments (v1.6's +50 %: 1.04–1.18×), all within 1.25× |
+| Night cloud deck | ≤ +2 % at in-flight pixel scales, +10 % at full resolution below 1,500 ft; +2 draw calls |
+| City lights 440k vs 228k | 1.04–1.13× at night |
+| World grids | 1,927 × 1,666 cells, built in 0.47–0.49 s (0.4 s before) |
+| Bundle | 1,352 KB → 1,452 KB |
+
+**Fixes**
+- Singapore take-off box order (SIN D3 → ELMIN → SIN D6), item 6.
+- `build_charts.py` with a list of airports used to overwrite `charts.js` with only those; partial runs now merge.
+- A first light layout put 775k points on screen; cut to 440k.
+
+**Verified**
+- Autopilot flights: CGK→YIA (grade S, 3,479 / 3,800, parked at YIA), SRG→KJT (S), SOC→CGK (S, backtrack on 26 from the 08-end apron); JOG→PCB landed on the 2,000 m runway (firm, long) and was taxiing in when the test ended.
+- Every gate reachable from both runway directions at YIA, JOG, SOC, SRG, PCB, KJT and BDO; cul-de-sac paths checked against the paved mask at BDO, SOC and YIA.
+- SIN take-off stage boxes in order: SIN D3 1,500 ft, ELMIN 1,900 ft, SIN D6 2,500 ft.
+- Layout sheets for the six airports (`airport-layouts-v1.7`: plan view with terminal side up, close-up, stands), with the turn pads on the terminal side.
+- Screenshots: the six airports (plan views), Central Java views (Merapi, Yogyakarta, Semarang, Dieng, cruise, Kertajati), night below / inside / above the deck and at cruise, boarding half-full and done, the HUD crop (hard edges, smooth horizon), the menu in both modes and the route preview for CGK→SIN and YIA→CGK.
+
+**Known limits**
+- YIA and KJT procedure fix positions are estimated from the procedure geometry (their coordinates are only in the AIP charts); the Route Map shows them as not verified. Other Java fixes and navaids are real.
+- The Java routes are modelled (they are not in the supplied route CSV); frequencies are estimates.
+- Makassar (UPG) is not included: it lies about 800 km east of the region.
+- The KJT chart is a schematic diagram, so its taxiway geometry is only approximately to scale; SRG follows the supplied (older) chart with the civil apron south-west of the runway.
+- Relief is still rebuilt from ranges and volcanoes, not an elevation model; the coarse overview shows the ridge shapes.
+- On a hardware GPU the cloud deck and the extra lights cost far less than in the software-GPU numbers above.
+
+**Sources**
+- Airport charts: the six supplied images (JOG.png, KJT.png, PCB.png, SOC.png, SRG.png, YIA.png).
+- Runway thresholds and elevations: [OurAirports](https://github.com/davidmegginson/ourairports-data) and SkyVector ([WAHH](https://skyvector.com/airport/WAHH), [WAHS](https://skyvector.com/airport/WAHS), [WIHP](https://skyvector.com/airport/WIHP), [WICA](https://skyvector.com/airport/WICA)), cross-checked with the charts.
+- Airways, fixes and navaids: Flight Plan Database plans [97880](https://flightplandatabase.com/plan/97880), [807294](https://flightplandatabase.com/plan/807294), [1947935](https://flightplandatabase.com/plan/1947935), [3153429](https://flightplandatabase.com/plan/3153429), [8483823](https://flightplandatabase.com/plan/8483823), [2983034](https://flightplandatabase.com/plan/2983034), [3002922](https://flightplandatabase.com/plan/3002922).
+- YIA SID/STAR and KJT fix names: your list and the published procedure names.
+- Coastline and urban areas: [Natural Earth](https://github.com/nvkelso/natural-earth-vector) 1:10m (public domain). Summit heights: public references (Wikipedia, Global Volcanism Program).
+
+---
+
+## v1.6 — Eight aircraft types, Bandung, chart-traced airports, boarding, cameras (2026-11-29)
+
+**Asked for** (22 items)
+1. More Jakarta ⇄ Singapore flights, available at 05:00, 09:00, 11:00, 14:00 and 19:00.
+2. More detailed waypoints on Jakarta ⇄ Singapore.
+3. Terrain with real high ground: cliffs and mountains.
+4. A Bandung (BDO) airport where the taxiways join the runway in the middle, so departures enter mid-runway, backtrack to the end and turn back for the full length.
+5. BDO at about 700 m with the terrain, mountains, passes and city lights around it.
+6. KNO, PLM, SIN and CGK remade like the supplied images (files named by IATA code, extensions JPG / JPEG, SVG and PNG).
+7. No music on final approach; the landing music plays during the descent towards it.
+8. No music on the take-off roll; the take-off music plays during the climb to cruise.
+9. Taxi music `taxiing_music.mp3` from `assets/`, or no music if the file is missing.
+10. On exit, save into `dist/saves` as `saves_*.json` with a timestamp, unique per time unit (old naming dropped).
+11. More aircraft with their characteristics: dimensions; V1, VR, V2; engine sound by engine family (CFM, Pratt & Whitney, Rolls-Royce); engine power; winglets.
+12. The new types: Boeing 737 MAX 9, 737-900, 787-8, 777-200, 757-300, Airbus A320-200, A321neo.
+13. A boarding scene before taxi: the cabin's seats (real layout and count from online seat maps) filling with passengers, 70–100 % full at random, 95–100 % on weekends.
+14. `flight_summary_music.mp3` after the session.
+15. Weekend flights with a higher mileage multiplier, 175 % at most.
+16. A nose camera (horizon, terrain, sky with the HUD).
+17. A fin-top camera (top of the fuselage, the wings, horizon, terrain, sky with the HUD).
+18. A toggle to change camera.
+19. One flap key, G, as a toggle switch; T removed.
+20. Version this as v1.6. 21. A changelog entry. 22. The regenerated build prompt.
+- Choices made with you: Pilot Mode flies the type assigned to each departure (Scenario Mode has a picker); Bandung gets routes to Singapore, Medan and Batam plus a backtrack scenario; no summary music if the file is missing. Interpretations: boarding runs before taxi at every gate start; the weekend multiplier scales the normal curve by 1.75 ÷ 1.2 with a 175 % cap, using the career calendar (day 1 = the date the career was created; Scenario Mode uses today).
+
+**Done: routes and schedule** (`src/config.js` FIXED_DEPARTURES, `src/routes.js`, `tools/real-routes.mjs`)
+- **Fixed daily Jakarta ⇄ Singapore departures** at 05:00, 09:00, 11:00, 14:00 and 19:00 each way (CGK→SIN JL 951, 953 …; SIN→CGK JL 952, 954 …), tagged DAILY on the board, on top of the popularity-weighted slot schedule.
+- **Real procedures on CGK ⇄ SIN:** CGK→SIN departs 25L via CKG, flies SIKAD … REMES and arrives on the STAR fixes DUMUP, SAMKO, LEPNA to 02C; the 8 NM and 4 NM final boxes become the real approach fixes **LELON (7.8 NM)** and **LASIN (4.6 NM)**. SIN→CGK leaves 02C via ELMIN, POSUB, DOKTA, flies RUVIK … BUNIK and arrives via RATIH, DKI, PAKAR to 25L. Procedure fixes are exempt from the hairpin filter.
+- **Bandung routes** (`data/extra_flight_routes.csv`, marked "Modelled route (added in v1.6)"): BDO⇄SIN (540 NM), BDO⇄KNO (818 NM), BDO⇄BTH (523 NM), departing runway 29 and landing on 11. The network is now 52 routes and 18 airports.
+- **Assigned aircraft per departure:** pools by distance and traffic, filtered by each type's minimum runway at both ends, stable per day and slot; the board shows the type.
+
+**Done: terrain** (`src/field.js`, `src/region.js`)
+- Stronger relief, and partial terracing above about 160–650 m (steps of 120–260 m with steep risers, blended where a low-frequency mask allows) gives escarpments and cliffs: the Toba caldera wall shows rock faces; Barisan scarps are steeper.
+- Bandung: the basin plateau at about 700 m ringed by Tangkuban Perahu, Burangrang, Bukit Tunggul, Manglayang, Malabar, Patuha, Wayang-Windu, Guntur, Papandayan, Cikuray and Kendang; 42 towers in two clusters; city lights at night. Route caps keep every route at least 330 m above the terrain under its profile.
+
+**Done: airports** (`tools/charts/build_charts.py` → `src/gen/charts.js`, `src/airport.js`, `src/airport-mesh.js`, `src/minimap.js`)
+- **CGK, SIN, KNO, PLM and BDO traced from the supplied charts** (`data/charts/`: CGK.jpg, KNO.jpg — a JPEG, PLM.png, SIN.svg, BDO.svg). Each chart is georeferenced on two runway ends; paved areas, taxiway centre lines, buildings, stands, terminals and the tower come from the drawing:
+  - CGK: three runways, T1/T2 pendopo rings, the T3 wave roof, Apron J; georeference checks within 37–42 m;
+  - SIN: SVG layers (apron fill, taxiway strokes, buildings), terminals T1 C, T2 E, T3 A, T4 G, the tower and the Jewel; 02L check within 54 m;
+  - KNO: terminal stand row and wave roof; PLM: limas roofs, stretched along the runway to the real 3,000 m;
+  - BDO: terminal apron and north apron stands, *julang* horned roofs.
+- In game: the chart's taxi graph is joined to the runways at each connector; isolated pieces are bridged only across paving; the paved mask (≤ 2048 px raster) answers "is this paved?" and draws the ground as one quad; markings, centre-line lights and the minimap follow the chart.
+- **Bandung (BDO, WICC):** runway 11/29, 2,250 × 45 m, 742 m (2,436 ft). No parallel taxiway: a departure enters mid-runway, backtracks, turns on the pad at the end and lines up 70 m past it. Runway legs cost the same as taxiways there, so a route never ducks back onto the apron once it is on the runway (it did at first).
+- New scenario **Bandung backtrack**: gate → mid-runway entry → backtrack → pad turn → full-length take-off on 29 → BDO D3, BDO D6 and the first fix towards Singapore.
+
+**Done: aircraft** (`src/config.js` AIRCRAFT, `src/aircraft-model.js`, `src/livery.js`, `src/audio.js`, `src/hud.js`)
+- **Eight types**, each with its own dimensions, weights, thrust, V1/VR/V2/VREF, flap and gear limits, rates, tail-strike pitch, wheelbase, CG height, engine, winglet, seat map and minimum runway:
+
+| Type | L × span × H (m) | Weight / MTOW | Engines | V1/VR/V2 · VREF | Winglet | Seats (operator) |
+|---|---|---|---|---|---|---|
+| 737-800 | 39.5 × 35.8 × 12.5 | 65 / 79 t | 2× CFM56-7B27, 121 kN | 145/150/160 · 145 | blended | 162: 12 J + 150 Y (Garuda) |
+| 737-900ER | 42.1 × 35.8 × 12.5 | 72 / 85 t | 2× CFM56-7B26, 121 kN | 150/155/162 · 150 | blended | 215 Y (Lion Air) |
+| 737 MAX 9 | 42.2 × 35.9 × 12.3 | 72 / 88 t | 2× LEAP-1B28, 130 kN | 148/152/158 · 148 | split-tip | 215 Y (Lion Air) |
+| 787-8 | 56.7 × 60.1 × 16.9 | 170 / 228 t | 2× Trent 1000, 284 kN | 145/150/158 · 140 | raked tip | 335: 21 ScootPlus + 314 Y (Scoot) |
+| 777-200 | 63.7 × 60.9 × 18.5 | 200 / 247 t | 2× PW4077, 343 kN | 150/155/162 · 140 | none | 266: 38 J + 228 Y (Singapore Airlines regional) |
+| 757-300 | 54.4 × 41.1 × 13.6 | 105 / 124 t | 2× RB211-535E4, 192 kN | 136/148/155 · 140 | blended | 234: 24 F + 210 Y (United) |
+| A320-200 | 37.6 × 35.8 × 11.8 | 64 / 78 t | 2× IAE V2527-A5, 118 kN | 140/143/148 · 136 | sharklet | 180 Y (Citilink) |
+| A321neo | 44.5 × 35.8 × 11.8 | 80 / 97 t | 2× PW1133G-JM, 147 kN | 147/152/158 · 146 | sharklet | 236 Y (AirAsia) |
+
+- **Flight model consistency:** `cl0Flaps` is solved per type so lift-off happens near VR at the game weight; VREF is 1.21–1.26 × the flaps-down stall speed.
+- **Parametric 3D model:** the 737-800 is the template and `aircraftFrame()` maps every part into each type: fuselage radius and length (nose and tail scale with the radius, the cabin stretches; blunter Airbus nose), wing span, chord and sweep, optional tip flex (787), tail size, engines scaled by fan diameter at the real station with ground clearance kept, chevrons (LEAP-1B, Trent 1000), real gear track, tyre size and bogies (4-wheel 787/757, 6-wheel 777), and the wingtips: blended, split-tip, sharklet, raked or plain. Liveries are painted at each type's own window pitch, with its doors and overwing exits; the shadow and chase distance scale with size.
+- **Engine sound by engine:** CFM (CFM56-7B buzz-saw; LEAP-1B softer and whooshier), Pratt & Whitney (PW4077 deep growl; V2500 rattle; PW1100G geared-fan whine) and Rolls-Royce (Trent 1000 smooth IP-compressor howl; RB211-535 loud and raw): blade count, fan speed, buzz onset, roar, howl and growl per engine.
+- **V1 / VR / V2** bugs on the speed tape during the take-off roll and voice calls "V one", "Rotate", "V two".
+- **Scenario aircraft picker** with a data sheet (dimensions, weights, engines and maker, thrust, V-speeds, limits, winglet, seats and cabin layout); parked traffic is a mixed fleet (wide-bodies only at CGK and SIN).
+
+**Done: boarding, weekends** (`src/boarding.js`, `src/career.js`)
+- Before taxi, a cabin cutaway fills with passengers from the type's seat map (rows, letters, skipped rows, partial rows, exit rows): business first, then economy from the back in four zones, each passenger walking from the forward door down the nearest aisle. Load 70–100 %, 95–100 % on weekends, stable per flight. Skippable; the sim waits and the camera orbits the aircraft.
+- Career calendar shown on the board ("Day 1 · Sat 28 Nov", weekend badge). Weekend multiplier up to **175 %**; results and the flight log record it, with passengers and seats.
+
+**Done: cameras, controls** (`src/main.js`, `src/input.js`, `template.html`)
+- **V or CAM** cycles chase → **nose** (radome-mounted: horizon, terrain, sky + HUD, own model hidden) → **fin-top** (on the vertical stabiliser, looking 9° down: fuselage top, both wings, horizon + HUD). The choice is remembered.
+- **Flaps on G only**, as a toggle; T unbound. The flap button reads "FLAPS · G" with a toggle switch that slides with the flaps. Help, legend, advisor prompts and README updated.
+
+**Done: music** (`src/music.js`, `musicTrack()` in `src/main.js`)
+- Boarding / taxi out / taxi in / parking: `taxiing_music.mp3`, or silence. Take-off roll: silence. Climb to cruise: take-off music. Cruise: light or dark cruising. Descent until the final approach: landing music. Final approach, landing, rollout: silence. Results or crash screen: `flight_summary_music.mp3`, or silence.
+
+**Done: saves** (`src/saves.js`, `build.mjs`)
+- New names `saves_YYYYMMDD_HHMMSS_mmm.json` (local time to the millisecond; `-2` … only if the name is taken) in **`dist/saves`** (created by the build). The first Save & exit in Chrome/Edge asks for the game folder (pick `dist`); every save also goes to the browser's private `saves` folder. Old `save_…` files still load.
+
+**Improvement (measured, see `OPTIMIZATION.md` round 5)**
+
+| | Result |
+|---|---|
+| Take-off (headless, all types) | lift-off 148–161 kt, 5–6 kt above VR; 35 ft passed at 157–168 kt (≈ V2 + 4–9 kt); no tail strikes rotating at VR |
+| Draw calls at a CGK gate | chase 152 (737) → 180 (777, farther camera); nose 85 (−45 %); fin-top 129–149 (−15 %) |
+| Model swap | old model geometry and materials now freed (≈ 60 geometries leaked per switch before) |
+| Bundle | 1,154 KB → 1,352 KB (chart data 149 KB, eight specs with seat maps) |
+
+**Fixes**
+- The BDO route left the runway for an apron lane during the backtrack and re-entered; runway legs now cost the same as taxiways at backtrack airports.
+- The pad turn ended 175 m from the threshold; the loop now sits at the end and the line-up point is 70 m past it.
+- The test autopilot could overspeed the flaps on types with lower flap limits; it now retracts by each type's VFE.
+
+**Verified**
+- 777-200 CGK→SIN on autopilot: boarding (224 of 266 seats), taxi with taxi music, silent take-off roll, take-off music in the climb, through CKG and SIKAD.
+- A321neo landing at PLM: silent final approach, taxi music on taxi-in, docked, summary music, grade A.
+- A320 Bandung backtrack: mid-runway entry, backtrack, pad turn, take-off on 29 and climb through BDO D3.
+- 787-8 departure from CGK; all chart airports reach every gate from both runway directions.
+- Saves: three saves in the same second got three names; Save & exit wrote `saves_…json` and the newest file loads.
+- Screenshots: the eight models, the board, the aircraft data sheet, boarding, nose and fin-top cameras on the ground and in the air.
+
+**Known limits**
+- V-speeds are typical values for one game weight per type, not weight-dependent tables. Dimensions, weights, engines and thrust are from manufacturer type data as generally published; they were not re-researched for this round.
+- Seat maps follow one representative operator per type; where only the total and layout were published (737 MAX 9, 787-8, 777-200, A321neo) the row numbering of partial rows is approximated to match the published total.
+- Writing real files to `dist/saves` needs Chrome or Edge with the game opened as its own page; other browsers keep the saves inside the browser.
+- The Bandung routes are modelled (they are not in the supplied route CSV).
+- The 3D models share the 737's part shapes, scaled per type; cockpit windows and tail cones are not type-specific.
+
+**Sources**
+- Seat maps: [Garuda 737-800](https://www.seatmaps.com/airlines/ga-garuda/boeing-737-800/), [Lion Air 737-900ER](https://seatmaps.com/airlines/jt-lion-air/boeing-737-900/) and [row detail](https://flightq.app/seats/lion-air/boeing-737-900er-739-3), [Lion Air 737 MAX 9](https://seatmaps.com/airlines/jt-lion-air/boeing-737-max-9/), [Scoot 787-8](https://seatmap.app/seat-map/scoot-boeing-787-8-dreamliner), [Singapore Airlines 777-200](https://seat.guru/airlines/Singapore_Air/Singapore_Air_Boeing_777-200_4), [United 757-300](https://united.com/en/de/fly/company/aircraft/boeing-757-300.html), [Citilink A320](https://www.seatmaps.com/airlines/qg-citilink/airbus-a320/), [AirAsia A321neo](https://seatmaps.com/airlines/ak-airasia/airbus-a321neo/).
+- Airport charts: the five supplied images. BDO runway: OurAirports (WICC).
+
+---
+
+## v1.5 — Airport layout screenshots (2026-11-29)
+
+**Asked for:** screenshots of the layout of the airports.
+
+**Done:** plan views and close-ups of every airport's layout (runways, taxiways, aprons, terminals and stands), delivered as `airport-layouts/` and `airport-layouts.zip`. No game changes, so the game itself stayed at v1.4.
+
+---
+
+## v1.4 — Real airports, longer forward view, city skylines (2026-11-28)
+
+**Asked for**
+- Square minimap at the top right, below the next-waypoint card, as wide as the control panel.
+- Every airport laid out like the real one (layout, taxiways, runways, buildings), with the airport's identity in the building and not too much detail.
+- Key legend at the bottom left at 75 % opacity.
+- 25 % more terrain ahead of the camera, a cost analysis for +50 %, and the largest range that stays within 1.25× of the current cost per frame.
+- Terrain behind the plane and outside the view recycled at once.
+- More tall buildings around airports, fewer the more remote the place, true to the real cities, with the per-frame cost kept in check.
+- Choices made: realistic gates picked at random with 60 % more weight near the runway end in use; all runways drawn with the route's runway active; the largest range that fits 1.25×.
+
+**Done: HUD**
+- The minimap is square, sits right under the next-target card and follows the control panel's width on resize. Toasts moved below it, and the off-screen waypoint arrow stays clear of it.
+- The key legend is at 75 % opacity.
+
+**Done: airports** (`src/layouts.js`, `src/airport.js`, `src/airport-mesh.js`)
+- **All runways** come from OurAirports thresholds: CGK has three (07R/25L, 07L/25R and 06/24) and Changi three. The route's runway is the active one, with lights, PAPI, ILS and approach lights.
+- **Taxiways:** a parallel taxiway on the real side, exits spaced roughly like the real ones, links between runways, and apron lanes. Silangit and Lubuklinggau have no parallel taxiway, so aircraft backtrack on the runway and turn on a turn pad.
+- **Terminals and gates:** real names and gate letters, such as CGK T1 A, T2 D and T3, and Changi T1 C, T2 E, T3 A and T4 G. Stands are 65 m apart with stand numbers painted on.
+- **Gate choice:** random but seeded, and 60 % more likely near the runway end you depart from or the exit you land toward. The gate is shown in the stage subtitle and in the advisor's prompts.
+- **Buildings carry each airport's identity:**
+  - CGK: Javanese pavilions and the wave-roofed T3;
+  - SIN: glass terminals, the Changi tower and the Jewel dome;
+  - KNO: wave roof;
+  - PDG: Minangkabau horn roofs;
+  - Silangit: Batak roofs;
+  - PLM and LLJ: Palembang limas roofs;
+  - TKG: the siger crown;
+  - BTJ: onion domes;
+  - PKU and TNJ: selembayung gable ends;
+  - BKS: tiered roof;
+  - Malay gables at the rest;
+  - HLP: hangars;
+  - the name on every terminal facade.
+- **Parked aircraft** fill 25–40 % of the stands depending on how busy the airport is (at most 10), and never your own gate.
+- The minimap draws all runways, taxiways and aprons, and the terminals when zoomed in.
+
+**Done: terrain** (`src/world.js`, `src/chunks.js`)
+- **Forward streaming:** detail tiles reach **50 % farther inside the camera view** (`TERRAIN_EXT = 0.5`). Behind the aircraft only a 2.5 km ring is kept.
+- **Immediate recycling:** a tile outside the view and the ring is dropped the same frame, and its GPU buffers go to a pool and are reused for the next tile.
+- **Two-level quadtree:** distant 4 km cells are drawn as one tile at the same detail, which cuts their draw calls to a quarter.
+- **Far terrain:** the coarse distant mesh hands over cleanly after turns, and lowlands no longer look like sea.
+- **Loading screen:** it streams all around the start point and is cancelled when the flight starts.
+
+**Done: skylines** (`SKYLINES` in `src/region.js`)
+- About 2,950 towers in 48 districts, placed by real density:
+  - Jakarta (Sudirman, Kuningan and the satellite centres) about 1,100;
+  - Singapore (CBD, Orchard and the HDB towns) about 1,400;
+  - real skylines for Johor Bahru, Kuala Lumpur, Batam and Medan;
+  - a handful for the provincial capitals;
+  - none at Silangit, Lubuklinggau or Tanjung Pandan.
+- Towers stay off the water, outside the airport area and below a 2 % approach surface from every runway end.
+- Windows are scaled to each tower's size and roofs are plain. At night the windows light up and towers over 150 m get red obstruction lights.
+
+**Improvement (measured, see `OPTIMIZATION.md` round 4)**
+
+| | Result |
+|---|---|
+| Forward range shipped | **+50 %**: GPU time **1.01–1.15×** the old cost at six test moments; draw calls within ±7 %; streaming JS 0.02–0.08 ms per frame (was 0.03–0.22) |
+| Haze distance | taxi 10.7 → 16.1 km, approach 13.1 → 19.6 km, cruise FL340 130 → 143 km |
+| +75 % (analysed, not shipped) | 1.18–1.28× at cruise across runs, too close to the 1.25× budget |
+| Recycling on a 90° turn | 60–70 % of tiles recycled in the first frame; refilled in 7–12 frames (0.25–0.4 s) from pooled buffers |
+| Skylines | +0–7 draw calls, up to +7k triangles, GPU 1.04–1.12× only in Jakarta and Singapore views, no cost elsewhere |
+| Airport buildings | merged by material: about 25 draw calls per airport (was about 50) |
+
+**Fixes**
+- At Silangit and Lubuklinggau the turn pad was too short, so the plane cut the corner and lost 50 points for leaving the pavement. The pads now have a paved taper and the taxi line follows it.
+- After a sudden turn the far terrain could show a gap; it now waits for the new tiles.
+- Two loading loops fought over the terrain tiles, so the 4 km tiles were never built.
+
+**Verified**
+- Full CGK → SIN flight on autopilot, gate to gate: grade A, docked at Changi gate E7.
+- Silangit and Lubuklinggau taxi traces stay on the pavement.
+- Taxi, take-off and landing scenarios at night.
+- Screenshots of the minimap position, airports, skylines by day and night, and terrain coverage during sudden turns.
+
+**Known limits**
+- Terminal, taxiway and skyline positions were placed by hand from general knowledge, so they are approximate (roughly 100–200 m). OpenStreetMap could not be reached from the build machine. Runways are exact.
+- Timings come from a software GPU that varies by about ±10 %, so read the ratios, not the milliseconds.
+
+---
+
+## v1.3 — The real region: Jakarta, Sumatra, Singapore (2026-11-28, reconstructed)
+
+**Asked for:** Pilot Mode on the real Sumatra, Singapore and Jakarta route network and surroundings, applied to the whole game; time acceleration kept at ×4 maximum (enroute, above 2,000 ft AGL).
+
+**Done**
+- **World:** the real region (about 1,540 × 1,570 km), projected at true scale.
+  - Land and coast come from Natural Earth.
+  - Relief is rebuilt from the real ranges, volcanoes, plateaus and lakes: Barisan, Kerinci 3,805 m, Lake Toba at 905 m with Samosir, and others.
+  - Real city areas, and night lights by city density.
+- **Airports:** 17 real airports with real runway positions, headings, lengths and elevations (OurAirports, checked against Wikipedia, SkyVector and Flight Plan Database). One runway per airport and a generic layout; v1.4 replaced both.
+- **Routes:** the 46 real direct routes, researched and corrected.
+  - Real fixes and VORs replace wrong or duplicated names.
+  - Real flight plans where available (for example SQ955 CGK → SIN), otherwise published airways.
+  - Correct runway directions, extrapolated terminal fixes marked as such, and modelled climb, cruise and descent profiles.
+  - The supplied original file is kept in `data/original/`.
+- **Pilot Mode:** the departure board draws from the real routes, weighted by popularity, with a 0–5 dot difficulty rating per route.
+- **Route Map:** shows the real network with the corrected waypoints, the source of each route, real-vs-extrapolated markers and a vertical profile.
+- **Rendering for the larger world:**
+  - open-sea tiles are skipped;
+  - a coarse far-terrain mesh is drawn at altitude, with a haze of about 135 km at cruise;
+  - parked aircraft are merged (49 → 10 meshes);
+  - airports beyond the haze are culled;
+  - the minimap tile is built in slices.
+
+**Improvement (measured):** draw calls fell despite the much larger world: taxi 200 → 161, cruise 245 → 133, short final 303 → 225, with GPU time about level (round 3 in `OPTIMIZATION.md`).
+
+---
+
+## v1.2 — Clean exit (reconstructed)
+
+**Done**
+- **Exit game** offers Save & exit, Exit without saving, or Cancel. It then shuts everything down: game loop, timers, music scheduler, listeners, AudioContext and the WebGL context.
+- "Start the game again" reloads the page and loads the latest save.
+- The music scheduler runs only while a built-in track plays, and a hidden tab suspends audio.
+
+**Improvement (measured):** after exit there are 0 timers, 0 intervals and 0 animation frames, with 1 ms of main-thread work over 5 s (was 75 ms in the menu). GPU objects go from 184 geometries and 15 textures to 0.
+
+---
+
+## v1.1 — Lighter rendering (reconstructed)
+
+**Done**
+- Frame rate capped at 30 fps on any display.
+- MSAA off; the 3D drawing buffer capped at 720p (540p with "High quality" off).
+- Chase camera moved farther back, so the aircraft covers about 33 % less of the screen.
+- HUD 20 % smaller, with no glow: a thin dark outline instead, at 1 px per CSS px.
+- Main menu shows cross-fading photo backgrounds instead of a live 3D scene.
+
+**Improvement (measured):**
+- GPU time per frame fell 76–83 % (taxi 465 → 88 ms, cruise 146 → 25 ms on the software GPU), and the menu now has zero GPU cost.
+- About 90 % less GPU work per second on a 60 Hz display.
+- The test browser went from 2–4 fps to 11–26 fps.
+
+---
+
+## v1.0 — First playable build (reconstructed)
+
+**Done**
+- JETLINE — Gate to Gate: an original browser airliner game in the spirit of classic arcade airliner games. three.js and esbuild bundle it into one self-contained `index.html`.
+- A low-poly 737-800 with canvas-painted fictional liveries and a livery designer.
+- **Scenario Mode** (taxi, take-off and landing, with a choice of time of day) and **Pilot Mode** career (departure board by time slot, mileage multiplier, ranks).
+- A 120 Hz point-mass flight model.
+- Scoring through boxes in the sky, with ILS, PAPI, GPWS-style warnings, an advisor that prompts actions ahead of time, docking guidance and a glide-slope replay chart.
+- Conformal HUD with speed and altitude tapes, waypoint labels and a pixel-art minimap.
+- Synthesised turbofan sound, an original procedural soundtrack and support for your own audio files.
+- Records and JSON saves.
+- Five fictional airports in a 200 km sandbox.

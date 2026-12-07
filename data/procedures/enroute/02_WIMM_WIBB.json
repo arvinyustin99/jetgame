@@ -1,0 +1,81 @@
+{
+  "route": {
+    "01": {
+      "WIMM": {
+        "next": [
+          "MEDIA"
+        ]
+      },
+      "MEDIA": {
+        "next": [
+          "ROKAN"
+        ]
+      },
+      "ROKAN": {
+        "next": [
+          "WIBB"
+        ]
+      },
+      "WIBB": {
+        "next": []
+      }
+    },
+    "02": {
+      "WIMM": {
+        "next": [
+          "PUGER"
+        ]
+      },
+      "PUGER": {
+        "next": [
+          "ARIKA"
+        ]
+      },
+      "ARIKA": {
+        "next": [
+          "DUMAL"
+        ]
+      },
+      "DUMAL": {
+        "next": [
+          "KUALA"
+        ]
+      },
+      "KUALA": {
+        "next": [
+          "WIBB"
+        ]
+      },
+      "WIBB": {
+        "next": []
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "MEDIA",
+      "latitude": "N01 56.70",
+      "longitude": "E100 02.74"
+    },
+    {
+      "name": "ARIKA",
+      "latitude": "N02 18.40",
+      "longitude": "E100 13.80"
+    },
+    {
+      "name": "DUMAL",
+      "latitude": "N01 41.20",
+      "longitude": "E100 49.50"
+    },
+    {
+      "name": "KUALA",
+      "latitude": "N01 05.80",
+      "longitude": "E101 09.40"
+    },
+    {
+      "name": "ROKAN",
+      "latitude": "N00 52.10",
+      "longitude": "E100 48.60"
+    }
+  ]
+}

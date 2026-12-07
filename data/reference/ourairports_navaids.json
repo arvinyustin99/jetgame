@@ -1,0 +1,437 @@
+{
+ "source": "OurAirports navaids (public domain)",
+ "navaids": [
+  {
+   "ident": "ANY",
+   "type": "VOR-DME",
+   "name": "Achmad Yani",
+   "lat": -6.974720001220703,
+   "lon": 110.37999725341797,
+   "freq_khz": "115200"
+  },
+  {
+   "ident": "BAC",
+   "type": "VOR-DME",
+   "name": "Banda Aceh",
+   "lat": 5.522630214691162,
+   "lon": 95.42220306396484,
+   "freq_khz": "113400"
+  },
+  {
+   "ident": "BKL",
+   "type": "VOR-DME",
+   "name": "Bengkulu",
+   "lat": -3.8605101108551025,
+   "lon": 102.33300018310547,
+   "freq_khz": "114300"
+  },
+  {
+   "ident": "BND",
+   "type": "VOR-DME",
+   "name": "Bandung",
+   "lat": -6.882080078125,
+   "lon": 107.51200103759766,
+   "freq_khz": "117000"
+  },
+  {
+   "ident": "BTM",
+   "type": "VOR-DME",
+   "name": "Batam",
+   "lat": 1.1368800401687622,
+   "lon": 104.13300323486328,
+   "freq_khz": "116000"
+  },
+  {
+   "ident": "BTO",
+   "type": "VOR-DME",
+   "name": "Budiarto",
+   "lat": -6.292479991912842,
+   "lon": 106.58300018310547,
+   "freq_khz": "115800"
+  },
+  {
+   "ident": "BTR",
+   "type": "TACAN",
+   "name": "Butterworth",
+   "lat": 5.471859931945801,
+   "lon": 100.39299774169922,
+   "freq_khz": "113500"
+  },
+  {
+   "ident": "CKG",
+   "type": "VOR-DME",
+   "name": "Cengkareng",
+   "lat": -6.18789005279541,
+   "lon": 106.52999877929688,
+   "freq_khz": "113600"
+  },
+  {
+   "ident": "CLP",
+   "type": "VOR-DME",
+   "name": "Cilacap",
+   "lat": -7.6475300788879395,
+   "lon": 109.03600311279297,
+   "freq_khz": "114900"
+  },
+  {
+   "ident": "DKI",
+   "type": "VOR-DME",
+   "name": "Jakarta",
+   "lat": -5.961190223693848,
+   "lon": 107.03600311279297,
+   "freq_khz": "114600"
+  },
+  {
+   "ident": "HLM",
+   "type": "VOR-DME",
+   "name": "Halim Perdanakusuma",
+   "lat": -6.271940231323242,
+   "lon": 106.88700103759766,
+   "freq_khz": "113300"
+  },
+  {
+   "ident": "HTY",
+   "type": "TACAN",
+   "name": "Hat Yai",
+   "lat": 6.930220127105713,
+   "lon": 100.39199829101562,
+   "freq_khz": "115700"
+  },
+  {
+   "ident": "HTY",
+   "type": "VOR-DME",
+   "name": "Hat Yai",
+   "lat": 6.934100151062012,
+   "lon": 100.38800048828125,
+   "freq_khz": "115300"
+  },
+  {
+   "ident": "IMU",
+   "type": "VOR-DME",
+   "name": "Indramayu",
+   "lat": -6.304200172424316,
+   "lon": 108.33899688720703,
+   "freq_khz": "116400"
+  },
+  {
+   "ident": "JMB",
+   "type": "VOR-DME",
+   "name": "Jambi",
+   "lat": -1.6360399723052979,
+   "lon": 103.6449966430664,
+   "freq_khz": "117500"
+  },
+  {
+   "ident": "JOG",
+   "type": "VOR-DME",
+   "name": "Yogyakarta",
+   "lat": -7.80033016204834,
+   "lon": 110.30899810791016,
+   "freq_khz": "112800"
+  },
+  {
+   "ident": "KTP",
+   "type": "VOR-DME",
+   "name": "Ketapang",
+   "lat": -1.8164900541305542,
+   "lon": 109.96600341796875,
+   "freq_khz": "116800"
+  },
+  {
+   "ident": "MDN",
+   "type": "VOR-DME",
+   "name": "Medan",
+   "lat": 3.504549980163574,
+   "lon": 98.60769653320312,
+   "freq_khz": "113000"
+  },
+  {
+   "ident": "MKB",
+   "type": "VOR-DME",
+   "name": "Minangkabau",
+   "lat": -0.7870000004768372,
+   "lon": 100.27799987792969,
+   "freq_khz": "114700"
+  },
+  {
+   "ident": "NIS",
+   "type": "VOR-DME",
+   "name": "Nias",
+   "lat": 1.168660044670105,
+   "lon": 97.70169830322266,
+   "freq_khz": "117100"
+  },
+  {
+   "ident": "NTW",
+   "type": "VOR-DME",
+   "name": "Narathiwat",
+   "lat": 6.527289867401123,
+   "lon": 101.74500274658203,
+   "freq_khz": "116300"
+  },
+  {
+   "ident": "PDG",
+   "type": "VOR-DME",
+   "name": "Padang",
+   "lat": -0.8711060285568237,
+   "lon": 100.35299682617188,
+   "freq_khz": "116400"
+  },
+  {
+   "ident": "PKP",
+   "type": "VOR-DME",
+   "name": "Pangkal Pinang",
+   "lat": -2.1568100452423096,
+   "lon": 106.13999938964844,
+   "freq_khz": "114200"
+  },
+  {
+   "ident": "PKU",
+   "type": "VOR-DME",
+   "name": "Pekanbaru",
+   "lat": 0.425588995218277,
+   "lon": 101.44100189208984,
+   "freq_khz": "112100"
+  },
+  {
+   "ident": "PLA",
+   "type": "TACAN",
+   "name": "Paya Lebar",
+   "lat": 1.3733700513839722,
+   "lon": 103.91200256347656,
+   "freq_khz": "116300"
+  },
+  {
+   "ident": "PLB",
+   "type": "VOR-DME",
+   "name": "Palembang",
+   "lat": -2.8785901069641113,
+   "lon": 104.65299987792969,
+   "freq_khz": "115500"
+  },
+  {
+   "ident": "PNK",
+   "type": "VOR-DME",
+   "name": "Pontianak",
+   "lat": -0.07915300130844116,
+   "lon": 109.375,
+   "freq_khz": "113200"
+  },
+  {
+   "ident": "PU",
+   "type": "VOR-DME",
+   "name": "Papa Uniform",
+   "lat": 1.4233299493789673,
+   "lon": 103.93299865722656,
+   "freq_khz": "115100"
+  },
+  {
+   "ident": "SIX",
+   "type": "VOR-DME",
+   "name": "Pinang Sore",
+   "lat": 1.5522700548171997,
+   "lon": 98.89140319824219,
+   "freq_khz": "114300"
+  },
+  {
+   "ident": "SJ",
+   "type": "VOR-DME",
+   "name": "Sinjon",
+   "lat": 1.2225899696350098,
+   "lon": 103.85399627685547,
+   "freq_khz": "113500"
+  },
+  {
+   "ident": "SKL",
+   "type": "VOR-DME",
+   "name": "Songkhla",
+   "lat": 7.1887898445129395,
+   "lon": 100.60399627685547,
+   "freq_khz": "113500"
+  },
+  {
+   "ident": "TKG",
+   "type": "VOR-DME",
+   "name": "Bandar Lampung",
+   "lat": -5.260169982910156,
+   "lon": 105.19400024414062,
+   "freq_khz": "115000"
+  },
+  {
+   "ident": "TNG",
+   "type": "TACAN",
+   "name": "Tengah",
+   "lat": 1.3933299779891968,
+   "lon": 103.71199798583984,
+   "freq_khz": "113900"
+  },
+  {
+   "ident": "TPG",
+   "type": "VOR-DME",
+   "name": "Tanjung Pinang",
+   "lat": 0.903544008731842,
+   "lon": 104.51499938964844,
+   "freq_khz": "114800"
+  },
+  {
+   "ident": "TPN",
+   "type": "VOR-DME",
+   "name": "Tanjung Pandan",
+   "lat": -2.7245399951934814,
+   "lon": 107.75299835205078,
+   "freq_khz": "116700"
+  },
+  {
+   "ident": "VAS",
+   "type": "VOR-DME",
+   "name": "Alor Star",
+   "lat": 6.185669898986816,
+   "lon": 100.39700317382812,
+   "freq_khz": "113600"
+  },
+  {
+   "ident": "VBA",
+   "type": "VOR-DME",
+   "name": "Batu Arang",
+   "lat": 3.324810028076172,
+   "lon": 101.45700073242188,
+   "freq_khz": "114700"
+  },
+  {
+   "ident": "VBT",
+   "type": "VORTAC",
+   "name": "Butterworth",
+   "lat": 5.476309776306152,
+   "lon": 100.39399719238281,
+   "freq_khz": "113300"
+  },
+  {
+   "ident": "VGK",
+   "type": "VORTAC",
+   "name": "Gong Kedak",
+   "lat": 5.7973198890686035,
+   "lon": 102.47899627685547,
+   "freq_khz": "116600"
+  },
+  {
+   "ident": "VIH",
+   "type": "VOR-DME",
+   "name": "Ipoh",
+   "lat": 4.5730299949646,
+   "lon": 101.09400177001953,
+   "freq_khz": "117300"
+  },
+  {
+   "ident": "VJR",
+   "type": "VOR-DME",
+   "name": "Johor Bahru",
+   "lat": 1.7298599481582642,
+   "lon": 103.62200164794922,
+   "freq_khz": "112700"
+  },
+  {
+   "ident": "VKB",
+   "type": "VOR-DME",
+   "name": "Kota Bharu",
+   "lat": 6.1634202003479,
+   "lon": 102.31400299072266,
+   "freq_khz": "112300"
+  },
+  {
+   "ident": "VKE",
+   "type": "VOR-DME",
+   "name": "Kerteh",
+   "lat": 4.548059940338135,
+   "lon": 103.4229965209961,
+   "freq_khz": "117100"
+  },
+  {
+   "ident": "VKG",
+   "type": "VOR-DME",
+   "name": "Kuching",
+   "lat": 1.473330020904541,
+   "lon": 110.30599975585938,
+   "freq_khz": "114500"
+  },
+  {
+   "ident": "VKL",
+   "type": "VOR-DME",
+   "name": "Kuala Lumpur",
+   "lat": 2.724440097808838,
+   "lon": 101.73799896240234,
+   "freq_khz": "116100"
+  },
+  {
+   "ident": "VKN",
+   "type": "VORTAC",
+   "name": "Kuantan",
+   "lat": 3.776170015335083,
+   "lon": 103.20999908447266,
+   "freq_khz": "113700"
+  },
+  {
+   "ident": "VKT",
+   "type": "VOR-DME",
+   "name": "Kuala Terengganu",
+   "lat": 5.385829925537109,
+   "lon": 103.10299682617188,
+   "freq_khz": "115400"
+  },
+  {
+   "ident": "VMK",
+   "type": "VOR-DME",
+   "name": "Malacca",
+   "lat": 2.25639009475708,
+   "lon": 102.2509994506836,
+   "freq_khz": "117400"
+  },
+  {
+   "ident": "VMR",
+   "type": "VOR-DME",
+   "name": "Mersing",
+   "lat": 2.3883299827575684,
+   "lon": 103.87200164794922,
+   "freq_khz": "116800"
+  },
+  {
+   "ident": "VPG",
+   "type": "VOR-DME",
+   "name": "Penang",
+   "lat": 5.279640197753906,
+   "lon": 100.26000213623047,
+   "freq_khz": "116200"
+  },
+  {
+   "ident": "VPL",
+   "type": "VOR-DME",
+   "name": "Langkawi",
+   "lat": 6.355420112609863,
+   "lon": 99.74739837646484,
+   "freq_khz": "114100"
+  },
+  {
+   "ident": "VPS",
+   "type": "VOR",
+   "name": "Ipoh",
+   "lat": 4.48222017288208,
+   "lon": 101.01699829101562,
+   "freq_khz": "112800"
+  },
+  {
+   "ident": "VPT",
+   "type": "VOR-DME",
+   "name": "Pulau Tioman",
+   "lat": 2.910939931869507,
+   "lon": 104.10099792480469,
+   "freq_khz": "114000"
+  },
+  {
+   "ident": "VTK",
+   "type": "VOR-DME",
+   "name": "Tekong",
+   "lat": 1.4153900146484375,
+   "lon": 104.02200317382812,
+   "freq_khz": "116500"
+  }
+ ]
+}

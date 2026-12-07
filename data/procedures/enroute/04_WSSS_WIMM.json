@@ -1,0 +1,121 @@
+{
+  "route": {
+    "01": {
+      "WSSS": {
+        "next": [
+          "MIBEL"
+        ]
+      },
+      "MIBEL": {
+        "next": [
+          "AKPAG"
+        ]
+      },
+      "AKPAG": {
+        "next": [
+          "MOZES"
+        ]
+      },
+      "MOZES": {
+        "next": [
+          "WIMM"
+        ]
+      },
+      "WIMM": {
+        "next": []
+      }
+    },
+    "02": {
+      "WSSS": {
+        "next": [
+          "MASBO"
+        ]
+      },
+      "MASBO": {
+        "next": [
+          "VKL"
+        ]
+      },
+      "VKL": {
+        "next": [
+          "VIDEX"
+        ]
+      },
+      "VIDEX": {
+        "next": [
+          "INTOT"
+        ]
+      },
+      "INTOT": {
+        "next": [
+          "VESIS"
+        ]
+      },
+      "VESIS": {
+        "next": [
+          "PUGER"
+        ]
+      },
+      "PUGER": {
+        "next": [
+          "WIMM"
+        ]
+      },
+      "WIMM": {
+        "next": []
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "MIBEL",
+      "latitude": "N01 23.85",
+      "longitude": "E102 08.27"
+    },
+    {
+      "name": "AKPAG",
+      "latitude": "N02 21.40",
+      "longitude": "E100 31.80"
+    },
+    {
+      "name": "MOZES",
+      "latitude": "N02 42.80",
+      "longitude": "E099 55.90"
+    },
+    {
+      "name": "VJB",
+      "latitude": "N01 39.83",
+      "longitude": "E103 39.65"
+    },
+    {
+      "name": "MASBO",
+      "latitude": "N02 02.80",
+      "longitude": "E102 52.85"
+    },
+    {
+      "name": "VKL",
+      "latitude": "N02 43.47",
+      "longitude": "E101 44.28"
+    },
+    {
+      "name": "VIDEX",
+      "latitude": "N02 55.12",
+      "longitude": "E101 19.38"
+    },
+    {
+      "name": "INTOT",
+      "latitude": "N03 00.42",
+      "longitude": "E101 08.12"
+    },
+    {
+      "name": "VESIS",
+      "latitude": "N03 04.77",
+      "longitude": "E100 58.68"
+    },
+    {
+      "name": "PUGER",
+      "latitude": "N03 23.98",
+      "longitude": "E100 17.52"
+    }
+  ]
+}
