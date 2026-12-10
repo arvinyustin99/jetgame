@@ -12,7 +12,8 @@ import { T3 } from './terminal3.js';
 // Returns { glass, main, alu, dark } geometry lists (curtain wall, main roof, aluminium wings, columns/soffit).
 
 export function buildWingTerminal(footprint, opts = {}) {
-  const K = { wallH: 15, mainW: 30, overhang: 9, wingsAt: 'ends', ...opts };
+  // options left undefined keep their defaults (a graph building without a roof block, e.g. YIA)
+  const K = { wallH: 15, mainW: 30, overhang: 9, wingsAt: 'ends', ...Object.fromEntries(Object.entries(opts).filter(([, v]) => v != null)) };
   const out = { glass: [], main: [], alu: [], dark: [] };
   let P = footprint.map(([a, b]) => [a, b]);
   if (P.length > 2) { const f = P[0], l = P[P.length - 1]; if (Math.hypot(f[0] - l[0], f[1] - l[1]) < 1e-6) P.pop(); }

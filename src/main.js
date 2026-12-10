@@ -8,7 +8,8 @@ import { K, setInvertNames } from './keys.js';
 import { Airport } from './airport.js';
 import { TerrainField } from './field.js';
 import { World, toWorldLayer } from './world.js';
-import { buildAircraftModel, shadowTexture, shadowSize, aircraftFrame } from './aircraft-model.js';
+import { lightModeFor } from './aircraft-lights.js';
+import { buildAircraftModel, shadowTexture, shadowSize, aircraftFrame, cockpitAhead } from './aircraft-model.js';
 import { preloadGlbModels } from './glb-aircraft.js';
 import { Boarding } from './boarding.js';
 import { FlightModel } from './flight.js';
@@ -216,8 +217,8 @@ class Game {
         const root = tpl.root.clone();
         const g = ap.gateNode(i);
         const p = ap.toWorld(g.a, g.b);
-        // longer types park further back so the nose stays where a 737's would (clear of the pier)
-        const hd = ap.gateHeading(i) * DEG, back = Math.max(0, (tpl.spec.noseToCg ?? 18) - 18);
+        // v1.12: the cockpit stops at the gate point, the centre of gravity behind it
+        const hd = ap.gateHeading(i) * DEG, back = cockpitAhead(tpl.spec);
         root.position.set(p.x - Math.sin(hd) * back, ap.elev + tpl.spec.cgHeight, p.z + Math.cos(hd) * back);
         root.rotation.set(0, -hd, 0, 'YXZ');
         root.updateMatrixWorld(true);
@@ -405,7 +406,11 @@ class Game {
       const ap = RW.ops.base;
       const nodes = RW.ops.departureRoute(s.gate, RW.dir);
       const p0 = ap.toWorld(nodes[0].a, nodes[0].b), p1 = ap.toWorld(nodes[1].a, nodes[1].b);
-      return { x: p0.x, y: ap.elev + spec.cgHeight, z: p0.z, psi: Math.atan2(p1.x - p0.x, -(p1.z - p0.z)), onGround: true, gearDown: true, flapsDown: false, throttle: 0, V: 0 };
+      // v1.12: the parked aircraft's cockpit was at the gate point, so its centre of gravity starts where it
+      // stood (cockpitAhead behind the gate point, away from the terminal), now pushed back and facing the lane
+      const st = ap.stands[s.gate], hd = st ? ap.gateHeading(s.gate) * DEG : 0, k = st ? cockpitAhead(spec) : 0;
+      const x0 = p0.x - Math.sin(hd) * k, z0 = p0.z + Math.cos(hd) * k;
+      return { x: x0, y: ap.elev + spec.cgHeight, z: z0, psi: Math.atan2(p1.x - x0, -(p1.z - z0)), onGround: true, gearDown: true, flapsDown: false, throttle: 0, V: 0 };
     }
     if (s.type === 'runway') {
       const ap = RW.ops, dir = RW.dir;
@@ -886,6 +891,7 @@ class Game {
     const ac = this.ac, r = this.model.root;
     r.position.set(ac.x, ac.y, ac.z);
     r.rotation.set(ac.theta, -ac.psi, -ac.phi, 'YXZ');
+    ac.lightMode = lightModeFor(this.night, this.mission && this.mission.phase); // v1.12: taxi / take-off / landing lights after dark
     this.model.update(ac, t);
   }
 
@@ -1004,7 +1010,8 @@ class Game {
       this.shadow.material.opacity = 0.42 * (1 - agl / 300) * Math.min(1, this.world.tod.sun.int / 2);
     }
     // landing/taxi light pool on the ground at night
-    const pool = this.night && this.model.root.visible && ac.gearPos > 0.5 && agl < 250;
+    // v1.12: off while taxiing, taking off and landing after dark: only the listed lights then (src/aircraft-lights.js)
+    const pool = this.night && this.model.root.visible && ac.gearPos > 0.5 && agl < 250 && (ac.lightMode || 'auto') === 'auto';
     this.lightPool.visible = pool;
     if (pool) {
       const ahead = 55 + agl * 1.2;

@@ -455,7 +455,11 @@ class FarTerrain {
         const x = J.cx - half + i * st, z = J.cz - half + j * st;
         let h = f.coarseHeight(x, z);
         f.coarseColor(x, z, h, c);
-        h = h < 0 ? Math.min(h, -25) : Math.max(3, h - 30); // below the detail tiles, but land stays above the sea surface
+        // v1.12: the lowest detailed ground within the cell (3 × 3 samples, half a step apart), so valleys between the
+        // 3 km vertices stay above the coarse surface: it showed through as flat patches (BDO, CGK)
+        let lo = h;
+        for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) lo = Math.min(lo, f.natural(x + di * st * 0.5, z + dj * st * 0.5));
+        h = h < 0 ? Math.min(h, -25) : Math.max(3, Math.min(h, lo) - 30); // below the detail tiles, but land stays above the sea surface
         const k = j * N + i;
         J.H[k] = h;
         J.pos[k * 3] = i * st - half; J.pos[k * 3 + 1] = h; J.pos[k * 3 + 2] = j * st - half;

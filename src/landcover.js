@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { unproject, project } from './geo.js';
 import { srgbToLinear, hash2, clamp } from './util.js';
+import { LANDCOVER } from './gen/landcover.js';
 
 export const LC = { WATER: 1, TREES: 2, GREEN: 3, DRY: 4, BUILT: 5, ROOFS: 6, AIRFIELD: 7 };
 // sRGB 0–1, the game's terrain palette (src/field.js C)
@@ -24,7 +25,7 @@ export function decodeLandcover(lc) {
 
 export class Landcover {
   constructor(airports) {
-    this.list = airports.filter((ap) => ap.aero && ap.aero.landcover).map((ap) => ({ ap, ...decodeLandcover(ap.aero.landcover) }));
+    this.list = airports.filter((ap) => LANDCOVER[ap.id]).map((ap) => ({ ap, ...decodeLandcover(LANDCOVER[ap.id]) }));
   }
   // { c: class id, e: 0–1 weight (fades to 0 over the last 800 m to the edge) } or null outside every grid
   at(x, z) {
@@ -42,7 +43,7 @@ export class Landcover {
 
 // the canvas: one pixel per 10 m (two per class cell at 20 m), patterned per class
 function paintCanvas(L) {
-  const S = 3, W = L.w * S, H = L.h * S; // 6.7 m pixels; class edges jittered so the 20 m cells read as organic patches
+  const S = Math.max(1, Math.min(3, Math.floor(3000 / L.w))), W = L.w * S, H = L.h * S; // ≤ 3000 px; class edges jittered so the cells read as organic patches
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d'), img = ctx.createImageData(W, H), d = img.data;
   const roofs = [[0.55, 0.30, 0.22], [0.62, 0.36, 0.26], [0.48, 0.27, 0.21], [0.58, 0.58, 0.57]];
@@ -65,19 +66,21 @@ function paintCanvas(L) {
   return t;
 }
 
-// The canvas is painted into the terrain shader (every terrain LOD, so nothing can hide it): the fragment's world
-// x/z picks a canvas pixel; its alpha is the weight (0 on the airfield and outside, fading in over the edge band).
-// One grid per material (the first v2 airport with land cover).
+// The canvases are painted into the terrain shader (every terrain LOD, so nothing can hide them): the fragment's
+// world x/z picks a canvas pixel; its alpha is the weight (0 on the airfield and outside, fading in over the edge
+// band). Up to four grids (one sampler each).
 export function applyLandcover(material, field) {
-  const L = field.landcover.list[0];
-  if (!L) return;
-  const uni = { uLcMap: { value: paintCanvas(L) }, uLcBox: { value: new THREE.Vector4(L.x0, L.z0, L.x1 - L.x0, L.z1 - L.z0) } };
+  const list = field.landcover.list.slice(0, 4);
+  if (!list.length) return;
+  const uni = {};
+  list.forEach((L, k) => { uni['uLcMap' + k] = { value: paintCanvas(L) }; uni['uLcBox' + k] = { value: new THREE.Vector4(L.x0, L.z0, L.x1 - L.x0, L.z1 - L.z0) }; });
+  const decl = list.map((_, k) => `uniform sampler2D uLcMap${k}; uniform vec4 uLcBox${k};`).join('\n');
+  const body = list.map((_, k) => `{ vec2 u = (vLcW - uLcBox${k}.xy) / uLcBox${k}.zw; if (u.x > 0.0 && u.x < 1.0 && u.y > 0.0 && u.y < 1.0) { vec4 lc = texture2D(uLcMap${k}, vec2(u.x, 1.0 - u.y)); diffuseColor.rgb = mix(diffuseColor.rgb, lc.rgb, lc.a); } }`).join('\n');
   material.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uni);
     sh.vertexShader = 'varying vec2 vLcW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vLcW = (modelMatrix * vec4(transformed, 1.0)).xz;');
-    sh.fragmentShader = 'uniform sampler2D uLcMap; uniform vec4 uLcBox; varying vec2 vLcW;\n' + sh.fragmentShader.replace('#include <color_fragment>',
-      '#include <color_fragment>\n { vec2 lcUv = (vLcW - uLcBox.xy) / uLcBox.zw;\n  if (lcUv.x > 0.0 && lcUv.x < 1.0 && lcUv.y > 0.0 && lcUv.y < 1.0) { vec4 lc = texture2D(uLcMap, vec2(lcUv.x, 1.0 - lcUv.y)); diffuseColor.rgb = mix(diffuseColor.rgb, lc.rgb, lc.a); } }');
+    sh.fragmentShader = decl + '\nvarying vec2 vLcW;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + body);
   };
-  material.customProgramCacheKey = () => 'landcover';
+  material.customProgramCacheKey = () => 'landcover' + list.length;
   material.needsUpdate = true;
 }

@@ -282,7 +282,8 @@ export function importV2(v2, o = {}) {
   const termStands = new Map();
   for (const s of S) if (/^TERMINAL/.test(s.g.terminal)) { if (!termStands.has(s.g.terminal)) termStands.set(s.g.terminal, []); termStands.get(s.g.terminal).push(s); }
   for (const [name, list] of termStands) for (const C of clusters(list, 400)) {
-    const front = 38, depth = /3$/.test(name) ? 60 : 46, margin = 45;
+    // v1.12: the gate node is where the cockpit stops (nose 2.5 m beyond), so the facade stands 22 m ahead of it
+    const front = 22, depth = /3$/.test(name) ? 60 : 46, margin = 45;
     const P = C.map((s) => s.p);
     let lx = 0, ly = 0; for (const s of C) { lx += s.l[0] / C.length; ly += s.l[1] / C.length; } // taxilane side
     let gx = 0, gy = 0; for (const p of P) { gx += p[0] / P.length; gy += p[1] / P.length; }
@@ -295,7 +296,9 @@ export function importV2(v2, o = {}) {
       if (circ && circ.r < 3 * span && circ.rms < 0.15 * circ.r) {
         kind = 'crescent'; // an annular sector beside the arc
         const away = Math.hypot(lx - circ.cx, ly - circ.cy) > circ.r ? -1 : 1; // taxilanes outside → inside is "away"
-        const sg = away * side, r0 = circ.r + sg * front, r1 = circ.r + sg * (front + depth);
+        const sg = away * side, rs = P.map(([x, y]) => Math.hypot(x - circ.cx, y - circ.cy));
+        const base = sg > 0 ? Math.max(...rs) : Math.min(...rs); // v1.12: the facade keeps front from the closest stand, not the average
+        const r0 = base + sg * front, r1 = base + sg * (front + depth);
         const ang = P.map(([x, y]) => Math.atan2(y - circ.cy, x - circ.cx));
         const a0 = ang[0]; const rel = ang.map((a) => { let d = a - a0; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; });
         const m = margin / circ.r, lo = Math.min(...rel) - m, hi = Math.max(...rel) + m, K = Math.max(8, Math.ceil((hi - lo) / 0.06));
@@ -347,7 +350,8 @@ export function importV2(v2, o = {}) {
   for (const n of nodes) { const k = n.type === 'taxiway' ? apronKey(n.label || n.id) : null; if (k) put(k, XY(n.id)); }
   for (const s of S) {
     const k = s.g.apron || 'X';
-    for (const [f, w] of [[22, 36], [-60, 36]]) for (const sg of [-1, 1]) put(k, [s.p[0] + s.n[0] * f + s.u[0] * w * sg, s.p[1] + s.n[1] * f + s.u[1] * w * sg]);
+    // v1.12: cockpit at the gate node, the tail up to ~66 m behind
+    for (const [f, w] of [[8, 36], [-70, 36]]) for (const sg of [-1, 1]) put(k, [s.p[0] + s.n[0] * f + s.u[0] * w * sg, s.p[1] + s.n[1] * f + s.u[1] * w * sg]);
   }
   const aprons = [];
   for (const [k, pts] of groups) {

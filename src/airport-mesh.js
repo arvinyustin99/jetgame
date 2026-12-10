@@ -3,6 +3,7 @@ import { DEG } from './util.js';
 import { STAND } from './layouts.js';
 import { buildJoglo, JOGLO_COLORS } from './joglo.js';
 import { buildJetBridges, JETBRIDGE_COLORS } from './jetbridge.js';
+import { buildPlacards } from './taxi-placards.js';
 import { buildTerminal3, t3GlassTexture } from './terminal3.js';
 import { buildWingTerminal } from './terminal-wing.js';
 
@@ -594,7 +595,7 @@ export function buildAirportMesh(ap) {
       if (best) signs.push({ text: look.sign || 'SOEKARNO-HATTA', sub: bd.name.toUpperCase(), a: best.ma + best.ea * 1.2, b: best.mb + best.eb * 1.2, h: 13, len: Math.min(90, best.len * 0.5), na: -best.ea, nb: -best.eb });
     }
     // v1.8b: passenger boarding bridges at every passenger stand (src/jetbridge.js)
-    const JB = buildJetBridges(ap.stands.map((st) => ({ ...st, termName: ap.terminals[st.term]?.name })), ap.buildingsG);
+    const JB = buildJetBridges(ap.stands.map((st) => ({ ...st, termName: ap.terminals[st.term]?.name })).filter((st) => !st.remote && !/^REMOTE\b/i.test(st.termName || '')), ap.buildingsG, ap.aero.jetbridges || {}); // v1.12: per-airport options (aerodrome.json "jetbridges"); never at cargo or remote stands
     for (const [k, part] of [['white', 'jbwhite'], ['dark', 'jbdark'], ['glass', 'jbglass']]) for (const g of JB[k]) B[part].push(place(g, 0, 0, y));
     ap.jetBridges = JB.info;
   }
@@ -920,6 +921,8 @@ export function buildAirportMesh(ap) {
     setDistance(cam, fogColor, t);
     if (rgl.length) { const ph = Math.floor(t * 2) % 2; rglSets[0].visible = nightK > 0 && distK < 0.97 && ph === 0; rglSets[1].visible = nightK > 0 && distK < 0.97 && ph === 1; }
     for (const r of rabbits) { if (!r.p.visible) continue; r.p.geometry.setDrawRange(Math.floor(((t * 2) % 1) * r.n), 1); } };
+  // v1.12: taxiway and runway placards at the graph's intersections (src/taxi-placards.js)
+  if (ap.gEdges) { const PL = buildPlacards(ap, W, y); grp.add(PL.group); ap.placards = PL.info; }
   return { group: grp, updatePapi, setNight, updateLights };
 }
 

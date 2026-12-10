@@ -1,0 +1,33 @@
+{
+  "icao": "WAHI",
+  "iata": "YIA",
+  "name": "Yogyakarta International Airport",
+  "graph": "graph.json",
+  "waypoints": "waypoints.csv",
+  "activeRunway": "RWY 11/29",
+  "idents": {
+    "RWY 11/29": [
+      "11",
+      "29"
+    ]
+  },
+  "pavement": {
+    "note": "ICAO aerodrome reference code 4E. Runway width from graph.json runways[].widthM; taxiway widths Code E (Annex 14: 23 m).",
+    "taxiwayWidthM": 23,
+    "taxiwayShoulderM": 10.5,
+    "primaryWidthM": 23,
+    "secondaryWidthM": 23,
+    "gateLeadWidthM": 18,
+    "runwayShoulderM": 7.5,
+    "filletExtraM": 10
+  },
+  "lights": {
+    "note": "Taxiway edge (blue) spacing; centreline (green) twice as dense. Holding position 90 m from the runway centreline.",
+    "edgeSpacingM": 50,
+    "centrelineSpacingM": 25,
+    "leadOnSpacingM": 15,
+    "holdingPositionM": 90,
+    "intersectionClearanceM": 18
+  },
+  "_source": "v1.12: graph.json from WAHI_final.json (user supplied, 2026-12-10); its yiaTerminal / yiaRailway / controlTower structures are also written as buildings and tower"
+}

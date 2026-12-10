@@ -6,22 +6,23 @@ import * as THREE from 'three';
 // the outer end, a door and a window on the cab face toward the fuselage, and an open service stair
 // down to the apron on the cab's aft side, running away from the aircraft.
 //
-// Stand frame (airport.js buildGraphNetwork): (a, b) gate node = where the aircraft's CG stops
-// (mission.js stepParking / main.js parked traffic), n = (na, nb) the nose direction (lane → gate,
-// toward the terminal), u = (ua, ub) = (-nb, na) the aircraft's right. Parked traffic puts the nose
-// 18 m ahead of the gate node, so L1 sits ~DOOR_ALONG ahead of it on the left (-u) side.
+// Stand frame (airport.js buildGraphNetwork): (a, b) gate node = where the aircraft's cockpit stops (v1.12;
+// mission.js stepParking / main.js parked traffic), n = (na, nb) the nose direction (lane → gate,
+// toward the terminal), u = (ua, ub) = (-nb, na) the aircraft's right. The nose is 2.5 m ahead of the gate
+// node, so L1 sits ~3 m behind it on the left (-u) side: the cab ends next to the gate point.
 // Everything stays on the left of the stand centreline (lateral <= -CAB_GAP), so the bridge never
 // crosses the lead-in line or the fuselage.
 //
 // Geometry: x = a, y = up (apron at 0), z = b; returned per material for the caller to merge.
 
 export const JETBRIDGE = {
-  doorAlong: 11.5,  // L1 door centre: metres ahead of the gate node (nose at +18)
+  doorAlong: -3,    // L1 door centre: metres ahead of the gate node (cockpit at 0, nose at +2.5; v1.12)
   cabGap: 3.4,      // lateral distance of the cab face from the aircraft centreline (737 r 1.9, 777 r 3.1)
   cabFloor: 4.0,    // door-sill height at the cab (spec 4-5 m; a 737 sill is ~2.7, a 777 ~5)
   rootFloor: 5.2,   // floor height at the terminal (slopes gently down to the cab)
   rootLat: 10,      // the tunnel leaves the facade this far left of the centreline
   maxReach: 140,    // skip a stand whose terminal facade is farther than this from the door
+  directOnly: false, // v1.12: only stands whose nose points at the facade (no nearest-facade fallback)
 };
 
 export const JETBRIDGE_COLORS = { white: 0xd6d9dc, dark: 0x2a2c30, glass: 0x5d7486 };
@@ -88,7 +89,7 @@ export function buildJetBridges(stands, buildings, opts = {}) {
     // facade point: ray from the door station, rootLat to the left, along the nose direction
     const r0A = dA - ua * K.rootLat, r0B = dB - ub * K.rootLat;
     let hit = ray(r0A, r0B, na, nb, polys);
-    if (!hit || hit.t > K.maxReach) {
+    if ((!hit || hit.t > K.maxReach) && !K.directOnly) {
       hit = nearest(r0A, r0B, polys);
       // only while the facade point stays left of the aircraft (the bridge must not cross the lead-in line)
       if (hit && (hit.a - st.a) * ua + (hit.b - st.b) * ub > -(K.cabGap + 4)) hit = null;

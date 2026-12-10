@@ -28,5 +28,10 @@
     "leadOnSpacingM": 15,
     "holdingPositionM": 90,
     "intersectionClearanceM": 18
+  },
+  "jetbridges": {
+    "directOnly": true,
+    "maxReach": 60,
+    "_comment": "v1.12: bridges only at stands whose nose points straight at the terminal (V1-V8)"
   }
 }

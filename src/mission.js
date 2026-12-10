@@ -1,4 +1,5 @@
 import { DEG, FT, KT, NM, FPM, clamp, angDiffDeg } from './util.js';
+import { cockpitAhead } from './aircraft-model.js';
 import { APPROACH_BOXES, BOX_WIDTH_FT, BOX_HEIGHT_FT, APP_BOX_HEIGHT_FT } from './config.js';
 import { glidePathAlt } from './airport.js';
 import { K } from './keys.js';
@@ -550,8 +551,10 @@ export class Mission {
     const c = T.stand ? T.stand.gate : T.cps[T.cps.length - 1];
     const lane = T.stand ? T.stand.lane : T.cps[T.cps.length - 2];
     let ux = c.x - lane.x, uz = c.z - lane.z; const L = Math.hypot(ux, uz); ux /= L; uz /= L;
-    const along = (c.x - ac.x) * ux + (c.z - ac.z) * uz; // remaining distance to stop (positive = short)
-    const lat = (ac.x - c.x) * -uz + (ac.z - c.z) * ux;
+    // v1.12: measured at the cockpit, not the centre of gravity (the gate point is where the cockpit stops)
+    const k = cockpitAhead(this.g.spec), px = ac.x + Math.sin(ac.psi) * k, pz = ac.z - Math.cos(ac.psi) * k;
+    const along = (c.x - px) * ux + (c.z - pz) * uz; // remaining distance to stop (positive = short)
+    const lat = (px - c.x) * -uz + (pz - c.z) * ux;
     this.docking = { remain: along, lat, active: along < 90 && along > -40, inArea: along < 60 && along > -35 && Math.abs(lat) < 30 };
   }
 

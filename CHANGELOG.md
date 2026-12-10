@@ -6,6 +6,50 @@ v1.0–v1.3 were written up after the fact from the project's own docs (`OPTIMIZ
 
 ---
 
+## v1.12 (second round) — cockpit reference point, jetbridges at CGK and KNO, KNO and BDO ground canvases, taxi and landing lights, taxiway and runway placards, real terrain heights at BDO, YIA airport graph (2026-12-10)
+
+The version stays 1.12 (asked for).
+
+**Asked for**
+1. Make the aircraft's point of reference the cockpit instead of the centre of the fuselage and wing, so a parked aircraft does not look as if it overshoots the gate.
+2. CGK: jetbridges at every active terminal gate, except the cargo apron.
+3. KNO: jetbridges at every terminal gate that connects directly to the terminal building, the end of each bridge next to the gate point.
+4. KNO: the surrounding ground canvas from the 2024 Sentinel-2 imagery.
+5. BDO: the same, 20 km around the airport, with the terrain and the mountains around it.
+6. Deduce the taxiway labels of every v1 airport and confirm them before 7 and 8 (confirmed).
+7. Taxiway placards at every intersection of every v1 and v2 airport: yellow background, black border, black text.
+8. Runway placards where a taxiway meets a runway: runway label (e.g. 06/24) by direction, red background, black border, white text.
+9. After dark (night, dusk, evening), while taxiing out and in: only the wingtip lights with a red–green flip-flop, the light on the rudder tip, and a yellow light shining on the ground about 20 m ahead of the nose gear.
+10. Take-off and landing: the same lights plus floodlights on the front fuselage livery and on the fin logo.
+11. Fix the flat olive patches over the BDO (and CGK) ground canvas.
+12. Replace the mountains around BDO with real heights.
+13. YIA (WAHI): add the airport from the supplied v1 graph (`WAHI_final.json`).
+
+**Done**
+- **Cockpit reference:** the gate point is where the cockpit stops (`cockpitAhead(spec)` = nose-to-CG − 2.5 m, `src/aircraft-model.js`). Docking guidance, the parking score and the autopilot measure at the cockpit (`Mission.stepParking`); parked traffic and gate starts put the CG behind the gate point; jet bridge cabs sit 3 m behind it (`JETBRIDGE.doorAlong`). The v2 import places concourses 22 m beyond the gate points (was 38 m from the CG) and keeps that distance from the closest stand of a crescent, not the average.
+- **Jetbridges:** CGK 18/18 terminal stands (T1 6, T2 5, T3 7; none at cargo or remote stands; G-T2-E1 was missing). KNO 8: V1–V8, the stands whose nose points at the terminal (`aerodrome.json` `"jetbridges": {"directOnly": true, "maxReach": 60}`); W1, W2 and Y1 do not face the building and get none. Before, KNO had none: its gate points are 13 m from the facade, so the door (11.5 m ahead of the CG) was inside the building.
+- **Ground canvases:** `tools/landcover.mjs` now works for any airport (v2 graph, v1 graph or `data/airports.json` runway strip) with `--size`, `--zoom`, `--cell`, `--embed`; outputs move to `data/airports/landcover/<ICAO>.landcover.json` and are embedded by `writeLandcoverModule` in `src/gen/landcover.js` (keyed by IATA). KNO: 12 km, zoom 15, 121 tiles (1.1 MB). BDO: 40 km box (20 km radius: the Bandung basin and the volcano ring: Tangkuban Perahu, Burangrang, Bukit Tunggul, Malabar, Patuha …), zoom 14, 324 tiles (4.7 MB), 20 m cells, embedded at 40 m. Classifier: dark pixels are water only when bluish (shaded mountain forest otherwise), turbid green sea by blue above red, grey city pixels from brightness 55, roofs told from soil by the green–blue gap, and towns where a 5×5 neighbourhood had ≥ 25 % roof/built-up sub-samples before filtering. The terrain shader takes up to four canvases.
+- **Taxiway and runway placards (`src/taxi-placards.js`):** at every intersection of differently named taxiways (CGK, KNO, PKU), beside each named taxiway leading into it (left side, right when the left is paved): the other taxiways' names with arrows toward them ("←A1|D→"), yellow face, black border, black text. Where a taxiway meets a runway, at the holding position: the runway designators, the one to the reader's left first ("07R-25L"), red face, black border, white text; the back face (seen when vacating) reads the other way. Names: plain edge names (A, A1, NP3 …); v2 composites from the shared node name ("SP2-S1" → S1, "RW07R-SP2" → S2); N3M … N8M read N3 … N8; apron lanes and stand lead-ins have none. Counts: CGK 206 taxiway + 27 runway, KNO 66 + 5, PKU 6 + 3. Faces are unlit textures from one atlas per airport (lit signs at night); two draw calls per airport.
+- **Aircraft lights (`src/aircraft-lights.js`):** `lightModeFor(night, phase)`: taxi (TAXI_OUT, LINEUP, TAXI_IN, PARKING) and take-off/landing (TAKEOFF, APPROACH, LANDING) after dark. Taxi: red and green wingtip lights flash in turn (1 s), rudder-tip light, yellow taxi light at the nose gear and a yellow pool 9 × 15 m centred 20 m ahead of it; beacon, strobes, tail-cone light, wing landing lights and the white ground pool are off. Take-off/landing adds the front fuselage floodlight (behind the cockpit to the wing root) and the fin logo light. Both the procedural models and the GLB models (737 MAX 8, 787-8).
+- **Flat patches fixed (`src/world.js` FarTerrain):** the 3 km far-terrain mesh showed through the detailed ground in valleys between its vertices (the olive patches over BDO and CGK). Each far vertex now sits 30 m below the lowest detailed ground within its cell (3 × 3 samples, half a step apart).
+- **Real terrain heights at BDO (`tools/dem.mjs`, `src/dem.js`):** "Terrain Tiles" (AWS Registry of Open Data, Mapzen Terrarium encoding; SRTM, GMTED2010, ETOPO1) at zoom 12, 30 tiles, resampled to 90 m cells over the 40 km land-cover box: 444 × 444, 355–2,196 m, 744 m at the airport (field 742 m). Stored in `data/terrain/WICC.dem.json` (514 KB, Int16) and embedded by `writeDemModule` in `src/gen/dem.js`. `TerrainField.natural()` and `coarseHeight()` replace the generated relief with it, blended over the last 3 km to the box edge; route caps, airport shaping and lakes still apply after it. Tangkuban Perahu, Burangrang, Bukit Tunggul and Malabar now have their real shapes.
+- **YIA (WAHI) v1 airport (`data/airports/v1/WAHI/`):** `graph.json` from the supplied file (65 nodes, 75 edges, RWY 11/29 3,250 × 45 m, parallel taxiway G, exits A–F, links H/J/K, gates 1A/1B/12A/12B remote and 2–11 at the terminal). Its custom structures are also written as `buildings` (the concourse and the two halls as contemporary glass-wing terminals, the railway station as a plain building) and a `tower` (from `controlTower`). Jetbridges at gates 2–11 (10); remote stands get none (any terminal named "Remote …"). Placards: 24 taxiway + 6 runway. Fixes on the way: a taxiway named G was dropped as a v2 stand token; a glass-wing building without a `roof` block drew nothing (undefined options overrode the defaults).
+
+**Improved (measured)**
+- KNO landing on 05 flown to V1 by the test autopilot: PERFECT STOP, cockpit 0.36 m from the gate point, CG 15.9 m behind it, bridge cab at the forward door.
+- `tools/test-ground-routing.mjs`: 14,370 assertions passed, 0 failed (YIA included: 280 routes).
+- YIA landing on 11 and BDO landings on 11 and 29, flown by the test autopilot to the gate: PERFECT STOP each.
+- Class shares: CGK water 1 %, trees 35 %, green 34 %, built-up 9 %, roofs 9 %; KNO trees 58 %, green 33 %, water 5 %; BDO trees 74 %, green 12 %, roofs 10 %.
+- `dist/index.html` 6,343 KB (+556 KB for the KNO and BDO canvases, +515 KB for the BDO heights, +26 KB for YIA).
+
+**Known limits**
+- Real heights cover only the 40 km box around BDO; outside it (and at every other airport) the terrain is still the game's generated relief.
+- YIA has no satellite ground canvas and no enroute procedures file yet; the YIA graph's `yiaDualAerobridges` and `coastalZone` structures are not drawn.
+- Near KNO's shore the turbid band reads as fields (the sea plane covers most of it).
+- BDO has no taxiway graph, so no placards there.
+
+---
+
 ## v1.12 — v2 airport graphs (importV2), satellite ground canvas, routes limited to enroute files (2026-12-10)
 
 **Asked for**

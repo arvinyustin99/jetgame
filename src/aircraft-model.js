@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { paintFuselage, paintTail, FIN } from './livery.js';
 import { DEG, lerp, clamp } from './util.js';
 import { hasGlbModel, buildGlbAircraft } from './glb-aircraft.js';
+import { buildTaxiSpot, fuselageFlood, flipFlop } from './aircraft-lights.js';
 
 // Low-poly airliners built from parameters (metres). Origin = fuselage centreline at CG,
 // forward = -Z, up = +Y, right = +X. Main wheels touch ground at y = -spec.cgHeight.
@@ -323,9 +324,17 @@ export function buildAircraftModel(spec, livery) {
   // landing lights (wing roots) + nose taxi light, shown at night
   const mkL = (pos, size) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xfff6e0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); sp.position.set(...pos); sp.scale.set(size, size, 1); sp.visible = false; body.add(sp); return sp; };
   const landing = [mkL(wing(2.4, -1.0, -6.0), 5 * R), mkL(wing(-2.4, -1.0, -6.0), 5 * R), mkL([0, -spec.cgHeight + 1.0, F.noseZ - 0.3], 3)];
-  let nightK = 0;
+  // v1.12 taxi / take-off / landing lights (src/aircraft-lights.js): rudder-tip light, taxi light at the nose gear
+  // and its pool on the ground 20 m ahead, floodlights on the front fuselage livery and the fin logo
+  const rudderTip = mkL(F.finTop, 1.3); rudderTip.material.color.set(0xffffff);
+  const taxiSrc = mkL([0, -spec.cgHeight + 1.2, F.noseZ - 0.4], 2.2); taxiSrc.material.color.set(0xffd27a);
+  const spot = buildTaxiSpot(body, -spec.cgHeight, F.noseZ);
+  const flood = { value: 0 };
+  fuselageFlood(fusMat, flood, F.zN + 4.5 * R, F.zW - 2, 0.55 * R * 1.88, `proc-flood-${spec.id}`);
+  let nightK = 0, finK = 0.5;
   finMat.emissiveMap = finTex; fusMat.emissiveMap = fusTex;
-  const setNight = (k) => { nightK = k; finMat.emissive.setRGB(0.5 * k, 0.5 * k, 0.5 * k); fusMat.emissive.setRGB(0.1 * k, 0.1 * k, 0.1 * k); };
+  const setNight = (k) => { nightK = k; finMat.emissive.setRGB(finK * k, finK * k, finK * k); fusMat.emissive.setRGB(0.1 * k, 0.1 * k, 0.1 * k); };
+  const setFin = (v) => { if (v !== finK) { finK = v; finMat.emissive.setRGB(v * nightK, v * nightK, v * nightK); } };
 
   root.traverse((o) => { if (o.isMesh) o.castShadow = false; });
 
@@ -349,9 +358,19 @@ export function buildAircraftModel(spec, livery) {
       g.pivot.quaternion.copy(q);
       g.pivot.visible = gp > 0.03;
     }
-    lights.update(t);
-    const on = nightK > 0 && ac.gearPos > 0.5;
-    for (const l of landing) l.visible = on;
+    const mode = ac.lightMode || 'auto';
+    if (mode === 'taxi' || mode === 'tolg') {
+      // only the wingtip flip-flop, the rudder tip and the taxi light; floodlights on take-off and landing
+      lights.update(t, flipFlop(t));
+      for (const l of landing) l.visible = false;
+      rudderTip.visible = true; taxiSrc.visible = gp > 0.5; spot.visible = !!ac.onGround && gp > 0.5;
+      flood.value = mode === 'tolg' ? nightK : 0; setFin(mode === 'tolg' ? 0.6 : 0);
+    } else {
+      lights.update(t);
+      const on = nightK > 0 && ac.gearPos > 0.5;
+      for (const l of landing) l.visible = on;
+      rudderTip.visible = taxiSrc.visible = spot.visible = false; flood.value = 0; setFin(0.5);
+    }
   }
   return { root, body, update, setNight, parts, frame: F, materials: [fusMat, finMat, engMat, bellyMat, wingletMat], textures: [fusTex, finTex] };
 }
@@ -480,7 +499,9 @@ function buildLights(body, F) {
   const beaconB = mk(0xff1a1a, [0, -2.05 * F.R, 3 * F.C], 1.8);
   const tail = mk(0xffffff, [0, 1.3 * F.R, F.zT + 0.1], 1.2);
   return {
-    update(t) {
+    // ff undefined: nav steady, beacon and strobes; ff true/false: v1.12 taxi mode — red on, then green on, nothing else
+    update(t, ff) {
+      if (ff !== undefined) { strobeL.visible = strobeR.visible = beaconT.visible = beaconB.visible = tail.visible = false; red.visible = ff; green.visible = !ff; return; }
       const st = (t % 1.3) < 0.07 || ((t % 1.3) > 0.16 && (t % 1.3) < 0.23);
       strobeL.visible = strobeR.visible = st;
       const bc = (t % 1.0) < 0.12;
@@ -489,6 +510,11 @@ function buildLights(body, F) {
     },
   };
 }
+
+// v1.12: the aircraft's point of reference on the ground is the cockpit (the pilot's seat, ~2.5 m behind the
+// nose tip), not the centre of gravity: a stand's gate point is where the cockpit stops. Metres ahead of the CG.
+export const COCKPIT_BEHIND_NOSE = 2.5;
+export function cockpitAhead(spec) { return (spec.noseToCg ?? 18) - COCKPIT_BEHIND_NOSE; }
 
 // Size of the square shadow plane for a type (metres)
 export function shadowSize(spec) { return Math.ceil(Math.max(spec.length, spec.span) + 6); }

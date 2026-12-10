@@ -1,18 +1,24 @@
-// v1.12 ground canvas for a v2 airport: real-world satellite imagery → land-cover classes (terrain, green areas,
+// v1.12 ground canvas for an airport: real-world satellite imagery → land-cover classes (terrain, green areas,
 // built-up, water) on a grid around the ARP. The game paints its ground canvas from these classes and places the
-// airport (built from the v2 nodes and edges) on top; the terrain colour uses the same classes, so the area
-// matches from any distance.
+// airport (built from its nodes and edges, or its chart) on top; the terrain colour uses the same classes, so the
+// area matches from any distance.
 //
-//   node tools/landcover.mjs [ICAO] [--size=12000] [--cell=10] [--offline]
+//   node tools/landcover.mjs <ICAO> [--size=12000] [--cell=10] [--zoom=15] [--embed=20] [--offline]
+//
+// Airport: a v2 graph (data/airports/v2), else a v1 graph (data/airports/v1/<ICAO>), else data/airports.json (ARP =
+// its position; airfield = the runway strip). Settings used (keep them when re-running):
+//   WIII (CGK) and WIMM (KNO): 12 km box, zoom 15, 10 m cells, embedded at 20 m (the defaults)
+//   WICC (BDO): node tools/landcover.mjs WICC --size=40000 --zoom=14 --cell=20 --embed=40   (20 km radius, the volcano ring)
 //
 // Imagery: "Sentinel-2 cloudless 2024" by EOX IT Services GmbH (https://s2maps.eu), contains modified Copernicus
 // Sentinel data 2024, licence CC BY-NC-SA 4.0 (non-commercial; credit kept in the output and the game). Zoom 15
 // Web Mercator JPEG tiles (~4.8 m/px) are cached in tools/out/tiles/ (git-ignored) and decoded with macOS `sips`.
 //
 // Output:
-//   data/airports/v2/<ICAO>.landcover.json   { bounds, w, h, cellM, classes, rle, credit } (read by tools/aerodromes.mjs)
-//   preview/v1.12/<iata>-satellite-overlay.png   the imagery with the generated airport drawn over it (alignment check)
-//   preview/v1.12/<iata>-ground-canvas.png       the land-cover canvas with the generated airport on top
+//   data/airports/landcover/<ICAO>.landcover.json   { bounds, w, h, cellM, embedM, classes, rle, credit } (tools/aerodromes.mjs
+//   writeLandcoverModule embeds it at embedM in src/gen/landcover.js)
+//   preview/v<version>/<iata>-satellite-overlay.png   the imagery with the generated airport drawn over it (alignment check)
+//   preview/v<version>/<iata>-ground-canvas.png       the land-cover canvas with the generated airport on top
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -22,7 +28,7 @@ import { loadV2Airports } from './aerodromes.mjs';
 const args = process.argv.slice(2);
 const opt = (k, d) => { const a = args.find((s) => s.startsWith(`--${k}=`)); return a ? +a.split('=')[1] : d; };
 const ICAO = args.find((a) => /^[A-Z]{4}$/.test(a)) || 'WIII';
-const SIZE = opt('size', 12000), CELL = opt('cell', 10), Z = 15;
+const SIZE = opt('size', 12000), CELL = opt('cell', 10), Z = opt('zoom', 15), EMBED = opt('embed', 20);
 const LAYER = 's2cloudless-2024_3857';
 const CREDIT = 'Sentinel-2 cloudless 2024 by EOX IT Services GmbH (s2maps.eu), contains modified Copernicus Sentinel data 2024, CC BY-NC-SA 4.0';
 const CACHE = path.join('tools', 'out', 'tiles', LAYER, String(Z));
@@ -79,19 +85,42 @@ function png(w, h, rgb) {
 // ---------- classification of a true-colour pixel ----------
 function classify(r, g, b) {
   const v = Math.max(r, g, b), mn = Math.min(r, g, b), sat = v ? (v - mn) / v : 0, exg = 2 * g - r - b;
-  if (v < 34) return 1; // very dark: water or deep shade
-  if (b >= g - 2 && b > r + 4 && v < 120 && exg < 10) return 1; // bluish, dark: water, fish ponds, flooded paddies
+  if (v < 34) return b > g + 3 && b > r + 6 ? 1 : 2; // very dark: water only when bluish, else shaded forest (mountain slopes)
+  if (b > g - 16 && b > r + 12 && v < 190 && sat > 0.12) return 1; // blue to blue-green: ponds, flooded paddies
+  if (b > r + 8 && v > 60 && v < 170) return 1; // turbid green sea and estuaries (vegetation keeps blue at or below red)
   if (exg > 14 || (g > r + 6 && g > b + 4)) return v < 78 ? 2 : 3; // vegetation: dense trees (dark) or grass / crops
-  if (r > g + 10 && r > b + 22 && sat > 0.24) return v > 105 ? 6 : 4; // reddish: tiled roofs, else red soil
-  if (sat < 0.16 && v > 96) return 5; // grey and bright: concrete, roads, metal roofs
+  // reddish with little green over blue: clay-tiled roofs (dense towns); yellow-brown (green well above blue): soil
+  if (r > g + 10 && r > b + 18 && sat > 0.18 && g - b < 0.6 * (r - g) + 12) return v > 70 ? 6 : 4;
+  if (sat < 0.17 && v > 55) return 5; // grey: concrete, roads, metal roofs, dense city seen at 10–20 m
   if (r >= g) return 4; // brownish: bare ground, dry fields
   return 3;
 }
 
+// the airport the canvas is built around: its ARP, the points whose hull (+120 m) becomes airfield grass, and
+// what to draw in the previews
+function resolveAirport(icao) {
+  const v2 = loadV2Airports().find((a) => a.spec.icao === icao);
+  if (v2) { const G = v2.graph; return { iata: v2.spec.iata, graph: G, lat0: G.metadata.arp.latitude, lon0: G.metadata.arp.longitude, maskPts: G.nodes.map(polarXY), styles: v2.spec.edgeStyles, source: 'v2 graph hull + 120 m' }; }
+  const dir = path.join('data', 'airports', 'v1', icao);
+  if (fs.existsSync(path.join(dir, 'graph.json'))) {
+    const spec = JSON.parse(fs.readFileSync(path.join(dir, 'aerodrome.json'), 'utf8')), G = JSON.parse(fs.readFileSync(path.join(dir, spec.graph || 'graph.json'), 'utf8'));
+    const pts = G.nodes.map(polarXY);
+    for (const a of (G.structures && G.structures.aprons) || []) pts.push(...a.points.map(polarXY));
+    for (const b of (G.structures && G.structures.buildings) || []) pts.push(...b.points.map(polarXY));
+    return { iata: spec.iata, graph: G, lat0: G.metadata.arp.latitude, lon0: G.metadata.arp.longitude, maskPts: pts, styles: null, source: 'v1 graph hull (nodes, aprons, buildings) + 120 m' };
+  }
+  const ap = Object.values(JSON.parse(fs.readFileSync('data/airports.json', 'utf8')).airports).find((a) => a.icao === icao);
+  if (!ap) throw new Error(`${icao}: not in data/airports/v2, data/airports/v1 or data/airports.json`);
+  // runway strip from the midpoint, heading and length: ±(L/2 + 150 m) along, ±90 m across (+120 m buffer)
+  const t = (ap.runway.heading_true * Math.PI) / 180, ue = Math.sin(t), un = Math.cos(t), L = ap.runway.length_m / 2 + 150;
+  const maskPts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sa, sb]) => [ue * L * sa + un * 90 * sb, un * L * sa - ue * 90 * sb]);
+  return { iata: ap.iata, graph: null, lat0: ap.lat, lon0: ap.lon, maskPts, rwy: [[-ue * ap.runway.length_m / 2, -un * ap.runway.length_m / 2], [ue * ap.runway.length_m / 2, un * ap.runway.length_m / 2]], styles: null, source: 'runway strip ±90 m + 120 m (data/airports.json)' };
+}
+const polarXY = (p) => { const t = (p.bearingDeg * Math.PI) / 180; return [p.distanceM * Math.sin(t), p.distanceM * Math.cos(t)]; };
+
 async function main() {
-  const A = loadV2Airports().find((a) => a.spec.icao === ICAO);
-  if (!A) throw new Error(`${ICAO}: no v2 airport in data/airports/v2`);
-  const G = A.graph, lat0 = G.metadata.arp.latitude, lon0 = G.metadata.arp.longitude;
+  const A = resolveAirport(ICAO);
+  const G = A.graph, lat0 = A.lat0, lon0 = A.lon0;
   const mLat = 110574, mLon = 111320 * Math.cos((lat0 * Math.PI) / 180);
   const W = Math.round(SIZE / CELL), H = W;
   const north = lat0 + SIZE / 2 / mLat, south = lat0 - SIZE / 2 / mLat, west = lon0 - SIZE / 2 / mLon, east = lon0 + SIZE / 2 / mLon;
@@ -111,13 +140,14 @@ async function main() {
     return out;
   };
   // imagery resampled onto the grid (north up), then classified (majority of 2×2 sub-samples per cell)
-  const rgb = new Uint8Array(W * H * 3), cls = new Uint8Array(W * H);
+  const rgb = new Uint8Array(W * H * 3), cls = new Uint8Array(W * H), rawRoof = new Uint8Array(W * H), rawBuilt = new Uint8Array(W * H);
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     const votes = new Uint8Array(8); let R = 0, Gc = 0, B = 0;
     for (const [sx, sy] of [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) {
       const lat = north - ((j + sy) * CELL) / mLat, lon = west + ((i + sx) * CELL) / mLon, [r, g, b] = sample(lat, lon);
       votes[classify(r, g, b)]++; R += r / 4; Gc += g / 4; B += b / 4;
     }
+    rawRoof[j * W + i] = votes[6]; rawBuilt[j * W + i] = votes[5]; // town evidence before any filtering
     let best = 3; for (let k = 1; k < 8; k++) if (votes[k] > votes[best]) best = k;
     cls[j * W + i] = best; const o = (j * W + i) * 3; rgb[o] = R; rgb[o + 1] = Gc; rgb[o + 2] = B;
   }
@@ -130,10 +160,21 @@ async function main() {
       cls[j * W + i] = best;
     }
   }
+  // towns: at 10–20 m a dense kampung is a mix of tiled roofs, garden trees and shade, so a cell whose 5×5
+  // neighbourhood had at least 25 % roof / built-up sub-samples (counted before the majority passes) becomes town
+  // too (roofs, or built-up where that dominates); water stays water
+  {
+    const R = 2, need = 0.25 * 4 * (2 * R + 1) ** 2;
+    for (let j = R; j < H - R; j++) for (let i = R; i < W - R; i++) {
+      if (cls[j * W + i] === 1) continue;
+      let ro = 0, bu = 0; for (let dj = -R; dj <= R; dj++) for (let di = -R; di <= R; di++) { const q = (j + dj) * W + i + di; ro += rawRoof[q]; bu += rawBuilt[q]; }
+      if (ro + bu >= need && cls[j * W + i] !== 5 && cls[j * W + i] !== 6) cls[j * W + i] = bu > ro ? 5 : 6;
+    }
+  }
   // the airfield: inside the hull of the graph (+120 m) the real pavement and buildings become mown grass, so only
   // the generated airport shows on top
   const XY = (p) => { const t = (p.bearingDeg * Math.PI) / 180; return [p.distanceM * Math.sin(t), p.distanceM * Math.cos(t)]; };
-  const pts = G.nodes.map(XY);
+  const pts = A.maskPts;
   const hull = (() => { const P = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]); const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); const lo = [], up = []; for (const p of P) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); } for (const p of P.reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); } return lo.slice(0, -1).concat(up.slice(0, -1)); })();
   const distOut = (x, y) => { // signed distance outside the convex hull (≤ 0 inside)
     let inside = true, d = Infinity;
@@ -155,33 +196,36 @@ async function main() {
   // run-length encoding: "<class><length base36>" joined by '.'
   const runs = []; for (let k = 0; k < cls.length;) { let e = k + 1; while (e < cls.length && cls[e] === cls[k]) e++; runs.push(cls[k] + (e - k).toString(36)); k = e; }
   const rle = runs.join('.');
-  const out = { icao: ICAO, iata: A.spec.iata, credit: CREDIT, imagery: { layer: LAYER, zoom: Z, tiles: n }, method: 'true-colour rules (water, vegetation by excess green and brightness, reddish roofs, grey built-up, bare ground), 2×2 vote per cell, two 3×3 majority passes; inside the airport graph hull +120 m: airfield grass',
-    bounds: { north: +north.toFixed(7), south: +south.toFixed(7), west: +west.toFixed(7), east: +east.toFixed(7) }, w: W, h: H, cellM: CELL,
+  const out = { icao: ICAO, iata: A.iata, credit: CREDIT, imagery: { layer: LAYER, zoom: Z, tiles: n }, airfield: A.source, method: 'true-colour rules (water incl. turbid sea, vegetation by excess green and brightness, reddish roofs, grey built-up, bare ground), 2×2 vote per cell, two 3×3 majority passes, towns where a 5×5 neighbourhood had ≥ 25 % roof/built-up sub-samples; inside the airport graph hull +120 m: airfield grass',
+    bounds: { north: +north.toFixed(7), south: +south.toFixed(7), west: +west.toFixed(7), east: +east.toFixed(7) }, w: W, h: H, cellM: CELL, embedM: EMBED,
     classes: CLASSES.map(({ id, name, color }) => ({ id, name, color })), stats, rle };
-  const outFile = path.join('data', 'airports', 'v2', `${ICAO}.landcover.json`);
+  fs.mkdirSync(path.join('data', 'airports', 'landcover'), { recursive: true });
+  const outFile = path.join('data', 'airports', 'landcover', `${ICAO}.landcover.json`);
   fs.writeFileSync(outFile, JSON.stringify(out));
   console.log(`${outFile}: ${runs.length} runs, ${(fs.statSync(outFile).size / 1024).toFixed(0)} KB`);
 
   // ---------- previews: the generated airport drawn over the imagery and over the canvas ----------
   const S = 2, PW = W / S, PH = H / S; // half resolution (20 m/px)
   const toPx = ([x, y]) => { const lon = lon0 + x / (111320 * Math.cos((lat0 * Math.PI) / 180)), lat = lat0 + y / 111320; return [((lon - west) * mLon) / CELL / S, ((north - lat) * mLat) / CELL / S]; };
-  const styles = A.spec.edgeStyles || {};
+  const styles = A.styles || {};
   const hexRgb = (h) => { const v = parseInt(h.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; };
   const pal = CLASSES.map((c) => hexRgb(c.color));
   const base = (fromImagery) => { const im = new Uint8Array(PW * PH * 3); for (let j = 0; j < PH; j++) for (let i = 0; i < PW; i++) { const k = (j * S) * W + i * S, o = (j * PW + i) * 3; if (fromImagery) { im[o] = rgb[k * 3]; im[o + 1] = rgb[k * 3 + 1]; im[o + 2] = rgb[k * 3 + 2]; } else { const c = pal[cls[k]], n = ((i * 7 + j * 13) % 5) - 2; im[o] = c[0] + n * 2; im[o + 1] = c[1] + n * 2; im[o + 2] = c[2] + n * 2; } } return im; };
   const line = (im, a, b, wPx, col) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), steps = Math.ceil(L * 2) + 1; for (let s = 0; s <= steps; s++) { const t = s / steps, cx = a[0] + (b[0] - a[0]) * t, cy = a[1] + (b[1] - a[1]) * t; for (let dy = -wPx; dy <= wPx; dy++) for (let dx = -wPx; dx <= wPx; dx++) { if (dx * dx + dy * dy > wPx * wPx + 0.5) continue; const X = Math.round(cx + dx), Y = Math.round(cy + dy); if (X < 0 || Y < 0 || X >= PW || Y >= PH) continue; const o = (Y * PW + X) * 3; im[o] = col[0]; im[o + 1] = col[1]; im[o + 2] = col[2]; } } };
   const fillPoly = (im, P, col) => { const ys = P.map((p) => p[1]); for (let Y = Math.max(0, Math.floor(Math.min(...ys))); Y <= Math.min(PH - 1, Math.ceil(Math.max(...ys))); Y++) { const xs = []; for (let k = 0; k < P.length; k++) { const [x1, y1] = P[k], [x2, y2] = P[(k + 1) % P.length]; if ((y1 <= Y && y2 > Y) || (y2 <= Y && y1 > Y)) xs.push(x1 + ((Y - y1) * (x2 - x1)) / (y2 - y1)); } xs.sort((a, b) => a - b); for (let k = 0; k + 1 < xs.length; k += 2) for (let X = Math.max(0, Math.ceil(xs[k])); X <= Math.min(PW - 1, Math.floor(xs[k + 1])); X++) { const o = (Y * PW + X) * 3; im[o] = col[0]; im[o + 1] = col[1]; im[o + 2] = col[2]; } } };
-  const N = new Map(G.nodes.map((nd) => [nd.id, toPx(XY(nd))]));
+  const N = new Map((G ? G.nodes : []).map((nd) => [nd.id, toPx(XY(nd))]));
   const drawAirport = (im) => {
-    for (const ap of G.structures.aprons) fillPoly(im, ap.points.map((p) => toPx(XY(p))), [128, 131, 135]);
+    if (!G) { line(im, toPx(A.rwy[0]), toPx(A.rwy[1]), 2, [43, 45, 48]); line(im, toPx(A.rwy[0]), toPx(A.rwy[1]), 0, [240, 240, 236]); return; }
+    for (const ap of G.structures.aprons || []) fillPoly(im, ap.points.map((p) => toPx(XY(p))), [128, 131, 135]);
     for (const e of G.edges) { const st = styles[e.style] || {}; if (e.type === 'runway') continue; line(im, N.get(e.from), N.get(e.to), 1, hexRgb(st.mapColor || '#5f6368')); }
     for (const e of G.edges) if (e.type === 'runway') line(im, N.get(e.from), N.get(e.to), 2, hexRgb((styles.rwy_rwy || {}).mapColor || '#2b2d30'));
     for (const e of G.edges) if (e.type === 'runway') line(im, N.get(e.from), N.get(e.to), 0, [240, 240, 236]);
-    for (const b of G.structures.buildings) fillPoly(im, b.points.map((p) => toPx(XY(p))), b.style === 'warehouse' ? [190, 196, 202] : /3$/.test(b.name) ? [235, 238, 240] : [96, 62, 44]);
+    for (const b of G.structures.buildings || []) fillPoly(im, b.points.map((p) => toPx(XY(p))), b.style === 'warehouse' ? [190, 196, 202] : /3$/.test(b.name) ? [235, 238, 240] : [96, 62, 44]);
     for (const nd of G.nodes) if (nd.type === 'gate') line(im, N.get(nd.id), N.get(nd.id), 1, [255, 210, 31]);
   };
-  const dir = path.join('preview', 'v1.12'); fs.mkdirSync(dir, { recursive: true });
-  const iata = (A.spec.iata || ICAO).toLowerCase();
+  const ver = /VERSION = '([\d.]+)'/.exec(fs.readFileSync('src/version.js', 'utf8'))[1]; // the current version's preview folder
+  const dir = path.join('preview', `v${ver}`); fs.mkdirSync(dir, { recursive: true });
+  const iata = (A.iata || ICAO).toLowerCase();
   const im1 = base(true); drawAirport(im1); fs.writeFileSync(path.join(dir, `${iata}-satellite-overlay.png`), png(PW, PH, im1));
   const im2 = base(false); drawAirport(im2); fs.writeFileSync(path.join(dir, `${iata}-ground-canvas.png`), png(PW, PH, im2));
   console.log(`previews: ${dir}/${iata}-satellite-overlay.png, ${dir}/${iata}-ground-canvas.png`);

@@ -1,13 +1,17 @@
 import * as esbuild from 'esbuild';
 import fs from 'node:fs';
 import { writeRouteMapModule } from './tools/routemap-data.mjs';
-import { writeAerodromeModule } from './tools/aerodromes.mjs';
+import { writeAerodromeModule, writeLandcoverModule, writeDemModule } from './tools/aerodromes.mjs';
 import { writeProcedureModule } from './tools/procedures/build-data.mjs';
 
 const minify = !process.argv.includes('--dev');
 // --out=DIR writes the build elsewhere (parallel work: each agent previews its own copy); default dist
 const OUT = (process.argv.find((a) => a.startsWith('--out=')) || '--out=dist').slice(6);
 const ad = writeAerodromeModule();
+const lcm = writeLandcoverModule(); // v1.12: satellite ground canvases
+console.log('landcover:', Object.entries(lcm).map(([k, v]) => `${k} ${v}`).join(', ') || 'none');
+const dem = writeDemModule(); // v1.12: measured terrain heights
+console.log('terrain heights:', Object.entries(dem).map(([k, v]) => `${k} ${v}`).join(', ') || 'none');
 console.log(`aerodromes: ${Object.keys(ad.aerodromes).join(', ')}`);
 for (const w of ad.warnings) console.warn('aerodrome warning:', w);
 const pr = writeProcedureModule();

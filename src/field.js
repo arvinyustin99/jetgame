@@ -1,6 +1,7 @@
 import { createNoise2D } from './noise.js';
 import { clamp, lerp, smoothstep, hash2, srgbToLinear } from './util.js';
 import { Landcover, LC, LC_LIN } from './landcover.js';
+import { Dem } from './dem.js';
 import { project, REGION, decodeRing, LAT0, LON0, M_PER_DEG_LAT, M_PER_DEG_LON } from './geo.js';
 import { SPINES, PEAKS, PLATEAUS, LAKES, CITIES, SETTLED } from './region.js';
 
@@ -51,6 +52,7 @@ export class TerrainField {
     this.nF = createNoise2D(seed * 7 + 6);
     this.airports = airports;
     this.landcover = new Landcover(airports); // v1.12: satellite land cover around v2 airports
+    this.dem = new Dem(); // v1.12: measured terrain heights (BDO)
     this.apQuick = airports.map((ap) => ({ ap, x: ap.x, z: ap.z, r2: (Math.max(ap.L2, ap.flatR) + 31500) ** 2, f2: (ap.flatR + 300) ** 2 }));
     this.initRoutes(route);
     this.urban = coast && coast.urban ? coast.urban : null;
@@ -473,6 +475,8 @@ export class TerrainField {
   coarseHeight(x, z) {
     const S = this.macro(x, z);
     let h = S.b;
+    const dm = this.dem.list.length ? this.dem.at(x, z) : null;
+    if (dm) h = lerp(h, dm.h, dm.w);
     if (S.f) h = S.d < 0 ? Math.min(h, -1.2 - 10 * smoothstep(0, 0.8, -S.d)) : Math.max(h, 1.2 + 2.5 * smoothstep(0, 0.25, S.d));
     if (S.lv > 0) {
       if (h < S.lv + 12) h = S.lv + 12;
@@ -509,6 +513,9 @@ export class TerrainField {
       if (d < 0) { const ceil = -1.2 - 10 * smoothstep(0, 0.8, -d); if (h > ceil) h = ceil; }
       else { const fl = 1.2 + 2.5 * smoothstep(0, 0.25, d); if (h < fl) h = fl; }
     }
+    // v1.12: measured heights replace the generated relief around airports that have them (src/dem.js)
+    const dm = this.dem.list.length ? this.dem.at(x, z) : null;
+    if (dm) h = lerp(h, dm.h, dm.w);
     // planned route profiles keep terrain below them
     const ri = this.routeInfo(x, z);
     if (ri) {

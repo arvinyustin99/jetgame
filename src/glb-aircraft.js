@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { aircraftFrame, buildGear } from './aircraft-model.js';
 import { paintFuselage, paintTail } from './livery.js';
 import { DEG } from './util.js';
+import { buildTaxiSpot, flipFlop } from './aircraft-lights.js';
 import B38M_GLB from '../data/models/B38M_LionAir.glb';
 import B788_GLB from '../data/models/B788.glb';
 
@@ -762,6 +763,12 @@ export function buildGlbAircraft(spec, livery) {
   const strobes = [mk(0xffffff, [L.navL[0] - 0.1, L.navL[1], L.navL[2] + 0.5], 3.4, false), mk(0xffffff, [L.navR[0] + 0.1, L.navR[1], L.navR[2] + 0.5], 3.4, false), mk(0xffffff, [L.tail[0], L.tail[1], L.tail[2] + 0.15], 2.6, false)];
   const beacons = [mk(0xff1a1a, L.beaconT, 1.9, false), mk(0xff1a1a, L.beaconB, 1.9, false)];
   const landing = [mk(0xfff6e0, L.landL, 5, false), mk(0xfff6e0, L.landR, 5, false), mk(0xfff6e0, L.taxi || [0, -spec.cgHeight + 1.0, F0.noseZ - 0.3], 3, false)];
+  // v1.12 taxi / take-off / landing lights (src/aircraft-lights.js)
+  const noseGearZ = L.taxi ? L.taxi[2] : F0.noseZ; // the model's taxi-light spot sits at the nose wheel
+  const rudderTip = mk(0xffffff, [0, T.finTipLE[1] - 0.2, T.finTipLE[2] + 2.6], 1.3, false);
+  const taxiSrc = mk(0xffd27a, L.taxi || [0, -spec.cgHeight + 1.2, noseGearZ - 0.4], 2.2, false);
+  const spot = buildTaxiSpot(body, -T.cgHeight, noseGearZ);
+  const finMat = materials[T.finKey];
   body.updateMatrix();
 
   let nightK = 0;
@@ -803,6 +810,20 @@ export function buildGlbAircraft(spec, livery) {
     const on = live && nightK > 0 && gp > 0.5;
     for (const l of landing) l.visible = on;
     navL.visible = navR.visible = tail.visible = true;
+    rudderTip.visible = taxiSrc.visible = spot.visible = false;
+    const mode = ac.lightMode || 'auto';
+    let logo = nightK, fin = 0.07;
+    if (mode === 'taxi' || mode === 'tolg') {
+      // v1.12: only the wingtip flip-flop, the rudder tip and the taxi light; floodlights on take-off and landing
+      for (const s of strobes) s.visible = false;
+      beacons[0].visible = beacons[1].visible = false;
+      for (const l of landing) l.visible = false;
+      const ff = flipFlop(t); navL.visible = ff; navR.visible = !ff; tail.visible = false;
+      rudderTip.visible = true; taxiSrc.visible = gp > 0.5; spot.visible = !!ac.onGround && gp > 0.5;
+      logo = mode === 'tolg' ? nightK : 0; fin = mode === 'tolg' ? 0.6 : 0;
+    }
+    logoU.value = logo;
+    if (finMat && finMat.emissiveMap) finMat.emissive.setRGB(fin * nightK, fin * nightK, fin * nightK);
   }
 
   const frame = { ...F0, zN: T.noseZ, noseTip: [0, -0.4, T.noseZ], finTipLE: T.finTipLE };
