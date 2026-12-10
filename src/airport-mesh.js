@@ -545,6 +545,18 @@ export function buildAirportMesh(ap) {
   // ngapak gables, Changi glass); the name sign faces the stands.
   // v1.8 graph aerodromes: terminal footprints from the graph's structures, built as dark brown Javanese
   // joglo pavilions (src/joglo.js); the name sign on the face toward the terminal's stands.
+  function warehouse(pts, H) {
+    let P = pts.map(([a, b]) => [a, b]);
+    let ar = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; ar += p[0] * q[1] - q[0] * p[1]; }
+    if (ar < 0) P = P.reverse();
+    const wp = [], n = P.length;
+    for (let i = 0; i < n; i++) { const [a0, b0] = P[i], [a1, b1] = P[(i + 1) % n]; wp.push(a0, 0, b0, a1, H, b1, a1, 0, b1, a0, 0, b0, a0, H, b0, a1, H, b1); }
+    const walls = new THREE.BufferGeometry(); walls.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3)); walls.computeVertexNormals();
+    const tri = THREE.ShapeUtils.triangulateShape(P.map(([a, b]) => new THREE.Vector2(a, b)), []), rp = [];
+    for (const [i0, i1, i2] of tri) for (const k of [i0, i2, i1]) rp.push(P[k][0], H, P[k][1]);
+    const roof = new THREE.BufferGeometry(); roof.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3)); roof.computeVertexNormals();
+    return { walls, roof };
+  }
   function graphBuildings() {
     for (const bd of ap.buildingsG) {
       // v1.8b: CGK Terminal 3 is a glass box under a cantilevered white roof (src/terminal3.js); the rest stay joglo
@@ -552,6 +564,8 @@ export function buildAirportMesh(ap) {
       const isT3 = (ap.id === 'CGK' && /^TERMINAL\s*3$/i.test(bd.name || '')) || (ap.id === 'KNO' && /TERMINAL/i.test(bd.name || ''));
       // v1.11: a contemporary glass terminal with a winged aluminium roof where the graph says so (WIBB)
       const isWing = bd.style === 'contemporary-glass-wing';
+      // v1.12: a plain cargo warehouse (v2 airports' derived CARGO VILLAGE): pale walls under a flat metal roof
+      if (bd.style === 'warehouse') { const W = warehouse(bd.pts, 14); B.wall.push(place(W.walls, 0, 0, y)); B.metal.push(place(W.roof, 0, 0, y)); continue; }
       const R = bd.roof || {};
       const J = isWing ? buildWingTerminal(bd.pts, { wallH: R.wallHeightM, mainW: R.mainWidthM, overhang: R.overhangM, wingsAt: R.wingsAt || 'ends' })
         : isT3 ? buildTerminal3(bd.pts) : buildJoglo(bd.pts, { anchor: bd.anchor });
@@ -760,35 +774,42 @@ export function buildAirportMesh(ap) {
     for (const e of ap.gEdges) if (e.type !== 'runway') for (const P of [e.A, e.B]) wMax.set(P.id, Math.max(wMax.get(P.id) || 0, e.w));
     const fil = ap.aero.pavement?.filletExtraM ?? 10;
     const done = new Set(); // centre-line light at a node only once
+    // v1.12: v2 airports give every edge type its own light pattern (data/airports/v2/edge-styles.json)
+    const STY = ap.aero.edgeStyles || null;
+    const hex = (h, k = 1) => { const v = parseInt(String(h).slice(1), 16); return [((v >> 16) & 255) / 255 * k, ((v >> 8) & 255) / 255 * k, (v & 255) / 255 * k]; };
     for (const e of ap.gEdges) {
-      if (e.type === 'runway' || e.sub === 'gate_lead') continue;
+      const sl = STY && e.style && STY[e.style] ? STY[e.style].lights || {} : null;
+      if (e.type === 'runway' || (e.sub === 'gate_lead' && !(sl && sl.centreline))) continue;
       const L = e.len; if (L < 8) continue;
+      const edgeOn = sl ? !!sl.edge : true, eS = sl && sl.edge ? sl.edge.spacingM : eSp, eC = sl && sl.edge ? hex(sl.edge.color) : BLUE;
+      const cS = sl && sl.centreline ? sl.centreline.spacingM : cSp, cC = sl && sl.centreline ? hex(sl.centreline.color) : GRN;
+      const lead = sl && sl.leadOn ? sl.leadOn : null, lC = lead ? lead.colors.map((c) => hex(c)) : [YEL, GRN], lS = lead ? lead.spacingM : lSp;
       const ua = (e.B.a - e.A.a) / L, ub = (e.B.b - e.A.b) / L, hw = e.w / 2;
       const at = (t, v) => ({ a: e.A.a + ua * t - ub * v, b: e.A.b + ub * t + ua * v });
       // where the edge lights start and stop: the runway edge, an intersection mouth, or a dead end
       const trim = (P) => e.trim && P.kind !== 'runway' && (deg.get(P.id) || 0) > 2 ? (P === e.A ? e.trim.A : e.trim.B) : P.kind === 'runway' ? rwOf(P).W2 + 4 : (deg.get(P.id) || 0) <= 1 ? 0 : (deg.get(P.id) === 2 ? 0 : (wMax.get(P.id) || e.w) / 2 + fil);
       const t0 = trim(e.A), t1 = L - trim(e.B);
-      if (t1 - t0 > 4) {
-        const n = Math.max(1, Math.ceil((t1 - t0) / eSp));
-        for (let i = 0; i <= n; i++) { const t = t0 + ((t1 - t0) * i) / n; for (const v of [-hw - 1, hw + 1]) { const p = at(t, v); lift(p.a, p.b, 0.4, BLUE); } }
+      if (edgeOn && t1 - t0 > 4) {
+        const n = Math.max(1, Math.ceil((t1 - t0) / eS));
+        for (let i = 0; i <= n; i++) { const t = t0 + ((t1 - t0) * i) / n; for (const v of [-hw - 1, hw + 1]) { const p = at(t, v); lift(p.a, p.b, 0.4, eC); } }
       }
       // centre line: from the runway centre line (connectors) or the node, evenly at half the edge spacing
       const rwEnd = e.A.kind === 'runway' ? 'A' : e.B.kind === 'runway' ? 'B' : null;
       const hold = rwEnd ? Math.min(holdM, L - 12) : 0;
-      const n = Math.max(1, Math.ceil(L / cSp));
+      const n = Math.max(1, Math.ceil(L / cS));
       for (let i = 0; i <= n; i++) {
         const t = (L * i) / n;
-        if ((i === 0 || i === n)) { const P = i ? e.B : e.A; if (P.kind === 'runway' || done.has(P.id)) continue; done.add(P.id); }
+        if ((i === 0 || i === n)) { const P = i ? e.B : e.A; if (P.kind === 'runway' || P.kind === 'gate' || done.has(P.id)) continue; done.add(P.id); }
         const dr = rwEnd === 'A' ? t : rwEnd === 'B' ? L - t : Infinity; // distance from the runway centre line
         if (dr < hold) continue; // lead-on section drawn below
-        const p = at(t, 0); lift(p.a, p.b, 0.25, GRN);
+        const p = at(t, 0); lift(p.a, p.b, 0.25, cC);
       }
       if (rwEnd) {
         const R = rwEnd === 'A' ? e.A : e.B, Q = rwEnd === 'A' ? e.B : e.A;
         const qa = (Q.a - R.a) / L, qb = (Q.b - R.b) / L, r = rwOf(R);
         // lead-on / lead-off: alternating green and yellow, runway centre line → holding position
-        const m = Math.max(2, Math.round(hold / lSp));
-        for (let i = 1; i < m; i++) { const d = (hold * i) / m; if (d < 3) continue; lift(R.a + qa * d, R.b + qb * d, 0.25, i % 2 ? YEL : GRN); }
+        const m = Math.max(2, Math.round(hold / lS));
+        for (let i = 1; i < m; i++) { const d = (hold * i) / m; if (d < 3) continue; lift(R.a + qa * d, R.b + qb * d, 0.25, lC[i % 2 ? 0 : 1]); }
         // stop bar (red) across the taxiway at the holding position, plus an elevated red at each end
         const ha = R.a + qa * hold, hb = R.b + qb * hold, pa = -qb, pb = qa;
         for (let v = -hw + 1.5; v <= hw - 1.5 + 1e-6; v += 3) lift(ha + pa * v, hb + pb * v, 0.3, RED);

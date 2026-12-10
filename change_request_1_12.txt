@@ -1,0 +1,13 @@
+1. Scores are uniform whether you hit the box at the center or edge during climb, cruise, and descend
+2. In minimap, instead of drawing immediate turn after passing waypoint, it extrapolate how much curve does it need to make a turn into next waypoint. The maneuver is done within 1.5 NM.
+3. airspeed scale more zoomed in 1.25x
+4. Add positive / negative airspeed acceleration indicator with arrow
+5. Everyone that approach WIEE via JAMIS, MOSOL (if exist), TMAPK, must pass NMBIN. It is supposed to circumvent around NMBIN first then proceed to approach ILS.
+    - Draw the go-around path with upper edge heading for 93 degree to NMBIN, then turn right bearing 273 degrees. Go straight for 4.0 NM then turn right again heading 93 degrees to NMBIN, then proceeds to bearing 64 degrees to intercept EE401
+    - for TMAPK, instead of proceed to NMBIN directly, it should fly to your created waypoint that bearing 273 degrees, then turn right bearing 93 heading to NMBIN then EE401
+6. Everyone that approach WIEE via PASOL and KATAN, must pass BAYUR first. It is supposed to circumvent around BAYUR first then proceed to approach ILS.
+    - Draw the go-around path with lower edge heading for 31 degree to BAYUR, then turn left bearing 211 degrees. Go straight for 4.0 NM then turn left again heading 31 degrees to BAYUR, then proceeds to bearing 61 degrees to intercept EE501
+7. 2 NM south of EE501, there is small high ground with altitude as high as 1050 feet. so the go around path must clear it. Draw the obstacle
+8. folder /data is messy. Clean it up
+    - flight enroute has been defined explicitly by me, please delete the default route from previous version, such as WIII <-> WIMM, etc
+9. Where should I add new airport, chart, departure-approach, and enroute?

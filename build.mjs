@@ -13,7 +13,7 @@ for (const w of ad.warnings) console.warn('aerodrome warning:', w);
 const pr = writeProcedureModule();
 console.log(`procedures: ${pr.pairs} enroute pairs, ${pr.airports} airports, ${pr.fixes} fixes`);
 const rm = writeRouteMapModule();
-console.log(`route map: ${rm.routes.length} routes, ${Object.keys(rm.airports).length} airports, ${Object.keys(rm.dupes).length} reused fix codes`);
+console.log(`route map: ${rm.routes.length} routes (${(rm.pruned || []).length} without an enroute file left out), ${Object.keys(rm.airports).length} airports, ${Object.keys(rm.dupes).length} reused fix codes`);
 for (const w of rm.warnings) console.warn('route map warning:', w);
 const r = await esbuild.build({
   entryPoints: ['src/main.js'],

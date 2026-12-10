@@ -153,7 +153,8 @@ export class Minimap {
         }
         if (scale < 0.004 && kind !== 'runway') continue; // zoomed far out: runways only
         const pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([su, sv]) => { const w = ap.toWorld(r.a + su * r.hl * r.ua - sv * r.hw * r.ub, r.b + su * r.hl * r.ub + sv * r.hw * r.ua); return P(w.x, w.z); });
-        x.fillStyle = kind === 'runway' ? (r.main ? '#2a2c30' : '#3a3c40') : kind === 'apron' ? '#8a8d91' : '#5b5e63';
+        const sty = r.edge && r.edge.style && ap.aero && ap.aero.edgeStyles && ap.aero.edgeStyles[r.edge.style]; // v1.12: v2 edge colours
+        x.fillStyle = kind === 'runway' ? (r.main ? '#2a2c30' : '#3a3c40') : sty ? sty.mapColor : kind === 'apron' ? '#8a8d91' : '#5b5e63';
         x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.closePath(); x.fill();
       }
       // chart airports: aprons, taxiways and buildings drawn from the chart (cached paths in the airport frame)

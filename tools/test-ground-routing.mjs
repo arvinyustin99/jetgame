@@ -1,5 +1,6 @@
 // node tools/test-ground-routing.mjs [ICAO ...]
-// v1.11: exercises src/ground-routing.js on every graph aerodrome in data/aerodromes (WIII, WIMM, WIBB): all
+// v1.11: exercises src/ground-routing.js on every graph aerodrome (v1.12: data/airports/v1 and data/airports/v2, v2
+// replacing v1 for the same ICAO, exactly as the game loads them; WIII, WIMM, WIBB): all
 // gate x runway-half departures, arrivals on every half (default exit and every forced exit), hierarchy,
 // rollout, threshold (< 250 m) and runway-backtrack assertions, samples, timing.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -8,8 +9,14 @@ import { dirname, resolve } from 'node:path';
 import { createGroundRouter } from '../src/ground-routing.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+process.chdir(root);
+const { loadV2Airports } = await import('./aerodromes.mjs');
 const want = process.argv.slice(2);
-const icaos = readdirSync(resolve(root, 'data/aerodromes')).filter((d) => existsSync(resolve(root, 'data/aerodromes', d, 'graph.json')) && (!want.length || want.includes(d))).sort();
+const V1 = resolve(root, 'data/airports/v1');
+const graphs = new Map();
+for (const d of readdirSync(V1)) if (existsSync(resolve(V1, d, 'graph.json'))) graphs.set(d, { g: JSON.parse(readFileSync(resolve(V1, d, 'graph.json'), 'utf8')), fmt: 'v1' });
+for (const a of loadV2Airports()) graphs.set(a.spec.icao, { g: a.graph, fmt: 'v2' });
+const icaos = [...graphs.keys()].filter((d) => !want.length || want.includes(d)).sort();
 let pass = 0, fail = 0;
 const failures = [];
 function check(cond, msg) { if (cond) pass++; else { fail++; failures.push(msg); } }
@@ -17,8 +24,8 @@ const turn = (a, b) => { let d = (b - a) % 360; if (d > 180) d -= 360; if (d <= 
 let nRoutes = 0, tRoutes = 0, worst = 0;
 
 for (const icao of icaos) {
-const graph = JSON.parse(readFileSync(resolve(root, 'data/aerodromes', icao, 'graph.json'), 'utf8'));
-console.log(`\n################ ${icao}: ${graph.nodes.length} nodes, ${graph.edges.length} edges`);
+const graph = graphs.get(icao).g;
+console.log(`\n################ ${icao} (${graphs.get(icao).fmt}): ${graph.nodes.length} nodes, ${graph.edges.length} edges`);
 let t0 = performance.now();
 const R = createGroundRouter(graph);
 console.log(`router built in ${(performance.now() - t0).toFixed(2)} ms`);

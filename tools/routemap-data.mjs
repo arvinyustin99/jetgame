@@ -61,8 +61,19 @@ export function buildRouteMapData(dir = 'data') {
     if (a.lat == null && lat != null) { a.lat = lat; a.lon = lon; }
     return a;
   };
+  // v1.12: only city pairs that have an enroute file (data/procedures/enroute/NN_ORIG_DEST.json) keep their routes,
+  // so route work can be tracked on that set; every airport stays in the world (scenarios, Route Map markers)
+  const enrDir = path.join(dir, 'procedures', 'enroute');
+  const pairs = fs.existsSync(enrDir) ? new Set(fs.readdirSync(enrDir).map((f) => /^\d+_([A-Z]{4})_([A-Z]{4})\.json$/.exec(f)).filter(Boolean).map((m) => `${m[1]}_${m[2]}`)) : null;
+  const pruned = [];
   for (const c of rows) {
     const r = byId.get(c.route_id);
+    const keep = !pairs || pairs.has(`${c.origin_icao}_${c.destination_icao}`);
+    if (!keep) {
+      pruned.push(c.route_id);
+      if (r) { addAp(c.origin_iata, c.origin_icao, c.origin_airport, c.origin_city, r.waypoints[0]?.position.latitude, r.waypoints[0]?.position.longitude); const w = r.waypoints; addAp(c.destination_iata, c.destination_icao, c.destination_airport, c.destination_city, w[w.length - 1]?.position.latitude, w[w.length - 1]?.position.longitude); }
+      continue;
+    }
     if (!r) { warnings.push(`${c.route_id}: no waypoints in ${wpFile}`); continue; }
     const w = r.waypoints.slice().sort((a, b) => a.sequence - b.sequence);
     const first = w[0].position, last = w[w.length - 1].position;
@@ -83,6 +94,7 @@ export function buildRouteMapData(dir = 'data') {
         x.verified === false ? 0 : 1]),
     });
   }
+  if (pairs) for (const k of pairs) if (!routes.some((r) => `${airports[r.from].icao}_${airports[r.to].icao}` === k)) warnings.push(`enroute ${k}: no route row in the CSV`);
   for (const r of wp.routes) if (!rows.some((c) => c.route_id === r.route_id)) warnings.push(`${r.route_id}: waypoints but no row in ${csvFile}`);
   // fix codes that appear at more than one position (real fix names are unique)
   const seen = new Map();
@@ -95,7 +107,7 @@ export function buildRouteMapData(dir = 'data') {
   const dupes = {};
   for (const [k, list] of seen) if (list.length > 1) dupes[k] = list.map((q) => [+q.pos[0].toFixed(3), +q.pos[1].toFixed(3), q.route]);
   return { source: { routes: csvFile, waypoints: wpFile, coast: coast.source, airports: fs.existsSync(apFile) ? 'airports.json' : '', method: wp.metadata && wp.metadata.method },
-    phases: PH, airports, routes, dupes, coast, warnings };
+    phases: PH, airports, routes, dupes, coast, warnings, pruned };
 }
 
 export function writeRouteMapModule(out = 'src/gen/routemap-data.js') {

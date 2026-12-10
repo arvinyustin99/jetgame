@@ -1,5 +1,6 @@
 import { createNoise2D } from './noise.js';
 import { clamp, lerp, smoothstep, hash2, srgbToLinear } from './util.js';
+import { Landcover, LC, LC_LIN } from './landcover.js';
 import { project, REGION, decodeRing, LAT0, LON0, M_PER_DEG_LAT, M_PER_DEG_LON } from './geo.js';
 import { SPINES, PEAKS, PLATEAUS, LAKES, CITIES, SETTLED } from './region.js';
 
@@ -49,6 +50,7 @@ export class TerrainField {
     this.nE = createNoise2D(seed * 7 + 5);
     this.nF = createNoise2D(seed * 7 + 6);
     this.airports = airports;
+    this.landcover = new Landcover(airports); // v1.12: satellite land cover around v2 airports
     this.apQuick = airports.map((ap) => ({ ap, x: ap.x, z: ap.z, r2: (Math.max(ap.L2, ap.flatR) + 31500) ** 2, f2: (ap.flatR + 300) ** 2 }));
     this.initRoutes(route);
     this.urban = coast && coast.urban ? coast.urban : null;
@@ -712,8 +714,24 @@ export class TerrainField {
     r = lerp(r, C.volcanic[0], vo); g = lerp(g, C.volcanic[1], vo); b = lerp(b, C.volcanic[2], vo);
     const rk = smoothstep(0.75, 1.35, slope);
     r = lerp(r, C.rock[0], rk); g = lerp(g, C.rock[1], rk); b = lerp(b, C.rock[2], rk);
+    // v1.12: around v2 airports the satellite land-cover classes decide (the airfield keeps its mown grass)
+    const lc = this.landcover.list.length ? this.landcover.at(x, z) : null;
+    if (lc && lc.c && lc.c !== LC.AIRFIELD && !(ap && ap.isPaved(...Object.values(ap.toLocal(x, z)), 170))) {
+      const pc = LC_LIN[lc.c], k = 0.94 + hash2(Math.floor(x / 60), Math.floor(z / 60), 17) * 0.12, m = lc.e;
+      r = lerp(r, pc[0] * k, m); g = lerp(g, pc[1] * k, m); b = lerp(b, pc[2] * k, m);
+    }
     out[0] = r; out[1] = g; out[2] = b;
     return out;
+  }
+
+  // v1.12: trees and houses follow the land-cover classes where a v2 airport has them.
+  // Returns null outside the grids (the generated rules apply), else { tree: probability, house: weight, big }
+  landUse(x, z) {
+    if (!this.landcover.list.length) return null;
+    const lc = this.landcover.at(x, z);
+    if (!lc || !lc.c || lc.e < hash2(Math.floor(x / 50), Math.floor(z / 50), 19)) return null;
+    const c = lc.c;
+    return { tree: c === LC.TREES ? 0.9 : c === LC.ROOFS ? 0.3 : c === LC.GREEN ? 0.05 : 0, house: c === LC.ROOFS ? 0.8 : c === LC.BUILT ? 0.6 : 0, big: c === LC.BUILT };
   }
 
   // cheaper colour from the grids only (minimap overview, far terrain)

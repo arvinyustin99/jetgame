@@ -1,12 +1,20 @@
-// Aerodromes rebuilt from node-and-edge graphs (v1.8). Each folder data/aerodromes/<ICAO>/ holds
-//   aerodrome.json  pavement widths, light spacing, runway idents, which runway is active
-//   graph.json      the ARP-polar node-and-edge graph (schemaVersion 2.0-arp-polar)
-//   waypoints.csv   the fixes under that aerodrome's coverage (AirNav export)
+// Aerodromes rebuilt from node-and-edge graphs (v1.8; v1.12 two formats).
+//   data/airports/v1/<ICAO>/  the first format, one folder per airport:
+//     aerodrome.json  pavement widths, light spacing, runway idents, which runway is active
+//     graph.json      the ARP-polar node-and-edge graph (schemaVersion 2.0-arp-polar)
+//     waypoints.csv   the fixes under that aerodrome's coverage (AirNav export)
+//   data/airports/v2/<ICAO>_*.json  the revamped format (canvas cartesian nodes, typed edges), converted by
+//     importV2 (tools/import-v2.mjs). An airport found in both uses v2; its v1 folder still supplies the
+//     pavement widths, light spacing, active runway and waypoints, which the v2 file does not carry.
+//   data/airports/v2/edge-styles.json  colour and ground-light pattern per v2 edge type
 // build.mjs calls writeAerodromeModule(), which writes src/gen/aerodromes.js (keyed by IATA).
 import fs from 'node:fs';
 import path from 'node:path';
+import { importV2 } from './import-v2.mjs';
+import { runwayThresholds } from './procedures/build-data.mjs';
 
-const ROOT = 'data/aerodromes';
+const ROOT = 'data/airports/v1';
+const ROOT_V2 = 'data/airports/v2';
 
 // CSV with quoted fields
 function parseCsv(text) {
@@ -76,6 +84,42 @@ function readWaypoints(file) {
   return out;
 }
 
+// every v2 airport file, converted (the v1 folder of the same ICAO, if any, fills in what v2 lacks)
+export function loadV2Airports() {
+  if (!fs.existsSync(ROOT_V2)) return [];
+  const stylesFile = path.join(ROOT_V2, 'edge-styles.json');
+  const styles = fs.existsSync(stylesFile) ? JSON.parse(fs.readFileSync(stylesFile, 'utf8')) : null;
+  const AP = Object.values(JSON.parse(fs.readFileSync('data/airports.json', 'utf8')).airports);
+  const out = [];
+  for (const f of fs.readdirSync(ROOT_V2).filter((f) => /^[A-Z]{4}_.*\.json$/.test(f)).sort()) {
+    const v2 = JSON.parse(fs.readFileSync(path.join(ROOT_V2, f), 'utf8'));
+    const icao = f.slice(0, 4), dir = path.join(ROOT, icao);
+    const v1Spec = fs.existsSync(path.join(dir, 'aerodrome.json')) ? JSON.parse(fs.readFileSync(path.join(dir, 'aerodrome.json'), 'utf8')) : null;
+    const v1Graph = v1Spec && fs.existsSync(path.join(dir, v1Spec.graph || 'graph.json')) ? JSON.parse(fs.readFileSync(path.join(dir, v1Spec.graph || 'graph.json'), 'utf8')) : null;
+    const ap = AP.find((a) => a.icao === icao);
+    const thr = ap ? Object.fromEntries(Object.entries(runwayThresholds(ap)).map(([k, v]) => [k, [v.lat, v.lon]])) : null;
+    const r = importV2(v2, { v1Spec, v1Graph, refThresholds: thr, styles });
+    const wpFile = path.join(dir, (v1Spec && v1Spec.waypoints) || 'waypoints.csv');
+    out.push({ ...r, file: f, waypoints: fs.existsSync(wpFile) ? readWaypoints(wpFile) : [] });
+  }
+  return out;
+}
+
+// majority of each f×f block of a land-cover grid (cellM → target metres), RLE again
+function coarsenLandcover(lc, target) {
+  const f = Math.max(1, Math.round(target / lc.cellM)), src = new Uint8Array(lc.w * lc.h);
+  let k = 0; for (const run of lc.rle.split('.')) { const n = parseInt(run.slice(1), 36); src.fill(+run[0], k, k + n); k += n; }
+  const w = Math.floor(lc.w / f), h = Math.floor(lc.h / f), cls = new Uint8Array(w * h);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const v = new Uint8Array(8); for (let dj = 0; dj < f; dj++) for (let di = 0; di < f; di++) v[src[(j * f + dj) * lc.w + i * f + di]]++;
+    let best = 0; for (let c = 1; c < 8; c++) if (v[c] > v[best] || (v[c] === v[best] && c === 7)) best = c; // ties: airfield wins (clean hull edge)
+    cls[j * w + i] = best;
+  }
+  const runs = []; for (let a = 0; a < cls.length;) { let e = a + 1; while (e < cls.length && cls[e] === cls[a]) e++; runs.push(cls[a] + (e - a).toString(36)); a = e; }
+  const b = lc.bounds, dLat = ((b.north - b.south) * (h * f)) / lc.h, dLon = ((b.east - b.west) * (w * f)) / lc.w;
+  return { credit: lc.credit, bounds: { north: b.north, south: b.north - dLat, west: b.west, east: b.west + dLon }, w, h, cellM: lc.cellM * f, rle: runs.join('.') };
+}
+
 export function writeAerodromeModule() {
   const out = {}, warnings = [];
   if (fs.existsSync(ROOT)) for (const icao of fs.readdirSync(ROOT).sort()) {
@@ -89,15 +133,33 @@ export function writeAerodromeModule() {
     const wpFile = path.join(dir, spec.waypoints || 'waypoints.csv');
     const waypoints = fs.existsSync(wpFile) ? readWaypoints(wpFile) : [];
     const { schemaVersion, metadata, runways, nodes, edges, structures } = graph;
-    out[spec.iata] = { ...spec, graph: { schemaVersion, metadata, runways, nodes, edges, structures }, waypoints };
+    out[spec.iata] = { ...spec, graph: { schemaVersion, metadata, runways, nodes, edges, structures }, waypoints, format: 'v1' };
   }
-  const js = `// Generated by tools/aerodromes.mjs from data/aerodromes/*/ — do not edit.\nexport const AERODROMES = ${JSON.stringify(out)};\n`;
+  // v2 airports replace a v1 airport of the same ICAO
+  const reports = [];
+  for (const a of loadV2Airports()) {
+    const { schemaVersion, metadata, runways, nodes, edges, structures } = a.graph;
+    out[a.spec.iata] = { ...a.spec, graph: { schemaVersion, metadata, runways, nodes, edges, structures }, waypoints: a.waypoints, format: 'v2', v2File: a.file };
+    // v1.12: the satellite land-cover canvas (tools/landcover.mjs), embedded at 20 m
+    const lcFile = path.join(ROOT_V2, `${a.spec.icao}.landcover.json`);
+    if (fs.existsSync(lcFile)) out[a.spec.iata].landcover = coarsenLandcover(JSON.parse(fs.readFileSync(lcFile, 'utf8')), 20);
+    warnings.push(...a.warnings); reports.push(a.report);
+  }
+  const js = `// Generated by tools/aerodromes.mjs from data/airports/v1/*/ and data/airports/v2/ — do not edit.\nexport const AERODROMES = ${JSON.stringify(out)};\n`;
   fs.mkdirSync('src/gen', { recursive: true });
   fs.writeFileSync('src/gen/aerodromes.js', js);
-  return { aerodromes: out, warnings };
+  return { aerodromes: out, warnings, reports };
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve('tools/aerodromes.mjs')) {
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve('tools/aerodromes.mjs') && process.argv.includes('--v2')) {
+  for (const a of loadV2Airports()) {
+    console.log(JSON.stringify(a.report, null, 1));
+    const S = a.graph.structures;
+    console.log(`${a.spec.icao} (${a.file}): ${a.graph.nodes.length} nodes, ${a.graph.edges.length} edges, ${a.graph.runways.length} runways, ${S.aprons.length} aprons, ${S.buildings.length} buildings`);
+    for (const r of a.graph.runways) console.log(' ', r.name, r.lengthM, 'm', r.halves.map((h) => `${h.designator} ${h.bearingDeg}° thr ${h.thrNodeId} entries ${h.entryNodeIds.join(',')}`).join(' | '));
+    for (const w of a.warnings) console.warn('warning:', w);
+  }
+} else if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve('tools/aerodromes.mjs')) {
   const r = writeAerodromeModule();
   for (const [k, a] of Object.entries(r.aerodromes)) {
     const act = a.waypoints.filter((w) => w.status === 'ACTIVE');

@@ -1,0 +1,34 @@
+YIA is Yogyakarta International airport servin Yogyakarta, and surrounding southern Jawa Tengah. It is located in Kulon Progo Regency, 45 kilometers southwest of Yogyakarta city center.
+It has ICAO alias WAHI, IATA is YIA.
+
+Terminal Building
+Taxiway
+Runway
+YIA has single runway RWY11 and RWY29, with exact bearing 109 degrees and 289 degrees respectively. The runway has length x wide 3250 meters against 45 meters with asphalt. Runway strip area has 3250 meters against 280 meters.
+The south of the runway, it has fence perimeter. Along the southern perimeter, there is mangrove plants and shallow swamp merging into shoreline
+From north, the runway intersect with taxiway A, B, C with taxiway directly joining with only one edge, forming acute angle 45 degrees overall on its upper corner.
+Then, the runway continue intersect with taxiway D, E, and F with taxiway directly joining with only one edge, forming obtuse angle 135 degrees overall on upper side.
+Taxiway A and F join runway 50 meters from THR.
+There is a taxiway named "G" parallel to runway, starting from the north junction with taxiway A continues to south junction with taxiway B, C, D, E, and F.
+For taxiway A and F, there is 2 edges when intersecting taxiway G.
+- taxiway A form 90 degrees into inside near B then turn 45 degrees to taxiway G. So junction between A and G is at 50 meters to junction between B and G.
+- taxiway F form 90 degrees into inside near E then turn 45 degrees to taxiway G. So junction between F and G is at 50 meters to junction between E and G.
+
+Taxiway B has only 1 edge when intersecting taxiway G, it forms 45 degrees to taxiway G.
+Taxiway E has only 1 edge when intersecting taxiway G, it forms 45 degrees to taxiway G.
+
+Taxiway C intersects with taxiway H and G. To shorten the distance and no need to reach to intersection C, G, and H, there is 3 edges formed to turn from taxiway C to taxiway C that lead to southern taxiway G. Then taxiway C has 3 edges formed turning toward nothern runway RWY11 to ease up the turning radius
+
+Taxiway D intersects with taxiway K and G. To shorten the distance and no need to reach to intersection D, K, and G, there is 3 edges formed to turn from taxiway D to taxiway D that lead to northern taxiway G. Then taxiway D has 3 edges formed turning toward southern runway RWY29 to ease up the turning radius
+
+Taxiway H and K are perpendicular to taxiway G. and adjacent to each other. In between them, there is a taxiway called "J". Taxiway J intersects with taxiway G.
+
+Taxiway H, J, and K connect to apron area. With Taxiway H and J straight first, then turn 2 times at each 45 degrees with intermediate edge at about 20 meters into each other as far as 100 meters, then join into apron area
+
+Terminal building
+Terminal building is inverted "T" shape with its tips being so fat than its arm bearing 19 degrees. And near its tip, there is a horn forming letter U with flat on its base. And that is the railway. The "horn" are hanging in the second floor, then get lower to its edge
+The terminal building has total 2 floors, with its arm connecting each other under a single flat white gray roof. north side of that, there is another roof cover until its "tip"
+
+There are 5 permanent bigger grey color aerobridges extend to its first floor. The permanent aerobridges has bluish glass wall. And each permanent aerobridge has two extension aerobridges each to left and right. So totalling there are up to 10 terminal gates with terminal building facing directly. There are two remote gate that do not connect to terminal building on each side of permanent aerobridges. There is a terminal building with overhang rooftop with white grey color. The wall is bluish glass and 2 distinct parallel lines indicating the level floor
+
+Control tower is 120 meter bearing 19 degrees from taxiway K, sits east of terminal building

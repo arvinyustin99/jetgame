@@ -334,7 +334,7 @@ export class Airport {
       edges.get(e.from).push({ to: e.to, d, id: e.id }); edges.get(e.to).push({ to: e.from, d, id: e.id });
       // v1.11: a secondary edge ending at a stand is drawn as a gate lead-in (WIMM / WIBB have no gate_lead subtype)
       const sub = e.subtype === 'secondary' && (P.kind === 'gate' || Q.kind === 'gate') ? 'gate_lead' : e.subtype || 'runway';
-      return { id: e.id, baseName: e.baseName, type: e.type, sub, rwy: e.runway, toRunway: !!e.isConnectedToRunway, A: P, B: Q, len: d, w: widthOf({ ...e, subtype: sub }) };
+      return { id: e.id, baseName: e.baseName, type: e.type, sub, style: e.style || null, rwy: e.runway, toRunway: !!e.isConnectedToRunway, A: P, B: Q, len: d, w: widthOf({ ...e, subtype: sub }) };
     });
     this.router = createGroundRouter(G);
     // runway connectors on every runway: stations of runway nodes that a taxiway joins
@@ -362,6 +362,10 @@ export class Airport {
       const laneId = lead ? (lead.from === n.id ? lead.to : lead.from) : null;
       const g = nodes.get(n.id), ln = laneId ? nodes.get(laneId) : g;
       let na = g.a - ln.a, nb = g.b - ln.b; const L = Math.hypot(na, nb) || 1; na /= L; nb /= L;
+      if (n.noseBearingDeg != null) { // v1.12 (v2 airports): the stand faces its derived concourse
+        const t = n.noseBearingDeg * DEG, dx = Math.sin(t), dz = -Math.cos(t);
+        na = dx * this.fx + dz * this.fz; nb = dx * this.rx + dz * this.rz;
+      }
       const tname = n.terminal || 'Apron';
       if (!termIdx.has(tname)) { termIdx.set(tname, this.terminals.length); this.terminals.push({ name: tname, pre: n.apron || '', ti: this.terminals.length, stands: [], graph: true }); }
       const idx = this.stands.length;

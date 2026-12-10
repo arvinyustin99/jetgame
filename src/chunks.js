@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mulberry32, hash2, smoothstep, srgbToLinear } from './util.js';
+import { applyLandcover } from './landcover.js';
 
 // Streams terrain tiles around the camera. Tiles inside the visible radius are
 // built (nearest first, within a per-frame time budget); tiles beyond it are freed.
@@ -16,6 +17,7 @@ export class TerrainChunks {
     this.group = new THREE.Group();
     scene.add(this.group);
     this.material = new THREE.MeshLambertMaterial({ vertexColors: true });
+    applyLandcover(this.material, field); // v1.12: satellite ground canvas around v2 airports
     this.treeGeo = makeTreeGeometry();
     this.treeMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
     this.bldGeo = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
@@ -361,14 +363,14 @@ export class TerrainChunks {
     const trees = [], blds = [];
     for (let t = 0; t < 520; t++) {
       const x = x0 + rnd() * s, z = z0 + rnd() * s;
-      const fo = f.forest(x, z);
-      const prob = smoothstep(0.04, 0.3, fo) * 0.9 + 0.035;
+      const lu = f.landUse(x, z); // v1.12: satellite land cover near v2 airports
+      const prob = lu ? lu.tree : smoothstep(0.04, 0.3, f.forest(x, z)) * 0.9 + 0.035;
       if (rnd() > prob) continue;
       const h = f.height(x, z);
       if (h < 4 || h > 3000) continue;
       if (f.waterAt(x, z) !== null && f.waterAt(x, z) > 0 && h < f.waterAt(x, z) + 3) continue;
       if (f.nearAirport(x, z, 120)) continue;
-      if (f.cityWeight(x, z) > 0.4) continue;
+      if (!lu && f.cityWeight(x, z) > 0.4) continue;
       const k = 0.8 + rnd() * 0.7;
       trees.push([x, h - 1, z, k, rnd()]);
     }
@@ -377,13 +379,14 @@ export class TerrainChunks {
       const cw = f.cityWeight(x, z);
       const java = f.javaWeight(x, z), st = f.settleDensity(x, z); // v1.10: Java or a kampung belt
       const village = f.villageWeight(x, z, st) * (0.35 + 0.25 * st);
-      const w = Math.max(cw, village);
+      const lu = f.landUse(x, z);
+      const w = lu ? lu.house : Math.max(cw, village);
       if (w <= 0.02 || rnd() > w) continue;
       const h = f.height(x, z);
       if (h < 3) continue;
       if (f.nearAirport(x, z, 250) || f.inCorridor(x, z)) continue;
-      const small = st > 0.5 && cw < 0.3; // village houses: low and small (Java clay tiles, kampung zinc)
-      const hh = small ? 5 + rnd() * 3 : 7 + Math.pow(rnd(), 2.2) * 70 * cw + rnd() * 6;
+      const small = lu ? !lu.big : st > 0.5 && cw < 0.3; // village houses: low and small (Java clay tiles, kampung zinc)
+      const hh = small ? 5 + rnd() * 3 : 7 + Math.pow(rnd(), 2.2) * 70 * (lu ? 0.25 : cw) + rnd() * 6;
       const wd = small ? 8 + rnd() * 10 : 12 + rnd() * 26, dp = small ? 8 + rnd() * 10 : 12 + rnd() * 26;
       blds.push([x, h - 2, z, wd, hh, dp, rnd(), small ? (java > 0.5 ? -1 - rnd() : -3 - rnd()) : rnd()]);
     }

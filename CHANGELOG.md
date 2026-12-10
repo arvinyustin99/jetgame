@@ -6,6 +6,39 @@ v1.0–v1.3 were written up after the fact from the project's own docs (`OPTIMIZ
 
 ---
 
+## v1.12 — v2 airport graphs (importV2), satellite ground canvas, routes limited to enroute files (2026-12-10)
+
+**Asked for**
+1. Import the revamped WIII node-and-edge graph (`airport/v2`) as importV2; move the earlier airports to `airports/v1`; a v2 airport replaces the v1 airport of the same ICAO; copy the JSON into `airports/v2`.
+2. Edge types (runway, taxiway, primary, secondary, cul-de-sac) each with their colour and ground-light pattern.
+3. Map the runway codes onto the existing departure, approach and enroute data, with no change to the flight routes.
+4. Delete the routes that have no file in `enroute/`, so route improvements can be tracked.
+5. Recalculate latitude and longitude from the canvas coordinates (cartesian from the canvas ARP, scaled from 1:X, placed at the real ARP); derive the terminal buildings from the description.
+6. A canvas from real-world open satellite imagery for the terrain and green areas, with the airport from the nodes and edges on top.
+7. Later: delete the two Scenario Mode stages that used removed routes and make new ones on the remaining routes.
+
+**Done**
+- **Data layout:** `data/aerodromes/` → `data/airports/v1/` (WIBB, WIII, WIMM); `data/airports/v2/WIII_CGK_Aerodrome_Graph_norm_fixed.json` and `edge-styles.json`. `tools/aerodromes.mjs` loads v1, then v2 replaces by ICAO (`format: 'v2'`).
+- **importV2 (`tools/import-v2.mjs`):** canvas cartesian (`delta_from_arp_m`) → 2×2 least-squares fit to the real thresholds (anchored at the ARP) → WGS84 → game bearing/distance. Edge mapping `rwy_rwy`→runway, `rwy_twy`→exit, `twy_twy`→taxiway, `pri_twy`→primary, `sec_twy`→gate lead, `cul_de_sac`→pad. Runways from id prefixes and THR nodes. Terminals: T1 and T2 crescents facing each other, T3 crescent plus straight wing to the north-east, cargo warehouse, aprons from taxilanes and stand footprints; stands face their concourse (`noseBearingDeg`).
+- **Edge styles:** per type map colour, marking and lights (runway edge warm white 60 m / white centreline 30 m; runway exits blue edge 50 m, green centreline 25 m, yellow/green lead-on 15 m, red stop bar; taxiways blue/green; primary green centreline only; secondary pale green 15 m; cul-de-sac blue 30 m). Used by `graphLights` (`src/airport-mesh.js`) and the minimap.
+- **Satellite ground canvas:** `tools/landcover.mjs` (Sentinel-2 cloudless 2024, EOX, z15, 121 tiles ≈1.5 MB, cached) → 1200×1200 cells of 10 m in seven classes → `data/airports/v2/WIII.landcover.json` (565 KB), embedded at 20 m (+245 KB in `dist/index.html`). `src/landcover.js` paints it into the terrain shader at every LOD with an 800 m fade at the edges; terrain colours and tree/house placement follow the classes. Previews: `preview/v1.12/cgk-satellite-overlay.png` (generated airport over the imagery) and `cgk-ground-canvas.png`.
+- **Routes:** only pairs with an enroute file keep their routes (10 of 78; the CSV rows are kept, the build lists what it left out). All 24 airports stay. Pilot Mode start airports: CGK, KNO, PKU, SIN.
+- **Scenario Mode:** "Landing" is now KNO RWY 05 on CGK→KNO (was PLM on CGK→PLM); "Pekanbaru backtrack" (PKU RWY 18, climb-out to PKU18D on PKU→CGK) replaces "Bandung backtrack" (BDO→SIN).
+
+**Improved (measured)**
+- v2 threshold fit: errors 8–47 m (before the fit 46–151 m).
+- Every SID/STAR/enroute plan identical before and after (snapshot diff: no changes).
+- `tools/test-ground-routing.mjs`: 11,877 assertions passed, 0 failed; WIII v2 departures 132/132 without backtrack.
+- Autopilot runs: KNO landing 7/7 boxes, gate to gate; Pekanbaru backtrack 3/3 boxes; CGK custom landing 13/13 and take-off 3/3.
+
+**Known limits**
+- WIII v2 node `APNA_1` is not connected to any edge and is left out (build warning).
+- The land-cover classes come from true-colour rules, not a trained classifier: shaded tree canopy and dark roofs can swap, and a few fish ponds read as trees.
+- The ground canvas covers 12 km around CGK; beyond it the generated terrain continues. One canvas per terrain material (the first v2 airport with land cover).
+- The imagery licence is non-commercial (CC BY-NC-SA 4.0).
+
+---
+
 ## v1.11 — KNO, CGK and PKU from graphs, airport scenarios, airport lights and haze, oil palm estates (2026-12-06)
 
 **Asked for**

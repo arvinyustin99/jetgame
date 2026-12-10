@@ -324,32 +324,34 @@ export const STAGES = [
     minutes: '4–5',
   },
   {
-    id: 'approach',
+    // v1.12: replaces the Palembang landing (its CGK-PLM route has no enroute file and was removed)
+    id: 'kno-landing',
     name: 'Landing',
-    subtitle: 'PLM Palembang RWY 29',
-    desc: 'Arriving from Jakarta over DOMIL. Fly the 12 NM fix, configure, follow the glide path and PAPI, land, taxi in and park at your gate.',
+    subtitle: 'KNO Kualanamu RWY 05',
+    desc: 'Arriving from Jakarta via GOTLA, just past AKING on the charted approach. Fly the POPAX box, configure, follow the glide path and PAPI, land, taxi in and park at your gate.',
     gateSeed: 23,
-    from: 'PLM', to: 'PLM', arrRwy: '29',
-    // start 9 NM before the route's 12 NM fix, on the inbound leg
-    start: { type: 'air', route: 'CGK-PLM', before: 9, ias: 230 },
+    from: 'KNO', to: 'KNO', arrRwy: '05',
+    // start 9 NM before the route's last box (POPAX), on the inbound leg from AKING
+    start: { type: 'air', route: 'CGK-KNO', before: 9, ias: 220 },
     route: [],
     approach: true,
     arrGate: 0,
     minutes: '6–8',
   },
   {
-    // v1.6: Bandung has no parallel taxiway — enter mid-runway, backtrack, turn on the pad, full-length take-off
-    id: 'bdo-backtrack',
-    name: 'Bandung backtrack',
-    subtitle: 'BDO Husein Sastranegara · gate → RWY 29',
-    desc: 'Bandung sits about 740 m up in a ring of volcanoes and has no parallel taxiway. Taxi onto the runway in the middle, backtrack to the far end, swing out onto the pad in the cul-de-sac, roll back onto the centre line and use the full 2,250 m for take-off on runway 29. Then climb out over the basin through the D3 and D6 boxes to the first fix towards Singapore.',
+    // v1.12: replaces the Bandung backtrack (its BDO-SIN route was removed). Pekanbaru (WIBB) has no parallel
+    // taxiway either: taxi onto the runway, backtrack to the threshold, turn on the pad, full-length take-off
+    id: 'pku-backtrack',
+    name: 'Pekanbaru backtrack',
+    subtitle: 'PKU Sultan Syarif Kasim II · gate → RWY 18',
+    desc: 'Pekanbaru has no parallel taxiway. Taxi onto runway 18, backtrack to the threshold, turn around on the pad and use the full runway for take-off. Then climb out through the D3 and D6 boxes to the first fix of the route towards Jakarta.',
     gateSeed: 5,
-    from: 'BDO', to: 'BDO', depRwy: '29',
+    from: 'PKU', to: 'PKU', depRwy: '18',
     start: { type: 'gate', gate: 0 },
     route: [],
-    sid: { route: 'BDO-SIN', steps: [[3, 1500, [170, 215]], [6, 3000, [190, 230]]] },
+    sid: { route: 'PKU-CGK', steps: [[3, 1500, [170, 215]], [6, 3000, [190, 230]]] },
     approach: false,
-    minutes: '7–9',
+    minutes: '6–8',
   },
   {
     // v1.11: built from the form under the list (routes.js buildCustomStage): WIII, WIBB or WIMM, taxi / take-off /

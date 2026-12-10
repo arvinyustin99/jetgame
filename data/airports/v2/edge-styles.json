@@ -1,0 +1,39 @@
+{
+  "note": "v1.12: colour and ground-light pattern per v2 edge type (src/airport-mesh.js, src/minimap.js, tools/landcover.mjs preview). Colours are hex; spacings in metres along the edge; null = none. Based on ICAO Annex 14 practice: runway lights white, taxiway edges blue, taxiway centre lines green, lead-on/lead-off alternating green/yellow from the runway to the holding position.",
+  "rwy_rwy": {
+    "label": "Runway",
+    "mapColor": "#2b2d30",
+    "marking": { "color": "#f4f4f0", "pattern": "dashed" },
+    "lights": { "edge": { "color": "#fff6e0", "spacingM": 60 }, "centreline": { "color": "#ffffff", "spacingM": 30 }, "ends": "#ff2a2a" }
+  },
+  "rwy_twy": {
+    "label": "Runway link (exit / entry)",
+    "mapColor": "#5a5e63",
+    "marking": { "color": "#ffd21f", "pattern": "solid" },
+    "lights": { "edge": { "color": "#2f6bff", "spacingM": 50 }, "centreline": { "color": "#22ff66", "spacingM": 25 }, "leadOn": { "colors": ["#ffd21f", "#22ff66"], "spacingM": 15 }, "stopBar": "#ff2a2a" }
+  },
+  "twy_twy": {
+    "label": "Taxiway",
+    "mapColor": "#5f6368",
+    "marking": { "color": "#ffd21f", "pattern": "solid" },
+    "lights": { "edge": { "color": "#2f6bff", "spacingM": 50 }, "centreline": { "color": "#22ff66", "spacingM": 25 } }
+  },
+  "pri_twy": {
+    "label": "Primary taxiway (apron taxilane)",
+    "mapColor": "#6d7176",
+    "marking": { "color": "#ffd21f", "pattern": "solid" },
+    "lights": { "edge": null, "centreline": { "color": "#22ff66", "spacingM": 30 } }
+  },
+  "sec_twy": {
+    "label": "Secondary taxiway (stand lead-in)",
+    "mapColor": "#7a7e83",
+    "marking": { "color": "#ffd21f", "pattern": "solid" },
+    "lights": { "edge": null, "centreline": { "color": "#9dffb0", "spacingM": 15 } }
+  },
+  "cul_de_sac": {
+    "label": "Cul-de-sac (turn pad)",
+    "mapColor": "#5f6368",
+    "marking": { "color": "#ffd21f", "pattern": "solid" },
+    "lights": { "edge": { "color": "#2f6bff", "spacingM": 30 }, "centreline": { "color": "#22ff66", "spacingM": 15 } }
+  }
+}

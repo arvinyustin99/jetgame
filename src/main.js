@@ -1167,7 +1167,8 @@ class Game {
     $('#tab-scn').addEventListener('click', () => this.setMenuMode('scenario'));
     $('#tab-pil').addEventListener('click', () => this.setMenuMode('pilot'));
     // ---- Pilot Mode
-    $('#pil-start').innerHTML = this.airports.map((a) => `<option value="${a.id}">${a.id} · ${escapeHtml(a.name)}</option>`).join('');
+    // v1.12: only airports with departures (routes with an enroute file) can start a career
+    $('#pil-start').innerHTML = this.airports.filter((a) => this.routes.some((r) => r.from === a.id)).map((a) => `<option value="${a.id}">${a.id} · ${escapeHtml(a.name)}</option>`).join('');
     $('#btn-career').addEventListener('click', () => {
       this.records.newCareer($('#pil-start').value, $('#pil-name').value.trim().slice(0, 24));
       this.renderPilot();

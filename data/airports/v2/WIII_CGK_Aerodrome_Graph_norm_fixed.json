@@ -1,0 +1,4873 @@
+{
+  "aerodrome": "WIII / CGK — Soekarno-Hatta International Airport",
+  "chart_reference": "AIP Indonesia WIII AD 2.24-1A",
+  "cartographic_scale": "1:20000",
+  "scale_denominator": 20000,
+  "arp_reference": {
+    "arp_node_id": "ARP-WIII",
+    "dms": "06°07'25\"S 106°39'40\"E",
+    "latitude": -6.123611,
+    "longitude": 106.661111,
+    "canvas_center_norm": {
+      "x": 0.445,
+      "y": 0.506
+    }
+  },
+  "mean_spatial_error_percent": 1.62,
+  "configured_error_threshold_percent": 3,
+  "verbal_description": "Soekarno-Hatta International Airport (WIII / CGK) centered at ARP 06°07'25\"S 106°39'40\"E. Features three parallel runways (06/24 North, 07L/25R Center-North, 07R/25L South). Terminal 1 (Aprons A, B, C) and Terminal 2 (Aprons D, E, F) sit as mirrored semicircular crescent concourses separated by central cross-field taxiways (WC1/WC2, A3, M01) and the Cargo Village apron. Terminal 3 (Aprons G, H, I) extends northeast along parallel taxiways NP1/NP2 with rapid-exit links (N1–N5). Remote Apron J lies west of THR 07L, with the ATC Tower, Fire Station, fuel farms, and perimeter access roads surrounding the central terminal complex.",
+  "nodes": [
+    {
+      "id": "ARP-WIII",
+      "type": "ARP",
+      "label": "ARP",
+      "latitude": -6.123611,
+      "longitude": 106.661111,
+      "delta_from_arp_m": {
+        "east_m": 0,
+        "north_m": 0
+      },
+      "canvas_normalized": {
+        "x": 0.445,
+        "y": 0.506
+      }
+    },
+    {
+      "id": "THR_06",
+      "type": "thr",
+      "label": "THR_06",
+      "latitude": -6.114087,
+      "longitude": 106.643371,
+      "delta_from_arp_m": {
+        "east_m": -1905.5,
+        "north_m": 1020.5
+      },
+      "canvas_normalized": {
+        "x": 0.2164,
+        "y": 0.3234
+      }
+    },
+    {
+      "id": "THR_24",
+      "type": "thr",
+      "label": "THR_24",
+      "latitude": -6.104817,
+      "longitude": 106.668657,
+      "delta_from_arp_m": {
+        "east_m": 954.4,
+        "north_m": 2094.6
+      },
+      "canvas_normalized": {
+        "x": 0.5595,
+        "y": 0.1312
+      }
+    },
+    {
+      "id": "THR_07L",
+      "type": "thr",
+      "label": "THR_07L",
+      "latitude": -6.120708,
+      "longitude": 106.638135,
+      "delta_from_arp_m": {
+        "east_m": -2527.3,
+        "north_m": 277.8
+      },
+      "canvas_normalized": {
+        "x": 0.1418,
+        "y": 0.4563
+      }
+    },
+    {
+      "id": "THR_25R",
+      "type": "thr",
+      "label": "THR_25R",
+      "latitude": -6.109672,
+      "longitude": 106.668241,
+      "delta_from_arp_m": {
+        "east_m": 877.7,
+        "north_m": 1556.4
+      },
+      "canvas_normalized": {
+        "x": 0.5503,
+        "y": 0.2275
+      }
+    },
+    {
+      "id": "THR_07R",
+      "type": "thr",
+      "label": "THR_07R",
+      "latitude": -6.141203,
+      "longitude": 106.6441,
+      "delta_from_arp_m": {
+        "east_m": -1995.5,
+        "north_m": -1979.5
+      },
+      "canvas_normalized": {
+        "x": 0.2056,
+        "y": 0.8602
+      }
+    },
+    {
+      "id": "THR_25L",
+      "type": "thr",
+      "label": "THR_25L",
+      "latitude": -6.129998,
+      "longitude": 106.674655,
+      "delta_from_arp_m": {
+        "east_m": 1460.4,
+        "north_m": -681.3
+      },
+      "canvas_normalized": {
+        "x": 0.6202,
+        "y": 0.6279
+      }
+    },
+    {
+      "id": "RW07R_25L_S3",
+      "type": "runway",
+      "label": "RW07R_25L_S3",
+      "latitude": -6.137966,
+      "longitude": 106.652929,
+      "delta_from_arp_m": {
+        "east_m": -996.9,
+        "north_m": -1604.5
+      },
+      "canvas_normalized": {
+        "x": 0.3254,
+        "y": 0.7931
+      }
+    },
+    {
+      "id": "RW07R_25L_S4",
+      "type": "runway",
+      "label": "RW07R_25L_S4",
+      "latitude": -6.136659,
+      "longitude": 106.656496,
+      "delta_from_arp_m": {
+        "east_m": -593.5,
+        "north_m": -1453
+      },
+      "canvas_normalized": {
+        "x": 0.3738,
+        "y": 0.766
+      }
+    },
+    {
+      "id": "RW07R_25L_MID",
+      "type": "runway",
+      "label": "RW07R_25L_MID",
+      "latitude": -6.135463,
+      "longitude": 106.659746,
+      "delta_from_arp_m": {
+        "east_m": -225.9,
+        "north_m": -1314.4
+      },
+      "canvas_normalized": {
+        "x": 0.4179,
+        "y": 0.7412
+      }
+    },
+    {
+      "id": "RW07R_25L_N4",
+      "type": "runway",
+      "label": "RW07R_25L_N4",
+      "latitude": -6.134619,
+      "longitude": 106.662053,
+      "delta_from_arp_m": {
+        "east_m": 35,
+        "north_m": -1216.6
+      },
+      "canvas_normalized": {
+        "x": 0.4492,
+        "y": 0.7237
+      }
+    },
+    {
+      "id": "RW07R_25L_N3",
+      "type": "runway",
+      "label": "RW07R_25L_N3",
+      "latitude": -6.13322,
+      "longitude": 106.665863,
+      "delta_from_arp_m": {
+        "east_m": 465.9,
+        "north_m": -1054.6
+      },
+      "canvas_normalized": {
+        "x": 0.5009,
+        "y": 0.6947
+      }
+    },
+    {
+      "id": "RW07R_25L_N2",
+      "type": "runway",
+      "label": "RW07R_25L_N2",
+      "latitude": -6.130659,
+      "longitude": 106.672857,
+      "delta_from_arp_m": {
+        "east_m": 1257,
+        "north_m": -757.8
+      },
+      "canvas_normalized": {
+        "x": 0.5958,
+        "y": 0.6416
+      }
+    },
+    {
+      "id": "RW07R_25L_N1",
+      "type": "runway",
+      "label": "RW07R_25L_N1",
+      "latitude": -6.130235,
+      "longitude": 106.674014,
+      "delta_from_arp_m": {
+        "east_m": 1387.8,
+        "north_m": -708.6
+      },
+      "canvas_normalized": {
+        "x": 0.6115,
+        "y": 0.6328
+      }
+    },
+    {
+      "id": "NP3_M8_N8M",
+      "type": "twy-twy",
+      "label": "NP3_M8_N8M",
+      "latitude": -6.116803,
+      "longitude": 106.643894,
+      "delta_from_arp_m": {
+        "east_m": -1864.6,
+        "north_m": 720.9
+      },
+      "canvas_normalized": {
+        "x": 0.2213,
+        "y": 0.377
+      }
+    },
+    {
+      "id": "NP3_M7_N7M",
+      "type": "twy-twy",
+      "label": "NP3_M7_N7M",
+      "latitude": -6.115766,
+      "longitude": 106.646724,
+      "delta_from_arp_m": {
+        "east_m": -1544.5,
+        "north_m": 841.1
+      },
+      "canvas_normalized": {
+        "x": 0.2597,
+        "y": 0.3555
+      }
+    },
+    {
+      "id": "NP3_N6M",
+      "type": "twy-twy",
+      "label": "NP3_N6M",
+      "latitude": -6.114473,
+      "longitude": 106.650247,
+      "delta_from_arp_m": {
+        "east_m": -1146.1,
+        "north_m": 990.9
+      },
+      "canvas_normalized": {
+        "x": 0.3075,
+        "y": 0.3287
+      }
+    },
+    {
+      "id": "NP3_N4M",
+      "type": "twy-twy",
+      "label": "NP3_N4M",
+      "latitude": -6.112683,
+      "longitude": 106.655125,
+      "delta_from_arp_m": {
+        "east_m": -594.3,
+        "north_m": 1198.2
+      },
+      "canvas_normalized": {
+        "x": 0.3737,
+        "y": 0.2916
+      }
+    },
+    {
+      "id": "NP3_N3M",
+      "type": "twy-twy",
+      "label": "NP3_N3M",
+      "latitude": -6.111299,
+      "longitude": 106.658899,
+      "delta_from_arp_m": {
+        "east_m": -167.5,
+        "north_m": 1358.6
+      },
+      "canvas_normalized": {
+        "x": 0.4249,
+        "y": 0.2629
+      }
+    },
+    {
+      "id": "NP3_M2",
+      "type": "twy-twy",
+      "label": "NP3_M2",
+      "latitude": -6.108801,
+      "longitude": 106.665716,
+      "delta_from_arp_m": {
+        "east_m": 603.5,
+        "north_m": 1648.1
+      },
+      "canvas_normalized": {
+        "x": 0.5174,
+        "y": 0.2111
+      }
+    },
+    {
+      "id": "NP2_N9_NC9",
+      "type": "twy-twy",
+      "label": "NP2_N9_NC9",
+      "latitude": -6.122165,
+      "longitude": 106.638933,
+      "delta_from_arp_m": {
+        "east_m": -2448.1,
+        "north_m": 117.9
+      },
+      "canvas_normalized": {
+        "x": 0.1513,
+        "y": 0.4849
+      }
+    },
+    {
+      "id": "NP2_N8_NC8_WC1",
+      "type": "twy-twy",
+      "label": "NP2_N8_NC8_WC1",
+      "latitude": -6.120502,
+      "longitude": 106.64354,
+      "delta_from_arp_m": {
+        "east_m": -1927.1,
+        "north_m": 310.7
+      },
+      "canvas_normalized": {
+        "x": 0.2138,
+        "y": 0.4504
+      }
+    },
+    {
+      "id": "NP2_N6_NC6",
+      "type": "twy-twy",
+      "label": "NP2_N6_NC6",
+      "latitude": -6.118375,
+      "longitude": 106.649318,
+      "delta_from_arp_m": {
+        "east_m": -1273.6,
+        "north_m": 557.2
+      },
+      "canvas_normalized": {
+        "x": 0.2922,
+        "y": 0.4063
+      }
+    },
+    {
+      "id": "NP2_N5_NC5",
+      "type": "twy-twy",
+      "label": "NP2_N5_NC5",
+      "latitude": -6.11635,
+      "longitude": 106.654875,
+      "delta_from_arp_m": {
+        "east_m": -645.2,
+        "north_m": 791.9
+      },
+      "canvas_normalized": {
+        "x": 0.3676,
+        "y": 0.3643
+      }
+    },
+    {
+      "id": "NP2_N4_NC4",
+      "type": "twy-twy",
+      "label": "NP2_N4_NC4",
+      "latitude": -6.115106,
+      "longitude": 106.65828,
+      "delta_from_arp_m": {
+        "east_m": -260.1,
+        "north_m": 936.1
+      },
+      "canvas_normalized": {
+        "x": 0.4138,
+        "y": 0.3385
+      }
+    },
+    {
+      "id": "NP2_N3_NC3",
+      "type": "twy-twy",
+      "label": "NP2_N3_NC3",
+      "latitude": -6.113751,
+      "longitude": 106.66201,
+      "delta_from_arp_m": {
+        "east_m": 161.7,
+        "north_m": 1093.1
+      },
+      "canvas_normalized": {
+        "x": 0.4644,
+        "y": 0.3104
+      }
+    },
+    {
+      "id": "NP2_N2_NC2",
+      "type": "twy-twy",
+      "label": "NP2_N2_NC2",
+      "latitude": -6.111865,
+      "longitude": 106.667177,
+      "delta_from_arp_m": {
+        "east_m": 746,
+        "north_m": 1311.6
+      },
+      "canvas_normalized": {
+        "x": 0.5345,
+        "y": 0.2713
+      }
+    },
+    {
+      "id": "NP2_N1_EC1_NC1",
+      "type": "twy-twy",
+      "label": "NP2_N1_EC1_NC1",
+      "latitude": -6.111204,
+      "longitude": 106.668952,
+      "delta_from_arp_m": {
+        "east_m": 946.9,
+        "north_m": 1388.2
+      },
+      "canvas_normalized": {
+        "x": 0.5586,
+        "y": 0.2576
+      }
+    },
+    {
+      "id": "NP1_NC9_APNJ",
+      "type": "twy-twy",
+      "label": "NP1_NC9_APNJ",
+      "latitude": -6.123061,
+      "longitude": 106.639337,
+      "delta_from_arp_m": {
+        "east_m": -2408.9,
+        "north_m": 19.6
+      },
+      "canvas_normalized": {
+        "x": 0.156,
+        "y": 0.5025
+      }
+    },
+    {
+      "id": "NP1_NC8X_WC2",
+      "type": "twy-twy",
+      "label": "NP1_NC8X_WC2",
+      "latitude": -6.121691,
+      "longitude": 106.643089,
+      "delta_from_arp_m": {
+        "east_m": -1984.7,
+        "north_m": 178.3
+      },
+      "canvas_normalized": {
+        "x": 0.2069,
+        "y": 0.4741
+      }
+    },
+    {
+      "id": "NP1_NC6",
+      "type": "twy-twy",
+      "label": "NP1_NC6",
+      "latitude": -6.119251,
+      "longitude": 106.649736,
+      "delta_from_arp_m": {
+        "east_m": -1232.8,
+        "north_m": 461.1
+      },
+      "canvas_normalized": {
+        "x": 0.2971,
+        "y": 0.4235
+      }
+    },
+    {
+      "id": "NP1_NC5_APNF",
+      "type": "twy-twy",
+      "label": "NP1_NC5_APNF",
+      "latitude": -6.11722,
+      "longitude": 106.655271,
+      "delta_from_arp_m": {
+        "east_m": -606.8,
+        "north_m": 696.3
+      },
+      "canvas_normalized": {
+        "x": 0.3722,
+        "y": 0.3814
+      }
+    },
+    {
+      "id": "NP1_NC4",
+      "type": "twy-twy",
+      "label": "NP1_NC4",
+      "latitude": -6.115976,
+      "longitude": 106.658676,
+      "delta_from_arp_m": {
+        "east_m": -221.7,
+        "north_m": 840.5
+      },
+      "canvas_normalized": {
+        "x": 0.4184,
+        "y": 0.3556
+      }
+    },
+    {
+      "id": "NP1_NC3",
+      "type": "twy-twy",
+      "label": "NP1_NC3",
+      "latitude": -6.114606,
+      "longitude": 106.662412,
+      "delta_from_arp_m": {
+        "east_m": 200.9,
+        "north_m": 999.2
+      },
+      "canvas_normalized": {
+        "x": 0.4691,
+        "y": 0.3272
+      }
+    },
+    {
+      "id": "NP1_NC2",
+      "type": "twy-twy",
+      "label": "NP1_NC2",
+      "latitude": -6.11272,
+      "longitude": 106.667549,
+      "delta_from_arp_m": {
+        "east_m": 781.9,
+        "north_m": 1217.8
+      },
+      "canvas_normalized": {
+        "x": 0.5388,
+        "y": 0.2881
+      }
+    },
+    {
+      "id": "NP1_NC1_EC1",
+      "type": "twy-twy",
+      "label": "NP1_NC1_EC1",
+      "latitude": -6.112124,
+      "longitude": 106.669328,
+      "delta_from_arp_m": {
+        "east_m": 982.7,
+        "north_m": 1287.1
+      },
+      "canvas_normalized": {
+        "x": 0.5629,
+        "y": 0.2757
+      }
+    },
+    {
+      "id": "WC2_NPW",
+      "type": "twy-twy",
+      "label": "WC2_NPW",
+      "latitude": -6.126878,
+      "longitude": 106.645513,
+      "delta_from_arp_m": {
+        "east_m": -1748.8,
+        "north_m": -391.2
+      },
+      "canvas_normalized": {
+        "x": 0.2352,
+        "y": 0.576
+      }
+    },
+    {
+      "id": "WC2_SPW",
+      "type": "twy-twy",
+      "label": "WC2_SPW",
+      "latitude": -6.131108,
+      "longitude": 106.647499,
+      "delta_from_arp_m": {
+        "east_m": -1555.4,
+        "north_m": -855.6
+      },
+      "canvas_normalized": {
+        "x": 0.2584,
+        "y": 0.6591
+      }
+    },
+    {
+      "id": "SP1_WC2_SC7",
+      "type": "twy-twy",
+      "label": "SP1_WC2_SC7",
+      "latitude": -6.136264,
+      "longitude": 106.649913,
+      "delta_from_arp_m": {
+        "east_m": -1320.3,
+        "north_m": -1421.7
+      },
+      "canvas_normalized": {
+        "x": 0.2866,
+        "y": 0.7604
+      }
+    },
+    {
+      "id": "SP2_SC7_S7",
+      "type": "twy-twy",
+      "label": "SP2_SC7_S7",
+      "latitude": -6.137017,
+      "longitude": 106.650265,
+      "delta_from_arp_m": {
+        "east_m": -1286.2,
+        "north_m": -1504.5
+      },
+      "canvas_normalized": {
+        "x": 0.2907,
+        "y": 0.7752
+      }
+    },
+    {
+      "id": "SP2_SC2_S2",
+      "type": "twy-twy",
+      "label": "SP2_SC2_S2",
+      "latitude": -6.129041,
+      "longitude": 106.672141,
+      "delta_from_arp_m": {
+        "east_m": 1187.8,
+        "north_m": -580.1
+      },
+      "canvas_normalized": {
+        "x": 0.5875,
+        "y": 0.6098
+      }
+    },
+    {
+      "id": "SP2_SC3_S3",
+      "type": "twy-twy",
+      "label": "SP2_SC3_S3",
+      "latitude": -6.130912,
+      "longitude": 106.667011,
+      "delta_from_arp_m": {
+        "east_m": 607.7,
+        "north_m": -796.9
+      },
+      "canvas_normalized": {
+        "x": 0.5179,
+        "y": 0.6486
+      }
+    },
+    {
+      "id": "SP2_SC4_S4",
+      "type": "twy-twy",
+      "label": "SP2_SC4_S4",
+      "latitude": -6.13233,
+      "longitude": 106.663127,
+      "delta_from_arp_m": {
+        "east_m": 168.4,
+        "north_m": -961.2
+      },
+      "canvas_normalized": {
+        "x": 0.4652,
+        "y": 0.678
+      }
+    },
+    {
+      "id": "SP2_SC5",
+      "type": "twy-twy",
+      "label": "SP2_SC5",
+      "latitude": -6.134567,
+      "longitude": 106.656994,
+      "delta_from_arp_m": {
+        "east_m": -525.1,
+        "north_m": -1220.6
+      },
+      "canvas_normalized": {
+        "x": 0.382,
+        "y": 0.7244
+      }
+    },
+    {
+      "id": "SP2_SC6_S6",
+      "type": "twy-twy",
+      "label": "SP2_SC6_S6",
+      "latitude": -6.135787,
+      "longitude": 106.653648,
+      "delta_from_arp_m": {
+        "east_m": -903.6,
+        "north_m": -1361.9
+      },
+      "canvas_normalized": {
+        "x": 0.3366,
+        "y": 0.7497
+      }
+    },
+    {
+      "id": "SP2_SC8_S8",
+      "type": "twy-twy",
+      "label": "SP2_SC8_S8",
+      "latitude": -6.138893,
+      "longitude": 106.645128,
+      "delta_from_arp_m": {
+        "east_m": -1867.1,
+        "north_m": -1721.8
+      },
+      "canvas_normalized": {
+        "x": 0.221,
+        "y": 0.8141
+      }
+    },
+    {
+      "id": "SP1_SC2",
+      "type": "twy-twy",
+      "label": "SP1_SC2",
+      "latitude": -6.128297,
+      "longitude": 106.671752,
+      "delta_from_arp_m": {
+        "east_m": 1149.5,
+        "north_m": -498.5
+      },
+      "canvas_normalized": {
+        "x": 0.5829,
+        "y": 0.5952
+      }
+    },
+    {
+      "id": "SP1_SC3",
+      "type": "twy-twy",
+      "label": "SP1_SC3",
+      "latitude": -6.130163,
+      "longitude": 106.66663,
+      "delta_from_arp_m": {
+        "east_m": 570.1,
+        "north_m": -714.8
+      },
+      "canvas_normalized": {
+        "x": 0.5134,
+        "y": 0.6339
+      }
+    },
+    {
+      "id": "SP1_APNCRG",
+      "type": "twy-twy",
+      "label": "SP1_APNCRG",
+      "latitude": -6.131576,
+      "longitude": 106.66276,
+      "delta_from_arp_m": {
+        "east_m": 132.5,
+        "north_m": -878.5
+      },
+      "canvas_normalized": {
+        "x": 0.4609,
+        "y": 0.6632
+      }
+    },
+    {
+      "id": "SP1_APNB_SC5",
+      "type": "twy-twy",
+      "label": "SP1_APNB_SC5",
+      "latitude": -6.133809,
+      "longitude": 106.656635,
+      "delta_from_arp_m": {
+        "east_m": -560.1,
+        "north_m": -1137.3
+      },
+      "canvas_normalized": {
+        "x": 0.3778,
+        "y": 0.7095
+      }
+    },
+    {
+      "id": "SP1_APNC_SC6",
+      "type": "twy-twy",
+      "label": "SP1_APNC_SC6",
+      "latitude": -6.135034,
+      "longitude": 106.653282,
+      "delta_from_arp_m": {
+        "east_m": -939.4,
+        "north_m": -1279.2
+      },
+      "canvas_normalized": {
+        "x": 0.3323,
+        "y": 0.7349
+      }
+    },
+    {
+      "id": "SP1_SC8",
+      "type": "twy-twy",
+      "label": "SP1_SC8",
+      "latitude": -6.13813,
+      "longitude": 106.644798,
+      "delta_from_arp_m": {
+        "east_m": -1898.8,
+        "north_m": -1638
+      },
+      "canvas_normalized": {
+        "x": 0.2172,
+        "y": 0.7991
+      }
+    },
+    {
+      "id": "G-T3-F1",
+      "type": "gate",
+      "label": "G-T3-F1",
+      "latitude": -6.120399,
+      "longitude": 106.657814,
+      "delta_from_arp_m": {
+        "east_m": -345.1,
+        "north_m": 349.3
+      },
+      "canvas_normalized": {
+        "x": 0.4036,
+        "y": 0.4435
+      }
+    },
+    {
+      "id": "G-T3-F2",
+      "type": "gate",
+      "label": "G-T3-F2",
+      "latitude": -6.118816,
+      "longitude": 106.657092,
+      "delta_from_arp_m": {
+        "east_m": -415.1,
+        "north_m": 523.1
+      },
+      "canvas_normalized": {
+        "x": 0.3952,
+        "y": 0.4124
+      }
+    },
+    {
+      "id": "G-T3-G1",
+      "type": "gate",
+      "label": "G-T3-G1",
+      "latitude": -6.118863,
+      "longitude": 106.661879,
+      "delta_from_arp_m": {
+        "east_m": 115,
+        "north_m": 527
+      },
+      "canvas_normalized": {
+        "x": 0.4588,
+        "y": 0.4117
+      }
+    },
+    {
+      "id": "G-T3-G2",
+      "type": "gate",
+      "label": "G-T3-G2",
+      "latitude": -6.118082,
+      "longitude": 106.664002,
+      "delta_from_arp_m": {
+        "east_m": 355.1,
+        "north_m": 617.5
+      },
+      "canvas_normalized": {
+        "x": 0.4876,
+        "y": 0.3955
+      }
+    },
+    {
+      "id": "G-T3-G3",
+      "type": "gate",
+      "label": "G-T3-G3",
+      "latitude": -6.117291,
+      "longitude": 106.666199,
+      "delta_from_arp_m": {
+        "east_m": 603.5,
+        "north_m": 709.2
+      },
+      "canvas_normalized": {
+        "x": 0.5174,
+        "y": 0.3791
+      }
+    },
+    {
+      "id": "G-T3-G4",
+      "type": "gate",
+      "label": "G-T3-G4",
+      "latitude": -6.116582,
+      "longitude": 106.668114,
+      "delta_from_arp_m": {
+        "east_m": 820.2,
+        "north_m": 791.3
+      },
+      "canvas_normalized": {
+        "x": 0.5434,
+        "y": 0.3644
+      }
+    },
+    {
+      "id": "G-T3-H1",
+      "type": "gate",
+      "label": "T3-H1",
+      "latitude": -6.114625,
+      "longitude": 106.670599,
+      "delta_from_arp_m": {
+        "east_m": 1107.8,
+        "north_m": 1012.7
+      },
+      "canvas_normalized": {
+        "x": 0.5779,
+        "y": 0.3248
+      }
+    },
+    {
+      "id": "G-T2-D1",
+      "type": "gate",
+      "label": "G-T2-D1",
+      "latitude": -6.122223,
+      "longitude": 106.649333,
+      "delta_from_arp_m": {
+        "east_m": -1296.2,
+        "north_m": 131.3
+      },
+      "canvas_normalized": {
+        "x": 0.2895,
+        "y": 0.4825
+      }
+    },
+    {
+      "id": "G-T2-E1",
+      "type": "gate",
+      "label": "G-T2-E1",
+      "latitude": -6.12088,
+      "longitude": 106.650807,
+      "delta_from_arp_m": {
+        "east_m": -1124.4,
+        "north_m": 282.8
+      },
+      "canvas_normalized": {
+        "x": 0.3101,
+        "y": 0.4554
+      }
+    },
+    {
+      "id": "G-T2-E2",
+      "type": "gate",
+      "label": "G-T2-E2",
+      "latitude": -6.120155,
+      "longitude": 106.652127,
+      "delta_from_arp_m": {
+        "east_m": -973.6,
+        "north_m": 365.5
+      },
+      "canvas_normalized": {
+        "x": 0.3282,
+        "y": 0.4406
+      }
+    },
+    {
+      "id": "G-T2-F1",
+      "type": "gate",
+      "label": "G-T2-F1",
+      "latitude": -6.121278,
+      "longitude": 106.655765,
+      "delta_from_arp_m": {
+        "east_m": -577.6,
+        "north_m": 248.1
+      },
+      "canvas_normalized": {
+        "x": 0.3757,
+        "y": 0.4616
+      }
+    },
+    {
+      "id": "G-T2-F2",
+      "type": "gate",
+      "label": "G-T2-F2",
+      "latitude": -6.120368,
+      "longitude": 106.654532,
+      "delta_from_arp_m": {
+        "east_m": -708.5,
+        "north_m": 346.5
+      },
+      "canvas_normalized": {
+        "x": 0.36,
+        "y": 0.444
+      }
+    },
+    {
+      "id": "G-T1-C2",
+      "type": "gate",
+      "label": "G-T1-C2",
+      "latitude": -6.130873,
+      "longitude": 106.651766,
+      "delta_from_arp_m": {
+        "east_m": -1081.1,
+        "north_m": -821.5
+      },
+      "canvas_normalized": {
+        "x": 0.3153,
+        "y": 0.653
+      }
+    },
+    {
+      "id": "G-T1-B1",
+      "type": "gate",
+      "label": "G-T1-B1",
+      "latitude": -6.13162,
+      "longitude": 106.652922,
+      "delta_from_arp_m": {
+        "east_m": -957.7,
+        "north_m": -902
+      },
+      "canvas_normalized": {
+        "x": 0.3301,
+        "y": 0.6674
+      }
+    },
+    {
+      "id": "G-T1-B2",
+      "type": "gate",
+      "label": "G-T1-B2",
+      "latitude": -6.132102,
+      "longitude": 106.656343,
+      "delta_from_arp_m": {
+        "east_m": -581.8,
+        "north_m": -948.9
+      },
+      "canvas_normalized": {
+        "x": 0.3752,
+        "y": 0.6758
+      }
+    },
+    {
+      "id": "G-T1-B3",
+      "type": "gate",
+      "label": "G-T1-B3",
+      "latitude": -6.131344,
+      "longitude": 106.657436,
+      "delta_from_arp_m": {
+        "east_m": -455.9,
+        "north_m": -862.9
+      },
+      "canvas_normalized": {
+        "x": 0.3903,
+        "y": 0.6604
+      }
+    },
+    {
+      "id": "G-T1-A1",
+      "type": "gate",
+      "label": "G-T1-A1",
+      "latitude": -6.129315,
+      "longitude": 106.659239,
+      "delta_from_arp_m": {
+        "east_m": -243.4,
+        "north_m": -634.9
+      },
+      "canvas_normalized": {
+        "x": 0.4158,
+        "y": 0.6196
+      }
+    },
+    {
+      "id": "G-T1-A2",
+      "type": "gate",
+      "label": "G-T1-A2",
+      "latitude": -6.127928,
+      "longitude": 106.659634,
+      "delta_from_arp_m": {
+        "east_m": -190.9,
+        "north_m": -480.6
+      },
+      "canvas_normalized": {
+        "x": 0.4221,
+        "y": 0.592
+      }
+    },
+    {
+      "id": "G-CRG-1",
+      "type": "gate",
+      "label": "G-CRG-1",
+      "latitude": -6.126753,
+      "longitude": 106.66147,
+      "delta_from_arp_m": {
+        "east_m": 20,
+        "north_m": -347.1
+      },
+      "canvas_normalized": {
+        "x": 0.4474,
+        "y": 0.5681
+      }
+    },
+    {
+      "id": "G-CRG-2",
+      "type": "gate",
+      "label": "G-CRG-2",
+      "latitude": -6.128449,
+      "longitude": 106.662342,
+      "delta_from_arp_m": {
+        "east_m": 105.9,
+        "north_m": -533.2
+      },
+      "canvas_normalized": {
+        "x": 0.4577,
+        "y": 0.6014
+      }
+    },
+    {
+      "id": "G-REM-J2",
+      "type": "gate",
+      "label": "REM-J2",
+      "latitude": -6.124216,
+      "longitude": 106.639839,
+      "delta_from_arp_m": {
+        "east_m": -2360.6,
+        "north_m": -107.3
+      },
+      "canvas_normalized": {
+        "x": 0.1618,
+        "y": 0.5252
+      }
+    },
+    {
+      "id": "G-REM-D1",
+      "type": "gate",
+      "label": "G-REM-D1",
+      "latitude": -6.123795,
+      "longitude": 106.646804,
+      "delta_from_arp_m": {
+        "east_m": -1586.2,
+        "north_m": -47.5
+      },
+      "canvas_normalized": {
+        "x": 0.2547,
+        "y": 0.5145
+      }
+    },
+    {
+      "id": "NP2_NCY",
+      "type": "twy-twy",
+      "label": "NP2_NCY",
+      "latitude": -6.117599,
+      "longitude": 106.651463,
+      "delta_from_arp_m": {
+        "east_m": -1031.1,
+        "north_m": 647.2
+      },
+      "canvas_normalized": {
+        "x": 0.3213,
+        "y": 0.3902
+      }
+    },
+    {
+      "id": "NP1_NCY",
+      "type": "taxiway",
+      "label": "NP1_NCY",
+      "latitude": -6.118464,
+      "longitude": 106.651881,
+      "delta_from_arp_m": {
+        "east_m": -990.2,
+        "north_m": 552.2
+      },
+      "canvas_normalized": {
+        "x": 0.3262,
+        "y": 0.4072
+      }
+    },
+    {
+      "id": "NP2_N7_NC7",
+      "type": "taxiway",
+      "label": "NP2_N7_NC7",
+      "latitude": -6.119571,
+      "longitude": 106.646045,
+      "delta_from_arp_m": {
+        "east_m": -1643.7,
+        "north_m": 418.6
+      },
+      "canvas_normalized": {
+        "x": 0.2478,
+        "y": 0.4311
+      }
+    },
+    {
+      "id": "NP1_NC7_RAPND",
+      "type": "taxiway",
+      "label": "NP1_NC7_RAPND",
+      "latitude": -6.120451,
+      "longitude": 106.646456,
+      "delta_from_arp_m": {
+        "east_m": -1603.7,
+        "north_m": 321.9
+      },
+      "canvas_normalized": {
+        "x": 0.2526,
+        "y": 0.4484
+      }
+    },
+    {
+      "id": "NP1_NC8_WC1",
+      "type": "taxiway",
+      "label": "NP1_NC8_WC1",
+      "latitude": -6.121393,
+      "longitude": 106.643959,
+      "delta_from_arp_m": {
+        "east_m": -1886.3,
+        "north_m": 212.9
+      },
+      "canvas_normalized": {
+        "x": 0.2187,
+        "y": 0.4679
+      }
+    },
+    {
+      "id": "NP2_WC2",
+      "type": "taxiway",
+      "label": "NP2_WC2",
+      "latitude": -6.120821,
+      "longitude": 106.642678,
+      "delta_from_arp_m": {
+        "east_m": -2024.7,
+        "north_m": 273.8
+      },
+      "canvas_normalized": {
+        "x": 0.2021,
+        "y": 0.457
+      }
+    },
+    {
+      "id": "WC1_NPW",
+      "type": "taxiway",
+      "label": "WC1_NPW",
+      "latitude": -6.126544,
+      "longitude": 106.646374,
+      "delta_from_arp_m": {
+        "east_m": -1651.2,
+        "north_m": -352.6
+      },
+      "canvas_normalized": {
+        "x": 0.2469,
+        "y": 0.5691
+      }
+    },
+    {
+      "id": "WC1_SPW",
+      "type": "taxiway",
+      "label": "WC1_SPW",
+      "latitude": -6.130774,
+      "longitude": 106.648352,
+      "delta_from_arp_m": {
+        "east_m": -1458.7,
+        "north_m": -817.1
+      },
+      "canvas_normalized": {
+        "x": 0.27,
+        "y": 0.6522
+      }
+    },
+    {
+      "id": "SP1_WC1",
+      "type": "taxiway",
+      "label": "SP1_WC1",
+      "latitude": -6.13595,
+      "longitude": 106.650776,
+      "delta_from_arp_m": {
+        "east_m": -1222.8,
+        "north_m": -1385.4
+      },
+      "canvas_normalized": {
+        "x": 0.2983,
+        "y": 0.7539
+      }
+    },
+    {
+      "id": "SP2_WC1",
+      "type": "taxiway",
+      "label": "SP2_WC1",
+      "latitude": -6.136703,
+      "longitude": 106.651127,
+      "delta_from_arp_m": {
+        "east_m": -1188.6,
+        "north_m": -1468.1
+      },
+      "canvas_normalized": {
+        "x": 0.3024,
+        "y": 0.7687
+      }
+    },
+    {
+      "id": "APNG_NC4",
+      "type": "taxiway",
+      "label": "APNG_NC4",
+      "latitude": -6.118062,
+      "longitude": 106.659629,
+      "delta_from_arp_m": {
+        "east_m": -129.2,
+        "north_m": 611.4
+      },
+      "canvas_normalized": {
+        "x": 0.4295,
+        "y": 0.3966
+      }
+    },
+    {
+      "id": "APNG_NC3",
+      "type": "taxiway",
+      "label": "APNG_NC3",
+      "latitude": -6.116692,
+      "longitude": 106.663366,
+      "delta_from_arp_m": {
+        "east_m": 293.4,
+        "north_m": 770.1
+      },
+      "canvas_normalized": {
+        "x": 0.4802,
+        "y": 0.3682
+      }
+    },
+    {
+      "id": "APNG_NC2",
+      "type": "taxiway",
+      "label": "APNG_NC2",
+      "latitude": -6.114811,
+      "longitude": 106.668503,
+      "delta_from_arp_m": {
+        "east_m": 874.4,
+        "north_m": 988.1
+      },
+      "canvas_normalized": {
+        "x": 0.5499,
+        "y": 0.3292
+      }
+    },
+    {
+      "id": "SP1_SC9",
+      "type": "taxiway",
+      "label": "SP1_SC9",
+      "latitude": -6.138747,
+      "longitude": 106.643103,
+      "delta_from_arp_m": {
+        "east_m": -2090.5,
+        "north_m": -1709.6
+      },
+      "canvas_normalized": {
+        "x": 0.1942,
+        "y": 0.8119
+      }
+    },
+    {
+      "id": "SP2_SC9_S9",
+      "type": "taxiway",
+      "label": "SP2_SC9_S9",
+      "latitude": -6.139515,
+      "longitude": 106.643418,
+      "delta_from_arp_m": {
+        "east_m": -2060.5,
+        "north_m": -1793.9
+      },
+      "canvas_normalized": {
+        "x": 0.1978,
+        "y": 0.827
+      }
+    },
+    {
+      "id": "SP1_SC1",
+      "type": "taxiway",
+      "label": "SP1_SC1",
+      "latitude": -6.127699,
+      "longitude": 106.673396,
+      "delta_from_arp_m": {
+        "east_m": 1335.3,
+        "north_m": -429.2
+      },
+      "canvas_normalized": {
+        "x": 0.6052,
+        "y": 0.5828
+      }
+    },
+    {
+      "id": "SP2_SC1_EC1_S1",
+      "type": "taxiway",
+      "label": "SP2_SC1_EC1_S1",
+      "latitude": -6.128453,
+      "longitude": 106.673755,
+      "delta_from_arp_m": {
+        "east_m": 1370.3,
+        "north_m": -511.9
+      },
+      "canvas_normalized": {
+        "x": 0.6094,
+        "y": 0.5976
+      }
+    },
+    {
+      "id": "SP2_SCX",
+      "type": "taxiway",
+      "label": "SP2_SCX",
+      "latitude": -6.133825,
+      "longitude": 106.659029,
+      "delta_from_arp_m": {
+        "east_m": -295.1,
+        "north_m": -1134.5
+      },
+      "canvas_normalized": {
+        "x": 0.4096,
+        "y": 0.709
+      }
+    },
+    {
+      "id": "SP1_APNB_SCX",
+      "type": "taxiway",
+      "label": "SP1_APNB_SCX",
+      "latitude": -6.133071,
+      "longitude": 106.65867,
+      "delta_from_arp_m": {
+        "east_m": -330.1,
+        "north_m": -1051.8
+      },
+      "canvas_normalized": {
+        "x": 0.4054,
+        "y": 0.6942
+      }
+    },
+    {
+      "id": "RW07R_25L_S2",
+      "type": "runway",
+      "label": "RW07R_25L_S2",
+      "latitude": -6.140518,
+      "longitude": 106.645965,
+      "delta_from_arp_m": {
+        "east_m": -1784.6,
+        "north_m": -1900.1
+      },
+      "canvas_normalized": {
+        "x": 0.2309,
+        "y": 0.846
+      }
+    },
+    {
+      "id": "RW07R_25L_S1",
+      "type": "runway",
+      "label": "RW07R_25L_S1",
+      "latitude": -6.140841,
+      "longitude": 106.645088,
+      "delta_from_arp_m": {
+        "east_m": -1883.8,
+        "north_m": -1937.6
+      },
+      "canvas_normalized": {
+        "x": 0.219,
+        "y": 0.8527
+      }
+    },
+    {
+      "id": "S1_1",
+      "type": "taxiway",
+      "label": "S1_1",
+      "latitude": -6.128917,
+      "longitude": 106.674316,
+      "delta_from_arp_m": {
+        "east_m": 1429.5,
+        "north_m": -562.2
+      },
+      "canvas_normalized": {
+        "x": 0.6165,
+        "y": 0.6066
+      }
+    },
+    {
+      "id": "S3_1",
+      "type": "taxiway",
+      "label": "S3_1",
+      "latitude": -6.131646,
+      "longitude": 106.66709,
+      "delta_from_arp_m": {
+        "east_m": 611.8,
+        "north_m": -878
+      },
+      "canvas_normalized": {
+        "x": 0.5184,
+        "y": 0.6631
+      }
+    },
+    {
+      "id": "S4_1",
+      "type": "taxiway",
+      "label": "S4_1",
+      "latitude": -6.133104,
+      "longitude": 106.663231,
+      "delta_from_arp_m": {
+        "east_m": 175,
+        "north_m": -1046.7
+      },
+      "canvas_normalized": {
+        "x": 0.466,
+        "y": 0.6933
+      }
+    },
+    {
+      "id": "S5_1",
+      "type": "taxiway",
+      "label": "S5_1",
+      "latitude": -6.135167,
+      "longitude": 106.657502,
+      "delta_from_arp_m": {
+        "east_m": -472.6,
+        "north_m": -1285.9
+      },
+      "canvas_normalized": {
+        "x": 0.3883,
+        "y": 0.7361
+      }
+    },
+    {
+      "id": "S6_1",
+      "type": "taxiway",
+      "label": "S6_1",
+      "latitude": -6.136352,
+      "longitude": 106.654177,
+      "delta_from_arp_m": {
+        "east_m": -848.5,
+        "north_m": -1423.4
+      },
+      "canvas_normalized": {
+        "x": 0.3432,
+        "y": 0.7607
+      }
+    },
+    {
+      "id": "S7_1",
+      "type": "taxiway",
+      "label": "S7_1",
+      "latitude": -6.137682,
+      "longitude": 106.650784,
+      "delta_from_arp_m": {
+        "east_m": -1232.8,
+        "north_m": -1577.1
+      },
+      "canvas_normalized": {
+        "x": 0.2971,
+        "y": 0.7882
+      }
+    },
+    {
+      "id": "S9_1",
+      "type": "taxiway",
+      "label": "S9_1",
+      "latitude": -6.140078,
+      "longitude": 106.643269,
+      "delta_from_arp_m": {
+        "east_m": -2080.5,
+        "north_m": -1856.5
+      },
+      "canvas_normalized": {
+        "x": 0.1954,
+        "y": 0.8382
+      }
+    },
+    {
+      "id": "EC2_1",
+      "type": "taxiway",
+      "label": "EC2_1",
+      "latitude": -6.110831,
+      "longitude": 106.670481,
+      "delta_from_arp_m": {
+        "east_m": 1118.6,
+        "north_m": 1432.4
+      },
+      "canvas_normalized": {
+        "x": 0.5792,
+        "y": 0.2497
+      }
+    },
+    {
+      "id": "EC2_2",
+      "type": "taxiway",
+      "label": "EC2_2",
+      "latitude": -6.110704,
+      "longitude": 106.67158,
+      "delta_from_arp_m": {
+        "east_m": 1241.1,
+        "north_m": 1448.6
+      },
+      "canvas_normalized": {
+        "x": 0.5939,
+        "y": 0.2468
+      }
+    },
+    {
+      "id": "EC2_3",
+      "type": "taxiway",
+      "label": "EC2_3",
+      "latitude": -6.110849,
+      "longitude": 106.672701,
+      "delta_from_arp_m": {
+        "east_m": 1364.5,
+        "north_m": 1434.6
+      },
+      "canvas_normalized": {
+        "x": 0.6087,
+        "y": 0.2493
+      }
+    },
+    {
+      "id": "EC2_4",
+      "type": "taxiway",
+      "label": "EC2_4",
+      "latitude": -6.111285,
+      "longitude": 106.673381,
+      "delta_from_arp_m": {
+        "east_m": 1437,
+        "north_m": 1387.6
+      },
+      "canvas_normalized": {
+        "x": 0.6174,
+        "y": 0.2577
+      }
+    },
+    {
+      "id": "EC1_1",
+      "type": "taxiway",
+      "label": "EC1_1",
+      "latitude": -6.11168,
+      "longitude": 106.670807,
+      "delta_from_arp_m": {
+        "east_m": 1149.5,
+        "north_m": 1339
+      },
+      "canvas_normalized": {
+        "x": 0.5829,
+        "y": 0.2664
+      }
+    },
+    {
+      "id": "EC1_2",
+      "type": "taxiway",
+      "label": "EC1_2",
+      "latitude": -6.111571,
+      "longitude": 106.671794,
+      "delta_from_arp_m": {
+        "east_m": 1259.5,
+        "north_m": 1353
+      },
+      "canvas_normalized": {
+        "x": 0.5961,
+        "y": 0.2639
+      }
+    },
+    {
+      "id": "EC1_3",
+      "type": "taxiway",
+      "label": "EC1_3",
+      "latitude": -6.111719,
+      "longitude": 106.672472,
+      "delta_from_arp_m": {
+        "east_m": 1333.7,
+        "north_m": 1337.9
+      },
+      "canvas_normalized": {
+        "x": 0.605,
+        "y": 0.2666
+      }
+    },
+    {
+      "id": "EC1_4",
+      "type": "taxiway",
+      "label": "EC1_4",
+      "latitude": -6.112084,
+      "longitude": 106.672862,
+      "delta_from_arp_m": {
+        "east_m": 1374.5,
+        "north_m": 1298.2
+      },
+      "canvas_normalized": {
+        "x": 0.6099,
+        "y": 0.2737
+      }
+    },
+    {
+      "id": "EC2_5",
+      "type": "taxiway",
+      "label": "EC2_5",
+      "latitude": -6.112364,
+      "longitude": 106.673886,
+      "delta_from_arp_m": {
+        "east_m": 1486.2,
+        "north_m": 1269.2
+      },
+      "canvas_normalized": {
+        "x": 0.6233,
+        "y": 0.2789
+      }
+    },
+    {
+      "id": "EC1_5_NPE",
+      "type": "taxiway",
+      "label": "EC1_5_NPE",
+      "latitude": -6.112634,
+      "longitude": 106.673149,
+      "delta_from_arp_m": {
+        "east_m": 1402.8,
+        "north_m": 1237.9
+      },
+      "canvas_normalized": {
+        "x": 0.6133,
+        "y": 0.2845
+      }
+    },
+    {
+      "id": "EC2_6",
+      "type": "taxiway",
+      "label": "EC2_6",
+      "latitude": -6.115985,
+      "longitude": 106.675694,
+      "delta_from_arp_m": {
+        "east_m": 1663.7,
+        "north_m": 871.8
+      },
+      "canvas_normalized": {
+        "x": 0.6446,
+        "y": 0.35
+      }
+    },
+    {
+      "id": "EC2_7",
+      "type": "taxiway",
+      "label": "EC2_7",
+      "latitude": -6.117701,
+      "longitude": 106.676552,
+      "delta_from_arp_m": {
+        "east_m": 1747.9,
+        "north_m": 683.5
+      },
+      "canvas_normalized": {
+        "x": 0.6547,
+        "y": 0.3837
+      }
+    },
+    {
+      "id": "EC1_6_SPE",
+      "type": "taxiway",
+      "label": "EC1_6_SPE",
+      "latitude": -6.116308,
+      "longitude": 106.674832,
+      "delta_from_arp_m": {
+        "east_m": 1566.2,
+        "north_m": 834.4
+      },
+      "canvas_normalized": {
+        "x": 0.6329,
+        "y": 0.3567
+      }
+    },
+    {
+      "id": "EC1_7",
+      "type": "taxiway",
+      "label": "EC1_7",
+      "latitude": -6.123631,
+      "longitude": 106.678183,
+      "delta_from_arp_m": {
+        "east_m": 1891.3,
+        "north_m": 30.2
+      },
+      "canvas_normalized": {
+        "x": 0.6719,
+        "y": 0.5006
+      }
+    },
+    {
+      "id": "EC1_8",
+      "type": "taxiway",
+      "label": "EC1_8",
+      "latitude": -6.124781,
+      "longitude": 106.678414,
+      "delta_from_arp_m": {
+        "east_m": 1909.6,
+        "north_m": -96.7
+      },
+      "canvas_normalized": {
+        "x": 0.6741,
+        "y": 0.5233
+      }
+    },
+    {
+      "id": "EC1_9",
+      "type": "taxiway",
+      "label": "EC1_9",
+      "latitude": -6.125941,
+      "longitude": 106.678028,
+      "delta_from_arp_m": {
+        "east_m": 1859.6,
+        "north_m": -225.8
+      },
+      "canvas_normalized": {
+        "x": 0.6681,
+        "y": 0.5464
+      }
+    },
+    {
+      "id": "EC1_10",
+      "type": "taxiway",
+      "label": "EC1_10",
+      "latitude": -6.126741,
+      "longitude": 106.677269,
+      "delta_from_arp_m": {
+        "east_m": 1770.4,
+        "north_m": -315.8
+      },
+      "canvas_normalized": {
+        "x": 0.6574,
+        "y": 0.5625
+      }
+    },
+    {
+      "id": "EC1_11",
+      "type": "taxiway",
+      "label": "EC1_11",
+      "latitude": -6.127335,
+      "longitude": 106.676287,
+      "delta_from_arp_m": {
+        "east_m": 1657.9,
+        "north_m": -383.4
+      },
+      "canvas_normalized": {
+        "x": 0.6439,
+        "y": 0.5746
+      }
+    },
+    {
+      "id": "EC1_12",
+      "type": "taxiway",
+      "label": "EC1_12",
+      "latitude": -6.127884,
+      "longitude": 106.67531,
+      "delta_from_arp_m": {
+        "east_m": 1546.2,
+        "north_m": -446
+      },
+      "canvas_normalized": {
+        "x": 0.6305,
+        "y": 0.5858
+      }
+    },
+    {
+      "id": "SPE_APNH",
+      "type": "taxiway",
+      "label": "SPE_APNH",
+      "latitude": -6.115406,
+      "longitude": 106.67196,
+      "delta_from_arp_m": {
+        "east_m": 1253.6,
+        "north_m": 928.8
+      },
+      "canvas_normalized": {
+        "x": 0.5954,
+        "y": 0.3398
+      }
+    },
+    {
+      "id": "APNH_1",
+      "type": "taxiway",
+      "label": "APNH_1",
+      "latitude": -6.113391,
+      "longitude": 106.671033,
+      "delta_from_arp_m": {
+        "east_m": 1163.6,
+        "north_m": 1150.1
+      },
+      "canvas_normalized": {
+        "x": 0.5846,
+        "y": 0.3002
+      }
+    },
+    {
+      "id": "NPE_APNH",
+      "type": "taxiway",
+      "label": "NPE_APNH",
+      "latitude": -6.113037,
+      "longitude": 106.67193,
+      "delta_from_arp_m": {
+        "east_m": 1265.3,
+        "north_m": 1190.9
+      },
+      "canvas_normalized": {
+        "x": 0.5968,
+        "y": 0.2929
+      }
+    },
+    {
+      "id": "SPE_1",
+      "type": "taxiway",
+      "label": "SPE_1",
+      "latitude": -6.116995,
+      "longitude": 106.673088,
+      "delta_from_arp_m": {
+        "east_m": 1368.7,
+        "north_m": 755
+      },
+      "canvas_normalized": {
+        "x": 0.6092,
+        "y": 0.3709
+      }
+    },
+    {
+      "id": "SPE_2",
+      "type": "taxiway",
+      "label": "SPE_2",
+      "latitude": -6.116694,
+      "longitude": 106.67256,
+      "delta_from_arp_m": {
+        "east_m": 1312,
+        "north_m": 787.4
+      },
+      "canvas_normalized": {
+        "x": 0.6024,
+        "y": 0.3651
+      }
+    },
+    {
+      "id": "APNH_2",
+      "type": "taxiway",
+      "label": "APNH_2",
+      "latitude": -6.114322,
+      "longitude": 106.671462,
+      "delta_from_arp_m": {
+        "east_m": 1205.3,
+        "north_m": 1047.9
+      },
+      "canvas_normalized": {
+        "x": 0.5896,
+        "y": 0.3185
+      }
+    },
+    {
+      "id": "NPW_APND",
+      "type": "taxiway",
+      "label": "NPW_APND",
+      "latitude": -6.125623,
+      "longitude": 106.64888,
+      "delta_from_arp_m": {
+        "east_m": -1367.8,
+        "north_m": -245.9
+      },
+      "canvas_normalized": {
+        "x": 0.2809,
+        "y": 0.55
+      }
+    },
+    {
+      "id": "SPW_APNC",
+      "type": "taxiway",
+      "label": "SPW_APNC",
+      "latitude": -6.130026,
+      "longitude": 106.650401,
+      "delta_from_arp_m": {
+        "east_m": -1227,
+        "north_m": -730.4
+      },
+      "canvas_normalized": {
+        "x": 0.2978,
+        "y": 0.6367
+      }
+    },
+    {
+      "id": "APNF_1",
+      "type": "taxiway",
+      "label": "APNF_1",
+      "latitude": -6.119154,
+      "longitude": 106.656163,
+      "delta_from_arp_m": {
+        "east_m": -520.1,
+        "north_m": 484
+      },
+      "canvas_normalized": {
+        "x": 0.3826,
+        "y": 0.4194
+      }
+    },
+    {
+      "id": "APNF_2",
+      "type": "taxiway",
+      "label": "APNF_2",
+      "latitude": -6.120736,
+      "longitude": 106.656885,
+      "delta_from_arp_m": {
+        "east_m": -450.1,
+        "north_m": 310.2
+      },
+      "canvas_normalized": {
+        "x": 0.391,
+        "y": 0.4505
+      }
+    },
+    {
+      "id": "N1_1",
+      "type": "taxiway",
+      "label": "N1_1",
+      "latitude": -6.11048,
+      "longitude": 106.668535,
+      "delta_from_arp_m": {
+        "east_m": 905.2,
+        "north_m": 1467.6
+      },
+      "canvas_normalized": {
+        "x": 0.5536,
+        "y": 0.2434
+      }
+    },
+    {
+      "id": "RW07L_25R_N1",
+      "type": "runway",
+      "label": "RW07L_25R_N1",
+      "latitude": -6.109961,
+      "longitude": 106.667445,
+      "delta_from_arp_m": {
+        "east_m": 787.7,
+        "north_m": 1522.9
+      },
+      "canvas_normalized": {
+        "x": 0.5395,
+        "y": 0.2335
+      }
+    },
+    {
+      "id": "RW07L_25R_N2",
+      "type": "runway",
+      "label": "RW07L_25R_N2",
+      "latitude": -6.110333,
+      "longitude": 106.666435,
+      "delta_from_arp_m": {
+        "east_m": 673.5,
+        "north_m": 1479.9
+      },
+      "canvas_normalized": {
+        "x": 0.5258,
+        "y": 0.2412
+      }
+    },
+    {
+      "id": "RW07L_25R_N3",
+      "type": "runway",
+      "label": "RW07L_25R_N3",
+      "latitude": -6.112836,
+      "longitude": 106.659603,
+      "delta_from_arp_m": {
+        "east_m": -99.2,
+        "north_m": 1189.8
+      },
+      "canvas_normalized": {
+        "x": 0.4331,
+        "y": 0.2931
+      }
+    },
+    {
+      "id": "RW07L_25R_MID",
+      "type": "runway",
+      "label": "RW07L_25R_MID",
+      "latitude": -6.11422,
+      "longitude": 106.65583,
+      "delta_from_arp_m": {
+        "east_m": -526,
+        "north_m": 1029.4
+      },
+      "canvas_normalized": {
+        "x": 0.3819,
+        "y": 0.3218
+      }
+    },
+    {
+      "id": "RW07L_25R_S1",
+      "type": "runway",
+      "label": "RW07L_25R_S1",
+      "latitude": -6.120283,
+      "longitude": 106.639299,
+      "delta_from_arp_m": {
+        "east_m": -2395.6,
+        "north_m": 326.9
+      },
+      "canvas_normalized": {
+        "x": 0.1576,
+        "y": 0.4475
+      }
+    },
+    {
+      "id": "RW07L_25R_S2",
+      "type": "runway",
+      "label": "RW07L_25R_S2",
+      "latitude": -6.118691,
+      "longitude": 106.643633,
+      "delta_from_arp_m": {
+        "east_m": -1905.5,
+        "north_m": 511.4
+      },
+      "canvas_normalized": {
+        "x": 0.2164,
+        "y": 0.4145
+      }
+    },
+    {
+      "id": "RW07L_25R_S3",
+      "type": "runway",
+      "label": "RW07L_25R_S3",
+      "latitude": -6.117297,
+      "longitude": 106.647428,
+      "delta_from_arp_m": {
+        "east_m": -1476.2,
+        "north_m": 672.9
+      },
+      "canvas_normalized": {
+        "x": 0.2679,
+        "y": 0.3856
+      }
+    },
+    {
+      "id": "RW07L_25R_S4",
+      "type": "runway",
+      "label": "RW07L_25R_S4",
+      "latitude": -6.11601,
+      "longitude": 106.650951,
+      "delta_from_arp_m": {
+        "east_m": -1077.8,
+        "north_m": 822.1
+      },
+      "canvas_normalized": {
+        "x": 0.3157,
+        "y": 0.3589
+      }
+    },
+    {
+      "id": "N3_1",
+      "type": "taxiway",
+      "label": "N3_1",
+      "latitude": -6.113207,
+      "longitude": 106.661528,
+      "delta_from_arp_m": {
+        "east_m": 111.7,
+        "north_m": 1152.4
+      },
+      "canvas_normalized": {
+        "x": 0.4584,
+        "y": 0.2998
+      }
+    },
+    {
+      "id": "N4_1",
+      "type": "taxiway",
+      "label": "N4_1",
+      "latitude": -6.114517,
+      "longitude": 106.657848,
+      "delta_from_arp_m": {
+        "east_m": -304.2,
+        "north_m": 1000.4
+      },
+      "canvas_normalized": {
+        "x": 0.4085,
+        "y": 0.327
+      }
+    },
+    {
+      "id": "N5_1",
+      "type": "taxiway",
+      "label": "N5_1",
+      "latitude": -6.115706,
+      "longitude": 106.654711,
+      "delta_from_arp_m": {
+        "east_m": -659.3,
+        "north_m": 862.9
+      },
+      "canvas_normalized": {
+        "x": 0.3659,
+        "y": 0.3516
+      }
+    },
+    {
+      "id": "N6_1",
+      "type": "taxiway",
+      "label": "N6_1",
+      "latitude": -6.117745,
+      "longitude": 106.649086,
+      "delta_from_arp_m": {
+        "east_m": -1295.3,
+        "north_m": 626.5
+      },
+      "canvas_normalized": {
+        "x": 0.2896,
+        "y": 0.3939
+      }
+    },
+    {
+      "id": "N7_1",
+      "type": "taxiway",
+      "label": "N7_1",
+      "latitude": -6.118907,
+      "longitude": 106.64591,
+      "delta_from_arp_m": {
+        "east_m": -1654.6,
+        "north_m": 491.8
+      },
+      "canvas_normalized": {
+        "x": 0.2465,
+        "y": 0.418
+      }
+    },
+    {
+      "id": "N8_1",
+      "type": "taxiway",
+      "label": "N8_1",
+      "latitude": -6.119683,
+      "longitude": 106.643162,
+      "delta_from_arp_m": {
+        "east_m": -1963.8,
+        "north_m": 400.7
+      },
+      "canvas_normalized": {
+        "x": 0.2094,
+        "y": 0.4343
+      }
+    },
+    {
+      "id": "N9_1",
+      "type": "taxiway",
+      "label": "N9_1",
+      "latitude": -6.12211,
+      "longitude": 106.638358,
+      "delta_from_arp_m": {
+        "east_m": -2511.5,
+        "north_m": 122.9
+      },
+      "canvas_normalized": {
+        "x": 0.1437,
+        "y": 0.484
+      }
+    },
+    {
+      "id": "N9_2",
+      "type": "taxiway",
+      "label": "N9_2",
+      "latitude": -6.121612,
+      "longitude": 106.638171,
+      "delta_from_arp_m": {
+        "east_m": -2529,
+        "north_m": 177.7
+      },
+      "canvas_normalized": {
+        "x": 0.1416,
+        "y": 0.4742
+      }
+    },
+    {
+      "id": "APNG_1",
+      "type": "taxiway",
+      "label": "APNG_1",
+      "latitude": -6.115183,
+      "longitude": 106.667478,
+      "delta_from_arp_m": {
+        "east_m": 758.5,
+        "north_m": 945
+      },
+      "canvas_normalized": {
+        "x": 0.536,
+        "y": 0.3369
+      }
+    },
+    {
+      "id": "APNG_2",
+      "type": "taxiway",
+      "label": "APNG_2",
+      "latitude": -6.115892,
+      "longitude": 106.665555,
+      "delta_from_arp_m": {
+        "east_m": 541,
+        "north_m": 862.9
+      },
+      "canvas_normalized": {
+        "x": 0.5099,
+        "y": 0.3516
+      }
+    },
+    {
+      "id": "APNG_3",
+      "type": "taxiway",
+      "label": "APNG_3",
+      "latitude": -6.117469,
+      "longitude": 106.661243,
+      "delta_from_arp_m": {
+        "east_m": 53.3,
+        "north_m": 680.1
+      },
+      "canvas_normalized": {
+        "x": 0.4514,
+        "y": 0.3843
+      }
+    },
+    {
+      "id": "APND_1",
+      "type": "taxiway",
+      "label": "APND_1",
+      "latitude": -6.123424,
+      "longitude": 106.647844,
+      "delta_from_arp_m": {
+        "east_m": -1468.7,
+        "north_m": -4.5
+      },
+      "canvas_normalized": {
+        "x": 0.2688,
+        "y": 0.5068
+      }
+    },
+    {
+      "id": "NP3_M1",
+      "type": "taxiway",
+      "label": "NP3_M1",
+      "latitude": -6.107667,
+      "longitude": 106.668811,
+      "delta_from_arp_m": {
+        "east_m": 953.6,
+        "north_m": 1779.4
+      },
+      "canvas_normalized": {
+        "x": 0.5594,
+        "y": 0.1876
+      }
+    },
+    {
+      "id": "RW07L_25R_S2X",
+      "type": "runway",
+      "label": "RW07L_25R_S2X",
+      "latitude": -6.118334,
+      "longitude": 106.644598,
+      "delta_from_arp_m": {
+        "east_m": -1796.3,
+        "north_m": 552.7
+      },
+      "canvas_normalized": {
+        "x": 0.2295,
+        "y": 0.4071
+      }
+    },
+    {
+      "id": "M1_1",
+      "type": "taxiway",
+      "label": "M1_1",
+      "latitude": -6.107252,
+      "longitude": 106.669314,
+      "delta_from_arp_m": {
+        "east_m": 1011.9,
+        "north_m": 1826.4
+      },
+      "canvas_normalized": {
+        "x": 0.5664,
+        "y": 0.1792
+      }
+    },
+    {
+      "id": "M1_2",
+      "type": "taxiway",
+      "label": "M1_2",
+      "latitude": -6.106671,
+      "longitude": 106.669033,
+      "delta_from_arp_m": {
+        "east_m": 984.4,
+        "north_m": 1890.1
+      },
+      "canvas_normalized": {
+        "x": 0.5631,
+        "y": 0.1678
+      }
+    },
+    {
+      "id": "RWY06_24_N1",
+      "type": "runway",
+      "label": "RWY06_24_N1",
+      "latitude": -6.10528,
+      "longitude": 106.667389,
+      "delta_from_arp_m": {
+        "east_m": 811,
+        "north_m": 2041
+      },
+      "canvas_normalized": {
+        "x": 0.5423,
+        "y": 0.1408
+      }
+    },
+    {
+      "id": "M1_3",
+      "type": "taxiway",
+      "label": "M1_3",
+      "latitude": -6.105323,
+      "longitude": 106.668415,
+      "delta_from_arp_m": {
+        "east_m": 924.4,
+        "north_m": 2038.2
+      },
+      "canvas_normalized": {
+        "x": 0.5559,
+        "y": 0.1413
+      }
+    },
+    {
+      "id": "RWY06_24_N2",
+      "type": "runway",
+      "label": "RWY06_24_N2",
+      "latitude": -6.107166,
+      "longitude": 106.662252,
+      "delta_from_arp_m": {
+        "east_m": 230.1,
+        "north_m": 1822.4
+      },
+      "canvas_normalized": {
+        "x": 0.4726,
+        "y": 0.1799
+      }
+    },
+    {
+      "id": "RWY06_24_S1",
+      "type": "runway",
+      "label": "RWY06_24_S1",
+      "latitude": -6.113552,
+      "longitude": 106.644838,
+      "delta_from_arp_m": {
+        "east_m": -1739.6,
+        "north_m": 1082.5
+      },
+      "canvas_normalized": {
+        "x": 0.2363,
+        "y": 0.3123
+      }
+    },
+    {
+      "id": "RWY06_24_S2",
+      "type": "runway",
+      "label": "RWY06_24_S2",
+      "latitude": -6.11238,
+      "longitude": 106.648029,
+      "delta_from_arp_m": {
+        "east_m": -1378.7,
+        "north_m": 1218.3
+      },
+      "canvas_normalized": {
+        "x": 0.2796,
+        "y": 0.288
+      }
+    },
+    {
+      "id": "M2_1",
+      "type": "taxiway",
+      "label": "M2_1",
+      "latitude": -6.107508,
+      "longitude": 106.665123,
+      "delta_from_arp_m": {
+        "east_m": 546,
+        "north_m": 1790
+      },
+      "canvas_normalized": {
+        "x": 0.5105,
+        "y": 0.1857
+      }
+    },
+    {
+      "id": "M3_1",
+      "type": "taxiway",
+      "label": "M3_1",
+      "latitude": -6.114473,
+      "longitude": 106.646131,
+      "delta_from_arp_m": {
+        "east_m": -1602.1,
+        "north_m": 983
+      },
+      "canvas_normalized": {
+        "x": 0.2528,
+        "y": 0.3301
+      }
+    },
+    {
+      "id": "M4_1",
+      "type": "taxiway",
+      "label": "M4_1",
+      "latitude": -6.11551,
+      "longitude": 106.643301,
+      "delta_from_arp_m": {
+        "east_m": -1922.1,
+        "north_m": 862.9
+      },
+      "canvas_normalized": {
+        "x": 0.2144,
+        "y": 0.3516
+      }
+    },
+    {
+      "id": "APNE_1",
+      "type": "taxiway",
+      "label": "APNE_1",
+      "latitude": -6.120735,
+      "longitude": 106.650046,
+      "delta_from_arp_m": {
+        "east_m": -1207.8,
+        "north_m": 297.3
+      },
+      "canvas_normalized": {
+        "x": 0.3001,
+        "y": 0.4528
+      }
+    },
+    {
+      "id": "APNE_2",
+      "type": "taxiway",
+      "label": "APNE_2",
+      "latitude": -6.119836,
+      "longitude": 106.650002,
+      "delta_from_arp_m": {
+        "east_m": -1207,
+        "north_m": 396.8
+      },
+      "canvas_normalized": {
+        "x": 0.3002,
+        "y": 0.435
+      }
+    },
+    {
+      "id": "APNE_3",
+      "type": "taxiway",
+      "label": "APNE_3",
+      "latitude": -6.119045,
+      "longitude": 106.652154,
+      "delta_from_arp_m": {
+        "east_m": -963.6,
+        "north_m": 488.4
+      },
+      "canvas_normalized": {
+        "x": 0.3294,
+        "y": 0.4186
+      }
+    },
+    {
+      "id": "APNE_4",
+      "type": "taxiway",
+      "label": "APNE_4",
+      "latitude": -6.119531,
+      "longitude": 106.652528,
+      "delta_from_arp_m": {
+        "east_m": -925.2,
+        "north_m": 435.4
+      },
+      "canvas_normalized": {
+        "x": 0.334,
+        "y": 0.4281
+      }
+    },
+    {
+      "id": "APNF_3",
+      "type": "taxiway",
+      "label": "APNF_3",
+      "latitude": -6.119848,
+      "longitude": 106.654269,
+      "delta_from_arp_m": {
+        "east_m": -734.3,
+        "north_m": 403.5
+      },
+      "canvas_normalized": {
+        "x": 0.3569,
+        "y": 0.4338
+      }
+    },
+    {
+      "id": "APND_2",
+      "type": "taxiway",
+      "label": "APND_2",
+      "latitude": -6.121976,
+      "longitude": 106.647935,
+      "delta_from_arp_m": {
+        "east_m": -1449.5,
+        "north_m": 155.9
+      },
+      "canvas_normalized": {
+        "x": 0.2711,
+        "y": 0.4781
+      }
+    },
+    {
+      "id": "APND_3",
+      "type": "taxiway",
+      "label": "APND_3",
+      "latitude": -6.121235,
+      "longitude": 106.648893,
+      "delta_from_arp_m": {
+        "east_m": -1338.7,
+        "north_m": 239.8
+      },
+      "canvas_normalized": {
+        "x": 0.2844,
+        "y": 0.4631
+      }
+    },
+    {
+      "id": "APNA_1",
+      "type": "taxiway",
+      "label": "APNA_1",
+      "latitude": -6.132758,
+      "longitude": 106.6613,
+      "delta_from_arp_m": {
+        "east_m": -36.7,
+        "north_m": -1012.1
+      },
+      "canvas_normalized": {
+        "x": 0.4406,
+        "y": 0.6871
+      }
+    },
+    {
+      "id": "APNA_2",
+      "type": "taxiway",
+      "label": "APNA_2",
+      "latitude": -6.130226,
+      "longitude": 106.659682,
+      "delta_from_arp_m": {
+        "east_m": -200,
+        "north_m": -734.9
+      },
+      "canvas_normalized": {
+        "x": 0.421,
+        "y": 0.6375
+      }
+    },
+    {
+      "id": "APNA_3",
+      "type": "taxiway",
+      "label": "APNA_3",
+      "latitude": -6.127493,
+      "longitude": 106.660188,
+      "delta_from_arp_m": {
+        "east_m": -126.7,
+        "north_m": -431.4
+      },
+      "canvas_normalized": {
+        "x": 0.4298,
+        "y": 0.5832
+      }
+    },
+    {
+      "id": "APNCRG_1",
+      "type": "taxiway",
+      "label": "APNCRG_1",
+      "latitude": -6.129454,
+      "longitude": 106.661789,
+      "delta_from_arp_m": {
+        "east_m": 38.3,
+        "north_m": -645.5
+      },
+      "canvas_normalized": {
+        "x": 0.4496,
+        "y": 0.6215
+      }
+    },
+    {
+      "id": "APNCRG_3",
+      "type": "taxiway",
+      "label": "APNCRG_3",
+      "latitude": -6.126991,
+      "longitude": 106.660664,
+      "delta_from_arp_m": {
+        "east_m": -70.9,
+        "north_m": -375
+      },
+      "canvas_normalized": {
+        "x": 0.4365,
+        "y": 0.5731
+      }
+    },
+    {
+      "id": "APNCRG_2",
+      "type": "taxiway",
+      "label": "APNCRG_2",
+      "latitude": -6.128762,
+      "longitude": 106.661472,
+      "delta_from_arp_m": {
+        "east_m": 7.5,
+        "north_m": -569.5
+      },
+      "canvas_normalized": {
+        "x": 0.4459,
+        "y": 0.6079
+      }
+    },
+    {
+      "id": "APNB_1",
+      "type": "taxiway",
+      "label": "APNB_1",
+      "latitude": -6.132705,
+      "longitude": 106.65588,
+      "delta_from_arp_m": {
+        "east_m": -636.8,
+        "north_m": -1016.6
+      },
+      "canvas_normalized": {
+        "x": 0.3686,
+        "y": 0.6879
+      }
+    },
+    {
+      "id": "APNB_2",
+      "type": "taxiway",
+      "label": "APNB_2",
+      "latitude": -6.133035,
+      "longitude": 106.656283,
+      "delta_from_arp_m": {
+        "east_m": -594.3,
+        "north_m": -1052.3
+      },
+      "canvas_normalized": {
+        "x": 0.3737,
+        "y": 0.6943
+      }
+    },
+    {
+      "id": "APNB_3",
+      "type": "taxiway",
+      "label": "APNB_3",
+      "latitude": -6.132288,
+      "longitude": 106.658309,
+      "delta_from_arp_m": {
+        "east_m": -365.1,
+        "north_m": -965.7
+      },
+      "canvas_normalized": {
+        "x": 0.4012,
+        "y": 0.6788
+      }
+    },
+    {
+      "id": "APNB_4",
+      "type": "taxiway",
+      "label": "APNB_4",
+      "latitude": -6.13143,
+      "longitude": 106.658343,
+      "delta_from_arp_m": {
+        "east_m": -355.9,
+        "north_m": -870.7
+      },
+      "canvas_normalized": {
+        "x": 0.4023,
+        "y": 0.6618
+      }
+    },
+    {
+      "id": "APNB_5",
+      "type": "taxiway",
+      "label": "APNB_5",
+      "latitude": -6.13062,
+      "longitude": 106.658493,
+      "delta_from_arp_m": {
+        "east_m": -334.2,
+        "north_m": -780.7
+      },
+      "canvas_normalized": {
+        "x": 0.4049,
+        "y": 0.6457
+      }
+    },
+    {
+      "id": "APNC_1",
+      "type": "taxiway",
+      "label": "APNC_1",
+      "latitude": -6.130994,
+      "longitude": 106.650878,
+      "delta_from_arp_m": {
+        "east_m": -1180.3,
+        "north_m": -836.6
+      },
+      "canvas_normalized": {
+        "x": 0.3034,
+        "y": 0.6557
+      }
+    },
+    {
+      "id": "APNC_2",
+      "type": "taxiway",
+      "label": "APNC_2",
+      "latitude": -6.132067,
+      "longitude": 106.651601,
+      "delta_from_arp_m": {
+        "east_m": -1106.9,
+        "north_m": -954
+      },
+      "canvas_normalized": {
+        "x": 0.3122,
+        "y": 0.6767
+      }
+    },
+    {
+      "id": "APNC_3",
+      "type": "taxiway",
+      "label": "APNC_3",
+      "latitude": -6.132744,
+      "longitude": 106.652234,
+      "delta_from_arp_m": {
+        "east_m": -1041.1,
+        "north_m": -1027.7
+      },
+      "canvas_normalized": {
+        "x": 0.3201,
+        "y": 0.6899
+      }
+    },
+    {
+      "id": "APNC_4",
+      "type": "taxiway",
+      "label": "APNC_4",
+      "latitude": -6.132271,
+      "longitude": 106.653245,
+      "delta_from_arp_m": {
+        "east_m": -926.1,
+        "north_m": -973.5
+      },
+      "canvas_normalized": {
+        "x": 0.3339,
+        "y": 0.6802
+      }
+    },
+    {
+      "id": "APNC_5",
+      "type": "taxiway",
+      "label": "APNC_5",
+      "latitude": -6.132752,
+      "longitude": 106.653904,
+      "delta_from_arp_m": {
+        "east_m": -856,
+        "north_m": -1025.5
+      },
+      "canvas_normalized": {
+        "x": 0.3423,
+        "y": 0.6895
+      }
+    },
+    {
+      "id": "APNC_6",
+      "type": "taxiway",
+      "label": "APNC_6",
+      "latitude": -6.133624,
+      "longitude": 106.652637,
+      "delta_from_arp_m": {
+        "east_m": -1001.9,
+        "north_m": -1124.4
+      },
+      "canvas_normalized": {
+        "x": 0.3248,
+        "y": 0.7072
+      }
+    },
+    {
+      "id": "APNC_7",
+      "type": "taxiway",
+      "label": "APNC_7",
+      "latitude": -6.133976,
+      "longitude": 106.651679,
+      "delta_from_arp_m": {
+        "east_m": -1110.3,
+        "north_m": -1165.2
+      },
+      "canvas_normalized": {
+        "x": 0.3118,
+        "y": 0.7145
+      }
+    },
+    {
+      "id": "APNC_8",
+      "type": "taxiway",
+      "label": "APNC_8",
+      "latitude": -6.13246,
+      "longitude": 106.650984,
+      "delta_from_arp_m": {
+        "east_m": -1177.8,
+        "north_m": -998.7
+      },
+      "canvas_normalized": {
+        "x": 0.3037,
+        "y": 0.6847
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-010",
+      "origin_node": "NP3_M8_N8M",
+      "destination_node": "NP3_M7_N7M",
+      "type": "twy_twy",
+      "distance_m": 333.46,
+      "azimuth_deg": 68.41
+    },
+    {
+      "id": "E-011",
+      "origin_node": "NP3_M7_N7M",
+      "destination_node": "NP3_N6M",
+      "type": "twy_twy",
+      "distance_m": 415.2,
+      "azimuth_deg": 68.38
+    },
+    {
+      "id": "E-012",
+      "origin_node": "NP3_N6M",
+      "destination_node": "NP3_N4M",
+      "type": "twy_twy",
+      "distance_m": 574.88,
+      "azimuth_deg": 68.39
+    },
+    {
+      "id": "E-013",
+      "origin_node": "NP3_N4M",
+      "destination_node": "NP3_N3M",
+      "type": "twy_twy",
+      "distance_m": 444.74,
+      "azimuth_deg": 68.39
+    },
+    {
+      "id": "E-014",
+      "origin_node": "NP3_N3M",
+      "destination_node": "NP3_M2",
+      "type": "twy_twy",
+      "distance_m": 803.26,
+      "azimuth_deg": 68.41
+    },
+    {
+      "id": "E-055",
+      "origin_node": "WC2_NPW",
+      "destination_node": "WC2_SPW",
+      "type": "twy_twy",
+      "distance_m": 519.08,
+      "azimuth_deg": 158.44
+    },
+    {
+      "id": "E-058",
+      "origin_node": "SP1_WC2_SC7",
+      "destination_node": "SP2_SC7_S7",
+      "type": "twy_twy",
+      "distance_m": 92.33,
+      "azimuth_deg": 158.6
+    },
+    {
+      "id": "E-071",
+      "origin_node": "RW07R_25L_N2",
+      "destination_node": "SP2_SC2_S2",
+      "type": "rwy_twy",
+      "distance_m": 196.56,
+      "azimuth_deg": 339.73
+    },
+    {
+      "id": "E-081",
+      "origin_node": "SP1_WC2_SC7",
+      "destination_node": "SP1_APNC_SC6",
+      "type": "twy_twy",
+      "distance_m": 396.79,
+      "azimuth_deg": 68.48
+    },
+    {
+      "id": "E-095",
+      "origin_node": "NP2_N1_EC1_NC1",
+      "destination_node": "NP2_N2_NC2",
+      "type": "twy_twy",
+      "distance_m": 209.56,
+      "azimuth_deg": 248.11
+    },
+    {
+      "id": "E-096",
+      "origin_node": "NP2_N2_NC2",
+      "destination_node": "NP2_N3_NC3",
+      "type": "twy_twy",
+      "distance_m": 608.55,
+      "azimuth_deg": 248.49
+    },
+    {
+      "id": "E-097",
+      "origin_node": "NP2_N3_NC3",
+      "destination_node": "NP2_N4_NC4",
+      "type": "twy_twy",
+      "distance_m": 439.06,
+      "azimuth_deg": 248.57
+    },
+    {
+      "id": "E-098",
+      "origin_node": "NP2_N4_NC4",
+      "destination_node": "NP2_N5_NC5",
+      "type": "twy_twy",
+      "distance_m": 401.07,
+      "azimuth_deg": 248.46
+    },
+    {
+      "id": "E-099",
+      "origin_node": "NP2_N5_NC5",
+      "destination_node": "NP2_NCY",
+      "type": "twy_twy",
+      "distance_m": 401.99,
+      "azimuth_deg": 248.43
+    },
+    {
+      "id": "E-100",
+      "origin_node": "NP2_NCY",
+      "destination_node": "NP2_N6_NC6",
+      "type": "twy_twy",
+      "distance_m": 252.36,
+      "azimuth_deg": 248.64
+    },
+    {
+      "id": "E-101",
+      "origin_node": "NP2_N6_NC6",
+      "destination_node": "NP2_N7_NC7",
+      "type": "twy_twy",
+      "distance_m": 385.53,
+      "azimuth_deg": 248.46
+    },
+    {
+      "id": "E-102",
+      "origin_node": "NP2_N7_NC7",
+      "destination_node": "NP2_N8_NC8_WC1",
+      "type": "twy_twy",
+      "distance_m": 295.67,
+      "azimuth_deg": 248.14
+    },
+    {
+      "id": "E-103",
+      "origin_node": "NP2_N8_NC8_WC1",
+      "destination_node": "NP2_WC2",
+      "type": "twy_twy",
+      "distance_m": 101.69,
+      "azimuth_deg": 248.26
+    },
+    {
+      "id": "E-104",
+      "origin_node": "NP2_WC2",
+      "destination_node": "NP2_N9_NC9",
+      "type": "twy_twy",
+      "distance_m": 440.2,
+      "azimuth_deg": 248.79
+    },
+    {
+      "id": "E-105",
+      "origin_node": "NP1_NC1_EC1",
+      "destination_node": "NP2_N1_EC1_NC1",
+      "type": "twy_twy",
+      "distance_m": 110.42,
+      "azimuth_deg": 341.42
+    },
+    {
+      "id": "E-106",
+      "origin_node": "NP1_NC1_EC1",
+      "destination_node": "NP1_NC2",
+      "type": "twy_twy",
+      "distance_m": 207.56,
+      "azimuth_deg": 250.02
+    },
+    {
+      "id": "E-107",
+      "origin_node": "NP1_NC2",
+      "destination_node": "NP2_N2_NC2",
+      "type": "twy_twy",
+      "distance_m": 103.59,
+      "azimuth_deg": 340.09
+    },
+    {
+      "id": "E-108",
+      "origin_node": "NP1_NC2",
+      "destination_node": "NP1_NC3",
+      "type": "twy_twy",
+      "distance_m": 605.44,
+      "azimuth_deg": 248.37
+    },
+    {
+      "id": "E-109",
+      "origin_node": "NP1_NC3",
+      "destination_node": "NP2_N3_NC3",
+      "type": "twy_twy",
+      "distance_m": 104.95,
+      "azimuth_deg": 338.4
+    },
+    {
+      "id": "E-110",
+      "origin_node": "NP1_NC3",
+      "destination_node": "NP1_NC4",
+      "type": "twy_twy",
+      "distance_m": 440.26,
+      "azimuth_deg": 248.4
+    },
+    {
+      "id": "E-112",
+      "origin_node": "NP1_NC4",
+      "destination_node": "NP2_N4_NC4",
+      "type": "twy_twy",
+      "distance_m": 106.19,
+      "azimuth_deg": 339.16
+    },
+    {
+      "id": "E-113",
+      "origin_node": "NP1_NC4",
+      "destination_node": "NP1_NC5_APNF",
+      "type": "twy_twy",
+      "distance_m": 401.07,
+      "azimuth_deg": 248.46
+    },
+    {
+      "id": "E-114",
+      "origin_node": "NP1_NC5_APNF",
+      "destination_node": "NP2_N5_NC5",
+      "type": "twy_twy",
+      "distance_m": 106.19,
+      "azimuth_deg": 339.16
+    },
+    {
+      "id": "E-115",
+      "origin_node": "NP1_NC5_APNF",
+      "destination_node": "NP1_NCY",
+      "type": "twy_twy",
+      "distance_m": 399.52,
+      "azimuth_deg": 248.38
+    },
+    {
+      "id": "E-116",
+      "origin_node": "NP1_NCY",
+      "destination_node": "NP2_NCY",
+      "type": "twy_twy",
+      "distance_m": 106.71,
+      "azimuth_deg": 337.81
+    },
+    {
+      "id": "E-117",
+      "origin_node": "NP1_NCY",
+      "destination_node": "NP1_NC6",
+      "type": "twy_twy",
+      "distance_m": 252.78,
+      "azimuth_deg": 248.4
+    },
+    {
+      "id": "E-118",
+      "origin_node": "NP1_NC6",
+      "destination_node": "NP2_N6_NC6",
+      "type": "twy_twy",
+      "distance_m": 107.81,
+      "azimuth_deg": 338.05
+    },
+    {
+      "id": "E-119",
+      "origin_node": "NP1_NC6",
+      "destination_node": "NP1_NC7_RAPND",
+      "type": "twy_twy",
+      "distance_m": 386.41,
+      "azimuth_deg": 248.42
+    },
+    {
+      "id": "E-120",
+      "origin_node": "NP1_NC7_RAPND",
+      "destination_node": "NP2_N7_NC7",
+      "type": "twy_twy",
+      "distance_m": 107.89,
+      "azimuth_deg": 338.56
+    },
+    {
+      "id": "E-122",
+      "origin_node": "NP1_NC7_RAPND",
+      "destination_node": "NP1_NC8_WC1",
+      "type": "twy_twy",
+      "distance_m": 295.27,
+      "azimuth_deg": 247.88
+    },
+    {
+      "id": "E-123",
+      "origin_node": "NP1_NC8_WC1",
+      "destination_node": "NP2_N8_NC8_WC1",
+      "type": "twy_twy",
+      "distance_m": 109.37,
+      "azimuth_deg": 338.39
+    },
+    {
+      "id": "E-124",
+      "origin_node": "NP1_NC8_WC1",
+      "destination_node": "NP1_NC8X_WC2",
+      "type": "twy_twy",
+      "distance_m": 101.74,
+      "azimuth_deg": 249.63
+    },
+    {
+      "id": "E-125",
+      "origin_node": "NP1_NC8X_WC2",
+      "destination_node": "NP1_NC9_APNJ",
+      "type": "twy_twy",
+      "distance_m": 441.91,
+      "azimuth_deg": 248.48
+    },
+    {
+      "id": "E-126",
+      "origin_node": "NP1_NC8X_WC2",
+      "destination_node": "NP2_WC2",
+      "type": "twy_twy",
+      "distance_m": 106.88,
+      "azimuth_deg": 338.34
+    },
+    {
+      "id": "E-127",
+      "origin_node": "NP1_NC9_APNJ",
+      "destination_node": "NP2_N9_NC9",
+      "type": "twy_twy",
+      "distance_m": 109.18,
+      "azimuth_deg": 339.3
+    },
+    {
+      "id": "E-128",
+      "origin_node": "NP1_NC8X_WC2",
+      "destination_node": "WC2_NPW",
+      "type": "twy_twy",
+      "distance_m": 635.99,
+      "azimuth_deg": 158.55
+    },
+    {
+      "id": "E-129",
+      "origin_node": "WC2_SPW",
+      "destination_node": "SP1_WC2_SC7",
+      "type": "twy_twy",
+      "distance_m": 632.4,
+      "azimuth_deg": 158.5
+    },
+    {
+      "id": "E-130",
+      "origin_node": "NP1_NC8_WC1",
+      "destination_node": "WC1_NPW",
+      "type": "twy_twy",
+      "distance_m": 631.94,
+      "azimuth_deg": 158.48
+    },
+    {
+      "id": "E-131",
+      "origin_node": "WC1_NPW",
+      "destination_node": "WC1_SPW",
+      "type": "twy_twy",
+      "distance_m": 518.71,
+      "azimuth_deg": 158.53
+    },
+    {
+      "id": "E-132",
+      "origin_node": "WC1_SPW",
+      "destination_node": "SP1_WC1",
+      "type": "twy_twy",
+      "distance_m": 634.88,
+      "azimuth_deg": 158.51
+    },
+    {
+      "id": "E-133",
+      "origin_node": "SP1_WC1",
+      "destination_node": "SP2_WC1",
+      "type": "twy_twy",
+      "distance_m": 92.29,
+      "azimuth_deg": 158.6
+    },
+    {
+      "id": "E-134",
+      "origin_node": "APNG_NC4",
+      "destination_node": "NP1_NC4",
+      "type": "pri_twy",
+      "distance_m": 254.76,
+      "azimuth_deg": 339.04
+    },
+    {
+      "id": "E-135",
+      "origin_node": "APNG_NC3",
+      "destination_node": "NP1_NC3",
+      "type": "pri_twy",
+      "distance_m": 254.81,
+      "azimuth_deg": 339.04
+    },
+    {
+      "id": "E-136",
+      "origin_node": "APNG_NC2",
+      "destination_node": "NP1_NC2",
+      "type": "pri_twy",
+      "distance_m": 255.31,
+      "azimuth_deg": 339.09
+    },
+    {
+      "id": "E-139",
+      "origin_node": "SP2_SC1_EC1_S1",
+      "destination_node": "SP2_SC2_S2",
+      "type": "twy_twy",
+      "distance_m": 190.04,
+      "azimuth_deg": 248.51
+    },
+    {
+      "id": "E-140",
+      "origin_node": "SP2_SC2_S2",
+      "destination_node": "SP2_SC3_S3",
+      "type": "twy_twy",
+      "distance_m": 604.12,
+      "azimuth_deg": 248.5
+    },
+    {
+      "id": "E-141",
+      "origin_node": "SP2_SC3_S3",
+      "destination_node": "SP2_SC4_S4",
+      "type": "twy_twy",
+      "distance_m": 457.44,
+      "azimuth_deg": 248.48
+    },
+    {
+      "id": "E-142",
+      "origin_node": "SP2_SC4_S4",
+      "destination_node": "SP2_SCX",
+      "type": "twy_twy",
+      "distance_m": 482.6,
+      "azimuth_deg": 248.49
+    },
+    {
+      "id": "E-143",
+      "origin_node": "SP2_SCX",
+      "destination_node": "SP2_SC5",
+      "type": "twy_twy",
+      "distance_m": 239.64,
+      "azimuth_deg": 248.48
+    },
+    {
+      "id": "E-144",
+      "origin_node": "SP2_SC5",
+      "destination_node": "SP2_SC6_S6",
+      "type": "twy_twy",
+      "distance_m": 394.02,
+      "azimuth_deg": 248.5
+    },
+    {
+      "id": "E-145",
+      "origin_node": "SP2_SC6_S6",
+      "destination_node": "SP2_WC1",
+      "type": "twy_twy",
+      "distance_m": 296.74,
+      "azimuth_deg": 248.56
+    },
+    {
+      "id": "E-146",
+      "origin_node": "SP2_WC1",
+      "destination_node": "SP2_SC7_S7",
+      "type": "twy_twy",
+      "distance_m": 101.5,
+      "azimuth_deg": 248.56
+    },
+    {
+      "id": "E-147",
+      "origin_node": "SP1_WC2_SC7",
+      "destination_node": "SP1_SC8",
+      "type": "twy_twy",
+      "distance_m": 602.37,
+      "azimuth_deg": 248.49
+    },
+    {
+      "id": "E-148",
+      "origin_node": "SP1_SC8",
+      "destination_node": "SP1_SC9",
+      "type": "twy_twy",
+      "distance_m": 199.56,
+      "azimuth_deg": 248.53
+    },
+    {
+      "id": "E-149",
+      "origin_node": "SP1_SC8",
+      "destination_node": "SP2_SC8_S8",
+      "type": "twy_twy",
+      "distance_m": 92.35,
+      "azimuth_deg": 160.28
+    },
+    {
+      "id": "E-150",
+      "origin_node": "SP1_SC9",
+      "destination_node": "SP2_SC9_S9",
+      "type": "twy_twy",
+      "distance_m": 92.23,
+      "azimuth_deg": 161.36
+    },
+    {
+      "id": "E-151",
+      "origin_node": "SP2_SC7_S7",
+      "destination_node": "SP2_SC8_S8",
+      "type": "twy_twy",
+      "distance_m": 605.03,
+      "azimuth_deg": 248.47
+    },
+    {
+      "id": "E-152",
+      "origin_node": "SP2_SC8_S8",
+      "destination_node": "SP2_SC9_S9",
+      "type": "twy_twy",
+      "distance_m": 201.31,
+      "azimuth_deg": 248.55
+    },
+    {
+      "id": "E-153",
+      "origin_node": "SP1_SC1",
+      "destination_node": "SP1_SC2",
+      "type": "twy_twy",
+      "distance_m": 193.54,
+      "azimuth_deg": 248.55
+    },
+    {
+      "id": "E-154",
+      "origin_node": "SP1_SC1",
+      "destination_node": "SP2_SC1_EC1_S1",
+      "type": "twy_twy",
+      "distance_m": 92.76,
+      "azimuth_deg": 158.12
+    },
+    {
+      "id": "E-155",
+      "origin_node": "SP1_SC2",
+      "destination_node": "SP2_SC2_S2",
+      "type": "twy_twy",
+      "distance_m": 93.24,
+      "azimuth_deg": 155.97
+    },
+    {
+      "id": "E-156",
+      "origin_node": "SP1_SC2",
+      "destination_node": "SP1_SC3",
+      "type": "twy_twy",
+      "distance_m": 603.1,
+      "azimuth_deg": 248.52
+    },
+    {
+      "id": "E-157",
+      "origin_node": "SP1_SC3",
+      "destination_node": "SP1_APNCRG",
+      "type": "twy_twy",
+      "distance_m": 455.8,
+      "azimuth_deg": 248.48
+    },
+    {
+      "id": "E-158",
+      "origin_node": "SP1_APNCRG",
+      "destination_node": "SP1_APNB_SCX",
+      "type": "twy_twy",
+      "distance_m": 481.77,
+      "azimuth_deg": 248.46
+    },
+    {
+      "id": "E-159",
+      "origin_node": "SP1_APNCRG",
+      "destination_node": "SP2_SC4_S4",
+      "type": "twy_twy",
+      "distance_m": 93.14,
+      "azimuth_deg": 157.65
+    },
+    {
+      "id": "E-160",
+      "origin_node": "SP1_SC3",
+      "destination_node": "SP2_SC3_S3",
+      "type": "twy_twy",
+      "distance_m": 93.33,
+      "azimuth_deg": 156.58
+    },
+    {
+      "id": "E-161",
+      "origin_node": "SP1_APNB_SCX",
+      "destination_node": "SP2_SCX",
+      "type": "twy_twy",
+      "distance_m": 92.76,
+      "azimuth_deg": 158.12
+    },
+    {
+      "id": "E-162",
+      "origin_node": "SP1_APNB_SCX",
+      "destination_node": "SP1_APNB_SC5",
+      "type": "twy_twy",
+      "distance_m": 239.48,
+      "azimuth_deg": 248.61
+    },
+    {
+      "id": "E-163",
+      "origin_node": "SP1_APNB_SC5",
+      "destination_node": "SP1_APNC_SC6",
+      "type": "twy_twy",
+      "distance_m": 394.94,
+      "azimuth_deg": 248.47
+    },
+    {
+      "id": "E-164",
+      "origin_node": "SP1_APNB_SC5",
+      "destination_node": "SP2_SC5",
+      "type": "twy_twy",
+      "distance_m": 93.16,
+      "azimuth_deg": 158.25
+    },
+    {
+      "id": "E-165",
+      "origin_node": "SP1_APNC_SC6",
+      "destination_node": "SP2_SC6_S6",
+      "type": "twy_twy",
+      "distance_m": 92.99,
+      "azimuth_deg": 157.65
+    },
+    {
+      "id": "E-166",
+      "origin_node": "SP2_SC1_EC1_S1",
+      "destination_node": "S1_1",
+      "type": "twy_twy",
+      "distance_m": 80.68,
+      "azimuth_deg": 131.86
+    },
+    {
+      "id": "E-167",
+      "origin_node": "S1_1",
+      "destination_node": "RW07R_25L_N1",
+      "type": "rwy_twy",
+      "distance_m": 150.31,
+      "azimuth_deg": 195.11
+    },
+    {
+      "id": "E-168",
+      "origin_node": "SP2_SC3_S3",
+      "destination_node": "S3_1",
+      "type": "twy_twy",
+      "distance_m": 82.08,
+      "azimuth_deg": 177.21
+    },
+    {
+      "id": "E-169",
+      "origin_node": "RW07R_25L_N3",
+      "destination_node": "S3_1",
+      "type": "rwy_twy",
+      "distance_m": 221.44,
+      "azimuth_deg": 38.08
+    },
+    {
+      "id": "E-170",
+      "origin_node": "SP2_SC4_S4",
+      "destination_node": "S4_1",
+      "type": "twy_twy",
+      "distance_m": 86.83,
+      "azimuth_deg": 175.77
+    },
+    {
+      "id": "E-171",
+      "origin_node": "RW07R_25L_N4",
+      "destination_node": "S4_1",
+      "type": "rwy_twy",
+      "distance_m": 212.93,
+      "azimuth_deg": 38.02
+    },
+    {
+      "id": "E-172",
+      "origin_node": "SP2_SC5",
+      "destination_node": "S5_1",
+      "type": "twy_twy",
+      "distance_m": 87.21,
+      "azimuth_deg": 142.7
+    },
+    {
+      "id": "E-173",
+      "origin_node": "RW07R_25L_MID",
+      "destination_node": "S5_1",
+      "type": "rwy_twy",
+      "distance_m": 250.27,
+      "azimuth_deg": 276.94
+    },
+    {
+      "id": "E-174",
+      "origin_node": "SP2_SC6_S6",
+      "destination_node": "S6_1",
+      "type": "twy_twy",
+      "distance_m": 85.83,
+      "azimuth_deg": 139.67
+    },
+    {
+      "id": "E-175",
+      "origin_node": "RW07R_25L_S4",
+      "destination_node": "S6_1",
+      "type": "rwy_twy",
+      "distance_m": 258.65,
+      "azimuth_deg": 276.98
+    },
+    {
+      "id": "E-176",
+      "origin_node": "SP2_SC7_S7",
+      "destination_node": "S7_1",
+      "type": "twy_twy",
+      "distance_m": 93.6,
+      "azimuth_deg": 145.14
+    },
+    {
+      "id": "E-177",
+      "origin_node": "RW07R_25L_S3",
+      "destination_node": "S7_1",
+      "type": "rwy_twy",
+      "distance_m": 239.24,
+      "azimuth_deg": 276.98
+    },
+    {
+      "id": "E-178",
+      "origin_node": "SP2_SC8_S8",
+      "destination_node": "RW07R_25L_S2",
+      "type": "rwy_twy",
+      "distance_m": 203.01,
+      "azimuth_deg": 156.29
+    },
+    {
+      "id": "E-179",
+      "origin_node": "SP2_SC9_S9",
+      "destination_node": "S9_1",
+      "type": "twy_twy",
+      "distance_m": 64.73,
+      "azimuth_deg": 196.87
+    },
+    {
+      "id": "E-180",
+      "origin_node": "RW07R_25L_S1",
+      "destination_node": "S9_1",
+      "type": "rwy_twy",
+      "distance_m": 218.27,
+      "azimuth_deg": 293.47
+    },
+    {
+      "id": "E-181",
+      "origin_node": "RW07R_25L_N1",
+      "destination_node": "RW07R_25L_N2",
+      "type": "rwy_rwy",
+      "distance_m": 136.33,
+      "azimuth_deg": 248.39
+    },
+    {
+      "id": "E-182",
+      "origin_node": "RW07R_25L_N2",
+      "destination_node": "RW07R_25L_N3",
+      "type": "rwy_rwy",
+      "distance_m": 824.02,
+      "azimuth_deg": 248.42
+    },
+    {
+      "id": "E-183",
+      "origin_node": "RW07R_25L_N3",
+      "destination_node": "RW07R_25L_N4",
+      "type": "rwy_rwy",
+      "distance_m": 449.03,
+      "azimuth_deg": 248.38
+    },
+    {
+      "id": "E-184",
+      "origin_node": "RW07R_25L_N4",
+      "destination_node": "RW07R_25L_MID",
+      "type": "rwy_rwy",
+      "distance_m": 271.78,
+      "azimuth_deg": 248.44
+    },
+    {
+      "id": "E-185",
+      "origin_node": "RW07R_25L_MID",
+      "destination_node": "RW07R_25L_S4",
+      "type": "rwy_rwy",
+      "distance_m": 383.13,
+      "azimuth_deg": 248.33
+    },
+    {
+      "id": "E-186",
+      "origin_node": "RW07R_25L_S4",
+      "destination_node": "RW07R_25L_S3",
+      "type": "rwy_rwy",
+      "distance_m": 420.29,
+      "azimuth_deg": 248.41
+    },
+    {
+      "id": "E-187",
+      "origin_node": "RW07R_25L_S3",
+      "destination_node": "RW07R_25L_S2",
+      "type": "rwy_rwy",
+      "distance_m": 820.55,
+      "azimuth_deg": 248.42
+    },
+    {
+      "id": "E-188",
+      "origin_node": "RW07R_25L_S2",
+      "destination_node": "RW07R_25L_S1",
+      "type": "rwy_rwy",
+      "distance_m": 103.4,
+      "azimuth_deg": 248.3
+    },
+    {
+      "id": "E-189",
+      "origin_node": "RW07R_25L_S1",
+      "destination_node": "THR_07R",
+      "type": "rwy_rwy",
+      "distance_m": 116.41,
+      "azimuth_deg": 248.42
+    },
+    {
+      "id": "E-190",
+      "origin_node": "THR_25L",
+      "destination_node": "RW07R_25L_N1",
+      "type": "rwy_rwy",
+      "distance_m": 75.61,
+      "azimuth_deg": 248.3
+    },
+    {
+      "id": "E-192",
+      "origin_node": "NP2_N1_EC1_NC1",
+      "destination_node": "EC2_1",
+      "type": "twy_twy",
+      "distance_m": 174.06,
+      "azimuth_deg": 74.84
+    },
+    {
+      "id": "E-193",
+      "origin_node": "EC2_2",
+      "destination_node": "EC2_3",
+      "type": "twy_twy",
+      "distance_m": 124.99,
+      "azimuth_deg": 96.81
+    },
+    {
+      "id": "E-194",
+      "origin_node": "EC2_3",
+      "destination_node": "EC2_4",
+      "type": "twy_twy",
+      "distance_m": 89.46,
+      "azimuth_deg": 124.31
+    },
+    {
+      "id": "E-196",
+      "origin_node": "EC2_4",
+      "destination_node": "EC2_5",
+      "type": "twy_twy",
+      "distance_m": 132.33,
+      "azimuth_deg": 158.51
+    },
+    {
+      "id": "E-198",
+      "origin_node": "EC1_1",
+      "destination_node": "EC1_2",
+      "type": "twy_twy",
+      "distance_m": 109.8,
+      "azimuth_deg": 82.38
+    },
+    {
+      "id": "E-199",
+      "origin_node": "EC2_1",
+      "destination_node": "EC2_2",
+      "type": "twy_twy",
+      "distance_m": 122.33,
+      "azimuth_deg": 82.06
+    },
+    {
+      "id": "E-200",
+      "origin_node": "EC1_2",
+      "destination_node": "EC1_3",
+      "type": "twy_twy",
+      "distance_m": 76.75,
+      "azimuth_deg": 102.1
+    },
+    {
+      "id": "E-201",
+      "origin_node": "EC1_3",
+      "destination_node": "EC1_4",
+      "type": "twy_twy",
+      "distance_m": 59.22,
+      "azimuth_deg": 135.68
+    },
+    {
+      "id": "E-202",
+      "origin_node": "EC1_4",
+      "destination_node": "EC1_5_NPE",
+      "type": "twy_twy",
+      "distance_m": 68.9,
+      "azimuth_deg": 155.99
+    },
+    {
+      "id": "E-203",
+      "origin_node": "EC1_5_NPE",
+      "destination_node": "EC2_5",
+      "type": "twy_twy",
+      "distance_m": 86.84,
+      "azimuth_deg": 68.41
+    },
+    {
+      "id": "E-204",
+      "origin_node": "NP1_NC1_EC1",
+      "destination_node": "EC1_1",
+      "type": "twy_twy",
+      "distance_m": 170.81,
+      "azimuth_deg": 71.81
+    },
+    {
+      "id": "E-205",
+      "origin_node": "EC2_5",
+      "destination_node": "EC2_6",
+      "type": "twy_twy",
+      "distance_m": 449.53,
+      "azimuth_deg": 157.03
+    },
+    {
+      "id": "E-206",
+      "origin_node": "EC2_6",
+      "destination_node": "EC2_7",
+      "type": "twy_twy",
+      "distance_m": 213.09,
+      "azimuth_deg": 157.02
+    },
+    {
+      "id": "E-207",
+      "origin_node": "EC1_6_SPE",
+      "destination_node": "EC2_6",
+      "type": "twy_twy",
+      "distance_m": 101.85,
+      "azimuth_deg": 67.97
+    },
+    {
+      "id": "E-208",
+      "origin_node": "EC1_5_NPE",
+      "destination_node": "EC1_6_SPE",
+      "type": "twy_twy",
+      "distance_m": 448.91,
+      "azimuth_deg": 158.99
+    },
+    {
+      "id": "E-211",
+      "origin_node": "EC1_6_SPE",
+      "destination_node": "EC1_7",
+      "type": "twy_twy",
+      "distance_m": 894.6,
+      "azimuth_deg": 159.02
+    },
+    {
+      "id": "E-212",
+      "origin_node": "EC1_7",
+      "destination_node": "EC1_8",
+      "type": "twy_twy",
+      "distance_m": 130.4,
+      "azimuth_deg": 172.19
+    },
+    {
+      "id": "E-213",
+      "origin_node": "EC1_8",
+      "destination_node": "EC1_9",
+      "type": "twy_twy",
+      "distance_m": 135.86,
+      "azimuth_deg": 200.18
+    },
+    {
+      "id": "E-214",
+      "origin_node": "EC1_9",
+      "destination_node": "EC1_10",
+      "type": "twy_twy",
+      "distance_m": 122.29,
+      "azimuth_deg": 223.24
+    },
+    {
+      "id": "E-215",
+      "origin_node": "EC1_10",
+      "destination_node": "EC1_11",
+      "type": "twy_twy",
+      "distance_m": 127.08,
+      "azimuth_deg": 237.65
+    },
+    {
+      "id": "E-216",
+      "origin_node": "EC1_11",
+      "destination_node": "EC1_12",
+      "type": "twy_twy",
+      "distance_m": 124.07,
+      "azimuth_deg": 239.43
+    },
+    {
+      "id": "E-217",
+      "origin_node": "EC1_12",
+      "destination_node": "SP2_SC1_EC1_S1",
+      "type": "twy_twy",
+      "distance_m": 183.19,
+      "azimuth_deg": 248.43
+    },
+    {
+      "id": "E-218",
+      "origin_node": "EC1_5_NPE",
+      "destination_node": "NPE_APNH",
+      "type": "pri_twy",
+      "distance_m": 142.03,
+      "azimuth_deg": 250.21
+    },
+    {
+      "id": "E-219",
+      "origin_node": "EC1_6_SPE",
+      "destination_node": "SPE_1",
+      "type": "twy_twy",
+      "distance_m": 207.4,
+      "azimuth_deg": 247.05
+    },
+    {
+      "id": "E-220",
+      "origin_node": "SPE_1",
+      "destination_node": "SPE_2",
+      "type": "twy_twy",
+      "distance_m": 67.29,
+      "azimuth_deg": 301.08
+    },
+    {
+      "id": "E-221",
+      "origin_node": "SPE_2",
+      "destination_node": "SPE_APNH",
+      "type": "pri_twy",
+      "distance_m": 157.84,
+      "azimuth_deg": 338.62
+    },
+    {
+      "id": "E-223",
+      "origin_node": "NPE_APNH",
+      "destination_node": "APNH_1",
+      "type": "pri_twy",
+      "distance_m": 106.7,
+      "azimuth_deg": 247.08
+    },
+    {
+      "id": "E-224",
+      "origin_node": "APNH_1",
+      "destination_node": "APNH_2",
+      "type": "pri_twy",
+      "distance_m": 113.87,
+      "azimuth_deg": 158.86
+    },
+    {
+      "id": "E-225",
+      "origin_node": "APNH_2",
+      "destination_node": "SPE_APNH",
+      "type": "pri_twy",
+      "distance_m": 132.52,
+      "azimuth_deg": 158.93
+    },
+    {
+      "id": "E-226",
+      "origin_node": "WC2_NPW",
+      "destination_node": "WC1_NPW",
+      "type": "twy_twy",
+      "distance_m": 102.18,
+      "azimuth_deg": 67.37
+    },
+    {
+      "id": "E-227",
+      "origin_node": "NPW_APND",
+      "destination_node": "WC1_NPW",
+      "type": "pri_twy",
+      "distance_m": 295.38,
+      "azimuth_deg": 248.35
+    },
+    {
+      "id": "E-228",
+      "origin_node": "WC2_SPW",
+      "destination_node": "WC1_SPW",
+      "type": "twy_twy",
+      "distance_m": 101.36,
+      "azimuth_deg": 67.2
+    },
+    {
+      "id": "E-229",
+      "origin_node": "SPW_APNC",
+      "destination_node": "WC1_SPW",
+      "type": "pri_twy",
+      "distance_m": 241.32,
+      "azimuth_deg": 248.49
+    },
+    {
+      "id": "E-230",
+      "origin_node": "NP1_NC5_APNF",
+      "destination_node": "APNF_1",
+      "type": "pri_twy",
+      "distance_m": 236.59,
+      "azimuth_deg": 158.83
+    },
+    {
+      "id": "E-231",
+      "origin_node": "APNF_1",
+      "destination_node": "APNF_2",
+      "type": "pri_twy",
+      "distance_m": 193.17,
+      "azimuth_deg": 159.08
+    },
+    {
+      "id": "E-232",
+      "origin_node": "APNF_2",
+      "destination_node": "G-T3-F1",
+      "type": "sec_twy",
+      "distance_m": 109.33,
+      "azimuth_deg": 68.56
+    },
+    {
+      "id": "E-233",
+      "origin_node": "APNF_1",
+      "destination_node": "G-T3-F2",
+      "type": "sec_twy",
+      "distance_m": 109.37,
+      "azimuth_deg": 68.56
+    },
+    {
+      "id": "E-234",
+      "origin_node": "APNH_2",
+      "destination_node": "G-T3-H1",
+      "type": "sec_twy",
+      "distance_m": 101.19,
+      "azimuth_deg": 249.17
+    },
+    {
+      "id": "E-235",
+      "origin_node": "APNG_NC3",
+      "destination_node": "G-T3-G2",
+      "type": "sec_twy",
+      "distance_m": 169.8,
+      "azimuth_deg": 159.02
+    },
+    {
+      "id": "E-236",
+      "origin_node": "NP1_NC9_APNJ",
+      "destination_node": "G-REM-J2",
+      "type": "sec_twy",
+      "distance_m": 139.91,
+      "azimuth_deg": 160.12
+    },
+    {
+      "id": "E-238",
+      "origin_node": "NP2_N2_NC2",
+      "destination_node": "RW07L_25R_N2",
+      "type": "rwy_twy",
+      "distance_m": 189.08,
+      "azimuth_deg": 337.76
+    },
+    {
+      "id": "E-240",
+      "origin_node": "N1_1",
+      "destination_node": "RW07L_25R_N1",
+      "type": "rwy_twy",
+      "distance_m": 133.62,
+      "azimuth_deg": 296.39
+    },
+    {
+      "id": "E-241",
+      "origin_node": "N1_1",
+      "destination_node": "NP2_N1_EC1_NC1",
+      "type": "twy_twy",
+      "distance_m": 92.77,
+      "azimuth_deg": 153.52
+    },
+    {
+      "id": "E-242",
+      "origin_node": "N3_1",
+      "destination_node": "RW07L_25R_N3",
+      "type": "rwy_twy",
+      "distance_m": 216.79,
+      "azimuth_deg": 280.6
+    },
+    {
+      "id": "E-243",
+      "origin_node": "NP2_N3_NC3",
+      "destination_node": "N3_1",
+      "type": "twy_twy",
+      "distance_m": 80.62,
+      "azimuth_deg": 321.31
+    },
+    {
+      "id": "E-244",
+      "origin_node": "NP2_N9_NC9",
+      "destination_node": "N9_1",
+      "type": "twy_twy",
+      "distance_m": 63.87,
+      "azimuth_deg": 274.78
+    },
+    {
+      "id": "E-245",
+      "origin_node": "N9_1",
+      "destination_node": "N9_2",
+      "type": "twy_twy",
+      "distance_m": 59.11,
+      "azimuth_deg": 343.13
+    },
+    {
+      "id": "E-246",
+      "origin_node": "N9_2",
+      "destination_node": "RW07L_25R_S1",
+      "type": "rwy_twy",
+      "distance_m": 193.37,
+      "azimuth_deg": 40.3
+    },
+    {
+      "id": "E-247",
+      "origin_node": "NP2_N8_NC8_WC1",
+      "destination_node": "N8_1",
+      "type": "twy_twy",
+      "distance_m": 100.2,
+      "azimuth_deg": 338.86
+    },
+    {
+      "id": "E-248",
+      "origin_node": "N8_1",
+      "destination_node": "RW07L_25R_S2",
+      "type": "rwy_twy",
+      "distance_m": 121.98,
+      "azimuth_deg": 26.58
+    },
+    {
+      "id": "E-249",
+      "origin_node": "NP2_N7_NC7",
+      "destination_node": "N7_1",
+      "type": "twy_twy",
+      "distance_m": 75.33,
+      "azimuth_deg": 352.01
+    },
+    {
+      "id": "E-250",
+      "origin_node": "N7_1",
+      "destination_node": "RW07L_25R_S3",
+      "type": "rwy_twy",
+      "distance_m": 245.39,
+      "azimuth_deg": 43.06
+    },
+    {
+      "id": "E-251",
+      "origin_node": "NP2_N6_NC6",
+      "destination_node": "N6_1",
+      "type": "twy_twy",
+      "distance_m": 74.6,
+      "azimuth_deg": 343.47
+    },
+    {
+      "id": "E-254",
+      "origin_node": "N6_1",
+      "destination_node": "RW07L_25R_S4",
+      "type": "rwy_twy",
+      "distance_m": 282.38,
+      "azimuth_deg": 46.54
+    },
+    {
+      "id": "E-256",
+      "origin_node": "N5_1",
+      "destination_node": "RW07L_25R_MID",
+      "type": "rwy_twy",
+      "distance_m": 206.42,
+      "azimuth_deg": 37.23
+    },
+    {
+      "id": "E-257",
+      "origin_node": "N5_1",
+      "destination_node": "NP2_N5_NC5",
+      "type": "twy_twy",
+      "distance_m": 73.87,
+      "azimuth_deg": 169.27
+    },
+    {
+      "id": "E-258",
+      "origin_node": "RW07L_25R_MID",
+      "destination_node": "N4_1",
+      "type": "rwy_twy",
+      "distance_m": 225.55,
+      "azimuth_deg": 97.87
+    },
+    {
+      "id": "E-259",
+      "origin_node": "NP2_N4_NC4",
+      "destination_node": "N4_1",
+      "type": "twy_twy",
+      "distance_m": 81.06,
+      "azimuth_deg": 326.89
+    },
+    {
+      "id": "E-260",
+      "origin_node": "THR_25R",
+      "destination_node": "RW07L_25R_N1",
+      "type": "rwy_rwy",
+      "distance_m": 93.69,
+      "azimuth_deg": 248.56
+    },
+    {
+      "id": "E-262",
+      "origin_node": "RW07L_25R_N1",
+      "destination_node": "RW07L_25R_N2",
+      "type": "rwy_rwy",
+      "distance_m": 119.08,
+      "azimuth_deg": 248.34
+    },
+    {
+      "id": "E-263",
+      "origin_node": "RW07L_25R_N2",
+      "destination_node": "RW07L_25R_N3",
+      "type": "rwy_rwy",
+      "distance_m": 805.01,
+      "azimuth_deg": 248.41
+    },
+    {
+      "id": "E-264",
+      "origin_node": "RW07L_25R_N3",
+      "destination_node": "RW07L_25R_MID",
+      "type": "rwy_rwy",
+      "distance_m": 444.63,
+      "azimuth_deg": 248.39
+    },
+    {
+      "id": "E-265",
+      "origin_node": "RW07L_25R_MID",
+      "destination_node": "RW07L_25R_S4",
+      "type": "rwy_rwy",
+      "distance_m": 574.98,
+      "azimuth_deg": 248.39
+    },
+    {
+      "id": "E-266",
+      "origin_node": "RW07L_25R_S4",
+      "destination_node": "RW07L_25R_S3",
+      "type": "rwy_rwy",
+      "distance_m": 414.97,
+      "azimuth_deg": 248.46
+    },
+    {
+      "id": "E-268",
+      "origin_node": "RW07L_25R_S2",
+      "destination_node": "RW07L_25R_S1",
+      "type": "rwy_rwy",
+      "distance_m": 510.83,
+      "azimuth_deg": 248.37
+    },
+    {
+      "id": "E-269",
+      "origin_node": "RW07L_25R_S1",
+      "destination_node": "THR_07L",
+      "type": "rwy_rwy",
+      "distance_m": 137.1,
+      "azimuth_deg": 248.51
+    },
+    {
+      "id": "E-270",
+      "origin_node": "APNG_NC2",
+      "destination_node": "APNG_1",
+      "type": "pri_twy",
+      "distance_m": 120.64,
+      "azimuth_deg": 248.62
+    },
+    {
+      "id": "E-271",
+      "origin_node": "APNG_1",
+      "destination_node": "APNG_2",
+      "type": "pri_twy",
+      "distance_m": 226.76,
+      "azimuth_deg": 248.3
+    },
+    {
+      "id": "E-272",
+      "origin_node": "APNG_2",
+      "destination_node": "APNG_NC3",
+      "type": "pri_twy",
+      "distance_m": 257.85,
+      "azimuth_deg": 248.45
+    },
+    {
+      "id": "E-273",
+      "origin_node": "APNG_NC3",
+      "destination_node": "APNG_3",
+      "type": "pri_twy",
+      "distance_m": 250.12,
+      "azimuth_deg": 248.44
+    },
+    {
+      "id": "E-274",
+      "origin_node": "APNG_3",
+      "destination_node": "APNG_NC4",
+      "type": "pri_twy",
+      "distance_m": 190.24,
+      "azimuth_deg": 248.35
+    },
+    {
+      "id": "E-275",
+      "origin_node": "APNG_3",
+      "destination_node": "G-T3-G1",
+      "type": "sec_twy",
+      "distance_m": 170.21,
+      "azimuth_deg": 159.09
+    },
+    {
+      "id": "E-276",
+      "origin_node": "APNG_2",
+      "destination_node": "G-T3-G3",
+      "type": "sec_twy",
+      "distance_m": 171.08,
+      "azimuth_deg": 158.9
+    },
+    {
+      "id": "E-277",
+      "origin_node": "APNG_1",
+      "destination_node": "G-T3-G4",
+      "type": "sec_twy",
+      "distance_m": 170.72,
+      "azimuth_deg": 159.15
+    },
+    {
+      "id": "E-279",
+      "origin_node": "NPW_APND",
+      "destination_node": "APND_1",
+      "type": "pri_twy",
+      "distance_m": 270.02,
+      "azimuth_deg": 338.38
+    },
+    {
+      "id": "E-280",
+      "origin_node": "APND_1",
+      "destination_node": "NP1_NC7_RAPND",
+      "type": "pri_twy",
+      "distance_m": 364.46,
+      "azimuth_deg": 338.57
+    },
+    {
+      "id": "E-281",
+      "origin_node": "APND_1",
+      "destination_node": "G-REM-D1",
+      "type": "sec_twy",
+      "distance_m": 122.16,
+      "azimuth_deg": 248.9
+    },
+    {
+      "id": "E-282",
+      "origin_node": "APNF_2",
+      "destination_node": "G-T2-F1",
+      "type": "sec_twy",
+      "distance_m": 137.72,
+      "azimuth_deg": 242.86
+    },
+    {
+      "id": "E-283",
+      "origin_node": "EC1_12",
+      "destination_node": "S1_1",
+      "type": "twy_twy",
+      "distance_m": 158.97,
+      "azimuth_deg": 223.6
+    },
+    {
+      "id": "E-284",
+      "origin_node": "NP3_M2",
+      "destination_node": "NP3_M1",
+      "type": "twy_twy",
+      "distance_m": 364.69,
+      "azimuth_deg": 68.43
+    },
+    {
+      "id": "E-285",
+      "origin_node": "RW07L_25R_S3",
+      "destination_node": "RW07L_25R_S2X",
+      "type": "rwy_rwy",
+      "distance_m": 333.46,
+      "azimuth_deg": 248.41
+    },
+    {
+      "id": "E-286",
+      "origin_node": "RW07L_25R_S2",
+      "destination_node": "RW07L_25R_S2X",
+      "type": "rwy_rwy",
+      "distance_m": 113.84,
+      "azimuth_deg": 68.24
+    },
+    {
+      "id": "E-287",
+      "origin_node": "NP3_N3M",
+      "destination_node": "RW07L_25R_N3",
+      "type": "rwy_twy",
+      "distance_m": 187.8,
+      "azimuth_deg": 158.98
+    },
+    {
+      "id": "E-288",
+      "origin_node": "NP3_N4M",
+      "destination_node": "RW07L_25R_MID",
+      "type": "rwy_twy",
+      "distance_m": 187.84,
+      "azimuth_deg": 158.98
+    },
+    {
+      "id": "E-289",
+      "origin_node": "NP3_N6M",
+      "destination_node": "RW07L_25R_S4",
+      "type": "rwy_twy",
+      "distance_m": 187.8,
+      "azimuth_deg": 158.98
+    },
+    {
+      "id": "E-290",
+      "origin_node": "NP3_M7_N7M",
+      "destination_node": "RW07L_25R_S3",
+      "type": "rwy_twy",
+      "distance_m": 187.19,
+      "azimuth_deg": 158.92
+    },
+    {
+      "id": "E-291",
+      "origin_node": "NP3_M8_N8M",
+      "destination_node": "RW07L_25R_S2X",
+      "type": "rwy_twy",
+      "distance_m": 187.19,
+      "azimuth_deg": 158.92
+    },
+    {
+      "id": "E-292",
+      "origin_node": "NP3_M1",
+      "destination_node": "M1_1",
+      "type": "twy_twy",
+      "distance_m": 72.27,
+      "azimuth_deg": 49.7
+    },
+    {
+      "id": "E-293",
+      "origin_node": "M1_1",
+      "destination_node": "M1_2",
+      "type": "twy_twy",
+      "distance_m": 71.69,
+      "azimuth_deg": 337.73
+    },
+    {
+      "id": "E-295",
+      "origin_node": "M1_2",
+      "destination_node": "M1_3",
+      "type": "twy_twy",
+      "distance_m": 164.73,
+      "azimuth_deg": 338.97
+    },
+    {
+      "id": "E-296",
+      "origin_node": "M1_3",
+      "destination_node": "RWY06_24_N1",
+      "type": "rwy_twy",
+      "distance_m": 113.54,
+      "azimuth_deg": 271.49
+    },
+    {
+      "id": "E-297",
+      "origin_node": "NP3_M2",
+      "destination_node": "M2_1",
+      "type": "twy_twy",
+      "distance_m": 158.02,
+      "azimuth_deg": 338.97
+    },
+    {
+      "id": "E-298",
+      "origin_node": "M2_1",
+      "destination_node": "RWY06_24_N2",
+      "type": "rwy_twy",
+      "distance_m": 319.7,
+      "azimuth_deg": 276.17
+    },
+    {
+      "id": "E-299",
+      "origin_node": "NP3_M7_N7M",
+      "destination_node": "M3_1",
+      "type": "twy_twy",
+      "distance_m": 158.02,
+      "azimuth_deg": 338.97
+    },
+    {
+      "id": "E-300",
+      "origin_node": "M3_1",
+      "destination_node": "RWY06_24_S2",
+      "type": "rwy_twy",
+      "distance_m": 313.37,
+      "azimuth_deg": 42.01
+    },
+    {
+      "id": "E-302",
+      "origin_node": "NP3_M8_N8M",
+      "destination_node": "M4_1",
+      "type": "twy_twy",
+      "distance_m": 158.02,
+      "azimuth_deg": 338.97
+    },
+    {
+      "id": "E-303",
+      "origin_node": "M4_1",
+      "destination_node": "RWY06_24_S1",
+      "type": "rwy_twy",
+      "distance_m": 276.19,
+      "azimuth_deg": 38.26
+    },
+    {
+      "id": "E-304",
+      "origin_node": "THR_24",
+      "destination_node": "RWY06_24_N1",
+      "type": "rwy_rwy",
+      "distance_m": 149.35,
+      "azimuth_deg": 248.47
+    },
+    {
+      "id": "E-305",
+      "origin_node": "RWY06_24_N1",
+      "destination_node": "RWY06_24_N2",
+      "type": "rwy_rwy",
+      "distance_m": 605.45,
+      "azimuth_deg": 248.37
+    },
+    {
+      "id": "E-306",
+      "origin_node": "RWY06_24_N2",
+      "destination_node": "RWY06_24_S1",
+      "type": "rwy_rwy",
+      "distance_m": 2052.12,
+      "azimuth_deg": 248.4
+    },
+    {
+      "id": "E-307",
+      "origin_node": "RWY06_24_S1",
+      "destination_node": "RWY06_24_S2",
+      "type": "rwy_rwy",
+      "distance_m": 376.11,
+      "azimuth_deg": 68.37
+    },
+    {
+      "id": "E-308",
+      "origin_node": "RWY06_24_S2",
+      "destination_node": "THR_24",
+      "type": "rwy_rwy",
+      "distance_m": 2430.81,
+      "azimuth_deg": 68.4
+    },
+    {
+      "id": "E-310",
+      "origin_node": "RWY06_24_S1",
+      "destination_node": "THR_06",
+      "type": "rwy_rwy",
+      "distance_m": 172.76,
+      "azimuth_deg": 248.49
+    },
+    {
+      "id": "E-312",
+      "origin_node": "NP1_NC6",
+      "destination_node": "APNE_2",
+      "type": "pri_twy",
+      "distance_m": 71.39,
+      "azimuth_deg": 159.12
+    },
+    {
+      "id": "E-313",
+      "origin_node": "NP1_NCY",
+      "destination_node": "APNE_3",
+      "type": "pri_twy",
+      "distance_m": 71.31,
+      "azimuth_deg": 158.34
+    },
+    {
+      "id": "E-314",
+      "origin_node": "APNE_2",
+      "destination_node": "APNE_3",
+      "type": "pri_twy",
+      "distance_m": 253.66,
+      "azimuth_deg": 68.35
+    },
+    {
+      "id": "E-315",
+      "origin_node": "APNE_3",
+      "destination_node": "APNE_4",
+      "type": "pri_twy",
+      "distance_m": 68.05,
+      "azimuth_deg": 145.58
+    },
+    {
+      "id": "E-316",
+      "origin_node": "APNE_4",
+      "destination_node": "G-T2-E2",
+      "type": "sec_twy",
+      "distance_m": 82.34,
+      "azimuth_deg": 213.29
+    },
+    {
+      "id": "E-317",
+      "origin_node": "APNE_2",
+      "destination_node": "APNE_1",
+      "type": "pri_twy",
+      "distance_m": 100.08,
+      "azimuth_deg": 180.46
+    },
+    {
+      "id": "E-318",
+      "origin_node": "APNE_1",
+      "destination_node": "G-T2-E1",
+      "type": "sec_twy",
+      "distance_m": 85.67,
+      "azimuth_deg": 100.41
+    },
+    {
+      "id": "E-319",
+      "origin_node": "APNF_1",
+      "destination_node": "APNF_3",
+      "type": "pri_twy",
+      "distance_m": 223.17,
+      "azimuth_deg": 248.4
+    },
+    {
+      "id": "E-320",
+      "origin_node": "G-T2-F2",
+      "destination_node": "APNF_3",
+      "type": "sec_twy",
+      "distance_m": 64.72,
+      "azimuth_deg": 336.73
+    },
+    {
+      "id": "E-321",
+      "origin_node": "APNE_4",
+      "destination_node": "APNF_3",
+      "type": "pri_twy",
+      "distance_m": 195.69,
+      "azimuth_deg": 99.98
+    },
+    {
+      "id": "E-322",
+      "origin_node": "APNE_1",
+      "destination_node": "APND_3",
+      "type": "pri_twy",
+      "distance_m": 139.07,
+      "azimuth_deg": 245.13
+    },
+    {
+      "id": "E-323",
+      "origin_node": "G-T2-D1",
+      "destination_node": "APND_3",
+      "type": "sec_twy",
+      "distance_m": 120.15,
+      "azimuth_deg": 339.6
+    },
+    {
+      "id": "E-324",
+      "origin_node": "APND_1",
+      "destination_node": "APND_2",
+      "type": "pri_twy",
+      "distance_m": 161.32,
+      "azimuth_deg": 6.47
+    },
+    {
+      "id": "E-325",
+      "origin_node": "APND_3",
+      "destination_node": "APND_2",
+      "type": "pri_twy",
+      "distance_m": 134.19,
+      "azimuth_deg": 231.44
+    },
+    {
+      "id": "E-326",
+      "origin_node": "SP1_APNCRG",
+      "destination_node": "APNCRG_1",
+      "type": "pri_twy",
+      "distance_m": 259.23,
+      "azimuth_deg": 339.02
+    },
+    {
+      "id": "E-327",
+      "origin_node": "APNCRG_2",
+      "destination_node": "APNCRG_1",
+      "type": "pri_twy",
+      "distance_m": 84.55,
+      "azimuth_deg": 158.95
+    },
+    {
+      "id": "E-328",
+      "origin_node": "APNCRG_2",
+      "destination_node": "APNCRG_3",
+      "type": "pri_twy",
+      "distance_m": 216.24,
+      "azimuth_deg": 339.08
+    },
+    {
+      "id": "E-329",
+      "origin_node": "APNCRG_2",
+      "destination_node": "APNA_3",
+      "type": "pri_twy",
+      "distance_m": 200.16,
+      "azimuth_deg": 317.31
+    },
+    {
+      "id": "E-330",
+      "origin_node": "APNCRG_1",
+      "destination_node": "APNA_2",
+      "type": "pri_twy",
+      "distance_m": 248.26,
+      "azimuth_deg": 248.43
+    },
+    {
+      "id": "E-331",
+      "origin_node": "APNCRG_2",
+      "destination_node": "G-CRG-2",
+      "type": "sec_twy",
+      "distance_m": 102.29,
+      "azimuth_deg": 68.73
+    },
+    {
+      "id": "E-332",
+      "origin_node": "APNCRG_3",
+      "destination_node": "G-CRG-1",
+      "type": "sec_twy",
+      "distance_m": 92.96,
+      "azimuth_deg": 72.04
+    },
+    {
+      "id": "E-333",
+      "origin_node": "APNA_3",
+      "destination_node": "G-T1-A2",
+      "type": "sec_twy",
+      "distance_m": 78.05,
+      "azimuth_deg": 231.07
+    },
+    {
+      "id": "E-334",
+      "origin_node": "APNA_2",
+      "destination_node": "G-T1-A1",
+      "type": "sec_twy",
+      "distance_m": 112.52,
+      "azimuth_deg": 337.65
+    },
+    {
+      "id": "E-335",
+      "origin_node": "SP1_APNB_SC5",
+      "destination_node": "APNB_2",
+      "type": "pri_twy",
+      "distance_m": 94.45,
+      "azimuth_deg": 339.11
+    },
+    {
+      "id": "E-336",
+      "origin_node": "APNB_1",
+      "destination_node": "APNB_2",
+      "type": "pri_twy",
+      "distance_m": 57.72,
+      "azimuth_deg": 131.57
+    },
+    {
+      "id": "E-338",
+      "origin_node": "SP1_APNB_SCX",
+      "destination_node": "APNB_3",
+      "type": "pri_twy",
+      "distance_m": 95.78,
+      "azimuth_deg": 338.9
+    },
+    {
+      "id": "E-339",
+      "origin_node": "APNB_4",
+      "destination_node": "APNB_3",
+      "type": "pri_twy",
+      "distance_m": 95.48,
+      "azimuth_deg": 185.23
+    },
+    {
+      "id": "E-340",
+      "origin_node": "APNB_4",
+      "destination_node": "APNB_5",
+      "type": "pri_twy",
+      "distance_m": 91.58,
+      "azimuth_deg": 12.87
+    },
+    {
+      "id": "E-341",
+      "origin_node": "APNA_2",
+      "destination_node": "APNB_5",
+      "type": "pri_twy",
+      "distance_m": 138.56,
+      "azimuth_deg": 250.2
+    },
+    {
+      "id": "E-342",
+      "origin_node": "APNB_4",
+      "destination_node": "G-T1-B3",
+      "type": "sec_twy",
+      "distance_m": 100.73,
+      "azimuth_deg": 274.71
+    },
+    {
+      "id": "E-343",
+      "origin_node": "APNB_1",
+      "destination_node": "G-T1-B2",
+      "type": "sec_twy",
+      "distance_m": 84.36,
+      "azimuth_deg": 37.66
+    },
+    {
+      "id": "E-344",
+      "origin_node": "APNB_2",
+      "destination_node": "APNB_3",
+      "type": "pri_twy",
+      "distance_m": 238.9,
+      "azimuth_deg": 68.28
+    },
+    {
+      "id": "E-345",
+      "origin_node": "SP1_APNC_SC6",
+      "destination_node": "APNC_6",
+      "type": "pri_twy",
+      "distance_m": 172.24,
+      "azimuth_deg": 339.04
+    },
+    {
+      "id": "E-346",
+      "origin_node": "APNC_3",
+      "destination_node": "APNC_6",
+      "type": "pri_twy",
+      "distance_m": 107.52,
+      "azimuth_deg": 158.97
+    },
+    {
+      "id": "E-347",
+      "origin_node": "APNC_3",
+      "destination_node": "APNC_2",
+      "type": "pri_twy",
+      "distance_m": 102.78,
+      "azimuth_deg": 319.74
+    },
+    {
+      "id": "E-348",
+      "origin_node": "APNC_8",
+      "destination_node": "APNC_2",
+      "type": "pri_twy",
+      "distance_m": 81.01,
+      "azimuth_deg": 56.37
+    },
+    {
+      "id": "E-349",
+      "origin_node": "APNC_8",
+      "destination_node": "APNC_7",
+      "type": "pri_twy",
+      "distance_m": 185.26,
+      "azimuth_deg": 158.96
+    },
+    {
+      "id": "E-350",
+      "origin_node": "APNC_6",
+      "destination_node": "APNC_7",
+      "type": "pri_twy",
+      "distance_m": 112.92,
+      "azimuth_deg": 248.35
+    },
+    {
+      "id": "E-351",
+      "origin_node": "APNB_1",
+      "destination_node": "APNC_5",
+      "type": "pri_twy",
+      "distance_m": 218.53,
+      "azimuth_deg": 267.54
+    },
+    {
+      "id": "E-352",
+      "origin_node": "APNC_4",
+      "destination_node": "APNC_5",
+      "type": "pri_twy",
+      "distance_m": 90.38,
+      "azimuth_deg": 128.04
+    },
+    {
+      "id": "E-353",
+      "origin_node": "APNC_4",
+      "destination_node": "APNC_3",
+      "type": "pri_twy",
+      "distance_m": 123.53,
+      "azimuth_deg": 243.58
+    },
+    {
+      "id": "E-354",
+      "origin_node": "APNC_5",
+      "destination_node": "APNC_3",
+      "type": "pri_twy",
+      "distance_m": 184.63,
+      "azimuth_deg": 269.27
+    },
+    {
+      "id": "E-355",
+      "origin_node": "APNC_4",
+      "destination_node": "G-T1-B1",
+      "type": "sec_twy",
+      "distance_m": 80.72,
+      "azimuth_deg": 337.21
+    },
+    {
+      "id": "E-356",
+      "origin_node": "SPW_APNC",
+      "destination_node": "APNC_1",
+      "type": "pri_twy",
+      "distance_m": 119.86,
+      "azimuth_deg": 157.36
+    },
+    {
+      "id": "E-357",
+      "origin_node": "APNC_1",
+      "destination_node": "APNC_2",
+      "type": "pri_twy",
+      "distance_m": 143.61,
+      "azimuth_deg": 149.33
+    },
+    {
+      "id": "E-359",
+      "origin_node": "G-T1-C2",
+      "destination_node": "APNC_1",
+      "type": "sec_twy",
+      "distance_m": 99.09,
+      "azimuth_deg": 260.89
+    }
+  ]
+}
