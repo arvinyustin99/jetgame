@@ -1,11 +1,14 @@
 // v1.12 real terrain heights around an airport: a measured elevation grid replaces the game's generated relief
 // inside a box around the airport (blended into it over the last 3 km to the edge).
 //
-//   node tools/dem.mjs <ICAO> [--size=40000] [--cell=90] [--zoom=12] [--offline]
+//   node tools/dem.mjs <ICAO> [--size=40000] [--cell=90] [--zoom=12] [--extend=N,E,S,W] [--offline]
 //
 // Box: the airport's satellite land-cover box (data/airports/landcover/<ICAO>.landcover.json) when there is one,
 // else --size metres centred on the airport (data/airports.json). Settings used:
 //   WICC (BDO): defaults (the 40 km land-cover box, 90 m cells, zoom 12 ≈ 36 m/px)
+//   WAHI (YIA): node tools/dem.mjs WAHI --extend=25,35,0,0 --cell=100   (the land-cover box plus 25 km north and 35 km
+//               east: the whole Menoreh range and Merapi)
+// --extend grows the box beyond the land-cover box by N,E,S,W kilometres.
 //
 // Source: "Terrain Tiles" on the AWS Registry of Open Data (https://registry.opendata.aws/terrain-tiles/),
 // Terrarium encoding (height = R·256 + G + B/256 − 32768 m), compiled from SRTM, GMTED2010, ETOPO1 and others.
@@ -33,6 +36,11 @@ if (fs.existsSync(lcFile)) bounds = JSON.parse(fs.readFileSync(lcFile, 'utf8')).
 else {
   const dLat = SIZE / 2 / 110574, dLon = SIZE / 2 / (111320 * Math.cos((AP.lat * Math.PI) / 180));
   bounds = { north: AP.lat + dLat, south: AP.lat - dLat, west: AP.lon - dLon, east: AP.lon + dLon };
+}
+const ext = (args.find((a) => a.startsWith('--extend=')) || '--extend=0,0,0,0').split('=')[1].split(',').map(Number);
+if (ext.some((v) => v)) {
+  const mLon = 111320 * Math.cos((AP.lat * Math.PI) / 180);
+  bounds = { north: bounds.north + (ext[0] * 1000) / 110574, east: bounds.east + (ext[1] * 1000) / mLon, south: bounds.south - (ext[2] * 1000) / 110574, west: bounds.west - (ext[3] * 1000) / mLon };
 }
 const midLat = (bounds.north + bounds.south) / 2;
 const W = Math.round(((bounds.east - bounds.west) * 111320 * Math.cos((midLat * Math.PI) / 180)) / CELL);

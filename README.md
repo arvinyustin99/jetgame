@@ -155,11 +155,11 @@ A successful build ends like this (the counts change as data is added):
 
 ```
 aerodromes: YIA, PKU, CGK, KNO
-landcover: BDO 1000×1000 @ 40 m, CGK 600×600 @ 20 m, KNO 600×600 @ 20 m
-terrain heights: BDO 444×444 @ 90 m
+landcover: YIA 1000×1000 @ 40 m, BDO 1000×1000 @ 40 m, CGK 600×600 @ 20 m, KNO 600×600 @ 20 m
+terrain heights: YIA 750×650 @ 100 m, BDO 444×444 @ 90 m
 procedures: 10 enroute pairs, 4 airports, 196 fixes
 route map: 10 routes (68 without an enroute file left out), 24 airports, 0 reused fix codes
-dist/index.html 6343 KB
+dist/index.html 7766 KB
 ```
 
 ### Build options
@@ -292,8 +292,8 @@ Data sources (routes, fixes, charts, OurAirports, Natural Earth, Flight Plan Dat
 (737 MAX 8 and 787-8 GLB models, CC-BY-4.0) are listed in `PROMPT.md` and in the CHANGELOG entries that introduced
 them. Airlines, liveries and music are original or fictional unless stated there.
 
-The CGK, KNO and BDO (v1.12) ground canvases are derived from "Sentinel-2 cloudless 2024" by EOX IT Services GmbH (https://s2maps.eu),
+The CGK, KNO, BDO and YIA (v1.12) ground canvases are derived from "Sentinel-2 cloudless 2024" by EOX IT Services GmbH (https://s2maps.eu),
 containing modified Copernicus Sentinel data 2024, licensed CC BY-NC-SA 4.0 (non-commercial use, attribution, share-alike).
 
-The BDO terrain heights (v1.12, `tools/dem.mjs`) come from "Terrain Tiles" on the AWS Registry of Open Data (Mapzen Terrarium
+The BDO and YIA terrain heights (v1.12, `tools/dem.mjs`) come from "Terrain Tiles" on the AWS Registry of Open Data (Mapzen Terrarium
 encoding), compiled from SRTM (NASA), GMTED2010 (USGS), ETOPO1 (NOAA) and other sources.

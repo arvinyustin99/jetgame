@@ -14,7 +14,10 @@ export class Dem {
     this.list = Object.values(DEMS).map((d) => {
       const a = project(d.bounds.north, d.bounds.west), c = project(d.bounds.south, d.bounds.east);
       const u = b64(d.data);
-      return { ...d, data: new Int16Array(u.buffer, u.byteOffset, d.w * d.h), x0: a.x, z0: a.z, x1: c.x, z1: c.z };
+      // the source stores the sea surface as 0 m: sea cells become a 12 m deep floor, so the real coastline (the zero
+      // crossing between a beach cell and a sea cell) sits under the game's water surface (YIA)
+      const data = Int16Array.from(new Int16Array(u.buffer, u.byteOffset, d.w * d.h), (v) => (v <= 0 ? Math.min(v, -12) : v));
+      return { ...d, data, x0: a.x, z0: a.z, x1: c.x, z1: c.z };
     });
   }
   // { h: metres, w: 0–1 blend weight } or null outside every box

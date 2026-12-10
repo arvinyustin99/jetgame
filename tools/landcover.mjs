@@ -9,6 +9,7 @@
 // its position; airfield = the runway strip). Settings used (keep them when re-running):
 //   WIII (CGK) and WIMM (KNO): 12 km box, zoom 15, 10 m cells, embedded at 20 m (the defaults)
 //   WICC (BDO): node tools/landcover.mjs WICC --size=40000 --zoom=14 --cell=20 --embed=40   (20 km radius, the volcano ring)
+//   WAHI (YIA): node tools/landcover.mjs WAHI --size=40000 --zoom=14 --cell=20 --embed=40   (the same; run tools/dem.mjs WAHI first: open sea from heights)
 //
 // Imagery: "Sentinel-2 cloudless 2024" by EOX IT Services GmbH (https://s2maps.eu), contains modified Copernicus
 // Sentinel data 2024, licence CC BY-NC-SA 4.0 (non-commercial; credit kept in the output and the game). Zoom 15
@@ -170,6 +171,23 @@ async function main() {
       let ro = 0, bu = 0; for (let dj = -R; dj <= R; dj++) for (let di = -R; di <= R; di++) { const q = (j + dj) * W + i + di; ro += rawRoof[q]; bu += rawBuilt[q]; }
       if (ro + bu >= need && cls[j * W + i] !== 5 && cls[j * W + i] !== 6) cls[j * W + i] = bu > ro ? 5 : 6;
     }
+  }
+  // v1.12: open sea from measured heights (tools/dem.mjs, data/terrain/<ICAO>.dem.json, when there is one): the source
+  // stores the sea surface as 0 m, so a cell is water, whatever its colour, where its height cell and all eight
+  // neighbours (90 m cells) are at or below 0 m; the shoreline keeps its imagery classes (dark sea read as forest at YIA)
+  const demFile = path.join('data', 'terrain', `${ICAO}.dem.json`);
+  if (fs.existsSync(demFile)) {
+    const D = JSON.parse(fs.readFileSync(demFile, 'utf8')), buf = Buffer.from(D.data, 'base64'), dh = new Int16Array(buf.buffer, buf.byteOffset, D.w * D.h);
+    let sea = 0;
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const lat = north - ((j + 0.5) * CELL) / mLat, lon = west + ((i + 0.5) * CELL) / mLon;
+      const di = Math.floor(((lon - D.bounds.west) / (D.bounds.east - D.bounds.west)) * D.w), dj = Math.floor(((D.bounds.north - lat) / (D.bounds.north - D.bounds.south)) * D.h);
+      if (di < 0 || dj < 0 || di >= D.w || dj >= D.h) continue;
+      let wet = true;
+      for (let b = -1; b <= 1 && wet; b++) for (let a = -1; a <= 1; a++) { const x = Math.min(D.w - 1, Math.max(0, di + a)), y = Math.min(D.h - 1, Math.max(0, dj + b)); if (dh[y * D.w + x] > 0) { wet = false; break; } }
+      if (wet && cls[j * W + i] !== 1) { cls[j * W + i] = 1; sea++; }
+    }
+    console.log(`sea from ${demFile}: ${sea} cells set to water`);
   }
   // the airfield: inside the hull of the graph (+120 m) the real pavement and buildings become mown grass, so only
   // the generated airport shows on top

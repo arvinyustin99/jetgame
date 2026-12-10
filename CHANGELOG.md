@@ -6,7 +6,7 @@ v1.0–v1.3 were written up after the fact from the project's own docs (`OPTIMIZ
 
 ---
 
-## v1.12 (second round) — cockpit reference point, jetbridges at CGK and KNO, KNO and BDO ground canvases, taxi and landing lights, taxiway and runway placards, real terrain heights at BDO, YIA airport graph (2026-12-10)
+## v1.12 (second round) — cockpit reference point, jetbridges at CGK and KNO, KNO and BDO ground canvases, taxi and landing lights, taxiway and runway placards, real terrain heights at BDO and YIA, YIA airport graph and ground canvas (2026-12-10)
 
 The version stays 1.12 (asked for).
 
@@ -24,6 +24,7 @@ The version stays 1.12 (asked for).
 11. Fix the flat olive patches over the BDO (and CGK) ground canvas.
 12. Replace the mountains around BDO with real heights.
 13. YIA (WAHI): add the airport from the supplied v1 graph (`WAHI_final.json`).
+14. YIA: the same as BDO and KNO (satellite ground canvas, real heights), including the mountains to the north and north-east.
 
 **Done**
 - **Cockpit reference:** the gate point is where the cockpit stops (`cockpitAhead(spec)` = nose-to-CG − 2.5 m, `src/aircraft-model.js`). Docking guidance, the parking score and the autopilot measure at the cockpit (`Mission.stepParking`); parked traffic and gate starts put the CG behind the gate point; jet bridge cabs sit 3 m behind it (`JETBRIDGE.doorAlong`). The v2 import places concourses 22 m beyond the gate points (was 38 m from the CG) and keeps that distance from the closest stand of a crescent, not the average.
@@ -34,17 +35,18 @@ The version stays 1.12 (asked for).
 - **Flat patches fixed (`src/world.js` FarTerrain):** the 3 km far-terrain mesh showed through the detailed ground in valleys between its vertices (the olive patches over BDO and CGK). Each far vertex now sits 30 m below the lowest detailed ground within its cell (3 × 3 samples, half a step apart).
 - **Real terrain heights at BDO (`tools/dem.mjs`, `src/dem.js`):** "Terrain Tiles" (AWS Registry of Open Data, Mapzen Terrarium encoding; SRTM, GMTED2010, ETOPO1) at zoom 12, 30 tiles, resampled to 90 m cells over the 40 km land-cover box: 444 × 444, 355–2,196 m, 744 m at the airport (field 742 m). Stored in `data/terrain/WICC.dem.json` (514 KB, Int16) and embedded by `writeDemModule` in `src/gen/dem.js`. `TerrainField.natural()` and `coarseHeight()` replace the generated relief with it, blended over the last 3 km to the box edge; route caps, airport shaping and lakes still apply after it. Tangkuban Perahu, Burangrang, Bukit Tunggul and Malabar now have their real shapes.
 - **YIA (WAHI) v1 airport (`data/airports/v1/WAHI/`):** `graph.json` from the supplied file (65 nodes, 75 edges, RWY 11/29 3,250 × 45 m, parallel taxiway G, exits A–F, links H/J/K, gates 1A/1B/12A/12B remote and 2–11 at the terminal). Its custom structures are also written as `buildings` (the concourse and the two halls as contemporary glass-wing terminals, the railway station as a plain building) and a `tower` (from `controlTower`). Jetbridges at gates 2–11 (10); remote stands get none (any terminal named "Remote …"). Placards: 24 taxiway + 6 runway. Fixes on the way: a taxiway named G was dropped as a v2 stand token; a glass-wing building without a `roof` block drew nothing (undefined options overrode the defaults).
+- **YIA ground canvas and heights:** canvas as BDO (`node tools/landcover.mjs WAHI --size=40000 --zoom=14 --cell=20 --embed=40`, 324 tiles, 419 KB). Heights over the canvas box plus 25 km north and 35 km east (`node tools/dem.mjs WAHI --extend=25,35,0,0 --cell=100`, new `--extend` option): 750 × 650 cells, the whole Menoreh range (Suroloyo ≈ 1,000 m) and Merapi (2,911 m in the data), 10 m at the field (7 m published); 1,270 KB. The source stores the sea as 0 m: `src/dem.js` turns sea cells into a 12 m deep floor so the real coastline lies under the water, and `coarseHeight()` now applies the heights after the generated coastline (as `natural()` does). `tools/landcover.mjs` uses the heights, when present, to mark open sea as water (cells and their eight neighbours at ≤ 0 m; the shore keeps its imagery classes): the dark sea south-east of YIA had been read as forest. Class shares: water 48 %, trees 44 %, green 8 %.
 
 **Improved (measured)**
 - KNO landing on 05 flown to V1 by the test autopilot: PERFECT STOP, cockpit 0.36 m from the gate point, CG 15.9 m behind it, bridge cab at the forward door.
 - `tools/test-ground-routing.mjs`: 14,370 assertions passed, 0 failed (YIA included: 280 routes).
-- YIA landing on 11 and BDO landings on 11 and 29, flown by the test autopilot to the gate: PERFECT STOP each.
+- YIA landings on 11 and 29 (over the new heights) and BDO landings on 11 and 29, flown by the test autopilot to the gate: PERFECT STOP each.
 - Class shares: CGK water 1 %, trees 35 %, green 34 %, built-up 9 %, roofs 9 %; KNO trees 58 %, green 33 %, water 5 %; BDO trees 74 %, green 12 %, roofs 10 %.
-- `dist/index.html` 6,343 KB (+556 KB for the KNO and BDO canvases, +515 KB for the BDO heights, +26 KB for YIA).
+- `dist/index.html` 7,766 KB (+556 KB for the KNO and BDO canvases, +515 KB for the BDO heights, +26 KB for the YIA graph, +1.4 MB for the YIA canvas and heights). The terrain shader's four canvas slots are now all used (CGK, KNO, BDO, YIA).
 
 **Known limits**
-- Real heights cover only the 40 km box around BDO; outside it (and at every other airport) the terrain is still the game's generated relief.
-- YIA has no satellite ground canvas and no enroute procedures file yet; the YIA graph's `yiaDualAerobridges` and `coastalZone` structures are not drawn.
+- Real heights cover only the boxes around BDO and YIA; elsewhere the terrain is still the game's generated relief.
+- YIA has no enroute procedures file yet; the YIA graph's `yiaDualAerobridges` and `coastalZone` structures are not drawn.
 - Near KNO's shore the turbid band reads as fields (the sea plane covers most of it).
 - BDO has no taxiway graph, so no placards there.
 

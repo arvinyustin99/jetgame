@@ -475,9 +475,10 @@ export class TerrainField {
   coarseHeight(x, z) {
     const S = this.macro(x, z);
     let h = S.b;
+    if (S.f) h = S.d < 0 ? Math.min(h, -1.2 - 10 * smoothstep(0, 0.8, -S.d)) : Math.max(h, 1.2 + 2.5 * smoothstep(0, 0.25, S.d));
+    // v1.12: measured heights after the generated coastline, as in natural(): the real coast wins (YIA)
     const dm = this.dem.list.length ? this.dem.at(x, z) : null;
     if (dm) h = lerp(h, dm.h, dm.w);
-    if (S.f) h = S.d < 0 ? Math.min(h, -1.2 - 10 * smoothstep(0, 0.8, -S.d)) : Math.max(h, 1.2 + 2.5 * smoothstep(0, 0.25, S.d));
     if (S.lv > 0) {
       if (h < S.lv + 12) h = S.lv + 12;
       if (S.lk > 0.01) h = lerp(h, S.lv - 15, smoothstep(0.3, 0.6, S.lk));
