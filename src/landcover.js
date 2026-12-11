@@ -1,11 +1,15 @@
-// v1.12 ground canvas of v2 airports: land-cover classes from real satellite imagery (tools/landcover.mjs,
-// Sentinel-2 cloudless 2024 by EOX, CC BY-NC-SA 4.0) on a lat/lon grid around the ARP.
-//  - TerrainField colours its vertices from the classes and places trees and houses by them;
-//  - applyLandcover() paints a canvas made from the classes into the terrain shader; the airport (from the
-//    v2 nodes and edges) sits on top of it. The airfield class is left transparent: the airport's own mown
-//    grass and pavement show there. The last 800 m to the edge dissolve into the generated terrain.
+// v1.12 satellite ground canvases: land-cover classes from real satellite imagery (tools/landcover.mjs,
+// Sentinel-2 cloudless 2024 by EOX, CC BY-NC-SA 4.0) on lat/lon grids.
+//  - the whole playable region at 400 m (key WORLD), painted into every terrain material (detail tiles and the far
+//    terrain) as one colour texture, so the land reads true from cruise altitude;
+//  - a finer grid around each airport (CGK and KNO 20 m, the others 40 m, about 20 km around the airport) painted
+//    into canvases. Four shader slots take the airports nearest the camera (LandcoverSlots, painted a slice at a time);
+//    the airfield class is left transparent so the airport's own grass and pavement show there, and the last 800 m to
+//    a grid's edge dissolve into the world layer.
+//  - TerrainField colours its vertices from the classes and places trees and houses by them (finest grid first).
 import * as THREE from 'three';
-import { unproject, project } from './geo.js';
+import { inflateSync } from 'three/examples/jsm/libs/fflate.module.js';
+import { project } from './geo.js';
 import { srgbToLinear, hash2, clamp } from './util.js';
 import { LANDCOVER } from './gen/landcover.js';
 
@@ -13,52 +17,85 @@ export const LC = { WATER: 1, TREES: 2, GREEN: 3, DRY: 4, BUILT: 5, ROOFS: 6, AI
 // sRGB 0–1, the game's terrain palette (src/field.js C)
 export const LC_SRGB = [null, [0.10, 0.22, 0.30], [0.12, 0.27, 0.11], [0.42, 0.58, 0.24], [0.58, 0.52, 0.34], [0.50, 0.49, 0.47], [0.55, 0.30, 0.22], [0.42, 0.57, 0.28]];
 export const LC_LIN = LC_SRGB.map((c) => c && c.map(srgbToLinear));
-const FADE_M = 800;
+const FADE_M = 800, WORLD_FADE_M = 5000, SLOTS = 4;
+
+export function b64bytes(s) {
+  if (typeof atob === 'function') { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+  return new Uint8Array(Buffer.from(s, 'base64')); // node
+}
 
 export function decodeLandcover(lc) {
-  const cls = new Uint8Array(lc.w * lc.h);
-  let k = 0;
-  for (const run of lc.rle.split('.')) { const n = parseInt(run.slice(1), 36); cls.fill(+run[0], k, k + n); k += n; }
+  let cls;
+  if (lc.enc === 'deflate') cls = inflateSync(b64bytes(lc.data));
+  else { cls = new Uint8Array(lc.w * lc.h); let k = 0; for (const run of lc.rle.split('.')) { const n = parseInt(run.slice(1), 36); cls.fill(+run[0], k, k + n); k += n; } }
   const b = lc.bounds, a = project(b.north, b.west), c = project(b.south, b.east);
-  return { ...lc, rle: undefined, cls, x0: a.x, z0: a.z, x1: c.x, z1: c.z };
+  return { ...lc, rle: undefined, data: undefined, cls, x0: a.x, z0: a.z, x1: c.x, z1: c.z };
 }
 
 export class Landcover {
   constructor(airports) {
-    this.list = airports.filter((ap) => LANDCOVER[ap.id]).map((ap) => ({ ap, ...decodeLandcover(LANDCOVER[ap.id]) }));
+    const byId = new Map(airports.map((ap) => [ap.id, ap]));
+    // finest first: where grids overlap (CGK inside Halim's box) the finer one decides
+    this.list = Object.keys(LANDCOVER).filter((k) => k !== 'WORLD' && byId.has(k)).map((k) => ({ ap: byId.get(k), ...decodeLandcover(LANDCOVER[k]) })).sort((a, b) => a.cellM - b.cellM);
+    this.world = LANDCOVER.WORLD ? decodeLandcover(LANDCOVER.WORLD) : null;
+    this.any = this.list.length > 0 || !!this.world;
   }
-  // { c: class id, e: 0–1 weight (fades to 0 over the last 800 m to the edge) } or null outside every grid
+  // { c: class id, e: 0–1 weight, world } or null (outside every grid, or world sea / no data)
   at(x, z) {
     for (const L of this.list) {
       if (x < L.x0 || x > L.x1 || z < L.z0 || z > L.z1) continue;
-      const { lat, lon } = unproject(x, z), b = L.bounds;
-      const fi = ((lon - b.west) / (b.east - b.west)) * L.w, fj = ((b.north - lat) / (b.north - b.south)) * L.h;
+      const fi = ((x - L.x0) / (L.x1 - L.x0)) * L.w, fj = ((z - L.z0) / (L.z1 - L.z0)) * L.h;
       const i = clamp(Math.floor(fi), 0, L.w - 1), j = clamp(Math.floor(fj), 0, L.h - 1);
-      const edge = Math.min(fi, L.w - fi, fj, L.h - fj) * L.cellM;
-      return { c: L.cls[j * L.w + i], e: clamp(edge / FADE_M, 0, 1) };
+      const e = clamp((Math.min(fi, L.w - fi, fj, L.h - fj) * L.cellM) / FADE_M, 0, 1);
+      if (e >= 1 || !this.world) return { c: L.cls[j * L.w + i], e, world: false };
+      const w = this.worldAt(x, z); // the edge band blends into the world layer
+      if (!w || hash2(Math.floor(x / 40), Math.floor(z / 40), 23) < e) return { c: L.cls[j * L.w + i], e: 1, world: false };
+      return w;
     }
-    return null;
+    return this.world ? this.worldAt(x, z) : null;
+  }
+  // true where the satellite saw water (the finest grid at the point, else the world grid)
+  water(x, z) {
+    for (const L of this.list) {
+      if (x < L.x0 || x > L.x1 || z < L.z0 || z > L.z1) continue;
+      return L.cls[clamp(Math.floor(((z - L.z0) / (L.z1 - L.z0)) * L.h), 0, L.h - 1) * L.w + clamp(Math.floor(((x - L.x0) / (L.x1 - L.x0)) * L.w), 0, L.w - 1)] === LC.WATER;
+    }
+    const W = this.world;
+    if (!W || x < W.x0 || x > W.x1 || z < W.z0 || z > W.z1) return false;
+    return W.cls[clamp(Math.floor(((z - W.z0) / (W.z1 - W.z0)) * W.h), 0, W.h - 1) * W.w + clamp(Math.floor(((x - W.x0) / (W.x1 - W.x0)) * W.w), 0, W.w - 1)] === LC.WATER;
+  }
+  worldAt(x, z) {
+    const L = this.world;
+    if (x < L.x0 || x > L.x1 || z < L.z0 || z > L.z1) return null;
+    const fi = ((x - L.x0) / (L.x1 - L.x0)) * L.w, fj = ((z - L.z0) / (L.z1 - L.z0)) * L.h;
+    const c = L.cls[clamp(Math.floor(fj), 0, L.h - 1) * L.w + clamp(Math.floor(fi), 0, L.w - 1)];
+    if (!c || c === LC.WATER || c === LC.AIRFIELD) return null; // the game's own sea, lakes and airports
+    return { c, e: clamp((Math.min(fi, L.w - fi, fj, L.h - fj) * L.cellM) / WORLD_FADE_M, 0, 1), world: true };
   }
 }
 
-// the canvas: one pixel per 10 m (two per class cell at 20 m), patterned per class
-function paintCanvas(L) {
-  const S = Math.max(1, Math.min(3, Math.floor(3000 / L.w))), W = L.w * S, H = L.h * S; // ≤ 3000 px; class edges jittered so the cells read as organic patches
+// an airport canvas: up to 3 pixels per class cell (≤ 3000 px), class edges jittered so cells read as organic patches,
+// patterned per class. A generator: each step paints a band of rows (LandcoverSlots spreads it over frames).
+function* paintCanvas(L) {
+  const S = Math.max(1, Math.min(3, Math.floor(3000 / L.w))), W = L.w * S, H = L.h * S;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d'), img = ctx.createImageData(W, H), d = img.data;
   const roofs = [[0.55, 0.30, 0.22], [0.62, 0.36, 0.26], [0.48, 0.27, 0.21], [0.58, 0.58, 0.57]];
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = clamp(Math.floor((x + 0.5) / S + (hash2(x, y, 11) - 0.5) * 0.9), 0, L.w - 1), j = clamp(Math.floor((y + 0.5) / S + (hash2(x, y, 13) - 0.5) * 0.9), 0, L.h - 1);
-    const c = L.cls[j * L.w + i], o = (y * W + x) * 4;
-    const edge = Math.min(i, L.w - 1 - i, j, L.h - 1 - j) * L.cellM;
-    const h = hash2(x, y, 7), a = c !== LC.AIRFIELD && c !== 0 ? clamp(edge / FADE_M, 0, 1) : 0;
-    let col = LC_SRGB[c] || LC_SRGB[LC.GREEN], k = 0.92 + h * 0.16;
-    if (c === LC.ROOFS) col = h > 0.35 ? roofs[Math.floor(hash2(x, y, 3) * 4)] : LC_SRGB[LC.TREES]; // roofs between garden trees
-    else if (c === LC.TREES) k = h > 0.55 ? 0.78 : 1.05; // canopy crowns and shade
-    else if (c === LC.BUILT) k = 0.8 + h * 0.4;
-    else if (c === LC.GREEN) { const f = hash2(Math.floor(x / 14), Math.floor(y / 11), 5); k = 0.88 + f * 0.24 + h * 0.06; } // field patches
-    d[o] = Math.min(255, col[0] * k * 255); d[o + 1] = Math.min(255, col[1] * k * 255); d[o + 2] = Math.min(255, col[2] * k * 255);
-    d[o + 3] = a * 255;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = clamp(Math.floor((x + 0.5) / S + (hash2(x, y, 11) - 0.5) * 0.9), 0, L.w - 1), j = clamp(Math.floor((y + 0.5) / S + (hash2(x, y, 13) - 0.5) * 0.9), 0, L.h - 1);
+      const c = L.cls[j * L.w + i], o = (y * W + x) * 4;
+      const edge = Math.min(i, L.w - 1 - i, j, L.h - 1 - j) * L.cellM;
+      const h = hash2(x, y, 7), a = c !== LC.AIRFIELD && c !== 0 ? clamp(edge / FADE_M, 0, 1) : 0;
+      let col = LC_SRGB[c] || LC_SRGB[LC.GREEN], k = 0.92 + h * 0.16;
+      if (c === LC.ROOFS) col = h > 0.35 ? roofs[Math.floor(hash2(x, y, 3) * 4)] : LC_SRGB[LC.TREES]; // roofs between garden trees
+      else if (c === LC.TREES) k = h > 0.55 ? 0.78 : 1.05; // canopy crowns and shade
+      else if (c === LC.BUILT) k = 0.8 + h * 0.4;
+      else if (c === LC.GREEN) { const f = hash2(Math.floor(x / 14), Math.floor(y / 11), 5); k = 0.88 + f * 0.24 + h * 0.06; } // field patches
+      d[o] = Math.min(255, col[0] * k * 255); d[o + 1] = Math.min(255, col[1] * k * 255); d[o + 2] = Math.min(255, col[2] * k * 255);
+      d[o + 3] = a * 255;
+    }
+    if (y % 100 === 99) yield;
   }
   ctx.putImageData(img, 0, 0);
   const t = new THREE.CanvasTexture(cv);
@@ -66,21 +103,95 @@ function paintCanvas(L) {
   return t;
 }
 
-// The canvases are painted into the terrain shader (every terrain LOD, so nothing can hide them): the fragment's
-// world x/z picks a canvas pixel; its alpha is the weight (0 on the airfield and outside, fading in over the edge
-// band). Up to four grids (one sampler each).
-export function applyLandcover(material, field) {
-  const list = field.landcover.list.slice(0, 4);
-  if (!list.length) return;
-  const uni = {};
-  list.forEach((L, k) => { uni['uLcMap' + k] = { value: paintCanvas(L) }; uni['uLcBox' + k] = { value: new THREE.Vector4(L.x0, L.z0, L.x1 - L.x0, L.z1 - L.z0) }; });
-  const decl = list.map((_, k) => `uniform sampler2D uLcMap${k}; uniform vec4 uLcBox${k};`).join('\n');
-  const body = list.map((_, k) => `{ vec2 u = (vLcW - uLcBox${k}.xy) / uLcBox${k}.zw; if (u.x > 0.0 && u.x < 1.0 && u.y > 0.0 && u.y < 1.0) { vec4 lc = texture2D(uLcMap${k}, vec2(u.x, 1.0 - u.y)); diffuseColor.rgb = mix(diffuseColor.rgb, lc.rgb, lc.a); } }`).join('\n');
-  material.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, uni);
+// the world layer as one colour texture (a pixel per 400 m cell, mipmapped); alpha 0 on sea, lakes and airfields
+function worldTexture(L) {
+  const d = new Uint8Array(L.w * L.h * 4), row = L.w * 4;
+  for (let j = 0; j < L.h; j++) for (let i = 0; i < L.w; i++) {
+    const c = L.cls[j * L.w + i], col = LC_SRGB[c];
+    if (!col || c === LC.WATER || c === LC.AIRFIELD) continue;
+    const o = j * row + i * 4; // a DataTexture is not flipped: row 0 (north) is v = 0, as the shader's u.y
+    d[o] = col[0] * 255; d[o + 1] = col[1] * 255; d[o + 2] = col[2] * 255; d[o + 3] = 255;
+  }
+  const t = new THREE.DataTexture(d, L.w, L.h, THREE.RGBAFormat, THREE.UnsignedByteType);
+  t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true; t.anisotropy = 8; t.unpackAlignment = 1; t.needsUpdate = true;
+  return t;
+}
+
+// Which airport canvases sit in the four shader slots: the grids nearest the camera (within 60 km of their box), each
+// painted once (a band of rows per frame, or all at once when forced, e.g. while a stage loads) and kept while used.
+// The uniform objects are shared by every terrain material.
+export class LandcoverSlots {
+  constructor(landcover) {
+    this.lc = landcover;
+    this.uni = {};
+    for (let k = 0; k < SLOTS; k++) { this.uni['uLcMap' + k] = { value: null }; this.uni['uLcBox' + k] = { value: new THREE.Vector4(0, 0, 0, 0) }; }
+    this.uni.uLcWorld = { value: null }; this.uni.uLcWorldBox = { value: new THREE.Vector4(0, 0, 0, 0) };
+    this.tex = new Map(); this.job = null; this.blank = null;
+    if (typeof document === 'undefined') return;
+    for (let k = 0; k < SLOTS; k++) this.uni['uLcMap' + k].value = this.blankTex;
+    this.uni.uLcWorld.value = this.blankTex;
+    if (landcover.world) {
+      const W = landcover.world;
+      this.uni.uLcWorld.value = worldTexture(W);
+      this.uni.uLcWorldBox.value.set(W.x0, W.z0, W.x1 - W.x0, W.z1 - W.z0);
+    }
+  }
+  get blankTex() { if (!this.blank) { this.blank = new THREE.DataTexture(new Uint8Array(4), 1, 1); this.blank.needsUpdate = true; } return this.blank; }
+  update(x, z, force = false, budgetMs = 4) {
+    if (typeof document === 'undefined') return;
+    const dist = (L) => Math.hypot(Math.max(L.x0 - x, 0, x - L.x1), Math.max(L.z0 - z, 0, z - L.z1));
+    const want = this.lc.list.filter((L) => dist(L) < 60000).sort((a, b) => dist(a) - dist(b)).slice(0, SLOTS);
+    for (const L of want) {
+      if (this.tex.has(L)) continue;
+      if (force) {
+        if (this.job && this.job.L === L) this.job = null;
+        const g = paintCanvas(L); let r; do r = g.next(); while (!r.done); this.tex.set(L, r.value); continue;
+      }
+      if (!this.job) this.job = { L, g: paintCanvas(L) };
+    }
+    if (this.job) { // a slice of the canvas being painted
+      const t0 = performance.now(); let r;
+      do r = this.job.g.next(); while (!r.done && performance.now() - t0 < budgetMs);
+      if (r.done) { this.tex.set(this.job.L, r.value); this.job = null; }
+    }
+    // free canvases no longer wanted (two spare kept)
+    for (const [L, t] of this.tex) if (this.tex.size > SLOTS + 2 && !want.includes(L)) { t.dispose(); this.tex.delete(L); }
+    // slots in drawing order: coarser / farther grids first, so the finest nearest one ends on top
+    const ready = want.filter((L) => this.tex.has(L)).sort((a, b) => b.cellM - a.cellM || dist(b) - dist(a));
+    for (let k = 0; k < SLOTS; k++) {
+      const L = ready[k];
+      this.uni['uLcMap' + k].value = L ? this.tex.get(L) : this.blankTex;
+      if (L) this.uni['uLcBox' + k].value.set(L.x0, L.z0, L.x1 - L.x0, L.z1 - L.z0); else this.uni['uLcBox' + k].value.set(0, 0, 0, 0);
+    }
+  }
+}
+
+// Paints the world layer and the airport slots into a terrain material (keeps any onBeforeCompile already set).
+// The fragment's world x/z picks the texels. Under an airport grid the world layer gives way (fading over the
+// grid's 800 m edge band); the airport canvases then mix in by their alpha.
+export function applyLandcover(material, slots) {
+  if (!slots || (!slots.lc.list.length && !slots.lc.world)) return;
+  const K = [...Array(SLOTS).keys()];
+  const decl = K.map((k) => `uniform sampler2D uLcMap${k}; uniform vec4 uLcBox${k};`).join('\n') + '\nuniform sampler2D uLcWorld; uniform vec4 uLcWorldBox;\nvarying vec2 vLcW;\nfloat lcHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }';
+  const inBox = (b) => `vec2 u = (vLcW - ${b}.xy) / max(${b}.zw, vec2(1.0)); if (u.x > 0.0 && u.x < 1.0 && u.y > 0.0 && u.y < 1.0)`;
+  const edge = (b, m) => `clamp(min(min(u.x, 1.0 - u.x) * ${b}.z, min(u.y, 1.0 - u.y) * ${b}.w) / ${m.toFixed(1)}, 0.0, 1.0)`;
+  const cover = K.map((k) => `{ ${inBox('uLcBox' + k)} lcCov = max(lcCov, ${edge('uLcBox' + k, FADE_M)}); }`).join('\n');
+  const world = `{ ${inBox('uLcWorldBox')} { if (lcCov < 1.0) {
+      vec4 wc = texture2D(uLcWorld, vec2(u.x, u.y));
+      float n = lcHash(floor(vLcW / 45.0)), f = lcHash(floor(vLcW / vec2(150.0, 115.0)) + 7.0);
+      vec3 col = wc.rgb * (0.9 + 0.2 * f) * (0.94 + 0.12 * n);
+      diffuseColor.rgb = mix(diffuseColor.rgb, col, wc.a * 0.88 * ${edge('uLcWorldBox', WORLD_FADE_M)} * (1.0 - lcCov));
+    } } }`;
+  const slotsBody = K.map((k) => `{ ${inBox('uLcBox' + k)} { vec4 lc = texture2D(uLcMap${k}, vec2(u.x, 1.0 - u.y)); diffuseColor.rgb = mix(diffuseColor.rgb, lc.rgb, lc.a); } }`).join('\n');
+  const prev = material.onBeforeCompile;
+  material.onBeforeCompile = (sh, r) => {
+    if (prev) prev(sh, r);
+    Object.assign(sh.uniforms, slots.uni);
     sh.vertexShader = 'varying vec2 vLcW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vLcW = (modelMatrix * vec4(transformed, 1.0)).xz;');
-    sh.fragmentShader = decl + '\nvarying vec2 vLcW;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + body);
+    sh.fragmentShader = decl + '\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n float lcCov = 0.0;\n' + cover + '\n' + world + '\n' + slotsBody);
   };
-  material.customProgramCacheKey = () => 'landcover' + list.length;
+  const key = material.customProgramCacheKey ? material.customProgramCacheKey.bind(material) : () => '';
+  material.customProgramCacheKey = () => key() + '|landcover' + SLOTS;
   material.needsUpdate = true;
 }

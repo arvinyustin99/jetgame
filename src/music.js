@@ -107,7 +107,7 @@ export class Music {
   constructor(ctx, out) {
     this.ctx = ctx;
     this.out = ctx.createGain(); this.out.gain.value = 0.55; this.out.connect(out);
-    this.volume = 0.55;
+    this.volume = 0.35;
     this.enabled = true;
     this.current = null; this.pendingTrack = null;
     this.voices = ctx.createGain(); this.voices.gain.value = 0; this.voices.connect(this.out);

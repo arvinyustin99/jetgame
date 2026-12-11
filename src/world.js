@@ -1,7 +1,8 @@
 import * as THREE from 'three';
+import { applyLandcover } from './landcover.js';
 import { TerrainChunks } from './chunks.js';
 import { buildAirportMesh } from './airport-mesh.js';
-import { mulberry32, hash2, clamp, smoothstep, DEG } from './util.js';
+import { mulberry32, hash2, clamp, smoothstep, lerp, DEG } from './util.js';
 import { TOD } from './config.js';
 import { SKYLINES, BRIDGES } from './region.js';
 import { project } from './geo.js';
@@ -284,6 +285,7 @@ export class World {
     const dir = camera.getWorldDirection(this._v3 || (this._v3 = new THREE.Vector3()));
     const hl = Math.hypot(dir.x, dir.z) || 1;
     const halfH = Math.atan(Math.tan((Math.min(160, camera.fov * 1.3) * DEG) / 2) * camera.aspect) * 0.9;
+    this.field.lcSlots.update(cp.x, cp.z, force || allAround); // v1.12: airport ground canvases nearest the camera (whole, while a stage loads)
     const pending = this.chunks.update(cp.x, cp.z, R, force ? 1e9 : 5, force, camAgl, view);
     // the far terrain leaves out the sector where detail tiles are actually built: it follows the view only
     // once streaming has caught up, so after a sudden turn the coarse terrain fills in until the tiles arrive
@@ -421,6 +423,7 @@ class FarTerrain {
       sh.fragmentShader = 'uniform vec2 uCam; uniform float uInner; uniform vec2 uFwd; uniform float uCos; uniform float uRing; varying vec2 vFarL;\n' + sh.fragmentShader.replace('void main() {',
         'void main() {\n vec2 dv = vFarL - uCam; float dl = length(dv);\n if (dl < uRing || (dl < uInner && dot(dv, uFwd) > uCos * dl)) discard;');
     };
+    applyLandcover(mat, field.lcSlots); // v1.12: the whole-map satellite ground reads from cruise altitude
     this.mesh = new THREE.Mesh(geo, mat);
     this.mesh.frustumCulled = false;
     this.mesh.visible = false;
@@ -455,11 +458,20 @@ class FarTerrain {
         const x = J.cx - half + i * st, z = J.cz - half + j * st;
         let h = f.coarseHeight(x, z);
         f.coarseColor(x, z, h, c);
-        // v1.12: the lowest detailed ground within the cell (3 × 3 samples, half a step apart), so valleys between the
-        // 3 km vertices stay above the coarse surface: it showed through as flat patches (BDO, CGK)
-        let lo = h;
-        for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) lo = Math.min(lo, f.natural(x + di * st * 0.5, z + dj * st * 0.5));
-        h = h < 0 ? Math.min(h, -25) : Math.max(3, Math.min(h, lo) - 30); // below the detail tiles, but land stays above the sea surface
+        // v1.12: where detail tiles can be (within ~40 km of the camera) the far surface sits under the lowest detailed
+        // ground within the cell (3 × 3 samples, half a step apart), so valleys between the 3 km vertices stay above
+        // it (it showed through as flat patches, BDO, CGK); farther out it keeps the true height, so the mountains
+        // seen from cruise keep their shape (measured heights, whole map)
+        const dc = Math.hypot(x - J.cx, z - J.cz), far = smoothstep(40000, 55000, dc);
+        if (h < 0) h = Math.min(h, -25);
+        else {
+          let lo = h;
+          if (far < 1) for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) lo = Math.min(lo, f.natural(x + di * st * 0.5, z + dj * st * 0.5));
+          // land stays above the sea surface, except where the detailed ground in the cell reaches the sea (it would
+          // stand above the detail tiles' sea floor there, painted with the water colour: Singapore Strait)
+          const hl = lerp(Math.min(h, lo) - 30, h - 5, far);
+          h = lo < 0 && far < 1 ? hl : Math.max(3, hl);
+        }
         const k = j * N + i;
         J.H[k] = h;
         J.pos[k * 3] = i * st - half; J.pos[k * 3 + 1] = h; J.pos[k * 3 + 2] = j * st - half;

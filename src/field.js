@@ -1,6 +1,6 @@
 import { createNoise2D } from './noise.js';
 import { clamp, lerp, smoothstep, hash2, srgbToLinear } from './util.js';
-import { Landcover, LC, LC_LIN } from './landcover.js';
+import { Landcover, LandcoverSlots, LC, LC_LIN } from './landcover.js';
 import { Dem } from './dem.js';
 import { project, REGION, decodeRing, LAT0, LON0, M_PER_DEG_LAT, M_PER_DEG_LON } from './geo.js';
 import { SPINES, PEAKS, PLATEAUS, LAKES, CITIES, SETTLED } from './region.js';
@@ -51,8 +51,9 @@ export class TerrainField {
     this.nE = createNoise2D(seed * 7 + 5);
     this.nF = createNoise2D(seed * 7 + 6);
     this.airports = airports;
-    this.landcover = new Landcover(airports); // v1.12: satellite land cover around v2 airports
-    this.dem = new Dem(); // v1.12: measured terrain heights (BDO)
+    this.landcover = new Landcover(airports); // v1.12: satellite land cover (whole map at 400 m, airports 20–40 m)
+    this.lcSlots = new LandcoverSlots(this.landcover); // the shader side (world texture, nearest airport canvases)
+    this.dem = new Dem(); // v1.12: measured terrain heights (whole map, 400 m)
     this.apQuick = airports.map((ap) => ({ ap, x: ap.x, z: ap.z, r2: (Math.max(ap.L2, ap.flatR) + 31500) ** 2, f2: (ap.flatR + 300) ** 2 }));
     this.initRoutes(route);
     this.urban = coast && coast.urban ? coast.urban : null;
@@ -475,10 +476,12 @@ export class TerrainField {
   coarseHeight(x, z) {
     const S = this.macro(x, z);
     let h = S.b;
-    if (S.f) h = S.d < 0 ? Math.min(h, -1.2 - 10 * smoothstep(0, 0.8, -S.d)) : Math.max(h, 1.2 + 2.5 * smoothstep(0, 0.25, S.d));
-    // v1.12: measured heights after the generated coastline, as in natural(): the real coast wins (YIA)
+    // v1.12: measured heights first (sea: under the water), then the detailed coastline, as in natural()
     const dm = this.dem.list.length ? this.dem.at(x, z) : null;
-    if (dm) h = lerp(h, dm.h, dm.w);
+    const wet = !!dm && dm.h < 1.5 && this.landcover.any && this.landcover.water(x, z); // as natural()
+    if (dm && dm.h < 1.5 && S.d > 0.3 && !wet) dm.h = 1.5 + 2 * smoothstep(0.3, 2, S.d); // low flat ground inland
+    if (dm) h = dm.h > 0 ? lerp(h, dm.h, dm.w) : lerp(h, Math.min(h, dm.h), dm.w);
+    if (S.f && !wet) h = S.d < 0 ? Math.min(h, -1.2 - 10 * smoothstep(0, 0.8, -S.d)) : Math.max(h, 1.2 + 2.5 * smoothstep(0, 0.25, S.d));
     if (S.lv > 0) {
       if (h < S.lv + 12) h = S.lv + 12;
       if (S.lk > 0.01) h = lerp(h, S.lv - 15, smoothstep(0.3, 0.6, S.lk));
@@ -514,9 +517,24 @@ export class TerrainField {
       if (d < 0) { const ceil = -1.2 - 10 * smoothstep(0, 0.8, -d); if (h > ceil) h = ceil; }
       else { const fl = 1.2 + 2.5 * smoothstep(0, 0.25, d); if (h < fl) h = fl; }
     }
-    // v1.12: measured heights replace the generated relief around airports that have them (src/dem.js)
+    // v1.12: measured heights (whole map, 400 m, src/dem.js) replace the generated relief, with a little fine relief
+    // on top (the 400 m grid is smooth); where they say sea the ground drops under the water. The detailed coastline
+    // then still decides the shore.
     const dm = this.dem.list.length ? this.dem.at(x, z) : null;
-    if (dm) h = lerp(h, dm.h, dm.w);
+    if (dm) {
+      // the source stores low flat ground (swamps, deltas) as 0 m like the sea: inland of the coastline it is land,
+      // unless the satellite saw water there too (then it is sea, whatever the 1 km coastline says: Singapore Strait)
+      const wet = dm.h < 1.5 && this.landcover.any && this.landcover.water(x, z);
+      if (dm.h < 1.5 && d > 0.3 && !wet) dm.h = 1.5 + 2 * smoothstep(0.3, 2, d);
+      if (dm.h > 0) {
+        const fine = this.fbm(this.nB, x / 1700, z / 1700, 3) * Math.min(45, 3 + dm.h * 0.02) * smoothstep(0, 30, dm.h);
+        h = lerp(h, dm.h + fine, dm.w);
+      } else h = lerp(h, Math.min(h, wet ? -3 : h, dm.h), dm.w);
+      if (S.f && !wet) {
+        if (d < 0) { const ceil = -1.2 - 10 * smoothstep(0, 0.8, -d); if (h > ceil) h = ceil; }
+        else { const fl = 1.2 + 2.5 * smoothstep(0, 0.25, d); if (h < fl) h = fl; }
+      }
+    }
     // planned route profiles keep terrain below them
     const ri = this.routeInfo(x, z);
     if (ri) {
@@ -722,20 +740,21 @@ export class TerrainField {
     r = lerp(r, C.volcanic[0], vo); g = lerp(g, C.volcanic[1], vo); b = lerp(b, C.volcanic[2], vo);
     const rk = smoothstep(0.75, 1.35, slope);
     r = lerp(r, C.rock[0], rk); g = lerp(g, C.rock[1], rk); b = lerp(b, C.rock[2], rk);
-    // v1.12: around v2 airports the satellite land-cover classes decide (the airfield keeps its mown grass)
-    const lc = this.landcover.list.length ? this.landcover.at(x, z) : null;
+    // v1.12: the satellite land-cover classes decide (the airfield keeps its mown grass; above 1,800 m the
+    // generated montane colours take over again)
+    const lc = this.landcover.any ? this.landcover.at(x, z) : null;
     if (lc && lc.c && lc.c !== LC.AIRFIELD && !(ap && ap.isPaved(...Object.values(ap.toLocal(x, z)), 170))) {
-      const pc = LC_LIN[lc.c], k = 0.94 + hash2(Math.floor(x / 60), Math.floor(z / 60), 17) * 0.12, m = lc.e;
+      const pc = LC_LIN[lc.c], k = 0.94 + hash2(Math.floor(x / 60), Math.floor(z / 60), 17) * 0.12, m = lc.e * (lc.world ? 1 - smoothstep(1800, 2600, h) : 1);
       r = lerp(r, pc[0] * k, m); g = lerp(g, pc[1] * k, m); b = lerp(b, pc[2] * k, m);
     }
     out[0] = r; out[1] = g; out[2] = b;
     return out;
   }
 
-  // v1.12: trees and houses follow the land-cover classes where a v2 airport has them.
+  // v1.12: trees and houses follow the land-cover classes (whole map; the airports' finer grids first).
   // Returns null outside the grids (the generated rules apply), else { tree: probability, house: weight, big }
   landUse(x, z) {
-    if (!this.landcover.list.length) return null;
+    if (!this.landcover.any) return null;
     const lc = this.landcover.at(x, z);
     if (!lc || !lc.c || lc.e < hash2(Math.floor(x / 50), Math.floor(z / 50), 19)) return null;
     const c = lc.c;

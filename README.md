@@ -138,16 +138,16 @@ Each `v1.X` tag marks a released version, so `git checkout v1.11` gets you back 
 `build.mjs` runs these steps in order:
 
 1. **Regenerates the data modules** in `src/gen/` from `data/`:
-   - `aerodromes.js`: the graph airports in `data/airports/v1/<ICAO>/` (KNO, PKU) and `data/airports/v2/` (CGK; a v2 airport replaces the v1 one of the same ICAO, converted by `tools/import-v2.mjs`);
-   - `src/taxi-placards.js` (not generated) builds the taxiway and runway placards from the graph at load;
-   - `landcover.js`: the satellite ground canvases in `data/airports/landcover/` (CGK, KNO, BDO), each at its `embedM`;
+   - `aerodromes.js`: the graph airports in `data/airports/v1/<ICAO>/` (KNO, PKU) and `data/airports/v2/` (CGK, SIN; a v2 airport replaces the v1 one of the same ICAO, converted by `tools/import-v2.mjs`; an optional `<ICAO>.structures.json` beside it gives hand-drawn buildings, the tower, Jewel, jetbridge exceptions and light overrides: WSSS, built by `src/changi.js`);
+   - `src/taxi-placards.js` (not generated) builds the taxiway and runway placards from the graph at load (`node tools/preview-taxi-names.mjs <ICAO>` draws the deduced names for checking);
+   - `landcover.js`: the satellite ground canvases in `data/airports/landcover/` (every airport and the whole map), each at its `embedM`;
    - `procedures-data.js`: the SID/STAR charts, enroute routes and fixes in `data/procedures/`;
    - `routemap-data.js`: the route network for the Route Map and Pilot Mode.
 
    Warnings about the data (a missing fix, a bad graph edge) are printed here.
 2. **Bundles** `src/main.js` and everything it imports (three.js, the generated data and the embedded `.glb`
    aircraft models) with esbuild into one minified script.
-3. **Inlines** that script into `template.html` and writes `dist/index.html` (about 5 MB).
+3. **Inlines** that script into `template.html` and writes `dist/index.html` (about 16 MB, most of it the compressed terrain heights and ground grids).
 4. **Copies** everything in `assets/` to `dist/assets/` (music, menu photos, click sound) and writes a `README.txt` there.
 5. **Creates** `dist/saves/` with a `README.txt`. Existing save files are left alone.
 
@@ -155,11 +155,11 @@ A successful build ends like this (the counts change as data is added):
 
 ```
 aerodromes: YIA, PKU, CGK, KNO
-landcover: YIA 1000×1000 @ 40 m, BDO 1000×1000 @ 40 m, CGK 600×600 @ 20 m, KNO 600×600 @ 20 m
-terrain heights: YIA 750×650 @ 100 m, BDO 444×444 @ 90 m
+landcover: JOG 1000×1000 @ 40 m, YIA 1000×1000 @ 40 m, … (24 airports: CGK and KNO 600×600 @ 20 m, the others 1000×1000 @ 40 m), WORLD 4815×4160 @ 400 m
+terrain heights: WORLD 4815×4160 @ 400 m
 procedures: 10 enroute pairs, 4 airports, 196 fixes
 route map: 10 routes (68 without an enroute file left out), 24 airports, 0 reused fix codes
-dist/index.html 7766 KB
+dist/index.html 16435 KB
 ```
 
 ### Build options
@@ -292,8 +292,8 @@ Data sources (routes, fixes, charts, OurAirports, Natural Earth, Flight Plan Dat
 (737 MAX 8 and 787-8 GLB models, CC-BY-4.0) are listed in `PROMPT.md` and in the CHANGELOG entries that introduced
 them. Airlines, liveries and music are original or fictional unless stated there.
 
-The CGK, KNO, BDO and YIA (v1.12) ground canvases are derived from "Sentinel-2 cloudless 2024" by EOX IT Services GmbH (https://s2maps.eu),
+The v1.12 ground canvases (the whole map and every airport) are derived from "Sentinel-2 cloudless 2024" by EOX IT Services GmbH (https://s2maps.eu),
 containing modified Copernicus Sentinel data 2024, licensed CC BY-NC-SA 4.0 (non-commercial use, attribution, share-alike).
 
-The BDO and YIA terrain heights (v1.12, `tools/dem.mjs`) come from "Terrain Tiles" on the AWS Registry of Open Data (Mapzen Terrarium
+The terrain heights over the whole map (v1.12, `tools/dem.mjs --world`) come from "Terrain Tiles" on the AWS Registry of Open Data (Mapzen Terrarium
 encoding), compiled from SRTM (NASA), GMTED2010 (USGS), ETOPO1 (NOAA) and other sources.

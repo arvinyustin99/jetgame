@@ -379,7 +379,9 @@ export class Airport {
     this.aprons = (S.aprons || []).map((q) => ({ name: q.name, pts: q.points.map(loc), anchor: q.labelAnchor ? loc(q.labelAnchor) : null }));
     this.buildingsG = (S.buildings || []).map((q) => ({ name: q.name, pts: q.points.map(loc), anchor: q.labelAnchor ? loc(q.labelAnchor) : null, style: q.style || null, roof: q.roof || null }));
     // v1.11: a control tower placed in the graph (WIBB: next to the terminal); otherwise the mesh finds a spot
-    this.towerG = S.tower && S.tower.position ? { pts: loc(S.tower.position), h: S.tower.heightM || 40 } : null;
+    this.towerG = S.tower && S.tower.position ? { pts: loc(S.tower.position), h: S.tower.heightM || 40, style: S.tower.style || null } : null;
+    // v1.12 (second round): Changi's Jewel from the structures file
+    this.jewelG = S.jewel && S.jewel.position ? { pts: loc(S.jewel.position), r: S.jewel.radiusM || 75, h: S.jewel.heightM || 40 } : null;
     this.perimeter = (S.perimeter || []).map(loc);
     this.nodes = nodes; this.edges = edges;
     this.gates = this.stands;

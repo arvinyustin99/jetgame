@@ -17,7 +17,7 @@ export class TerrainChunks {
     this.group = new THREE.Group();
     scene.add(this.group);
     this.material = new THREE.MeshLambertMaterial({ vertexColors: true });
-    applyLandcover(this.material, field); // v1.12: satellite ground canvas around v2 airports
+    applyLandcover(this.material, field.lcSlots); // v1.12: satellite ground (whole map, nearest airports)
     this.treeGeo = makeTreeGeometry();
     this.treeMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
     this.bldGeo = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);

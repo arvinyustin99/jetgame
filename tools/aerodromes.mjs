@@ -9,6 +9,7 @@
 //   data/airports/v2/edge-styles.json  colour and ground-light pattern per v2 edge type
 // build.mjs calls writeAerodromeModule(), which writes src/gen/aerodromes.js (keyed by IATA).
 import fs from 'node:fs';
+import zlib from 'node:zlib';
 import path from 'node:path';
 import { importV2 } from './import-v2.mjs';
 import { runwayThresholds } from './procedures/build-data.mjs';
@@ -98,7 +99,9 @@ export function loadV2Airports() {
     const v1Graph = v1Spec && fs.existsSync(path.join(dir, v1Spec.graph || 'graph.json')) ? JSON.parse(fs.readFileSync(path.join(dir, v1Spec.graph || 'graph.json'), 'utf8')) : null;
     const ap = AP.find((a) => a.icao === icao);
     const thr = ap ? Object.fromEntries(Object.entries(runwayThresholds(ap)).map(([k, v]) => [k, [v.lat, v.lon]])) : null;
-    const r = importV2(v2, { v1Spec, v1Graph, refThresholds: thr, styles });
+    const sf = path.join(ROOT_V2, `${icao}.structures.json`); // v1.12 (second round): hand-drawn buildings (WSSS)
+    const structures = fs.existsSync(sf) ? JSON.parse(fs.readFileSync(sf, 'utf8')) : null;
+    const r = importV2(v2, { v1Spec, v1Graph, refThresholds: thr, styles, structures });
     const wpFile = path.join(dir, (v1Spec && v1Spec.waypoints) || 'waypoints.csv');
     out.push({ ...r, file: f, waypoints: fs.existsSync(wpFile) ? readWaypoints(wpFile) : [] });
   }
@@ -107,24 +110,27 @@ export function loadV2Airports() {
 
 // majority of each f×f block of a land-cover grid (cellM → target metres), RLE again
 function coarsenLandcover(lc, target) {
-  const f = Math.max(1, Math.round(target / lc.cellM)), src = new Uint8Array(lc.w * lc.h);
-  let k = 0; for (const run of lc.rle.split('.')) { const n = parseInt(run.slice(1), 36); src.fill(+run[0], k, k + n); k += n; }
+  const f = Math.max(1, Math.round(target / lc.cellM));
+  let src;
+  if (lc.enc === 'deflate') { if (f === 1) return { credit: lc.credit, bounds: lc.bounds, w: lc.w, h: lc.h, cellM: lc.cellM, enc: 'deflate', data: lc.data }; src = new Uint8Array(zlib.inflateRawSync(Buffer.from(lc.data, 'base64'))); }
+  else { src = new Uint8Array(lc.w * lc.h); let k = 0; for (const run of lc.rle.split('.')) { const n = parseInt(run.slice(1), 36); src.fill(+run[0], k, k + n); k += n; } }
   const w = Math.floor(lc.w / f), h = Math.floor(lc.h / f), cls = new Uint8Array(w * h);
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const v = new Uint8Array(8); for (let dj = 0; dj < f; dj++) for (let di = 0; di < f; di++) v[src[(j * f + dj) * lc.w + i * f + di]]++;
     let best = 0; for (let c = 1; c < 8; c++) if (v[c] > v[best] || (v[c] === v[best] && c === 7)) best = c; // ties: airfield wins (clean hull edge)
     cls[j * w + i] = best;
   }
-  const runs = []; for (let a = 0; a < cls.length;) { let e = a + 1; while (e < cls.length && cls[e] === cls[a]) e++; runs.push(cls[a] + (e - a).toString(36)); a = e; }
   const b = lc.bounds, dLat = ((b.north - b.south) * (h * f)) / lc.h, dLon = ((b.east - b.west) * (w * f)) / lc.w;
-  return { credit: lc.credit, bounds: { north: b.north, south: b.north - dLat, west: b.west, east: b.west + dLon }, w, h, cellM: lc.cellM * f, rle: runs.join('.') };
+  // v1.12: embedded as raw-deflated class bytes (base64), unpacked by src/landcover.js with fflate
+  return { credit: lc.credit, bounds: { north: b.north, south: b.north - dLat, west: b.west, east: b.west + dLon }, w, h, cellM: lc.cellM * f, enc: 'deflate', data: zlib.deflateRawSync(Buffer.from(cls), { level: 9 }).toString('base64') };
 }
 
 // v1.12: satellite land-cover canvases (tools/landcover.mjs, data/airports/landcover/<ICAO>.landcover.json) for any
-// airport, embedded at each file's embedM (default 20 m) in src/gen/landcover.js, keyed by IATA
+// airport, embedded at each file's embedM (default 20 m) in src/gen/landcover.js, keyed by IATA; world.landcover.json
+// (the whole map at 400 m) under WORLD
 export function writeLandcoverModule() {
   const dir = path.join('data', 'airports', 'landcover'), out = {};
-  if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir).filter((f) => /^[A-Z]{4}\.landcover\.json$/.test(f)).sort()) {
+  if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir).filter((f) => /^([A-Z]{4}|world)\.landcover\.json$/.test(f)).sort()) {
     const lc = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
     out[lc.iata] = coarsenLandcover(lc, lc.embedM || 20);
   }
@@ -136,7 +142,7 @@ export function writeLandcoverModule() {
 // v1.12: measured terrain heights (tools/dem.mjs, data/terrain/<ICAO>.dem.json) embedded in src/gen/dem.js, keyed by IATA
 export function writeDemModule() {
   const dir = path.join('data', 'terrain'), out = {};
-  if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir).filter((f) => /^[A-Z]{4}\.dem\.json$/.test(f)).sort()) {
+  if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir).filter((f) => /^([A-Z]{4}|world)\.dem\.json$/.test(f)).sort()) {
     const d = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
     out[d.iata] = d;
   }

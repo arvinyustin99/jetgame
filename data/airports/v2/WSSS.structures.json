@@ -1,0 +1,573 @@
+{
+ "note": "v1.12 (second round): Changi buildings drawn by hand over the stands of WSSS_SIN_Aerodrome_Graph.json, following the Changi terminal diagram and photographs. Points are [u, v] metres from the ARP in a frame along the runways: u along axisDeg (22.8\u00b0, toward 20L/20C/20R), v to its right (ESE). T3 (stands A, B): the 'crab', thin A and B piers with a hall between and two short bulges for A07-A09 and B01-B02. T1 (C, D): a hall just north of Jewel, thin C and D piers running north (a U open to the north). T2 (E, F), facing south: thin E and F piers, a hall, and two diagonal legs to E06-E08 and F02-F04. T4 (G): a narrower main building along G01-G05, a 20 m aisle north to G06-G07 turning west along G08-G10 (a flipped L), the SATS inflight catering building behind the aisle. Pier heads at the tips of the T3 A pier, the T1 C and D piers and the two T2 legs serve the stands parked around them (every jetbridge under 50 m). The tower stands at the ARP; Jewel 100 m from it on bearing 023\u00b0.",
+ "axisDeg": 22.8,
+ "buildings": [
+  {
+   "name": "TERMINAL 3",
+   "style": "changi-t3",
+   "height": 16,
+   "pier": true,
+   "uv": [
+    [
+     -1360,
+     -214
+    ],
+    [
+     -760,
+     -214
+    ],
+    [
+     -760,
+     -180
+    ],
+    [
+     -1360,
+     -180
+    ]
+   ]
+  },
+  {
+   "name": "TERMINAL 3",
+   "style": "changi-t3",
+   "height": 24,
+   "uv": [
+    [
+     -760,
+     -214
+    ],
+    [
+     -700,
+     -214
+    ],
+    [
+     -700,
+     -293
+    ],
+    [
+     -580,
+     -293
+    ],
+    [
+     -580,
+     -214
+    ],
+    [
+     -260,
+     -214
+    ],
+    [
+     -260,
+     -285
+    ],
+    [
+     -180,
+     -285
+    ],
+    [
+     -180,
+     -214
+    ],
+    [
+     -180,
+     -60
+    ],
+    [
+     -760,
+     -60
+    ]
+   ]
+  },
+  {
+   "name": "TERMINAL 3",
+   "style": "changi-t3",
+   "height": 16,
+   "pier": true,
+   "uv": [
+    [
+     -180,
+     -214
+    ],
+    [
+     300,
+     -214
+    ],
+    [
+     300,
+     -180
+    ],
+    [
+     -180,
+     -180
+    ]
+   ]
+  },
+  {
+   "name": "TERMINAL 1",
+   "style": "changi-t1",
+   "height": 22,
+   "uv": [
+    [
+     200,
+     -150
+    ],
+    [
+     340,
+     -150
+    ],
+    [
+     340,
+     150
+    ],
+    [
+     200,
+     150
+    ]
+   ]
+  },
+  {
+   "name": "TERMINAL 1",
+   "style": "changi-t1",
+   "height": 14,
+   "pier": true,
+   "uv": [
+    [
+     340,
+     -186
+    ],
+    [
+     760,
+     -186
+    ],
+    [
+     760,
+     -162
+    ],
+    [
+     375,
+     -162
+    ],
+    [
+     375,
+     -150
+    ],
+    [
+     340,
+     -150
+    ]
+   ]
+  },
+  {
+   "name": "TERMINAL 1",
+   "style": "changi-t1",
+   "height": 14,
+   "pier": true,
+   "uv": [
+    [
+     340,
+     150
+    ],
+    [
+     375,
+     150
+    ],
+    [
+     375,
+     161
+    ],
+    [
+     770,
+     161
+    ],
+    [
+     770,
+     196
+    ],
+    [
+     340,
+     196
+    ]
+   ]
+  },
+  {
+   "name": "TERMINAL 2",
+   "style": "changi-t2",
+   "height": 15,
+   "pier": true,
+   "uv": [
+    [
+     -1310,
+     165
+    ],
+    [
+     -600,
+     165
+    ],
+    [
+     -600,
+     199
+    ],
+    [
+     -1310,
+     199
+    ]
+   ]
+  },
+  {
+   "name": "TERMINAL 2",
+   "style": "changi-t2",
+   "height": 22,
+   "uv": [
+    [
+     -600,
+     30
+    ],
+    [
+     -240,
+     30
+    ],
+    [
+     -240,
+     320
+    ],
+    [
+     -600,
+     320
+    ]
+   ]
+  },
+  {
+   "name": "TERMINAL 2",
+   "style": "changi-t2",
+   "height": 15,
+   "pier": true,
+   "uv": [
+    [
+     -240,
+     165
+    ],
+    [
+     335,
+     165
+    ],
+    [
+     335,
+     199
+    ],
+    [
+     -240,
+     199
+    ]
+   ]
+  },
+  {
+   "name": "TERMINAL 2",
+   "style": "changi-t2",
+   "height": 14,
+   "pier": true,
+   "uv": [
+    [
+     -289,
+     310
+    ],
+    [
+     -94,
+     570
+    ],
+    [
+     -66,
+     550
+    ],
+    [
+     -261,
+     290
+    ]
+   ]
+  },
+  {
+   "name": "TERMINAL 2",
+   "style": "changi-t2",
+   "height": 14,
+   "pier": true,
+   "uv": [
+    [
+     -580,
+     291
+    ],
+    [
+     -735,
+     551
+    ],
+    [
+     -705,
+     569
+    ],
+    [
+     -550,
+     309
+    ]
+   ]
+  },
+  {
+   "name": "TERMINAL 4",
+   "style": "changi-t4",
+   "height": 22,
+   "uv": [
+    [
+     -2650,
+     230
+    ],
+    [
+     -2140,
+     230
+    ],
+    [
+     -2140,
+     400
+    ],
+    [
+     -2650,
+     400
+    ]
+   ]
+  },
+  {
+   "name": "TERMINAL 4",
+   "style": "changi-t4",
+   "height": 12,
+   "pier": true,
+   "uv": [
+    [
+     -2140,
+     380
+    ],
+    [
+     -1915,
+     380
+    ],
+    [
+     -1915,
+     160
+    ],
+    [
+     -1895,
+     160
+    ],
+    [
+     -1895,
+     400
+    ],
+    [
+     -2140,
+     400
+    ]
+   ]
+  },
+  {
+   "name": "SATS INFLIGHT CATERING",
+   "style": "warehouse",
+   "height": 18,
+   "uv": [
+    [
+     -2110,
+     200
+    ],
+    [
+     -1950,
+     200
+    ],
+    [
+     -1950,
+     355
+    ],
+    [
+     -2110,
+     355
+    ]
+   ]
+  },
+  {
+   "name": "TERMINAL 3",
+   "style": "changi-t3",
+   "height": 14,
+   "pier": true,
+   "head": true,
+   "uv": [
+    [
+     -1305,
+     -300
+    ],
+    [
+     -1245,
+     -300
+    ],
+    [
+     -1245,
+     -255
+    ],
+    [
+     -1255,
+     -255
+    ],
+    [
+     -1255,
+     -214
+    ],
+    [
+     -1275,
+     -214
+    ],
+    [
+     -1275,
+     -255
+    ],
+    [
+     -1305,
+     -255
+    ]
+   ]
+  },
+  {
+   "name": "TERMINAL 1",
+   "style": "changi-t1",
+   "height": 14,
+   "pier": true,
+   "head": true,
+   "uv": [
+    [
+     670,
+     -215
+    ],
+    [
+     700,
+     -215
+    ],
+    [
+     700,
+     -186
+    ],
+    [
+     670,
+     -186
+    ]
+   ]
+  },
+  {
+   "name": "TERMINAL 1",
+   "style": "changi-t1",
+   "height": 14,
+   "pier": true,
+   "head": true,
+   "uv": [
+    [
+     680,
+     196
+    ],
+    [
+     735,
+     196
+    ],
+    [
+     735,
+     224
+    ],
+    [
+     680,
+     224
+    ]
+   ]
+  },
+  {
+   "name": "TERMINAL 2",
+   "style": "changi-t2",
+   "height": 14,
+   "pier": true,
+   "head": true,
+   "uv": [
+    [
+     -95,
+     545
+    ],
+    [
+     30,
+     545
+    ],
+    [
+     30,
+     580
+    ],
+    [
+     -95,
+     580
+    ]
+   ]
+  },
+  {
+   "name": "TERMINAL 2",
+   "style": "changi-t2",
+   "height": 14,
+   "pier": true,
+   "head": true,
+   "uv": [
+    [
+     -830,
+     545
+    ],
+    [
+     -705,
+     545
+    ],
+    [
+     -705,
+     580
+    ],
+    [
+     -830,
+     580
+    ]
+   ]
+  }
+ ],
+ "tower": {
+  "uv": [
+   0,
+   0
+  ],
+  "heightM": 78,
+  "style": "changi"
+ },
+ "jewel": {
+  "bearingDeg": 23,
+  "distanceM": 100,
+  "radiusM": 75,
+  "heightM": 40
+ },
+ "jetbridges": {
+  "skipStands": [
+   "G-F-11"
+  ],
+  "maxReach": 160
+ },
+ "edgeStyles": {
+  "note": "WSSS only: taxiways leading onto a runway are lit red end to end (centre line, lead-on, stop bar), so they stand apart from the green-lit taxiways at night; their placards are the red runway placards.",
+  "rwy_twy": {
+   "lights": {
+    "edge": {
+     "color": "#2f6bff",
+     "spacingM": 50
+    },
+    "centreline": {
+     "color": "#ff3326",
+     "spacingM": 20
+    },
+    "leadOn": {
+     "colors": [
+      "#ff3326",
+      "#ff3326"
+     ],
+     "spacingM": 12
+    },
+    "stopBar": "#ff2a2a"
+   }
+  }
+ }
+}

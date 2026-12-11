@@ -1728,7 +1728,7 @@ class Game {
 
   buildSoundSettings() {
     const A = this.audio;
-    const opts = Store.get('sound', { music: 'on', musicVol: 0.55, engineVol: 0.8 });
+    const opts = Store.get('sound', { music: 'on', musicVol: 0.35, engineVol: 0.8 });
     if (opts.music !== 'off') opts.music = 'on';
     this.soundOpts = opts;
     const sel = $('#opt-music'); sel.value = opts.music;

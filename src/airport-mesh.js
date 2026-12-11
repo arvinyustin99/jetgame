@@ -3,6 +3,7 @@ import { DEG } from './util.js';
 import { STAND } from './layouts.js';
 import { buildJoglo, JOGLO_COLORS } from './joglo.js';
 import { buildJetBridges, JETBRIDGE_COLORS } from './jetbridge.js';
+import { buildChangiTerminal, buildChangiTower, buildJewel, jewelTexture } from './changi.js';
 import { buildPlacards } from './taxi-placards.js';
 import { buildTerminal3, t3GlassTexture } from './terminal3.js';
 import { buildWingTerminal } from './terminal-wing.js';
@@ -343,7 +344,7 @@ export function buildAirportMesh(ap) {
   if (nums.length) add(merge(nums), new THREE.MeshLambertMaterial({ map: standAtlas(ap.stands), polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
 
   // ---------------- buildings ----------------
-  const B = { wall: [], glass: [], roof: [], roof2: [], accent: [], metal: [], dark: [], jwall: [], jroof: [], jroof2: [], jwood: [], jglass: [], t3glass: [], t3roof: [], t3fascia: [], jbwhite: [], jbdark: [], jbglass: [], alu: [] };
+  const B = { wall: [], glass: [], roof: [], roof2: [], accent: [], metal: [], dark: [], jwall: [], jroof: [], jroof2: [], jwood: [], jglass: [], t3glass: [], t3roof: [], t3fascia: [], jbwhite: [], jbdark: [], jbglass: [], alu: [], csolar: [], cskylight: [], cdeck: [], cdeck4: [], cgreen: [], cfin: [], twhite: [], tstrip: [], tcab: [], tdome: [], tred: [], jewel: [] };
   const box = (part, a, b, h0, lenA, wid, hgt, rot = 0) => B[part].push(place(new THREE.BoxGeometry(lenA, hgt, wid).translate(0, hgt / 2, 0), a, b, y + h0, rot));
   const pyramid = (part, a, b, h0, lenA, wid, hgt, top = 0.08, rot = 0) => {
     const g = new THREE.CylinderGeometry(top * Math.SQRT1_2, Math.SQRT1_2, hgt, 4, 1).rotateY(Math.PI / 4).scale(lenA, 1, wid).translate(0, hgt / 2, 0);
@@ -508,7 +509,10 @@ export function buildAirportMesh(ap) {
       if (!ap.isPaved(a, b, 25) && !ap.buildingsG.some((q) => inPoly2(a, b, q.pts))) { tA = a; tB = b; break search; }
     }
   }
-  if (look.style === 'changi') {
+  if (ap.towerG && ap.towerG.style === 'changi') { // v1.12 (second round): the Changi tower from the day / night photographs
+    const T = buildChangiTower(tA, tB, tH);
+    for (const [k, part] of [['white', 'twhite'], ['strip', 'tstrip'], ['cab', 'tcab'], ['dome', 'tdome'], ['red', 'tred']]) for (const g of T[k]) B[part].push(place(g, 0, 0, y));
+  } else if (look.style === 'changi') {
     // slender shaft and a flared top like Changi's tower
     B.wall.push(place(new THREE.CylinderGeometry(3.4, 4.6, tH, 12).translate(0, tH / 2, 0), tA, tB, y));
     const prof = [[3.4, 0], [6, 2], [12, 5], [13, 9], [11.5, 13], [4, 14]].map(([px, py]) => new THREE.Vector2(px, py));
@@ -521,7 +525,11 @@ export function buildAirportMesh(ap) {
     else B.roof2.push(place(new THREE.CylinderGeometry(4, 9, 2.5, 10).translate(0, 1.25, 0), tA, tB, y + tH + 7));
   }
   // Changi: the Jewel (glass dome with a rain vortex) in front of Terminal 1
-  if (ap.layout.jewel) {
+  if (ap.jewelG) { // v1.12 (second round): Jewel from the structures file (white-bluish glazed dome, dented centre)
+    const J = buildJewel(ap.jewelG.pts[0], ap.jewelG.pts[1], ap.jewelG.r, ap.jewelG.h);
+    for (const g of J.jglass) B.jewel.push(place(g, 0, 0, y));
+    for (const g of J.white) B.twhite.push(place(g, 0, 0, y));
+  } else if (ap.layout.jewel) {
     let jA = ap.layout.jewel.a, jB = ap.side * ap.layout.jewel.d;
     if (ap.chart && ap.chart.jewel) [jA, jB] = ap.chart.jewel;
     const prof = [[14, 26], [24, 36], [44, 40], [64, 32], [76, 16], [80, 0]].map(([px, py]) => new THREE.Vector2(px, py));
@@ -568,8 +576,13 @@ export function buildAirportMesh(ap) {
       // v1.12: a plain cargo warehouse (v2 airports' derived CARGO VILLAGE): pale walls under a flat metal roof
       if (bd.style === 'warehouse') { const W = warehouse(bd.pts, 14); B.wall.push(place(W.walls, 0, 0, y)); B.metal.push(place(W.roof, 0, 0, y)); continue; }
       const R = bd.roof || {};
+      if (/^changi-/.test(bd.style || '')) { // v1.12 (second round): Changi terminals (src/changi.js)
+        const J = buildChangiTerminal(bd.pts, bd.style, { height: R.heightM, pier: R.pier });
+        for (const [k, part] of [['glass', 't3glass'], ['roof', 't3roof'], ['fascia', 't3fascia'], ['dark', 'dark'], ['solar', 'csolar'], ['skylight', 'cskylight'], ['fins', 'cfin'], ['canopy', 'alu'], ['deck', 'cdeck'], ['deck4', 'cdeck4'], ['green', 'cgreen'], ['white', 'twhite']]) for (const g of J[k] || []) B[part].push(place(g, 0, 0, y));
+        if (R.pier) continue;
+      }
       const J = isWing ? buildWingTerminal(bd.pts, { wallH: R.wallHeightM, mainW: R.mainWidthM, overhang: R.overhangM, wingsAt: R.wingsAt || 'ends' })
-        : isT3 ? buildTerminal3(bd.pts) : buildJoglo(bd.pts, { anchor: bd.anchor });
+        : isT3 ? buildTerminal3(bd.pts) : /^changi-/.test(bd.style || '') ? {} : buildJoglo(bd.pts, { anchor: bd.anchor });
       const parts = isWing ? [['glass', 't3glass'], ['main', 't3roof'], ['alu', 'alu'], ['dark', 'dark']]
         : isT3 ? [['glass', 't3glass'], ['roof', 't3roof'], ['fascia', 't3fascia'], ['dark', 'dark']]
         : [['walls', 'jwall'], ['roofs', 'jroof'], ['roofs2', 'jroof2'], ['wood', 'jwood'], ['glass', 'jglass']];
@@ -595,7 +608,8 @@ export function buildAirportMesh(ap) {
       if (best) signs.push({ text: look.sign || 'SOEKARNO-HATTA', sub: bd.name.toUpperCase(), a: best.ma + best.ea * 1.2, b: best.mb + best.eb * 1.2, h: 13, len: Math.min(90, best.len * 0.5), na: -best.ea, nb: -best.eb });
     }
     // v1.8b: passenger boarding bridges at every passenger stand (src/jetbridge.js)
-    const JB = buildJetBridges(ap.stands.map((st) => ({ ...st, termName: ap.terminals[st.term]?.name })).filter((st) => !st.remote && !/^REMOTE\b/i.test(st.termName || '')), ap.buildingsG, ap.aero.jetbridges || {}); // v1.12: per-airport options (aerodrome.json "jetbridges"); never at cargo or remote stands
+    const jbOpt = ap.aero.jetbridges || {}, jbSkip = new Set(jbOpt.skipStands || []); // v1.12 (second round): stands without a bridge (WSSS F11)
+    const JB = buildJetBridges(ap.stands.map((st) => ({ ...st, termName: ap.terminals[st.term]?.name })).filter((st) => !st.remote && !jbSkip.has(st.nodeId) && !/^REMOTE\b/i.test(st.termName || '')), ap.buildingsG, jbOpt); // v1.12: per-airport options (aerodrome.json "jetbridges"); never at cargo or remote stands
     for (const [k, part] of [['white', 'jbwhite'], ['dark', 'jbdark'], ['glass', 'jbglass']]) for (const g of JB[k]) B[part].push(place(g, 0, 0, y));
     ap.jetBridges = JB.info;
   }
@@ -676,6 +690,13 @@ export function buildAirportMesh(ap) {
     mats.t3roof = lam(C('#f4f4f1')); mats.t3fascia = lam(C('#c3c8cd'), { side: THREE.DoubleSide });
     mats.alu = lam(C('#c4cbd1'), { side: THREE.DoubleSide }); // v1.11 brushed aluminium (winged roof)
     nightMats.push([mats.t3glass, new THREE.Color(0x8c6a40)]);
+  }
+  if (B.csolar.length || B.twhite.length || B.jewel.length) { // v1.12 (second round): Changi
+    mats.csolar = lam(C('#22324c')); mats.cdeck = lam(C('#a7aaa8')); mats.cdeck4 = lam(C('#7c6e62')); mats.cgreen = lam(C('#5d7d44')); mats.cfin = lam(C('#8a939b'), { side: THREE.DoubleSide }); mats.cskylight = lam(C('#a9c9dc'), { side: THREE.DoubleSide });
+    mats.twhite = lam(C('#f2f2ee')); mats.tstrip = lam(C('#2f74d8')); mats.tcab = lam(C('#26343e'), { side: THREE.DoubleSide });
+    mats.tdome = lam(C('#efe5c6')); mats.tred = lam(C('#8c1010'));
+    const jt = jewelTexture(); mats.jewel = lam(0xffffff, { map: jt, emissiveMap: jt, side: THREE.DoubleSide });
+    nightMats.push([mats.tstrip, new THREE.Color(0x36c4ff)], [mats.tcab, new THREE.Color(0x4f7aa0)], [mats.tdome, new THREE.Color(0xc89a38)], [mats.tred, new THREE.Color(0xff2222)], [mats.jewel, new THREE.Color(0x5f7f98)], [mats.cskylight, new THREE.Color(0x9a8050)]);
   }
   mats.jbwhite = lam(C(JETBRIDGE_COLORS.white)); mats.jbdark = lam(C(JETBRIDGE_COLORS.dark)); mats.jbglass = lam(C(JETBRIDGE_COLORS.glass));
   nightMats.push([mats.jbglass, new THREE.Color(0xb88a50)]);

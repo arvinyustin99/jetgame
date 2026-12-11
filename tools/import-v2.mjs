@@ -97,6 +97,16 @@ const r1 = (v) => Math.round(v * 10) / 10;
  * @param o.refThresholds { ident: [lat, lon] } real runway thresholds (data/airports.json)
  * @param o.styles   edge styles (data/airports/v2/edge-styles.json)
  */
+// tower and Jewel from a structures file, as ARP-polar positions
+function structExtras(SO) {
+  if (!SO) return {};
+  const th = (SO.axisDeg || 0) * DEG, out = {};
+  const pol = ([u, v]) => { const e = u * Math.sin(th) + v * Math.cos(th), n = u * Math.cos(th) - v * Math.sin(th); return { bearingDeg: +(((Math.atan2(e, n) / DEG) + 360) % 360).toFixed(3), distanceM: +Math.hypot(e, n).toFixed(2) }; };
+  if (SO.tower) out.tower = { position: pol(SO.tower.uv), heightM: SO.tower.heightM, style: SO.tower.style };
+  if (SO.jewel) out.jewel = { position: { bearingDeg: SO.jewel.bearingDeg, distanceM: SO.jewel.distanceM }, radiusM: SO.jewel.radiusM, heightM: SO.jewel.heightM };
+  return out;
+}
+
 export function importV2(v2, o = {}) {
   const warnings = [];
   const icao = (/^([A-Z]{4})/.exec(v2.aerodrome || '') || [])[1];
@@ -343,6 +353,35 @@ export function importV2(v2, o = {}) {
     for (const s of cargo) { s.n = [nx, ny]; s.u = [-ny, nx]; s.g.noseBearingDeg = +(((Math.atan2(nx, ny) / DEG) + 360) % 360).toFixed(1); }
     buildings.push({ name: 'CARGO VILLAGE', style: 'warehouse', points: box.map(polarXY), labelAnchor: polarXY(c), derived: 'cargo stands' });
   }
+  // v1.12 (second round): hand-drawn buildings (data/airports/v2/<ICAO>.structures.json, WSSS) replace the derived
+  // terminals (the cargo warehouse stays); each passenger stand then faces the nearest facade of its terminal
+  const SO = o.structures;
+  if (SO && SO.buildings) {
+    const th = (SO.axisDeg || 0) * DEG, uvXY = ([u, v]) => [u * Math.sin(th) + v * Math.cos(th), u * Math.cos(th) - v * Math.sin(th)];
+    for (let i = buildings.length - 1; i >= 0; i--) if (buildings[i].style !== 'warehouse') buildings.splice(i, 1);
+    const rings = [];
+    for (const b of SO.buildings) {
+      const ring = b.uv.map(uvXY); rings.push({ name: b.name, ring });
+      let ax = 0, ay = 0; for (const p of ring) { ax += p[0] / ring.length; ay += p[1] / ring.length; }
+      buildings.push({ name: b.name, style: b.style, roof: { heightM: b.height, pier: !!b.pier }, points: ring.map(polarXY), labelAnchor: polarXY([ax, ay]), derived: 'hand-drawn (structures file)' });
+    }
+    for (const s of S) {
+      if (s.g.terminal === 'CARGO' || s.g.terminal === 'Apron') continue;
+      let best = null;
+      for (const R of rings) {
+        if (R.name.toUpperCase() !== String(s.g.terminal).toUpperCase()) continue;
+        for (let k = 0; k < R.ring.length; k++) {
+          const p = R.ring[k], q = R.ring[(k + 1) % R.ring.length], dx = q[0] - p[0], dy = q[1] - p[1];
+          const t = Math.max(0, Math.min(1, ((s.p[0] - p[0]) * dx + (s.p[1] - p[1]) * dy) / (dx * dx + dy * dy)));
+          const c = [p[0] + dx * t, p[1] + dy * t], d = Math.hypot(c[0] - s.p[0], c[1] - s.p[1]);
+          if (!best || d < best.d) best = { d, c };
+        }
+      }
+      if (!best || best.d < 1) continue;
+      const n = norm([best.c[0] - s.p[0], best.c[1] - s.p[1]]);
+      s.g.noseBearingDeg = +(((Math.atan2(n[0], n[1]) / DEG) + 360) % 360).toFixed(1);
+    }
+  }
   // aprons: by apron letter, the hull of its taxilane nodes and its stands (aircraft footprint behind each nose)
   const apronKey = (id) => { const m = /^APN([A-Z]+)/.exec(id); return m ? (m[1] === 'CRG' ? 'CARGO' : m[1]) : null; };
   const groups = new Map();
@@ -368,7 +407,7 @@ export function importV2(v2, o = {}) {
     source: { format: 'v2', chart: v2.chart_reference, scale: v2.cartographic_scale, description: v2.verbal_description },
     metadata: { id: icao, airportTitle: (v2.aerodrome || '').split('—').pop().trim(), icao, iata, arp: { latitude: lat0, longitude: lon0, elevationFt: o.v1Graph?.metadata?.arp?.elevationFt }, positions: report.method },
     runways, nodes, edges,
-    structures: { perimeter: perim.map(polarXY), aprons, buildings, jetbridges: [] },
+    structures: { perimeter: perim.map(polarXY), aprons, buildings, jetbridges: [], ...structExtras(SO) },
   };
   const v1 = o.v1Spec || {};
   const spec = {
@@ -377,6 +416,11 @@ export function importV2(v2, o = {}) {
     activeRunway: runways.some((r) => r.name === v1.activeRunway) ? v1.activeRunway : runways[0]?.name,
     edgeStyles: o.styles || null,
   };
+  if (SO && SO.jetbridges) spec.jetbridges = { ...(spec.jetbridges || {}), ...SO.jetbridges };
+  if (SO && SO.edgeStyles && spec.edgeStyles) { // per-airport light overrides (WSSS: runway links lit red)
+    spec.edgeStyles = { ...spec.edgeStyles };
+    for (const [k, v] of Object.entries(SO.edgeStyles)) if (k !== 'note' && spec.edgeStyles[k]) spec.edgeStyles[k] = { ...spec.edgeStyles[k], ...v, lights: { ...spec.edgeStyles[k].lights, ...(v.lights || {}) } };
+  }
   return { spec, graph, report, warnings };
 }
 

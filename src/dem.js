@@ -1,26 +1,32 @@
-// v1.12 measured terrain heights around airports (tools/dem.mjs → data/terrain/<ICAO>.dem.json → src/gen/dem.js).
-// Inside each box the measured height replaces the generated relief, blended in over the last fadeM metres to the
-// edge. The game projection is equirectangular, so the lat/lon grid is a plain x/z grid.
+// v1.12 measured terrain heights (tools/dem.mjs → data/terrain/*.dem.json → src/gen/dem.js): the whole playable
+// region at 400 m (key WORLD). Inside a grid the measured height replaces the generated relief, blended in over the
+// last fadeM metres to its edge. The game projection is equirectangular, so the lat/lon grid is a plain x/z grid.
+import { inflateSync } from 'three/examples/jsm/libs/fflate.module.js';
 import { project } from './geo.js';
+import { b64bytes } from './landcover.js';
 import { DEMS } from './gen/dem.js';
 
-const b64 = (s) => {
-  if (typeof atob === 'function') { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
-  return new Uint8Array(Buffer.from(s, 'base64')); // node
-};
+function heights(d) {
+  const u = b64bytes(d.data);
+  if (d.enc !== 'delta-deflate') return new Int16Array(u.buffer.slice(u.byteOffset, u.byteOffset + d.w * d.h * 2));
+  const raw = inflateSync(u), dl = new Int16Array(raw.buffer, raw.byteOffset, d.w * d.h), h = new Int16Array(d.w * d.h);
+  for (let j = 0; j < d.h; j++) for (let i = 0; i < d.w; i++) { const k = j * d.w + i; h[k] = dl[k] + (i ? h[k - 1] : j ? h[k - d.w] : 0); }
+  return h;
+}
 
 export class Dem {
   constructor() {
     this.list = Object.values(DEMS).map((d) => {
       const a = project(d.bounds.north, d.bounds.west), c = project(d.bounds.south, d.bounds.east);
-      const u = b64(d.data);
-      // the source stores the sea surface as 0 m: sea cells become a 12 m deep floor, so the real coastline (the zero
-      // crossing between a beach cell and a sea cell) sits under the game's water surface (YIA)
-      const data = Int16Array.from(new Int16Array(u.buffer, u.byteOffset, d.w * d.h), (v) => (v <= 0 ? Math.min(v, -12) : v));
+      // the source stores the sea surface as 0 m: sea cells become a 30 m deep floor (deep enough not to show through
+      // the water as a flat shallow shelf), so the coastline (the zero
+      // crossing between a land cell and a sea cell) lies under the game's water
+      const data = heights(d);
+      for (let k = 0; k < data.length; k++) if (data[k] <= 0) data[k] = -30;
       return { ...d, data, x0: a.x, z0: a.z, x1: c.x, z1: c.z };
     });
   }
-  // { h: metres, w: 0–1 blend weight } or null outside every box
+  // { h: metres, w: 0–1 blend weight } or null outside every grid
   at(x, z) {
     for (const D of this.list) {
       if (x <= D.x0 || x >= D.x1 || z <= D.z0 || z >= D.z1) continue;

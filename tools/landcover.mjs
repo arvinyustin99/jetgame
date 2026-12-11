@@ -4,12 +4,14 @@
 // area matches from any distance.
 //
 //   node tools/landcover.mjs <ICAO> [--size=12000] [--cell=10] [--zoom=15] [--embed=20] [--offline]
+//   node tools/landcover.mjs --world [--zoom=10] [--offline]   the whole playable region on the grid of data/terrain/world.dem.json (400 m)
 //
 // Airport: a v2 graph (data/airports/v2), else a v1 graph (data/airports/v1/<ICAO>), else data/airports.json (ARP =
 // its position; airfield = the runway strip). Settings used (keep them when re-running):
 //   WIII (CGK) and WIMM (KNO): 12 km box, zoom 15, 10 m cells, embedded at 20 m (the defaults)
 //   WICC (BDO): node tools/landcover.mjs WICC --size=40000 --zoom=14 --cell=20 --embed=40   (20 km radius, the volcano ring)
-//   WAHI (YIA): node tools/landcover.mjs WAHI --size=40000 --zoom=14 --cell=20 --embed=40   (the same; run tools/dem.mjs WAHI first: open sea from heights)
+//   WAHI (YIA) and every other airport: node tools/landcover.mjs <ICAO> --size=40000 --zoom=14 --cell=20 --embed=40   (the same)
+//   --world: zoom 10 (≈ 150 m/px), 4×4 sub-samples per 400 m cell; run `node tools/dem.mjs --world` first (grid, open sea)
 //
 // Imagery: "Sentinel-2 cloudless 2024" by EOX IT Services GmbH (https://s2maps.eu), contains modified Copernicus
 // Sentinel data 2024, licence CC BY-NC-SA 4.0 (non-commercial; credit kept in the output and the game). Zoom 15
@@ -28,8 +30,9 @@ import { loadV2Airports } from './aerodromes.mjs';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const a = args.find((s) => s.startsWith(`--${k}=`)); return a ? +a.split('=')[1] : d; };
-const ICAO = args.find((a) => /^[A-Z]{4}$/.test(a)) || 'WIII';
-const SIZE = opt('size', 12000), CELL = opt('cell', 10), Z = opt('zoom', 15), EMBED = opt('embed', 20);
+const WORLD = args.includes('--world');
+const ICAO = WORLD ? 'WORLD' : args.find((a) => /^[A-Z]{4}$/.test(a)) || 'WIII';
+const SIZE = opt('size', 12000), CELL = opt('cell', 10), Z = opt('zoom', WORLD ? 10 : 15), EMBED = opt('embed', 20);
 const LAYER = 's2cloudless-2024_3857';
 const CREDIT = 'Sentinel-2 cloudless 2024 by EOX IT Services GmbH (s2maps.eu), contains modified Copernicus Sentinel data 2024, CC BY-NC-SA 4.0';
 const CACHE = path.join('tools', 'out', 'tiles', LAYER, String(Z));
@@ -52,10 +55,15 @@ async function getTile(x, y) {
   if (fs.existsSync(f) && fs.statSync(f).size > 0) return f;
   if (args.includes('--offline')) throw new Error(`tile ${x},${y} not cached (offline)`);
   const url = `https://tiles.maps.eox.at/wmts/1.0.0/${LAYER}/default/g/${Z}/${y}/${x}.jpg`;
-  const res = await fetch(url, { headers: { 'User-Agent': 'jetline-dev (game terrain build)' } });
-  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
-  fs.mkdirSync(CACHE, { recursive: true });
-  fs.writeFileSync(f, Buffer.from(await res.arrayBuffer()));
+  for (let attempt = 0; ; attempt++) { // retried with back-off (the server drops connections now and then)
+    try {
+      const res = await fetch(url, { headers: { 'User-Agent': 'jetline-dev (game terrain build)' } });
+      if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+      fs.mkdirSync(CACHE, { recursive: true });
+      fs.writeFileSync(f, Buffer.from(await res.arrayBuffer()));
+      break;
+    } catch (e) { if (attempt >= 5) throw e; await new Promise((r) => setTimeout(r, 3000 * (attempt + 1))); }
+  }
   await new Promise((r) => setTimeout(r, 60)); // be gentle with the server
   return f;
 }
@@ -84,12 +92,14 @@ function png(w, h, rgb) {
 }
 
 // ---------- classification of a true-colour pixel ----------
-function classify(r, g, b) {
+// treesV: brightness under which vegetation is dense trees (78 at 10–20 m; 56 for the darker, averaged zoom-10
+// imagery of the --world pass, about the median brightness of land there)
+function classify(r, g, b, treesV = 78) {
   const v = Math.max(r, g, b), mn = Math.min(r, g, b), sat = v ? (v - mn) / v : 0, exg = 2 * g - r - b;
   if (v < 34) return b > g + 3 && b > r + 6 ? 1 : 2; // very dark: water only when bluish, else shaded forest (mountain slopes)
   if (b > g - 16 && b > r + 12 && v < 190 && sat > 0.12) return 1; // blue to blue-green: ponds, flooded paddies
   if (b > r + 8 && v > 60 && v < 170) return 1; // turbid green sea and estuaries (vegetation keeps blue at or below red)
-  if (exg > 14 || (g > r + 6 && g > b + 4)) return v < 78 ? 2 : 3; // vegetation: dense trees (dark) or grass / crops
+  if (exg > 14 || (g > r + 6 && g > b + 4)) return v < treesV ? 2 : 3; // vegetation: dense trees (dark) or grass / crops
   // reddish with little green over blue: clay-tiled roofs (dense towns); yellow-brown (green well above blue): soil
   if (r > g + 10 && r > b + 18 && sat > 0.18 && g - b < 0.6 * (r - g) + 12) return v > 70 ? 6 : 4;
   if (sat < 0.17 && v > 55) return 5; // grey: concrete, roads, metal roofs, dense city seen at 10–20 m
@@ -117,6 +127,102 @@ function resolveAirport(icao) {
   const maskPts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sa, sb]) => [ue * L * sa + un * 90 * sb, un * L * sa - ue * 90 * sb]);
   return { iata: ap.iata, graph: null, lat0: ap.lat, lon0: ap.lon, maskPts, rwy: [[-ue * ap.runway.length_m / 2, -un * ap.runway.length_m / 2], [ue * ap.runway.length_m / 2, un * ap.runway.length_m / 2]], styles: null, source: 'runway strip ±90 m + 120 m (data/airports.json)' };
 }
+// heights of a tools/dem.mjs file (plain base64 Int16 or delta-deflate)
+export function readDem(file) {
+  const D = JSON.parse(fs.readFileSync(file, 'utf8')), buf = Buffer.from(D.data, 'base64');
+  if (D.enc !== 'delta-deflate') return { ...D, heights: new Int16Array(buf.buffer.slice(buf.byteOffset, buf.byteOffset + D.w * D.h * 2)) };
+  const raw = zlib.inflateRawSync(buf), d = new Int16Array(raw.buffer, raw.byteOffset, D.w * D.h), h = new Int16Array(D.w * D.h);
+  for (let j = 0; j < D.h; j++) for (let i = 0; i < D.w; i++) { const k = j * D.w + i; h[k] = d[k] + (i ? h[k - 1] : j ? h[k - D.w] : 0); }
+  return { ...D, heights: h };
+}
+
+// zoom-10 imagery averages a town's roofs, roads and gardens into a bright grey-brown with little excess green
+// (Jakarta, Medan, Palembang, Bandung: brightness 90–125): bright, low-green cells count as built-up
+function classifyWorld(r, g, b) {
+  const c = classify(r, g, b, 56), v = Math.max(r, g, b), exg = 2 * g - r - b;
+  if ((c === 3 || c === 4) && v >= 72 && exg < 18) return 5;
+  return c;
+}
+
+// ---------- the whole playable region (--world): 400 m classes on the world height grid ----------
+async function worldMain() {
+  const D = readDem(path.join('data', 'terrain', 'world.dem.json')), W = D.w, H = D.h, dh = D.heights, b = D.bounds, SUB = 4;
+  const latAt = (j) => b.north - (j / H) * (b.north - b.south), lonAt = (i) => b.west + (i / W) * (b.east - b.west);
+  const wet = new Uint8Array(W * H); // open sea: the cell and its eight neighbours at or below 0 m
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    let w = 1; for (let dj = -1; dj <= 1 && w; dj++) for (let di = -1; di <= 1; di++) { const x = Math.min(W - 1, Math.max(0, i + di)), y = Math.min(H - 1, Math.max(0, j + dj)); if (dh[y * W + x] > 0) { w = 0; break; } }
+    wet[j * W + i] = w;
+  }
+  // tiles over land only (a tile whose cells are all open sea is not fetched)
+  const [tx0, ty0] = tileXY(b.north, b.west).map(Math.floor), [tx1, ty1] = tileXY(b.south, b.east).map(Math.floor);
+  const need = [];
+  const n2 = 2 ** Z, tileLat = (y) => (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / n2))) * 180) / Math.PI, tileLon = (x) => (x / n2) * 360 - 180;
+  for (let y = ty0; y <= ty1; y++) for (let x = tx0; x <= tx1; x++) {
+    const i0 = Math.max(0, Math.floor(((tileLon(x) - b.west) / (b.east - b.west)) * W)), i1 = Math.min(W - 1, Math.ceil(((tileLon(x + 1) - b.west) / (b.east - b.west)) * W));
+    const j0 = Math.max(0, Math.floor(((b.north - tileLat(y)) / (b.north - b.south)) * H)), j1 = Math.min(H - 1, Math.ceil(((b.north - tileLat(y + 1)) / (b.north - b.south)) * H));
+    let land = false; for (let j = j0; j <= j1 && !land; j++) for (let i = i0; i <= i1; i++) if (!wet[j * W + i]) { land = true; break; }
+    if (land) need.push([x, y]);
+  }
+  console.log(`world: ${W}×${H} cells of ${D.cellM} m; ${need.length} of ${(tx1 - tx0 + 1) * (ty1 - ty0 + 1)} tiles z${Z} over land`);
+  const tiles = new Map(); let bytes = 0, k = 0;
+  for (const [x, y] of need) { const f = await getTile(x, y); bytes += fs.statSync(f).size; tiles.set(`${x}_${y}`, decode(f)); if (++k % 100 === 0) console.log(`  ${k}/${need.length} tiles`); }
+  console.log(`tiles: ${need.length} (${(bytes / 1048576).toFixed(0)} MB, cached in ${CACHE})`);
+  const sample = (lat, lon) => {
+    const [fx, fy] = tileXY(lat, lon), px = fx * 256 - 0.5, py = fy * 256 - 0.5, x0 = Math.floor(px), y0 = Math.floor(py), u = px - x0, v = py - y0, out = [0, 0, 0];
+    let wsum = 0;
+    for (const [dx, dy, wt] of [[0, 0, (1 - u) * (1 - v)], [1, 0, u * (1 - v)], [0, 1, (1 - u) * v], [1, 1, u * v]]) {
+      const X = x0 + dx, Y = y0 + dy, T = tiles.get(`${Math.floor(X / 256)}_${Math.floor(Y / 256)}`); if (!T) continue;
+      const i = ((Y & 255) * 256 + (X & 255)) * 3; out[0] += T.px[i] * wt; out[1] += T.px[i + 1] * wt; out[2] += T.px[i + 2] * wt; wsum += wt;
+    }
+    return wsum ? out.map((c) => c / wsum) : null;
+  };
+  const cls = new Uint8Array(W * H), rawRoof = new Uint8Array(W * H), rawBuilt = new Uint8Array(W * H), rgb = new Uint8Array(W * H * 3);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const q = j * W + i;
+    if (wet[q]) { cls[q] = 1; rgb[q * 3 + 2] = 60; continue; }
+    const votes = new Uint8Array(8); let R = 0, G = 0, B = 0, m = 0;
+    for (let sy = 0; sy < SUB; sy++) for (let sx = 0; sx < SUB; sx++) {
+      const c = sample(latAt(j + (sy + 0.5) / SUB), lonAt(i + (sx + 0.5) / SUB)); if (!c) continue;
+      votes[classifyWorld(c[0], c[1], c[2])]++; R += c[0]; G += c[1]; B += c[2]; m++;
+    }
+    rawRoof[q] = votes[6]; rawBuilt[q] = votes[5];
+    let best = 3; for (let c = 1; c < 8; c++) if (votes[c] > votes[best]) best = c;
+    cls[q] = m ? best : 1; if (m) { rgb[q * 3] = R / m; rgb[q * 3 + 1] = G / m; rgb[q * 3 + 2] = B / m; }
+  }
+  for (let pass = 0; pass < 2; pass++) { // 3×3 majority (speckle → patches); open sea stays
+    const src = cls.slice();
+    for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) {
+      if (wet[j * W + i]) continue;
+      const v = new Uint8Array(8); for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) v[src[(j + dj) * W + i + di]]++;
+      let best = src[j * W + i]; for (let c = 1; c < 8; c++) if (v[c] > v[best] + (c === best ? 0 : 1)) best = c;
+      cls[j * W + i] = best;
+    }
+  }
+  { // towns: a 3×3 neighbourhood (1.2 km) with ≥ 25 % roof / built-up sub-samples
+    const R = 1, needT = 0.25 * SUB * SUB * (2 * R + 1) ** 2;
+    for (let j = R; j < H - R; j++) for (let i = R; i < W - R; i++) {
+      const q = j * W + i; if (cls[q] === 1) continue;
+      let ro = 0, bu = 0; for (let dj = -R; dj <= R; dj++) for (let di = -R; di <= R; di++) { const p = (j + dj) * W + i + di; ro += rawRoof[p]; bu += rawBuilt[p]; }
+      if (ro + bu >= needT && cls[q] !== 5 && cls[q] !== 6) cls[q] = bu > ro ? 5 : 6;
+    }
+  }
+  const count = new Array(8).fill(0); let landN = 0; for (let q = 0; q < cls.length; q++) if (!wet[q]) { count[cls[q]]++; landN++; }
+  const stats = Object.fromEntries(CLASSES.slice(1).map((c) => [c.name, +((count[c.id] / landN) * 100).toFixed(1)]));
+  console.log('classes % of land:', stats);
+  const out = { icao: 'WORLD', iata: 'WORLD', credit: CREDIT, imagery: { layer: LAYER, zoom: Z, tiles: need.length }, method: `true-colour rules, ${SUB}×${SUB} vote per cell, two 3×3 majority passes, towns where a 3×3 neighbourhood had ≥ 25 % roof/built-up sub-samples; open sea from data/terrain/world.dem.json`,
+    bounds: b, w: W, h: H, cellM: D.cellM, embedM: D.cellM, classes: CLASSES.map(({ id, name, color }) => ({ id, name, color })), stats, enc: 'deflate', data: zlib.deflateRawSync(Buffer.from(cls), { level: 9 }).toString('base64') };
+  const outFile = path.join('data', 'airports', 'landcover', 'world.landcover.json');
+  fs.writeFileSync(outFile, JSON.stringify(out));
+  console.log(`${outFile}: ${(fs.statSync(outFile).size / 1024).toFixed(0)} KB`);
+  // previews at a quarter of the resolution (1.6 km/px)
+  const S = 4, PW = Math.floor(W / S), PH = Math.floor(H / S), hexRgb = (h) => { const v = parseInt(h.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; }, pal = CLASSES.map((c) => hexRgb(c.color));
+  const im1 = new Uint8Array(PW * PH * 3), im2 = new Uint8Array(PW * PH * 3);
+  for (let j = 0; j < PH; j++) for (let i = 0; i < PW; i++) { const q = j * S * W + i * S, o = (j * PW + i) * 3; for (let c = 0; c < 3; c++) { im1[o + c] = rgb[q * 3 + c]; im2[o + c] = pal[cls[q]][c]; } }
+  const ver = /VERSION = '([\d.]+)'/.exec(fs.readFileSync('src/version.js', 'utf8'))[1], dir = path.join('preview', `v${ver}`);
+  fs.writeFileSync(path.join(dir, 'world-satellite.png'), png(PW, PH, im1)); fs.writeFileSync(path.join(dir, 'world-ground-canvas.png'), png(PW, PH, im2));
+  console.log(`previews: ${dir}/world-satellite.png, ${dir}/world-ground-canvas.png`);
+}
+
 const polarXY = (p) => { const t = (p.bearingDeg * Math.PI) / 180; return [p.distanceM * Math.sin(t), p.distanceM * Math.cos(t)]; };
 
 async function main() {
@@ -175,9 +281,11 @@ async function main() {
   // v1.12: open sea from measured heights (tools/dem.mjs, data/terrain/<ICAO>.dem.json, when there is one): the source
   // stores the sea surface as 0 m, so a cell is water, whatever its colour, where its height cell and all eight
   // neighbours (90 m cells) are at or below 0 m; the shoreline keeps its imagery classes (dark sea read as forest at YIA)
-  const demFile = path.join('data', 'terrain', `${ICAO}.dem.json`);
+  // (an airport's own grid, else the whole-map grid at 400 m)
+  let demFile = path.join('data', 'terrain', `${ICAO}.dem.json`);
+  if (!fs.existsSync(demFile)) demFile = path.join('data', 'terrain', 'world.dem.json');
   if (fs.existsSync(demFile)) {
-    const D = JSON.parse(fs.readFileSync(demFile, 'utf8')), buf = Buffer.from(D.data, 'base64'), dh = new Int16Array(buf.buffer, buf.byteOffset, D.w * D.h);
+    const D = readDem(demFile), dh = D.heights;
     let sea = 0;
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
       const lat = north - ((j + 0.5) * CELL) / mLat, lon = west + ((i + 0.5) * CELL) / mLon;
@@ -248,4 +356,4 @@ async function main() {
   const im2 = base(false); drawAirport(im2); fs.writeFileSync(path.join(dir, `${iata}-ground-canvas.png`), png(PW, PH, im2));
   console.log(`previews: ${dir}/${iata}-satellite-overlay.png, ${dir}/${iata}-ground-canvas.png`);
 }
-main().catch((e) => { console.error(e.message); process.exit(1); });
+(WORLD ? worldMain() : main()).catch((e) => { console.error(e.stack || e.message); process.exit(1); });

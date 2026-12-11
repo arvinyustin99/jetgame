@@ -10,7 +10,8 @@ import * as THREE from 'three';
 //                     reverse order.
 // Taxiway names (deduced from the graphs, confirmed 2026-12-10): a plain edge name (A, A1, D, NP3, SC7X …);
 // for v2 composite names ("SP2-S1", "RW07R-SP2") the name shared by both node ids, else the taxiway part of
-// the edge name, else the taxiway the runway end serves; N3M … N8M read as N3 … N8. Apron lanes (APN…,
+// the edge name, else the taxiway the runway end serves (on a link from a node on a parent taxiway, its child:
+// T_U12_T12 → T12, WSSS); N3M … N8M read as N3 … N8. Apron lanes (APN…,
 // _PRI, _SEC, CRG_) and stand lead-ins have no placard.
 // Local airport frame (a along the active runway, b to its right); the meshes are built in the airport
 // group's frame through W(a, b) = world offset from the airport origin.
@@ -20,7 +21,8 @@ const YELLOW = '#f2c21b', RED = '#c8102e', BLACK = '#111111', WHITE = '#ffffff';
 const CELL = 96, ATLAS_W = 2048; // atlas row height and width (px)
 
 const SIMPLE = /^[A-Z]{1,3}\d{0,2}[A-Z]?$/;
-const INTERNAL = /^(APN|CRG|GATE|RW|RWY|THR|MID|ARP|RAPN|T\d|REM|SEC|PRI)/;
+const INTERNAL = /^(APN|CRG|GATE|RW|RWY|THR|MID|ARP|RAPN|REM|SEC|PRI)/;
+const TERMINAL = /^T\d$/; // a terminal in stand ids (G-T3-F1); in taxiway node ids T1 … T13 are taxiways (WSSS)
 const GATE_TOKEN = /^G$/; // the "G" of v2 stand ids (G-T2-E1); a taxiway may be called G (YIA)
 const PRIORITY = [/^[NS]C/, /^[WE]C/, /^[NS]\d/, /^M\d/, /^(NP|SP)[EW]$/, /./];
 const norm = (n) => n.replace(/^([NS]\d+)M$/, '$1');
@@ -41,8 +43,12 @@ export function taxiwayName(e) {
   const ta = tokens(e.A.id), tb = tokens(e.B.id);
   const rA = e.A.kind === 'runway', rB = e.B.kind === 'runway';
   let t = pick(ta.filter((q) => tb.includes(q)), rA || rB);
+  if (!t && (rA || rB)) { // a link onto the runway from a node on a parent taxiway (T_U12_T12: on T, at U12 and T12) is the child (T12)
+    const tk = (rA ? e.B : e.A).id.split('_');
+    if (/^[A-Z]{1,2}$/.test(tk[0])) t = tk.slice(1).find((q) => new RegExp(`^${tk[0]}\\d+[A-Z]?$`).test(q)) || null;
+  }
   if (!t && (rA || rB)) t = pick(rA ? tb : ta, true);
-  if (!t) t = pick(bn.split(/[-_]/).filter((q) => SIMPLE.test(q) && !INTERNAL.test(q) && !GATE_TOKEN.test(q)), false);
+  if (!t) t = pick(bn.split(/[-_]/).filter((q) => SIMPLE.test(q) && !INTERNAL.test(q) && !TERMINAL.test(q) && !GATE_TOKEN.test(q)), false);
   if (!t) t = pick([...new Set([...ta, ...tb])], false);
   return t ? norm(t) : null;
 }
