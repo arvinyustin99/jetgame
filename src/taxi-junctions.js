@@ -135,35 +135,47 @@ function clipChains(chains, polys) {
 }
 
 // ap: { nodes, gEdges, runways, aprons } after buildGraphNetwork. Returns the paving pieces and outline.
-export function buildTaxiJunctions(ap, { fil = 10, shoulderM = 10.5 } = {}) {
+// v1.12 (second round): a secondary taxiway is an apron taxilane: a gate_lead (or secondary) edge between two
+// taxilane nodes, not the last leg into a stand. It gets the double yellow edge lines and a smaller fillet
+// (laneFil, default 4 m) at junctions where only taxilanes and stand lead-ins meet; its lines are kept inside
+// the aprons (main taxiway lines stop at the apron edge) and need no shoulder. Stand lead-ins join the
+// junctions unmarked, so the taxilane edge lines open (with a fillet) where a lead-in leaves them.
+export function buildTaxiJunctions(ap, { fil = 10, shoulderM = 10.5, laneFil = 4 } = {}) {
   const rwOf = (P) => ap.runways.find((q) => q.graphName === P.src?.runway) || ap.runways[0];
   const inc = new Map();
-  const marked = (e) => e.sub !== 'secondary' && e.sub !== 'gate_lead';
+  const isLane = (e) => e.sub === 'secondary' || e.sub === 'gate_lead';
+  const taxilane = (e) => isLane(e) && e.A.kind !== 'gate' && e.B.kind !== 'gate';
+  const main = (e) => !isLane(e); // marked, with shoulders, lines stop at aprons
+  const marked = (e) => main(e) || taxilane(e);
+  const anyLane = ap.gEdges.some((e) => e.type !== 'runway' && taxilane(e));
   for (const e of ap.gEdges) {
-    if (e.type === 'runway' || e.sub === 'gate_lead' || e.len < 0.5) continue;
+    if (e.type === 'runway' || e.len < 0.5) continue;
+    if (e.sub === 'gate_lead' && !anyLane) continue; // airports without taxilanes: as before (no lead-in junctions)
     for (const [P, Q] of [[e.A, e.B], [e.B, e.A]]) {
       if (P.kind === 'runway' || P.kind === 'gate') continue;
       if (!inc.has(P.id)) inc.set(P.id, []);
-      inc.get(P.id).push({ e, d: [(Q.a - P.a) / e.len, (Q.b - P.b) / e.len], L: e.len, mark: marked(e) });
+      inc.get(P.id).push({ e, d: [(Q.a - P.a) / e.len, (Q.b - P.b) / e.len], L: e.len, mark: marked(e), main: main(e) });
     }
   }
-  const jpolys = [], shoulders = [], mouths = [], chains = [];
+  const jpolys = [], shoulders = [], mouths = [], chains = [], laneChains = [];
   // per-edge, per-side start of the edge line from each end, in the edge's A→B frame (l = left of A→B)
   const start = new Map(ap.gEdges.map((e) => [e, { A: { l: 0, r: 0 }, B: { l: 0, r: 0 } }]));
   for (const [id, list] of inc) {
     if (list.length < 2) continue;
-    const N = ap.nodes.get(id), P = [N.a, N.b];
-    const J = junction(P, list.map((q) => ({ ...q, h: q.e.w / 2 })), fil);
-    jpolys.push({ pts: J.pts, c: P, node: id, lane: list.every((q) => !q.mark) });
+    if (list.every((q) => q.e.sub === 'gate_lead' && !q.mark)) continue; // only stand lead-ins meet here
+    const N = ap.nodes.get(id), P = [N.a, N.b], isMain = list.some((q) => q.main), f = isMain ? fil : laneFil;
+    const J = junction(P, list.map((q) => ({ ...q, h: q.e.w / 2 })), f);
+    jpolys.push({ pts: J.pts, c: P, node: id, lane: !isMain });
     for (const [e, s] of J.s) { const end = e.A === N ? 'A' : 'B'; start.get(e)[end] = { l: s, r: s }; }
-    for (const g of J.gaps) if (g.k.mark || g.j.mark) chains.push(g.verts);
-    if (list.some((q) => q.mark)) {
-      const S = junction(P, list.map((q) => ({ ...q, h: q.e.w / 2 + (q.mark ? shoulderM : 0) })), fil);
+    // junction gaps run counter-clockwise about the node: the pavement is already on their left
+    for (const g of J.gaps) if (g.k.mark || g.j.mark) (isMain ? chains : laneChains).push(g.verts);
+    if (isMain) {
+      const S = junction(P, list.map((q) => ({ ...q, h: q.e.w / 2 + (q.main ? shoulderM : 0) })), fil);
       shoulders.push({ pts: S.pts, c: P });
     }
   }
   for (const e of ap.gEdges) {
-    if (e.type === 'runway' || e.sub === 'gate_lead') continue;
+    if (e.type === 'runway' || isLane(e)) continue;
     for (const [R, Q, end] of [[e.A, e.B, 'A'], [e.B, e.A, 'B']]) {
       if (R.kind !== 'runway') continue;
       const r = rwOf(R), M = mouth(R, Q, e.w / 2, r, fil);
@@ -171,8 +183,8 @@ export function buildTaxiJunctions(ap, { fil = 10, shoulderM = 10.5 } = {}) {
       mouths.push({ pts: M.pts });
       // mouth sides are left/right of R→Q; in the A→B frame they swap at the B end
       start.get(e)[end] = end === 'A' ? { l: M.start.l, r: M.start.r } : { l: M.start.r, r: M.start.l };
-      if (marked(e)) chains.push(...M.chains);
-      if (marked(e)) { const MS = mouth(R, Q, e.w / 2 + shoulderM, r, fil); if (MS) shoulders.push({ pts: MS.pts }); }
+      chains.push(...M.chains);
+      const MS = mouth(R, Q, e.w / 2 + shoulderM, r, fil); if (MS) shoulders.push({ pts: MS.pts });
     }
   }
   // edge lines along each marked strip side between its two starts
@@ -182,12 +194,13 @@ export function buildTaxiJunctions(ap, { fil = 10, shoulderM = 10.5 } = {}) {
     for (const [v, k] of [[h, 'l'], [-h, 'r']]) {
       const t0 = st.A[k], t1 = L - st.B[k];
       if (t1 - t0 < 0.5) continue;
-      const base = add([e.A.a, e.A.b], n, v);
-      chains.push([add(base, d, t0), add(base, d, t1)]);
+      const base = add([e.A.a, e.A.b], n, v), ch = [add(base, d, t0), add(base, d, t1)];
+      if (main(e)) chains.push(ch);
+      else laneChains.push(v > 0 ? ch.reverse() : ch); // pavement on the left: the strip lies right of its left side
     }
   }
   const trims = new Map([...start].map(([e, s]) => [e, { A: Math.max(s.A.l, s.A.r), B: Math.max(s.B.l, s.B.r) }]));
-  return { jpolys, shoulders, mouths, chains: clipChains(chains, ap.aprons.map((q) => q.pts)), trims };
+  return { jpolys, shoulders, mouths, chains: clipChains(chains, ap.aprons.map((q) => q.pts)), laneChains, trims };
 }
 
 // orient each chain so the pavement lies on its left (test points 1.2 m either side of every segment)

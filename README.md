@@ -159,7 +159,7 @@ landcover: JOG 1000×1000 @ 40 m, YIA 1000×1000 @ 40 m, … (24 airports: CGK a
 terrain heights: WORLD 4815×4160 @ 400 m
 procedures: 10 enroute pairs, 4 airports, 196 fixes
 route map: 10 routes (68 without an enroute file left out), 24 airports, 0 reused fix codes
-dist/index.html 16435 KB
+dist/index.html 16436 KB
 ```
 
 ### Build options

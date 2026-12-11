@@ -354,7 +354,8 @@ export function importV2(v2, o = {}) {
     buildings.push({ name: 'CARGO VILLAGE', style: 'warehouse', points: box.map(polarXY), labelAnchor: polarXY(c), derived: 'cargo stands' });
   }
   // v1.12 (second round): hand-drawn buildings (data/airports/v2/<ICAO>.structures.json, WSSS) replace the derived
-  // terminals (the cargo warehouse stays); each passenger stand then faces the nearest facade of its terminal
+  // terminals (the cargo warehouse stays); each passenger stand then faces the nearest facade of its terminal, or
+  // with noseAlongLead along its lead-in edge
   const SO = o.structures;
   if (SO && SO.buildings) {
     const th = (SO.axisDeg || 0) * DEG, uvXY = ([u, v]) => [u * Math.sin(th) + v * Math.cos(th), u * Math.cos(th) - v * Math.sin(th)];
@@ -378,7 +379,9 @@ export function importV2(v2, o = {}) {
         }
       }
       if (!best || best.d < 1) continue;
-      const n = norm([best.c[0] - s.p[0], best.c[1] - s.p[1]]);
+      // the nose follows the chart's lead-in edge (taxilane node → stand), so the painted lead-in line, the
+      // pavement and the parked aircraft stay in one line; the buildings are drawn to lie ahead of the noses
+      const n = SO.noseAlongLead ? norm([s.p[0] - s.l[0], s.p[1] - s.l[1]]) : norm([best.c[0] - s.p[0], best.c[1] - s.p[1]]);
       s.g.noseBearingDeg = +(((Math.atan2(n[0], n[1]) / DEG) + 360) % 360).toFixed(1);
     }
   }

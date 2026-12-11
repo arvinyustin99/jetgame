@@ -265,7 +265,9 @@ export function buildAirportMesh(ap) {
   const rwOf = (P) => (P.src && P.src.runway && ap.runways.find((q) => q.graphName === P.src.runway)) || ap.runways.find((q) => Math.abs(-(P.a - q.ca) * q.ub + (P.b - q.cb) * q.ua) < 2) || ap.runways[0];
   const holdM = ap.aero ? ap.aero.lights?.holdingPositionM ?? 90 : 0;
   if (ap.aero) {
-    for (const e of ap.gEdges) if (e.type !== 'runway' && e.sub !== 'gate_lead') pairs.push({ A: e.A, B: e.B, hl: e.len / 2, hw: e.w / 2, edge: e });
+    // v1.12 (second round): apron taxilanes typed gate_lead between two taxilane nodes (WSSS) get a centre line too;
+    // only the lead-in to a stand is left to the stand's own lead-in line below
+    for (const e of ap.gEdges) if (e.type !== 'runway' && (e.sub !== 'gate_lead' || (e.A.kind !== 'gate' && e.B.kind !== 'gate'))) pairs.push({ A: e.A, B: e.B, hl: e.len / 2, hw: e.w / 2, edge: e });
   } else if (ap.chart) {
     const seen = new Set();
     for (const [id, es] of ap.edges) for (const e of es) {

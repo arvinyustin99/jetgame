@@ -13,7 +13,7 @@
   }
  },
  "verbal_description": "Terminal 1 covers gate A and B. Terminal 3 covers gates C and D. Terminal 2 covers gates E and F. Terminal covers gates G. Need another aerial view to set the building boundaries. The rooftop usually covered with solar panel. The terminals has glass walls and jetbridges on each gates in A, B, C, D, E, F and G. Except for gate F11.",
- "normalised": "v1.12: copy of data/original/WSSS_Aerodrome_Graph_1_23400.json with runway ids low-number first (RW02L_20R, RW02C_20C, RW02R_20L: the third runway was labelled RW20L_20R, its south threshold THR_20L and north THR20L), stand labels with their terminal (G-A-01 -> G-T1-A01; A,B T3, C,D T1 as at the real Changi, E,F T2, G T4), the second G-N4-3 relabelled G-N4-7, edge type cds_twy -> cul_de_sac",
+ "normalised": "v1.12: copy of data/original/WSSS_Aerodrome_Graph_1_23400.json with runway ids low-number first (RW02L_20R, RW02C_20C, RW02R_20L: the third runway was labelled RW20L_20R, its south threshold THR_20L and north THR20L), stand labels with their terminal (G-A-01 -> G-T1-A01; A,B T3, C,D T1 as at the real Changi, E,F T2, G T4), the second G-N4-3 relabelled G-N4-7, edge type cds_twy -> cul_de_sac; stand G-C-04 moved 20 m back along its lead-in (clear of the T1 C pier head)",
  "nodes": [
   {
    "id": "ARP-1",
@@ -3724,11 +3724,11 @@
    "id": "G-C-04",
    "type": "gate",
    "label": "G-T1-C04",
-   "latitude": 1.365805,
-   "longitude": 103.990243,
+   "latitude": 1.36589,
+   "longitude": 103.990402,
    "delta_from_arp_m": {
-    "east_m": 102.2,
-    "north_m": 732.8
+    "east_m": 119.9,
+    "north_m": 742.3
    },
    "canvas_normalized": {
     "x": 0.4478,

@@ -446,13 +446,13 @@ export class Airport {
       const da = e.B.a - e.A.a, db = e.B.b - e.A.b, L = e.len || 1;
       obb((e.A.a + e.B.a) / 2, (e.A.b + e.B.b) / 2, da / L, db / L, L / 2, e.w / 2, e.sub === 'secondary' || e.sub === 'gate_lead' ? 'lane' : 'taxiway', { A: e.A, B: e.B, edge: e });
     }
-    const TJ = buildTaxiJunctions(this, { fil, shoulderM: PV.taxiwayShoulderM ?? 10.5 });
+    const TJ = buildTaxiJunctions(this, { fil, shoulderM: PV.taxiwayShoulderM ?? 10.5, laneFil: PV.taxilaneFilletM ?? 4 });
     for (const j of TJ.jpolys) R.push({ kind: 'jpoly', pts: j.pts, c: j.c, node: j.node, lane: j.lane });
     for (const m of TJ.mouths) R.push({ kind: 'jpoly', pts: m.pts, mouth: true });
     for (const q of this.aprons) R.push({ kind: 'poly', pts: q.pts, ptsPad: true, name: q.name });
     this.paved = R;
     for (const [e, t] of TJ.trims) e.trim = t; // where edge lights / edge lines start at each end
-    this.taxiOutline = { shoulders: TJ.shoulders, chains: orientChains(TJ.chains, (a, b) => this.isPaved(a, b, 0)) };
+    this.taxiOutline = { shoulders: TJ.shoulders, chains: [...orientChains(TJ.chains, (a, b) => this.isPaved(a, b, 0)), ...TJ.laneChains] };
   }
 
   // Paved mask of a chart airport (aprons, taxiways, stand lead-ins), rasterised once: coverage for exact
