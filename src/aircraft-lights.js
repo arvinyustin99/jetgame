@@ -2,8 +2,8 @@ import * as THREE from 'three';
 
 // v1.12 exterior lights by phase, after dark (night, dusk and evening: World.night):
 //  - taxiing (to the runway and from it, line-up and parking included): only the wingtip lights, red and green
-//    flashing in turn (flip-flop), the light on the rudder tip, and the yellow taxi light shining on the ground
-//    about 20 m ahead of the nose gear;
+//    flashing in turn (flip-flop), the light on the rudder tip, and the yellow taxi light (a bright dot at the
+//    nose gear; no pool of light on the ground since v1.12 second round);
 //  - take-off and landing (TAKEOFF, APPROACH, LANDING): the same, plus floodlights on the front fuselage livery
 //    and on the logo on the vertical stabiliser;
 //  - otherwise (and by day) the earlier behaviour: steady nav lights, beacon, strobes, wing landing lights.
@@ -20,29 +20,14 @@ export function lightModeFor(night, phase) {
 // red left / green right flashing in turn, 1 s cycle
 export const flipFlop = (t) => (t % 1) < 0.5;
 
-let SPOT = null;
-function spotTexture() {
-  if (SPOT) return SPOT;
-  const c = document.createElement('canvas'); c.width = 64; c.height = 128;
-  const x = c.getContext('2d');
-  const g = x.createRadialGradient(32, 64, 0, 32, 64, 32);
-  g.addColorStop(0, 'rgba(255,214,120,0.9)'); g.addColorStop(0.55, 'rgba(255,196,90,0.45)'); g.addColorStop(1, 'rgba(255,180,70,0)');
-  x.setTransform(1, 0, 0, 2, 0, -64); // ellipse twice as long as wide
-  x.fillStyle = g; x.fillRect(0, 0, 64, 128);
-  SPOT = new THREE.CanvasTexture(c); SPOT.colorSpace = THREE.SRGBColorSpace;
-  return SPOT;
-}
-
-// the pool of yellow light on the ground: an ellipse 9 m wide, 15 m long, centred 20 m ahead of the nose gear
-// (body frame: nose toward -z, ground at groundY)
-export function buildTaxiSpot(body, groundY, noseGearZ) {
-  const m = new THREE.MeshBasicMaterial({ map: spotTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12, fog: true });
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(9, 15).rotateX(-Math.PI / 2), m);
-  mesh.position.set(0, groundY + 0.45, noseGearZ - 20); // just above the paving (airport surfaces sit a little above the field elevation)
-  mesh.visible = false; mesh.renderOrder = 3;
-  mesh.matrixAutoUpdate = false; mesh.updateMatrix();
-  body.add(mesh);
-  return mesh;
+// v1.12 (second round): the yellow pool of light on the ground ahead of the nose gear is gone (no circles of
+// light on the ground after dark); the taxi light is the bright dot at the nose gear. Kept as an empty object so
+// the models' light switching stays the same.
+export function buildTaxiSpot(body) {
+  const o = new THREE.Object3D();
+  o.visible = false;
+  body.add(o);
+  return o;
 }
 
 // shader patch: floodlit band of the fuselage sides between z0 and z1 (body frame), emissive = colour × u.value

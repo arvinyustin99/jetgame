@@ -2,8 +2,13 @@
 //
 // createGroundRouter(graphJson, opts) builds a compact adjacency once; router.departure() / router.arrival()
 // run a binary-heap Dijkstra with a lexicographic objective and hierarchical taxi phases:
-//   departure (runwayBacktrackM, turnDeg, distanceM)  — v1.11: the shortest backtrack on the active runway first
-//   arrival   (turnDeg, distanceM)
+//   departure (runwayBacktrackM, effort, distanceM)  — v1.11: the shortest backtrack on the active runway first
+//   arrival   (effort, distanceM)
+// v1.12 (second round): the objective is the turning effort, not the sum of turn angles. Each turn of a° costs
+//   a up to opts.sharpDeg (45°) and a + (a − 45)² / 15 beyond (90° = 225, 120° = 495), so two 45° turns beat
+//   one 90° corner and a path curving through several short segments beats one that turns square. A small
+//   distance term (opts.distDegPerM, 0.06 per metre: 1 km = 60) trades a little length for gentler turns.
+//   Crossing penalties are added to the effort. turnDeg in the result stays the geometric sum of the turns.
 //
 // Edge levels:  normal = taxiway main|exit|cross, runway = type runway, secondary = secondary|gate_lead,
 //               primary = primary (connector between apron and the normal network; chains allowed).
@@ -38,12 +43,14 @@
 //    A path whose final edge into the THR is < thrOmitM is therefore always reported as ending (b), which is
 //    exactly the "drop the THR" post-rule, but with the alignment turn costed correctly.
 //
-// Result: { ok, nodes, edges, turnDeg (geometric, incl. final alignment for departures), costDeg (turnDeg +
+// Result: { ok, nodes, edges, turnDeg (geometric, incl. final alignment for departures), costDeg (effort +
 //   crossing penalties: the minimised objective), distanceM, crossings, alignTurnDeg?, omittedThreshold?, reason? }
 
 export const CROSS_PENALTY_DEG = 45;
 export const MAX_CROSS_M = 450;
 export const THR_OMIT_M = 250;
+export const SHARP_DEG = 45;
+export const DIST_DEG_PER_M = 0.15;
 
 const LV_NORMAL = 0, LV_RUNWAY = 1, LV_SECONDARY = 2, LV_PRIMARY = 3;
 const LEVEL_NAMES = ['normal', 'runway', 'secondary', 'primary'];
@@ -76,7 +83,12 @@ export function createGroundRouter(graphJson, opts = {}) {
     rolloutConeDeg: opts.rolloutConeDeg ?? 60,
     depConeDeg: opts.depConeDeg ?? 60,
     turnEps: opts.turnEps ?? 1e-6,
+    sharpDeg: opts.sharpDeg ?? SHARP_DEG,
+    sharpDiv: opts.sharpDiv ?? 20,
+    distDegPerM: opts.distDegPerM ?? DIST_DEG_PER_M,
+    rollDegPerM: opts.rollDegPerM ?? 0.06, // extra per metre still rolling on the landing runway (occupancy)
   };
+  const effort = (a) => (a <= cfg.sharpDeg ? a : a + ((a - cfg.sharpDeg) * (a - cfg.sharpDeg)) / cfg.sharpDiv);
 
   // ---- nodes ----
   const rawNodes = graphJson.nodes, rawEdges = graphJson.edges;
@@ -159,20 +171,20 @@ export function createGroundRouter(graphJson, opts = {}) {
   // ---- reusable search storage ----
   const GOAL = N;
   let cap = 0;
-  let stNode, stEdge, stPhase, stMask, stCross, stParent, stFlag, stClosed, stTurn, stDist, stHead, stBt;
+  let stNode, stEdge, stPhase, stMask, stCross, stParent, stFlag, stClosed, stTurn, stDist, stHead, stBt, stGeo;
   function grow(min) {
     let c = cap || 1024; while (c < min) c *= 2;
     const ni = (old, T) => { const a = new T(c); if (old) a.set(old); return a; };
     stNode = ni(stNode, Int32Array); stEdge = ni(stEdge, Int32Array); stPhase = ni(stPhase, Uint8Array);
     stMask = ni(stMask, Float64Array); stCross = ni(stCross, Int32Array); stParent = ni(stParent, Int32Array);
     stFlag = ni(stFlag, Uint8Array); stClosed = ni(stClosed, Uint8Array);
-    stTurn = ni(stTurn, Float64Array); stDist = ni(stDist, Float64Array); stHead = ni(stHead, Float64Array); stBt = ni(stBt, Float64Array);
+    stGeo = ni(stGeo, Float64Array); stTurn = ni(stTurn, Float64Array); stDist = ni(stDist, Float64Array); stHead = ni(stHead, Float64Array); stBt = ni(stBt, Float64Array);
     cap = c;
   }
   grow(1024);
   let hCap = 2048, hS = new Int32Array(hCap), hB = new Float64Array(hCap), hT = new Float64Array(hCap), hD = new Float64Array(hCap), hN = 0;
   const EPS = cfg.turnEps, BEPS = 0.01;
-  // lexicographic: runway backtrack (m), then turn (deg), then distance (m)
+  // lexicographic: runway backtrack (m), then effort (turns + distance term), then distance (m)
   const less = (b1, t1, d1, b2, t2, d2) => (b1 < b2 - BEPS) || (b1 <= b2 + BEPS && ((t1 < t2 - EPS) || (t1 <= t2 + EPS && d1 < d2)));
   function hPush(s, b, t, d) {
     if (hN === hCap) {
@@ -209,7 +221,7 @@ export function createGroundRouter(graphJson, opts = {}) {
   function stateKey(node, edge, phase, mask, cross) {
     return ((((mask * (N + 1) + node) * (E + 1) + (edge + 1)) * NPHASE + phase) * (2 * N + 1)) + (cross + 1);
   }
-  function relax(node, edge, phase, mask, cross, head, turn, dist, parent, flag, bt = 0) {
+  function relax(node, edge, phase, mask, cross, head, turn, dist, parent, flag, bt = 0, geo = 0) {
     const key = stateKey(node, edge, phase, mask, cross);
     let s = keyMap.get(key);
     if (s !== undefined) {
@@ -219,7 +231,7 @@ export function createGroundRouter(graphJson, opts = {}) {
       s = nSt++; keyMap.set(key, s);
       stNode[s] = node; stEdge[s] = edge; stPhase[s] = phase; stMask[s] = mask; stCross[s] = cross; stClosed[s] = 0;
     }
-    stTurn[s] = turn; stDist[s] = dist; stParent[s] = parent; stFlag[s] = flag; stHead[s] = head; stBt[s] = bt;
+    stTurn[s] = turn; stDist[s] = dist; stParent[s] = parent; stFlag[s] = flag; stHead[s] = head; stBt[s] = bt; stGeo[s] = geo;
     hPush(s, bt, turn, dist);
   }
 
@@ -254,7 +266,7 @@ export function createGroundRouter(graphJson, opts = {}) {
     const costDeg = stTurn[goalState];
     const res = {
       ok: true, nodes: nodeSeq, edges: edgeSeq,
-      turnDeg: costDeg - crossings * cfg.crossPenaltyDeg, costDeg,
+      turnDeg: stGeo[goalState], costDeg,
       distanceM: stDist[goalState], crossings, runwayBacktrackM: Math.round(stBt[goalState] * 10) / 10,
     };
     return Object.assign(res, extra.fields);
@@ -306,15 +318,15 @@ export function createGroundRouter(graphJson, opts = {}) {
         return finish(s, { crossPhase: D_CROSS, fields: { omittedThreshold: omitted, alignTurnDeg } });
       }
       const ph = stPhase[s], mask = stMask[s], inH = stHead[s], inE = stEdge[s];
-      const t0 = stTurn[s], d0 = stDist[s], b0 = stBt[s];
+      const t0 = stTurn[s], d0 = stDist[s], b0 = stBt[s], g0 = stGeo[s];
       if (ph === D_DEPRWY && mask === full) {
-        const align = turnBetween(inH, h.bearing);
+        const align = turnBetween(inH, h.bearing), ea = effort(align);
         if (cur === thr) {
-          if (inE < 0 || eLen[inE] >= cfg.thrOmitM || eLv[inE] !== LV_RUNWAY) relax(GOAL, -1, 0, 0, -1, NaN, t0 + align, d0, s, 0, b0);
+          if (inE < 0 || eLen[inE] >= cfg.thrOmitM || eLv[inE] !== LV_RUNWAY) relax(GOAL, -1, 0, 0, -1, NaN, t0 + ea, d0, s, 0, b0, g0 + align);
         } else {
           for (let p = adjStart[cur]; p < adjStart[cur + 1]; p++) {
             const k = adjEdge[p];
-            if (adjTo[p] === thr && eLv[k] === LV_RUNWAY && eLen[k] < cfg.thrOmitM) relax(GOAL, -1, 0, 0, -1, NaN, t0 + align, d0, s, 1, b0);
+            if (adjTo[p] === thr && eLv[k] === LV_RUNWAY && eLen[k] < cfg.thrOmitM) relax(GOAL, -1, 0, 0, -1, NaN, t0 + ea, d0, s, 1, b0, g0 + align);
           }
         }
       }
@@ -358,14 +370,16 @@ export function createGroundRouter(graphJson, opts = {}) {
         const turn = (inH === inH) ? turnBetween(inH, head) : 0;
         // runway backtrack: every metre rolled along the departure runway before the line-up point
         const bt = b0 + (lv === LV_RUNWAY && np === D_DEPRWY ? eLen[k] : 0);
-        relax(to, k, np, orMask(mask, edgeBit(bits, k)), cross, head, t0 + turn + pen, d0 + eLen[k], s, 0, bt);
+        relax(to, k, np, orMask(mask, edgeBit(bits, k)), cross, head, t0 + effort(turn) + pen + eLen[k] * cfg.distDegPerM, d0 + eLen[k], s, 0, bt, g0 + turn);
       }
     }
     return fail(`no legal route from ${gateId} to ${runway} under hierarchy/runway rules`);
   }
 
   // ---------------- arrival ----------------
-  function arrival({ runway, startNodeId, gateId, exitNodeId, via } = {}) {
+  // earliestExitNodeId (v1.12 second round): no exit is forced; the route may vacate at that node or any runway
+  // node beyond it along the landing direction, whichever gives the least effort (gentle rapid exit first)
+  function arrival({ runway, startNodeId, gateId, exitNodeId, earliestExitNodeId, via } = {}) {
     const h = halves.get(runway);
     if (!h) return fail(`unknown runway half ${runway}`);
     const st = idx.get(startNodeId);
@@ -381,6 +395,9 @@ export function createGroundRouter(graphJson, opts = {}) {
       const along = (n) => (nx[n] - nx[st]) * Math.sin(b) + (ny[n] - ny[st]) * Math.cos(b);
       if (along(ex) < -1) return fail(`exit node ${exitNodeId} is behind ${startNodeId} along the landing direction`);
     }
+    let minAlong = -Infinity;
+    const bL = h.bearing / DEG, alongS = (n) => (nx[n] - nx[st]) * Math.sin(bL) + (ny[n] - ny[st]) * Math.cos(bL);
+    if (ex < 0 && earliestExitNodeId != null && idx.has(earliestExitNodeId)) minAlong = alongS(idx.get(earliestExitNodeId)) - 1;
     const { bits, full } = viaSetup(via);
     const lRwy = h.rwy, cone = cfg.rolloutConeDeg;
     // incoming heading: runway edge from the node behind startNodeId, else the landing bearing
@@ -400,7 +417,7 @@ export function createGroundRouter(graphJson, opts = {}) {
       const cur = stNode[s];
       const ph = stPhase[s], mask = stMask[s];
       if (cur === g && mask === full) return finish(s, { crossPhase: A_CROSS, fields: {} });
-      const inH = stHead[s], inE = stEdge[s], t0 = stTurn[s], d0 = stDist[s];
+      const inH = stHead[s], inE = stEdge[s], t0 = stTurn[s], d0 = stDist[s], g0 = stGeo[s];
       for (let p = adjStart[cur]; p < adjStart[cur + 1]; p++) {
         const k = adjEdge[p];
         if (k === inE) continue;
@@ -411,7 +428,7 @@ export function createGroundRouter(graphJson, opts = {}) {
           case A_ROLL:
             if (lv === LV_RUNWAY) {
               if (eRwy[k] === lRwy && turnBetween(adjHead[p], h.bearing) <= cone) np = A_ROLL;
-            } else if (lv === LV_NORMAL && (ex < 0 || cur === ex)) np = A_NORMAL;
+            } else if (lv === LV_NORMAL && (ex < 0 ? alongS(cur) >= minAlong : cur === ex)) np = A_NORMAL;
             break;
           case A_NORMAL:
             if (lv === LV_NORMAL) np = A_NORMAL; else if (lv === LV_PRIMARY) np = A_PRIMARY; else if (lv === LV_SECONDARY) np = A_SECONDARY;
@@ -433,7 +450,8 @@ export function createGroundRouter(graphJson, opts = {}) {
           np = A_CROSS; cross = to * 2 + sideOf(nRwy[to], cur); pen = cfg.crossPenaltyDeg;
         }
         const head = adjHead[p];
-        relax(to, k, np, orMask(mask, edgeBit(bits, k)), cross, head, t0 + turnBetween(inH, head) + pen, d0 + eLen[k], s, 0);
+        const turn = turnBetween(inH, head), roll = np === A_ROLL ? eLen[k] * cfg.rollDegPerM : 0;
+        relax(to, k, np, orMask(mask, edgeBit(bits, k)), cross, head, t0 + effort(turn) + pen + roll + eLen[k] * cfg.distDegPerM, d0 + eLen[k], s, 0, 0, g0 + turn);
       }
     }
     return fail(`no legal route from ${startNodeId} (${runway}) to ${gateId} under hierarchy/runway rules`);

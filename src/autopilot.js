@@ -25,7 +25,7 @@ export class Autopilot {
     };
 
     if (ph === 'TAXI_OUT' || ph === 'TAXI_IN' || ph === 'PARKING' || ph === 'LINEUP') {
-      if (!ac.flapsDown && ph !== 'TAXI_IN' && ph !== 'PARKING') ac.setFlaps(true);
+      if (ac.flapSel !== 1 && ph !== 'TAXI_IN' && ph !== 'PARKING') ac.setFlapSel(1); // v1.12 (second round): take-off flap 1
       let tgt = m.nextTarget(ac);
       if (ph === 'LINEUP') {
         const ap = m.dep; const sg = m.depDir ? -1 : 1;
@@ -74,7 +74,7 @@ export class Autopilot {
         if (ph === 'PARKING' && m.docking && ac.V < 0.1 && m.docking.remain < 3 && m.docking.inArea) g.handleEvent('speedBrake');
       }
     } else if (ph === 'TAKEOFF' && ac.onGround) {
-      if (!ac.flapsDown) ac.setFlaps(true);
+      if (ac.flapSel !== 1) ac.setFlapSel(1);
       thr = 1;
       const ap = m.dep; const lb = ap.toLocal(ac.x, ac.z).b * (m.depDir ? -1 : 1);
       const herr = angDiffDeg(ap.runwayHeading(m.depDir), ac.psi / DEG);
@@ -87,7 +87,9 @@ export class Autopilot {
       const b = m.boxes[m.boxIdx];
       if (ph === 'APPROACH' || ph === 'LANDING' || (b && b.kind === 'approach')) {
         const info = m.arr.approachInfo(m.arrDir, ac.x, ac.y + 1, ac.z);
-        if (info.dGS < 11 * NM && ias < s.vfe - 5 && !ac.flapsDown) ac.setFlaps(true);
+        // v1.12 (second round): flaps 1 / 2 / 3 at 11 / 8 / 6 NM, each under its limit
+        const flapWant = info.dGS < 6 * NM ? 3 : info.dGS < 8 * NM ? 2 : info.dGS < 11 * NM ? 1 : 0;
+        if (flapWant > ac.flapSel && ias < s.vfe + (3 - (ac.flapSel + 1)) * 20 - 5) ac.setFlapSel(ac.flapSel + 1);
         if (info.dGS < 7 * NM && !ac.gearDown) ac.toggleGear();
         // localizer tracking
         const rh = m.arr.runwayHeading(m.arrDir);

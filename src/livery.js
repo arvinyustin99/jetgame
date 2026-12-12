@@ -76,7 +76,8 @@ export function paintFuselage(liv, F = TEMPLATE, spec = null, opts = {}) {
   // doors (real z): front, rear, any extra main doors, and the overwing exits over the wing root
   const doorsZ = [F.fz(-12.9), F.fz(10.9), ...(g.doors || [])];
   const owZ = g.owExits === false ? [] : [F.zW + 5.05 * F.C, F.zW + 6.05 * F.C];
-  // passenger windows (real pitch), skipping door positions
+  // passenger windows (real pitch), skipping door positions (opts.windows === false: a model with its own, v1.12)
+  if (opts.windows !== false) {
   x.fillStyle = '#18222e';
   const winDeg = 99;
   const pitch = g.winPitch || 0.508, winW = g.winW || 0.25, winH = g.winH || 0.36;
@@ -102,6 +103,7 @@ export function paintFuselage(liv, F = TEMPLATE, spec = null, opts = {}) {
   };
   for (const z of doorsZ) door(z, 0.86, 1.83, 93);
   for (const z of owZ) door(z, 0.5, 0.95, 98);
+  }
   // cockpit windows
   // (a GLB model with its own windshield shape paints that instead: opts.cockpit === false)
   const cock = [[-16.95, 168], [-16.35, 132], [-14.75, 112], [-14.4, 116], [-14.55, 124], [-15.6, 132], [-16.45, 176], [-16.45, 180], [-16.95, 180]];

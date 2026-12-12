@@ -330,8 +330,25 @@ export function buildAirportMesh(ap) {
   // stands: lead-in line, stop bar, number boxes (one atlas)
   const nums = [];
   for (const st of ap.stands) {
-    const nose = { a: st.a + st.na * 17, b: st.b + st.nb * 17 };
-    yellow.push(seg({ a: st.la, b: st.lb }, nose, 0.4, y + 0.18));
+    // v1.12 (second round): the stop bar is where the nose stops (gate point = cockpit, nose 2.5 m ahead); it sat 17 m
+    // ahead (the old centre-of-gravity gate point), so an aircraft parked on it stood 15 m past the jet bridge
+    const nose = { a: st.a + st.na * 2.5, b: st.b + st.nb * 2.5 };
+    // v1.12 (second round): where the stand's nose is not in line with its lead-in edge (CGK: noses square to the
+    // concourse, lanes shared by two stands), the line curves from the taxilane into the stand and runs straight
+    // along the nose for the last stretch, so it meets the gate square instead of slanting past it
+    const dl = Math.hypot(st.a - st.la, st.b - st.lb), cosk = dl > 1 ? ((st.a - st.la) * st.na + (st.b - st.lb) * st.nb) / dl : 1;
+    if (cosk > 0.996 || dl < 20) yellow.push(seg({ a: st.la, b: st.lb }, nose, 0.4, y + 0.18));
+    else {
+      const k = Math.min(0.55 * dl, 45), S0 = { a: st.a - st.na * Math.min(15, 0.25 * dl), b: st.b - st.nb * Math.min(15, 0.25 * dl) };
+      const C = { a: S0.a - st.na * k, b: S0.b - st.nb * k };
+      let P = { a: st.la, b: st.lb };
+      for (let i = 1; i <= 12; i++) {
+        const t = i / 12, u = 1 - t;
+        const Q = { a: u * u * st.la + 2 * u * t * C.a + t * t * S0.a, b: u * u * st.lb + 2 * u * t * C.b + t * t * S0.b };
+        yellow.push(seg(P, Q, 0.4, y + 0.18)); P = Q;
+      }
+      yellow.push(seg(S0, nose, 0.4, y + 0.18));
+    }
     const pa = st.ua, pb = st.ub; // along the frontage
     white.push(seg({ a: nose.a - pa * 4, b: nose.b - pb * 4 }, { a: nose.a + pa * 4, b: nose.b + pb * 4 }, 0.5, y + 0.2));
     const c = { a: st.la + st.na * 22 + pa * 8, b: st.lb + st.nb * 22 + pb * 8 };

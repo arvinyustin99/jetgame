@@ -52,6 +52,7 @@
         ]
       },
       "VKL": {
+        "altitude": "FL250",
         "next": [
           "ARAMA"
         ]
@@ -87,6 +88,7 @@
         ]
       },
       "VKL": {
+        "altitude": "FL250",
         "next": [
           "ARAMA"
         ]

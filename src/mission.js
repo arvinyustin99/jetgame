@@ -356,7 +356,10 @@ export class Mission {
         break;
       }
       case 'flaps':
-        g.toast(e.data ? 'Flaps DOWN' : 'Flaps UP');
+        g.toast(e.data ? `Flaps ${e.data}` : 'Flaps UP'); // v1.12 (second round): lever notch 1–3
+        break;
+      case 'flapsSame':
+        g.toast(e.data ? 'Flaps already at 3 (full)' : 'Flaps already UP', 'warn');
         break;
       case 'gearLocked':
         g.toast('Gear lever locked on the ground', 'warn');
@@ -414,27 +417,32 @@ export class Mission {
     if (!next && !this.stage.approach && !this.done) this.finish();
   }
 
+  // v1.12 (second round): a box passed is a box passed: the same 100 points at its centre or its edge, at any
+  // speed. A lateral miss of up to 1 NM also counts when it is on the inside of the turn to the next box (the
+  // turn was started early to roll out on the next leg); the height still has to be within the box.
   scoreBox(b, hit, ac) {
     const cat = b.kind === 'approach' ? 'appBoxes' : 'boxes';
     b.done = true;
-    if (!hit || Math.abs(hit.dl) > b.w / 2 || Math.abs(hit.dv) > b.h / 2) {
+    let pass = !!hit && Math.abs(hit.dl) <= b.w / 2 && Math.abs(hit.dv) <= b.h / 2;
+    let early = false;
+    if (hit && !pass && Math.abs(hit.dv) <= b.h / 2 && Math.abs(hit.dl) <= 1852) {
+      const n = this.boxes[this.boxes.indexOf(b) + 1];
+      const side = n ? (n.x - b.x) * b.rx + (n.z - b.z) * b.rz : 0; // where the next box lies, across this leg
+      early = !!n && Math.abs(side) > 50 && Math.sign(side) === Math.sign(hit.dl);
+      pass = early;
+    }
+    if (!pass) {
       b.result = { pts: 0, rating: 'MISSED' };
       this.score.add(cat, 0, `${b.name}: missed`);
       this.g.toast(`${b.name} · MISSED`, 'bad');
       this.g.audio.buzz();
       return;
     }
-    const e = Math.max(Math.abs(hit.dl) / (b.w / 2), Math.abs(hit.dv) / (b.h / 2));
-    let pts = 30 + Math.round(50 * (1 - e));
-    const ias = ac.ias / KT;
-    const [lo, hi] = b.spd;
-    const spdPts = ias >= lo && ias <= hi ? 20 : (ias >= lo - 10 && ias <= hi + 10 ? 10 : 0);
-    pts += spdPts;
-    const rating = e < 0.15 ? 'PERFECT' : e < 0.4 ? 'GREAT' : e < 0.7 ? 'GOOD' : 'OK';
-    b.result = { pts, rating, e, spdOk: spdPts === 20 };
-    this.score.add(cat, pts, `${b.name}: ${rating}`);
-    this.g.toast(`${b.name} · ${rating}${spdPts < 20 ? ' · SPEED' : ''} +${pts}`, e < 0.4 ? 'good' : '');
-    this.g.audio.chime(e < 0.15);
+    const pts = 100, rating = early ? 'TURNED EARLY' : 'PASSED';
+    b.result = { pts, rating };
+    this.score.add(cat, pts, `${b.name}: ${rating.toLowerCase()}`);
+    this.g.toast(`${b.name} · ${rating} +${pts}`, 'good');
+    this.g.audio.chime(true);
   }
 
   stepAirborne(ac) {
@@ -479,7 +487,7 @@ export class Mission {
     this.score.add('glide', gsPts, `${this.samples.gsN} samples`);
     this.score.add('papi', papiPts, `${this.samples.papiN} samples`);
     this.g.message(`${r1} · ${Math.round(vs)} fpm`, `${r2} · +${p1 + p2 + p3 + p4}`, 4);
-    this.g.audio.thump(Math.min(1, vs / 600));
+    // the touchdown thump is played by the audio update on every touchdown (v1.12 second round)
   }
 
   stepRollout(ac) {
@@ -633,7 +641,7 @@ export class Mission {
       case 'TAXI_OUT': return 'Follow the taxi signs · A/D steer · ↑/↓ thrust · C brakes · under 30 kt';
       case 'LINEUP': return `Line up on runway ${this.dep.ident(this.depDir)}`;
       case 'TAKEOFF': return ac.onGround ? `Thrust 100% (↑) · rotate at ${ac.spec.vr} kt (${K.up})` : 'Gear up (H) · climb about 12° pitch';
-      case 'ENROUTE': return `Fly through the boxes · ${K.up}/${K.down} nose up/down · A/D bank · ${K.yawL}/${K.yawR} rudder`;
+      case 'ENROUTE': return ''; // v1.12 (second round): no standing "Fly through the boxes" hint
       case 'APPROACH': return `Follow the glide path · PAPI two white, two red · target ${ac.spec.vref + 5} kt`;
       case 'LANDING': return 'Thrust idle · airbrake (R) · brakes (C) · centreline (A/D)';
       case 'TAXI_IN': return `Follow the taxi signs to gate ${this.arr.standName(this.stage.arrGate)}`;

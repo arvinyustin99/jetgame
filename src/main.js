@@ -10,9 +10,9 @@ import { TerrainField } from './field.js';
 import { World, toWorldLayer } from './world.js';
 import { lightModeFor } from './aircraft-lights.js';
 import { buildAircraftModel, shadowTexture, shadowSize, aircraftFrame, cockpitAhead } from './aircraft-model.js';
-import { preloadGlbModels } from './glb-aircraft.js';
+import { preloadGlbModels, glbInfo, LOAD_MS } from './glb-aircraft.js';
 import { Boarding } from './boarding.js';
-import { FlightModel } from './flight.js';
+import { FlightModel, FLAP_POS, FLAP_NAMES } from './flight.js';
 import { Mission, stageRunways } from './mission.js';
 import { Hud, fmtDist } from './hud.js';
 import { Minimap } from './minimap.js';
@@ -139,7 +139,7 @@ class Game {
     txt.textContent = 'Generating terrain overview…';
     await this.minimap.buildOverview(this.field, (p) => { bar.style.width = `${Math.round(p * 40)}%`; });
     txt.textContent = 'Loading aircraft models…';
-    await preloadGlbModels();
+    { const t0 = performance.now(); await preloadGlbModels(); this.glbLoadMs = Math.round(performance.now() - t0); }
     this.buildParked();
     this.setLivery(this.livery);
     txt.textContent = 'Looking for saves…';
@@ -187,6 +187,34 @@ class Game {
     }
   }
 
+  // v1.12 (second round): the first frame that showed a big airport (Changi: ~300 draw calls, 460k triangles,
+  // its parked aircraft) stalled ~100 ms on approach while its buffers and shaders went to the GPU. At stage
+  // start the departure and arrival airports are drawn once into a tiny off-screen target from overhead,
+  // so that happens behind the loading screen.
+  warmAirports(stage) {
+    const r = this.renderer;
+    if (!r || !this.world) return;
+    const ids = new Set([stage.from, stage.to, stage.pilot && stage.pilot.from, stage.pilot && stage.pilot.to].filter(Boolean));
+    const ams = this.world.airportMeshes.filter((am) => ids.has(am.ap.id));
+    if (!ams.length) return;
+    const rt = this._warmRT || (this._warmRT = new THREE.WebGLRenderTarget(16, 16));
+    const cam = this._warmCam || (this._warmCam = new THREE.PerspectiveCamera(170, 1, 10, 60000));
+    cam.layers.enableAll();
+    const parked = this.parked.filter((p) => ids.has(p.ap));
+    const vis = [...ams.map((am) => [am.group, am.group.visible]), ...parked.map((p) => [p.root, p.root.visible])];
+    const old = r.getRenderTarget();
+    try {
+      for (const am of ams) {
+        for (const [o] of vis) o.visible = true;
+        cam.position.set(am.ap.x, am.ap.elev + 4000, am.ap.z); cam.lookAt(am.ap.x, am.ap.elev, am.ap.z - 1); cam.updateMatrixWorld();
+        r.compile(this.scene, cam);
+        r.setRenderTarget(rt); r.render(this.scene, cam);
+      }
+    } catch (e) { console.warn('warmAirports', e); }
+    r.setRenderTarget(old);
+    for (const [o, v] of vis) o.visible = v;
+  }
+
   // Parked traffic: one merged model per livery, cloned onto a share of each airport's stands
   // (clones share geometry and materials). The player's own stands are kept free (reserved).
   buildParked() {
@@ -194,7 +222,7 @@ class Game {
     this.parked = [];
     const others = LIVERIES.filter((l) => l.id !== 'plain');
     // v1.6: mixed fleet on the stands (narrow-bodies everywhere, wide-bodies at the hubs)
-    const types = ['b738', 'a320', 'b739', 'a21n', 'b38m', 'b788', 'b772', 'b753'];
+    const types = ['b738', 'a20n', 'b739', 'b38m', 'b788', 'b772', 'a359', 'b753'];
     this.parkedTpl = types.map((id, i) => {
       const liv = others[i % others.length], spec = AIRCRAFT[id];
       const m = buildAircraftModel(spec, liv);
@@ -408,7 +436,9 @@ class Game {
       const p0 = ap.toWorld(nodes[0].a, nodes[0].b), p1 = ap.toWorld(nodes[1].a, nodes[1].b);
       // v1.12: the parked aircraft's cockpit was at the gate point, so its centre of gravity starts where it
       // stood (cockpitAhead behind the gate point, away from the terminal), now pushed back and facing the lane
-      const st = ap.stands[s.gate], hd = st ? ap.gateHeading(s.gate) * DEG : 0, k = st ? cockpitAhead(spec) : 0;
+      // v1.12 (second round): on graph airports the route already starts on the taxilane (the secondary taxiway
+      // node after the gate), so the aircraft starts right there; pushing it back further put it off the pavement
+      const st = ap.stands[s.gate], hd = st ? ap.gateHeading(s.gate) * DEG : 0, k = st && !ap.aero ? cockpitAhead(spec) : 0;
       const x0 = p0.x - Math.sin(hd) * k, z0 = p0.z + Math.cos(hd) * k;
       return { x: x0, y: ap.elev + spec.cgHeight, z: z0, psi: Math.atan2(p1.x - x0, -(p1.z - z0)), onGround: true, gearDown: true, flapsDown: false, throttle: 0, V: 0 };
     }
@@ -416,7 +446,7 @@ class Game {
       const ap = RW.ops, dir = RW.dir;
       const { sg, thrA } = ap.rwyEnd(dir);
       const p = ap.toWorld(thrA + sg * 70, 0);
-      return { x: p.x, y: ap.elev + spec.cgHeight, z: p.z, psi: ap.runwayHeading(dir) * DEG, onGround: true, gearDown: true, flapsDown: true, throttle: 0, V: 0 };
+      return { x: p.x, y: ap.elev + spec.cgHeight, z: p.z, psi: ap.runwayHeading(dir) * DEG, onGround: true, gearDown: true, flapSel: 1, throttle: 0, V: 0 };
     }
     const y = s.alt * FT;
     const V = (s.ias * KT) / Math.sqrt(isaDensity(y) / 1.225);
@@ -455,6 +485,7 @@ class Game {
         $('#loading').classList.add('hidden');
       }
     } else this.placeForStage(stage);
+    this.warmAirports(stage);
     this.preloadToken = (this.preloadToken || 0) + 1; // stop any menu preload: the game streams forward from here
     for (const id of ['#menu', '#results', '#crash', '#pause']) $(id).classList.add('hidden');
     this.input.reset();
@@ -476,10 +507,57 @@ class Game {
     this.mission.begin();
     this.model.root.visible = true;
     this.startBoarding(stage);
+    this.showSpeedCard(stage);
     if (this.fire) { this.scene.remove(this.fire); this.fire = null; }
     document.body.classList.add('playing');
     if (new URLSearchParams(location.search).has('autopilot') || window.__jlAutopilot) this.autopilot = new Autopilot(this);
     else this.autopilot = null;
+  }
+
+  // v1.12 (second round): speed card at the start of every flight, left of the screen: V1, VR, the flap 1/2/3
+  // limits and Vmo for this type, as bars on one scale. The player hides it (folds it to a SPEEDS tab on the left
+  // edge) and shows it again with a click or K; left alone it folds 20 s after lift-off (airborne starts: 30 s).
+  showSpeedCard(stage) {
+    const s = this.spec, el = $('#vcard');
+    const rows = [
+      ['to', 'V1', 'decision', s.v1], ['to', 'VR', 'rotate', s.vr],
+      ...[1, 2, 3].map((n) => ['fl', `FLAP ${n}`, n === 3 ? 'landing' : n === 1 ? 'take-off' : 'approach', Math.round(s.vfe + (1 - FLAP_POS[n]) * 60)]),
+      ['mx', 'VMO', 'max speed', s.vmo],
+    ];
+    const lo = 100, hi = Math.ceil(s.vmo / 10) * 10 + 10;
+    const pct = (v) => Math.max(4, Math.min(100, ((v - lo) / (hi - lo)) * 100)).toFixed(1);
+    el.innerHTML = `<div class="hd"><b>${s.maker} ${s.name}</b><small>SPEED CARD</small></div>`
+      + `<div class="sub">${s.engineName} · V2 ${s.v2} · Vref ${s.vref} kt</div>`
+      + rows.map(([c, l, d, v]) => `<div class="row ${c}"><span>${l}<i>${d}</i></span><div class="bar"><b style="width:${pct(v)}%"></b></div><em>${v}</em></div>`).join('')
+      + `<div class="ft">knots IAS · flap limits are the highest speed at each setting · click or K to hide</div>`
+      + `<div class="tab">SPEEDS ▸</div>`;
+    el.onclick = () => this.toggleSpeedCard();
+    el.classList.remove('hidden', 'folded');
+    el.title = 'Click or K to hide';
+    this.speedCard = { ground: !(stage.start && stage.start.type === 'air'), t0: this.clock, liftT: null, auto: true };
+  }
+  // hide (fold to the SPEEDS tab) or show again; once the player chooses, the card no longer folds by itself
+  toggleSpeedCard(open) {
+    const el = $('#vcard'), c = this.speedCard;
+    if (!c || el.classList.contains('hidden')) return;
+    const show = open ?? el.classList.contains('folded');
+    el.classList.toggle('folded', !show);
+    el.title = show ? 'Click or K to hide' : 'Speed card — click or K to show';
+    c.auto = false; c.k = null;
+  }
+  updateSpeedCard() {
+    const c = this.speedCard; if (!c) return;
+    const ac = this.ac;
+    const el = $('#vcard');
+    // keep it left of the HUD speed tape (hud.js: tape at cx − 390·s, about 100·s wide): shrink to fit, down to 62 %;
+    // on screens too narrow even for that it would cover the tape, so there it folds when the take-off roll starts
+    const w = innerWidth, h = innerHeight, hs = 0.8 * clamp(Math.min(w / 1250, h / 780), 0.55, 1.4);
+    const room = w / 2 - 490 * hs - 10 - 14, k = clamp(room / 262, 0.62, 1), fits = room / 262 >= 0.62;
+    if (c.k !== k) { c.k = k; el.style.transform = k < 1 ? `scale(${k.toFixed(3)})` : ''; el.style.transformOrigin = 'top left'; }
+    if (c.ground && c.liftT == null && ac && !ac.onGround) c.liftT = this.clock;
+    if (!c.auto) return;
+    const rolling = !fits && ac && ac.onGround && this.mission && this.mission.phase === 'TAKEOFF' && ac.ias > 5 * KT;
+    if (rolling || (c.ground && c.liftT != null && this.clock - c.liftT > 20) || (!c.ground && this.clock - c.t0 > (fits ? 30 : 15))) { this.toggleSpeedCard(false); }
   }
 
   // v1.6: boarding cutaway before taxi (gate starts only)
@@ -645,17 +723,18 @@ class Game {
 
   handleEvent(e) {
     const playing = this.state === 'playing';
-    if (this.boardingActive && playing && !this.paused && e !== 'pause' && e !== 'help' && e !== 'mute' && e !== 'map') return; // controls wait until the doors close
+    if (this.boardingActive && playing && !this.paused && e !== 'pause' && e !== 'help' && e !== 'mute' && e !== 'map' && e !== 'speedCard') return; // controls wait until the doors close
     if (e === 'pause') { if (playing) this.togglePause(); return; }
     if (e === 'help') { $('#help').classList.toggle('hidden'); return; }
     if (e === 'mute') { this.audio.setMuted(!this.audio.muted); $('#opt-sound').checked = !this.audio.muted; this.toast(this.audio.muted ? 'Sound off' : 'Sound on'); return; }
     if (e === 'map') { this.minimap.cycle(); return; }
+    if (e === 'speedCard') { this.toggleSpeedCard(); return; }
     if (e === 'camera') { this.cycleCamera(); return; }
     if (!playing || this.paused) return;
     const ac = this.ac;
-    if (e === 'gear') { ac.toggleGear(); this.audio.clunk(); }
-    if (e === 'flapsUp') ac.setFlaps(false);
-    if (e === 'flapsDown') ac.setFlaps(true);
+    if (e === 'gear') { ac.toggleGear(); this.audio.tick(); } // v1.12 (second round): lever click; the gear itself is heard as it moves
+    if (e === 'flapsUp') ac.flapsLess(); // v1.12 (second round): T / G step the flap lever one notch
+    if (e === 'flapsDown') ac.flapsMore();
     if (e === 'flapsToggle' || e === 'flaps') ac.toggleFlaps();
     if (e === 'speedBrake') {
       const m = this.mission;
@@ -699,11 +778,11 @@ class Game {
       if (ac.flapPos > 0.3 && ias > ac.flapLimit()) W.push({ text: 'FLAP OVERSPEED', level: 'red' });
       if (ac.gearPos > 0.3 && ias > s.vle) W.push({ text: 'GEAR OVERSPEED', level: 'red' });
       const tti = vs < 0 ? agl / (-vs / 60) : 99;
-      const landingConfig = ac.gearDown && ac.flapsDown && m && (m.phase === 'APPROACH' || m.phase === 'LANDING') && m.ils && Math.abs(m.ils.locDots) < 2.5;
+      const landingConfig = ac.gearDown && ac.flapSel >= 2 && m && (m.phase === 'APPROACH' || m.phase === 'LANDING') && m.ils && Math.abs(m.ils.locDots) < 2.5;
       if (agl < 2500 && tti < 12 && !landingConfig) W.push({ text: 'PULL UP', level: 'red' });
       else if (agl < 2500 && vs < -2200) W.push({ text: 'SINK RATE', level: 'amber' });
       if (agl < 600 && !ac.gearDown && vs < -200 && ias < 220) W.push({ text: 'TOO LOW · GEAR', level: 'red' });
-      if (agl < 300 && ac.gearDown && !ac.flapsDown && vs < -200) W.push({ text: 'TOO LOW · FLAPS', level: 'amber' });
+      if (agl < 300 && ac.gearDown && ac.flapSel < 3 && vs < -200) W.push({ text: 'TOO LOW · FLAPS', level: 'amber' }); // v1.12 (second round): land with flap 3
       if (Math.abs(ac.phi) > 35 * DEG) W.push({ text: 'BANK ANGLE', level: 'amber' });
       if (m && m.phase === 'APPROACH' && m.ils && agl < 1000 && agl > 100 && m.ils.gsDots < -1.3) W.push({ text: 'GLIDESLOPE', level: 'amber' });
     } else {
@@ -896,13 +975,14 @@ class Game {
   }
 
   // v1.6 cameras: chase (behind), nose (mounted in the radome: horizon, terrain, sky + HUD) and
-  // fin (on top of the vertical stabiliser: fuselage top, wings, horizon + HUD). V or CAM cycles.
+  // fin (on top of the vertical stabiliser: fuselage top, wings, horizon + HUD), belly (v1.12 second round: under
+  // the fuselage, the belly and the nose gear). V or CAM cycles.
   cycleCamera() {
-    const order = ['chase', 'nose', 'fin'];
+    const order = ['chase', 'nose', 'fin', 'belly'];
     this.camMode = order[(order.indexOf(this.camMode || 'chase') + 1) % order.length];
     Store.set('camMode', this.camMode);
     this.camState = null;
-    this.toast(`Camera: ${{ chase: 'chase', nose: 'nose camera', fin: 'fin-top camera' }[this.camMode]}`);
+    this.toast(`Camera: ${{ chase: 'chase', nose: 'nose camera', fin: 'fin-top camera', belly: 'belly camera' }[this.camMode]}`);
   }
 
   updateMountedCamera(dt, mode) {
@@ -910,6 +990,9 @@ class Game {
     const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(ac.theta, -ac.psi, -ac.phi, 'YXZ'));
     let off, tilt;
     if (mode === 'nose') { off = new THREE.Vector3(0, -0.15 * F.R, F.zN - 0.4); tilt = -2 * DEG; }
+    // v1.12 (second round) belly camera: under the fuselage ahead of the wing, looking forward along the belly at
+    // the nose gear
+    else if (mode === 'belly') { off = new THREE.Vector3(0, -F.fusR - 0.45, 0.42 * F.zN); tilt = -5 * DEG; }
     else { off = new THREE.Vector3(0, F.finTipLE[1] + 0.9, F.finTipLE[2] + 0.6); tilt = -9 * DEG; }
     off.applyQuaternion(q);
     cam.position.set(ac.x + off.x, ac.y + off.y, ac.z + off.z);
@@ -1009,17 +1092,9 @@ class Game {
       this.shadow.rotation.set(0, -ac.psi, 0);
       this.shadow.material.opacity = 0.42 * (1 - agl / 300) * Math.min(1, this.world.tod.sun.int / 2);
     }
-    // landing/taxi light pool on the ground at night
-    // v1.12: off while taxiing, taking off and landing after dark: only the listed lights then (src/aircraft-lights.js)
-    const pool = this.night && this.model.root.visible && ac.gearPos > 0.5 && agl < 250 && (ac.lightMode || 'auto') === 'auto';
-    this.lightPool.visible = pool;
-    if (pool) {
-      const ahead = 55 + agl * 1.2;
-      const px = ac.x + Math.sin(ac.psi) * ahead, pz = ac.z - Math.cos(ac.psi) * ahead;
-      this.lightPool.position.set(px, this.world.ground(px, pz).h + 0.4, pz);
-      this.lightPool.rotation.set(0, -ac.psi, 0);
-      this.lightPool.material.opacity = 1 - agl / 250;
-    }
+    // v1.12 (second round): no pool of light on the ground after dark (night, dusk, evening); the lights show as
+    // bright dots on the aircraft (src/aircraft-lights.js)
+    this.lightPool.visible = false;
     const m = this.mission;
     const tgt = m && (m.phase === 'TAXI_OUT' || m.phase === 'TAXI_IN' || m.phase === 'PARKING' || (m.phase === 'LANDING' && m.taxi)) ? m.nextTarget(ac) : null;
     this.beacon.visible = !!tgt && this.state === 'playing';
@@ -1111,6 +1186,7 @@ class Game {
       if (ck.textContent !== txt) ck.textContent = txt;
     }
     if (!(this.clock - (this._layoutT || -9) < 0.5)) { this._layoutT = this.clock; this.layoutHud(); }
+    this.updateSpeedCard();
     const tgt = m.nextTarget(ac);
     if (tgt) {
       $('#tg-name').textContent = tgt.label;
@@ -1144,10 +1220,12 @@ class Game {
     gb.querySelector('span').textContent = gs;
     gb.className = 'sysbtn ' + (gs === 'DOWN' ? 'green' : gs === 'UP' ? '' : 'amber');
     const fp = ac.flapPos;
-    const fs = fp > 0.99 ? 'DOWN' : fp < 0.01 ? 'UP' : `${Math.round(fp * 100)}%`;
+    // v1.12 (second round): lever position UP/1/2/3; amber while the flaps travel to it
+    const fs = FLAP_NAMES[ac.flapSel], moving = Math.abs(fp - FLAP_POS[ac.flapSel]) > 0.01;
     const fb = $('#bt-flap');
-    fb.querySelector('span').textContent = fs;
-    fb.className = 'sysbtn flapsw ' + (fs === 'DOWN' ? 'green' : fs === 'UP' ? '' : ac.flapsDown ? 'amber' : '');
+    fb.querySelector('span').textContent = moving ? `${fs} ${fp > FLAP_POS[ac.flapSel] ? '▲' : '▼'}` : fs;
+    fb.dataset.n = ac.flapSel;
+    fb.className = 'sysbtn flapsw ' + (moving ? 'amber' : ac.flapSel ? 'green' : '');
   }
 
   // ------------------------------------------------------------------ menu
@@ -1777,7 +1855,8 @@ class Game {
   }
 
   toMenu() {
-    for (const id of ['#results', '#crash', '#pause']) $(id).classList.add('hidden');
+    for (const id of ['#results', '#crash', '#pause', '#vcard']) $(id).classList.add('hidden');
+    this.speedCard = null;
     this.paused = false;
     this.state = 'menu';
     this.mission = null;
@@ -1811,17 +1890,20 @@ function mergeStatic(root) {
   for (const [mat, list] of groups) {
     let n = 0; for (const g of list) n += g.attributes.position.count;
     const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2);
+    const col = mat.vertexColors ? new Float32Array(n * 3).fill(1) : null; // v1.12 (second round): GLB plain-colour pieces
     let o = 0;
     for (const g of list) {
       const c = g.attributes.position.count;
       pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3);
       if (g.attributes.uv) uv.set(g.attributes.uv.array, o * 2);
+      if (col && g.attributes.color) col.set(g.attributes.color.array, o * 3);
       o += c; g.dispose();
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
     geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    if (col) geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
     geo.computeBoundingSphere();
     root.add(new THREE.Mesh(geo, mat));
   }
@@ -1831,7 +1913,7 @@ function hash01(n) { let x = Math.imul(n ^ 0x5bd1e995, 0x27d4eb2d); x ^= x >>> 1
 function escapeHtml(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
 const game = new Game();
-window.__jl = { game, THREE };
+window.__jl = { game, THREE, glbInfo, LOAD_MS };
 document.title = `${GAME_TITLE} — ${GAME_SUBTITLE}`;
 game.boot().catch((e) => {
   console.error(e);

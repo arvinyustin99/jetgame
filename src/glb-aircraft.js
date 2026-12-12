@@ -1,11 +1,16 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { aircraftFrame, buildGear } from './aircraft-model.js';
 import { paintFuselage, paintTail } from './livery.js';
 import { DEG } from './util.js';
 import { buildTaxiSpot, flipFlop } from './aircraft-lights.js';
 import B38M_GLB from '../data/models/B38M_LionAir.glb';
 import B788_GLB from '../data/models/B788.glb';
+import B738_GLB from '../data/models/B738.glb';
+import B772_GLB from '../data/models/B772.glb';
+import A359_GLB from '../data/models/A359.glb';
+import A20N_GLB from '../data/models/A20N.glb';
 
 // v1.8: aircraft from a supplied GLB model instead of the parametric builder.
 // "737 MAX Lion Air" by Oyan3D (sketchfab.com/oyan3D), CC-BY-4.0 — keeps its own Lion Air livery.
@@ -22,6 +27,26 @@ import B788_GLB from '../data/models/B788.glb';
 // Model coordinates (after the file's own node matrices): y up, nose towards +z, wheels on y = 0.
 // Game body frame: origin at the CG on the fuselage centreline, forward -Z, up +Y, right +X.
 // All cut lines below are measured in model coordinates (units ≈ 5.14 m).
+
+// v1.12 (second round): light spots for models without hand-measured ones: wingtips, tail cone, beacons on
+// the spine and belly, landing lights in the wing roots, taxi light on the nose gear
+function autoLights({ cx, bb, zNoseW, allV, U, yc }) {
+  let tip = null, tail = null;
+  for (const v of allV) {
+    if (v[0] > cx && (!tip || v[0] > tip[0])) tip = v;
+    if (Math.abs(v[0] - cx) < 0.3 * U && v[1] < yc + 1.5 * U && (!tail || v[2] < tail[2])) tail = v;
+  }
+  let top = -Infinity, bot = Infinity;
+  const zb = bb.max.z - 0.42 * (bb.max.z - bb.min.z);
+  for (const v of allV) if (Math.abs(v[0] - cx) < 0.4 * U && Math.abs(v[2] - zb) < 1.5 * U) { if (v[1] < yc + 4 * U) top = Math.max(top, v[1]); bot = Math.min(bot, v[1]); }
+  const zl = bb.max.z - 0.36 * (bb.max.z - bb.min.z);
+  return {
+    tip: [tip[0] - 0.05 * U, tip[1] + 0.05 * U, tip[2]], tail: [cx, tail[1], tail[2] - 0.05 * U],
+    beaconT: [cx, top + 0.1 * U, zb], beaconB: [cx, bot - 0.1 * U, zb],
+    landL: [cx + 2.6 * U, yc - 1.1 * U, zl], landR: [cx - 2.6 * U, yc - 1.1 * U, zl],
+    taxi: zNoseW == null ? null : [cx, bb.min.y + 1.4 * U, zNoseW + 0.2 * U],
+  };
+}
 
 const MODELS = {
   b38m: {
@@ -107,9 +132,104 @@ const MODELS = {
       };
     },
   },
+  // v1.12 (second round) "simple" models: no fuselage / wing / fin meshes named; the whole model sets the scale.
+  // gearSel picks the model's own gear meshes from their bounding boxes in metres (x lateral from the
+  // centreline, y above the lowest point, d0..d1 aft of the nose); they retract on pivots like the 737 MAX's.
+  // hide drops meshes by name.
+  // surf: flaps, spoilers and rudder cut out of whatever meshes lie there (the wing is not a mesh of its own),
+  // in metres measured on the model: le / te = wing leading / trailing edge (m aft of the nose) at span station
+  // s (m from the centreline); flap hinge at flapFrac of the local chord ahead of the trailing edge, spoilers
+  // from the hinge forward by spoilerFrac; pieces aft of dMax (the tailplane) are left alone; rudder hinge line
+  // a..b as [height above the lowest point, m aft of the nose], from height y0 up.
+  // "Boeing 737-800" by andriiharbut (Sketchfab), CC-BY-4.0. SketchUp export, 319 meshes; slimmed with
+  // tools/slim-glb.mjs (normals rebuilt here). Own livery.
+  b738: {
+    data: B738_GLB, lengthM: 39.5, simple: true,
+    gearSel: (b) => {
+      const cxm = (b.x0 + b.x1) / 2, w = Math.max(b.x1 - b.x0, b.y1 - b.y0, b.d1 - b.d0);
+      if (Math.abs(cxm) < 0.9 && b.d0 > 2.3 && b.d1 < 4.6 && b.y1 < 2.45) return 'nose';
+      if (Math.abs(cxm) > 1.5 && Math.abs(cxm) < 4.2 && b.d0 > 19.0 && b.d1 < 20.6 && b.y1 < 2.6 && (b.y0 < 1.2 || w < 0.8)) return 'main';
+      return null;
+    },
+    // inboard flap behind the engine to the trailing-edge kink, outboard flap to the aileron; one ground
+    // spoiler and four flight spoilers per wing
+    surf: {
+      te: (s) => (s <= 5.5 ? 21.0 + 0.057 * (s - 2) : 21.2 + 0.327 * (s - 5.5)),
+      le: (s) => (s <= 5.5 ? 14.5 + 0.74 * (s - 2) : 17.1 + 0.53 * (s - 5.5)),
+      flaps: [[2.0, 5.5], [5.5, 11.6]], flapFrac: 0.3,
+      spoilers: [[2.4, 5.0], [5.8, 7.2], [7.2, 8.6], [8.6, 10.0], [10.0, 11.4]], spoilerFrac: 0.17,
+      dMax: 27, rudder: { y0: 5.6, a: [6.0, 35.7], b: [12.2, 38.5] },
+    },
+    flapTravel: [0.15, 0.7],
+  },
+  // 777-200: Blender export with the gear modelled retracted (hidden: the parametric 777 gear is used) and
+  // three overlapping engine fan discs per side (only the still one kept). Own livery.
+  b772: {
+    data: B772_GLB, lengthM: 63.7, simple: true, cgHeight: 5.1, noseToCg: 29,
+    hide: /gear|_blurred|_slow/,
+    // inboard flap with the flaperon behind the engine, outboard flap to the aileron; seven spoilers per wing
+    surf: {
+      te: (s) => (s <= 10 ? 35.0 + 0.01 * (s - 3.3) : 35.1 + 0.36 * (s - 10)),
+      le: (s) => 19.3 + 0.7 * s,
+      flaps: [[3.4, 11.4], [11.6, 21.5]], flapFrac: 0.27,
+      spoilers: [[3.8, 6.2], [6.2, 8.6], [12.0, 13.9], [13.9, 15.8], [15.8, 17.7], [17.7, 19.6], [19.6, 21.4]], spoilerFrac: 0.14,
+      dMax: 45, rudder: { y0: 8.6, a: [9.0, 57.34], b: [17.0, 61.84] },
+    },
+    flapTravel: [0.25, 1.0],
+  },
+  // "A350" by manilov.ap (Sketchfab), CC-BY-4.0. Airbus house colours, own gear (4-wheel bogies).
+  a359: {
+    data: A359_GLB, lengthM: 66.8, simple: true,
+    gearSel: (b) => {
+      const cxm = (b.x0 + b.x1) / 2;
+      if (Math.abs(cxm) < 1.0 && b.d0 > 3.4 && b.d1 < 5.4 && b.y1 < 4.1) return 'nose';
+      if (Math.abs(cxm) < 7.0 && Math.abs(cxm) > 0.5 && b.d0 > 29.5 && b.d1 < 35 && b.y1 < 4.8) return 'main';
+      return null;
+    },
+    // inboard flap to the engine, outboard flap to the aileron; seven spoilers per wing
+    surf: {
+      te: (s) => (s <= 10.3 ? 35.9 + 0.017 * (s - 4) : 36.0 + 0.4 * (s - 10.3)),
+      le: (s) => 20.7 + 0.7 * s,
+      flaps: [[3.3, 10.8], [11.2, 22.0]], flapFrac: 0.26,
+      spoilers: [[3.6, 6.0], [6.0, 8.4], [11.6, 13.6], [13.6, 15.6], [15.6, 17.6], [17.6, 19.6], [19.6, 21.6]], spoilerFrac: 0.14,
+      dMax: 46, rudder: { y0: 9.3, a: [9.5, 60.82], b: [17.0, 65.6] },
+    },
+    flapTravel: [0.25, 1.0],
+  },
+  // v1.12 (second round) A320neo: FAIB AI A320, keeps its own Airbus rollout paint (Erez Werber, 2013). One mesh
+  // carries the fuselage, wings and fin on a single texture atlas (stored upside down in the file, as the UVs
+  // expect). bake: true would bake the game's liveries into a copy of the atlas (bakeLivery); left off, as asked.
+  // Units metres.
+  a20n: {
+    data: A20N_GLB, lengthM: 37.57, simple: true, cgHeight: 3.4, noseToCg: 16.8,
+    // the model's rounded wingtip is cut off at 16.4 m from the centreline and a blended winglet (as on the
+    // 737-800) is built on the tip chord: 0.7 m bend radius, 8° cant, 2.4 m tall, tip chord 0.4 m, wing grey
+    // (with bake: the livery's winglet colour)
+    winglet: { x0: 16.4, r: 0.7, cant: 8, h: 2.4, tipChord: 0.4, sweep: 1.1, color: '#d9dde2' },
+    // moving surfaces measured on the model (metres aft of the nose at span station s): inboard flap from the
+    // fuselage to the trailing-edge kink behind the engine, outboard flap to the aileron; five spoilers per
+    // wing outboard of the engine; rudder about a third of the fin chord. Gear: the model's own gear is modelled
+    // retracted inside the wells, so the parametric A320 gear extends and retracts under it.
+    surf: {
+      te: (s) => (s <= 6.5 ? 19.09 : 19.17 + 0.281 * (s - 6.5)),
+      le: (s) => 12.9 + 0.52 * (s - 2.2),
+      flaps: [[2.2, 6.4], [6.6, 12.4]], flapFrac: 0.3,
+      spoilers: [[6.8, 7.9], [7.9, 9.0], [9.0, 10.1], [10.1, 11.2], [11.2, 12.3]], spoilerFrac: 0.15,
+      dMax: 27, rudder: { y0: 5.6, a: [5.6, 33.7], b: [11.0, 36.25] },
+      // the skin hits along a flap land on unrelated parts of the one atlas, so the gap filler stretched stripes
+      // of other parts across the gap at flap 3: fill it in one plain skin texel per strip instead
+      fillerFlat: true,
+      // flap track fairings under the wing (span stations, m): their part aft of the hinge hangs below the flap's
+      // height band; it moves with the flap, tilting down, instead of the flap swinging through it
+      fairings: [4.9, 8.3, 11.9],
+    },
+    frontOnly: true,
+    flapTravel: [0.15, 0.7],
+  },
 };
 
 const TEMPL = new Map(); // id -> prepared template
+export const LOAD_MS = {}; // id -> prepare() time
 
 export function hasGlbModel(id) { return TEMPL.has(id); }
 
@@ -121,7 +241,9 @@ export async function preloadGlbModels() {
       const buf = M.data.buffer.slice(M.data.byteOffset, M.data.byteOffset + M.data.byteLength);
       const gltf = await new Promise((res, rej) => loader.parse(buf, '', res, rej));
       if (M.rootMatrix) { const r = gltf.scene.children[0]; r.matrix.set(...M.rootMatrix); r.matrix.decompose(r.position, r.quaternion, r.scale); }
+      const t0 = performance.now();
       TEMPL.set(id, prepare(gltf.scene, M));
+      LOAD_MS[id] = Math.round(performance.now() - t0);
     } catch (e) { console.warn('GLB model', id, e); }
   }
 }
@@ -129,7 +251,12 @@ export async function preloadGlbModels() {
 // ---------------------------------------------------------------- triangle soup helpers
 // A vertex is [x, y, z, nx, ny, nz, u, v]; every 3 vertices make a triangle.
 function meshVerts(m) {
-  const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry;
+  let g = m.geometry;
+  if (!g.attributes.normal) { // slimmed models: normals rebuilt with hard edges past 40°
+    if (!m.userData.creased) m.userData.creased = toCreasedNormals(g, 40 * DEG);
+    g = m.userData.creased;
+  }
+  g = g.index ? g.toNonIndexed() : g;
   const P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv;
   const nm = new THREE.Matrix3().getNormalMatrix(m.matrixWorld);
   const v = new THREE.Vector3(), n = new THREE.Vector3(), out = [];
@@ -138,6 +265,9 @@ function meshVerts(m) {
     if (N) n.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); else n.set(0, 1, 0);
     out.push([v.x, v.y, v.z, n.x, n.y, n.z, U ? U.getX(i) : 0, U ? U.getY(i) : 0]);
   }
+  // v1.12 (second round): mirrored instances (negative scale) reverse the winding against the normals; the
+  // double-sided material would then light the outside as a back face (dark, lit from below)
+  if (m.matrixWorld.determinant() < 0) for (let i = 0; i + 2 < out.length; i += 3) { const t = out[i + 1]; out[i + 1] = out[i + 2]; out[i + 2] = t; }
   return out;
 }
 const lerpV = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t);
@@ -178,16 +308,78 @@ function vplane([x0, z0], [x1, z1], [tx, tz]) {
 // ---------------------------------------------------------------- template
 function prepare(scene, M) {
   scene.updateMatrixWorld(true);
-  const meshes = new Map();
-  scene.traverse((o) => { if (o.isMesh) meshes.set(o.name, o); });
-  const all = [...meshes.values()];
+  const meshes = new Map(), all = [];
+  scene.traverse((o) => { if (o.isMesh && !(M.hide && M.hide.test(o.name))) { meshes.set(o.name, o); all.push(o); } });
   // frame: symmetry axis, scale, CG
-  const bb = new THREE.Box3().setFromObject(meshes.get(M.fuselage));
+  let bb;
+  if (M.fuselage) bb = new THREE.Box3().setFromObject(meshes.get(M.fuselage));
+  else { bb = new THREE.Box3(); for (const m of all) bb.expandByObject(m); }
   const s = M.lengthM / (bb.max.z - bb.min.z);
   const U = 1 / s; // model units per metre
-  const yc = (bb.min.y + bb.max.y) / 2; // fuselage centreline
+  let yc = (bb.min.y + bb.max.y) / 2; // fuselage centreline
+  const vertsOf = new Map(); // mesh -> verts (simple models)
+  const allV = [];
+  const sGear = { nose: [], main: [] }; // simple models: the model's own gear meshes
+  if (M.simple) {
+    for (const m of all) { const V = meshVerts(m); vertsOf.set(m, V); for (const v of V) allV.push(v); }
+    // centreline: top and bottom of the fuselage skin straight up from the belly at 30 % of the length
+    const cx0 = (bb.min.x + bb.max.x) / 2, z30 = bb.max.z - 0.3 * (bb.max.z - bb.min.z);
+    let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < allV.length; i += 3) {
+      const a = allV[i], b = allV[i + 1], c = allV[i + 2];
+      const det = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]);
+      if (Math.abs(det) < 1e-12) continue;
+      const l1 = ((b[2] - c[2]) * (cx0 - c[0]) + (c[0] - b[0]) * (z30 - c[2])) / det;
+      const l2 = ((c[2] - a[2]) * (cx0 - c[0]) + (a[0] - c[0]) * (z30 - c[2])) / det, l3 = 1 - l1 - l2;
+      if (l1 < -1e-6 || l2 < -1e-6 || l3 < -1e-6) continue;
+      const y = l1 * a[1] + l2 * b[1] + l3 * c[1];
+      lo = Math.min(lo, y); hi = Math.max(hi, y);
+    }
+    if (lo < hi) yc = (lo + hi) / 2;
+    // v1.12 (second round): wingtip cut off where a built winglet takes over
+    if (M.winglet) {
+      const xc = (cx0 + 0) , lim = (M.winglet.x0 + 0.05) / s;
+      for (const m of all) {
+        const V = vertsOf.get(m), keep = [];
+        for (let i = 0; i + 2 < V.length; i += 3) if (!(Math.abs(V[i][0] - xc) > lim && Math.abs(V[i + 1][0] - xc) > lim && Math.abs(V[i + 2][0] - xc) > lim)) keep.push(V[i], V[i + 1], V[i + 2]);
+        vertsOf.set(m, keep);
+      }
+    }
+    // v1.12 (second round): the A320 file carries its own back faces (each skin triangle twice, back to back, the
+    // inner copy on other parts of the atlas) and also asks for double-sided drawing, so both copies were drawn
+    // in the same place and fought (speckle on the flaps at flap 3). frontOnly: draw front faces only, and give a
+    // flipped copy to the triangles that have no back twin, so one-sided parts still show from behind.
+    if (M.frontOnly) {
+      const r = (v) => `${Math.round(v[0] * 2e3)},${Math.round(v[1] * 2e3)},${Math.round(v[2] * 2e3)}`;
+      for (const m of all) {
+        const V = vertsOf.get(m), seen = new Map(), add = [];
+        const key = (a, b, c) => [r(a), r(b), r(c)].sort().join('|');
+        for (let i = 0; i + 2 < V.length; i += 3) { const k = key(V[i], V[i + 1], V[i + 2]); seen.set(k, (seen.get(k) || 0) + 1); }
+        for (let i = 0; i + 2 < V.length; i += 3) {
+          if (seen.get(key(V[i], V[i + 1], V[i + 2])) > 1) continue;
+          const fl = (v) => v.map((x, j) => (j >= 3 && j <= 5 ? -x : x));
+          add.push(fl(V[i]), fl(V[i + 2]), fl(V[i + 1]));
+        }
+        if (add.length) vertsOf.set(m, V.concat(add));
+      }
+    }
+    if (M.gearSel) for (const m of all) {
+      const b = new THREE.Box3().setFromObject(m);
+      const k = M.gearSel({ x0: (b.min.x - cx0) * s, x1: (b.max.x - cx0) * s, y0: (b.min.y - bb.min.y) * s, y1: (b.max.y - bb.min.y) * s, d0: (bb.max.z - b.max.z) * s, d1: (bb.max.z - b.min.z) * s });
+      if (k) sGear[k].push(m);
+    }
+  }
+  const simpleGear = sGear.nose.length > 0 && sGear.main.length > 0;
   let cx, zc, cgHeight, groundY, zMain = null, zNoseW = null;
-  if (M.gear) {
+  if (simpleGear) {
+    const wheelZ = (ms) => { let y0 = Infinity; for (const m of ms) for (const v of vertsOf.get(m)) y0 = Math.min(y0, v[1]); let z0 = Infinity, z1 = -Infinity; for (const m of ms) for (const v of vertsOf.get(m)) if (v[1] < y0 + 0.5 * U) { z0 = Math.min(z0, v[2]); z1 = Math.max(z1, v[2]); } return { y0, z: (z0 + z1) / 2 }; };
+    const wm = wheelZ(sGear.main), wn = wheelZ(sGear.nose);
+    cx = (bb.min.x + bb.max.x) / 2;
+    zMain = wm.z; zNoseW = wn.z;
+    zc = zMain + 1.0 / s;
+    groundY = wm.y0;
+    cgHeight = (yc - groundY) * s;
+  } else if (M.gear) {
     const wb = new THREE.Box3().setFromObject(meshes.get(M.gear.main[0]));
     const nb = new THREE.Box3().setFromObject(meshes.get(M.gear.nose[0]));
     cx = (wb.min.x + wb.max.x) / 2;
@@ -220,7 +412,7 @@ function prepare(scene, M) {
     if (matKey.has(g)) continue;
     const key = g.name || `m${matKey.size}`;
     matKey.set(g, key);
-    mats[key] = { map: g.map || null, color: g.color.getHex(), shininess: Math.round(10 + (1 - (g.roughness ?? 0.8)) * 70), metal: g.metalness || 0 };
+    mats[key] = { map: g.map || null, color: g.color.getHex(), lin: [g.color.r, g.color.g, g.color.b], shininess: Math.round(10 + (1 - (g.roughness ?? 0.8)) * 70), metal: g.metalness || 0 };
   }
 
   const statics = new Map(); // key -> verts
@@ -229,8 +421,9 @@ function prepare(scene, M) {
   const used = new Set();
 
   // wing: flaps cut out, spoiler copies made
-  const wing = meshes.get(M.wing), wingKey = matKey.get(wing.material);
-  let wingV = meshVerts(wing); used.add(M.wing);
+  const wing = M.wing ? meshes.get(M.wing) : null, wingKey = wing ? matKey.get(wing.material) : null;
+  let wingV = wing ? meshVerts(wing) : [];
+  if (wing) used.add(M.wing);
   const yOf = (V, sel) => { let lo = Infinity; for (const v of V) if (sel(v)) lo = Math.min(lo, v[1]); return lo === Infinity ? 0.5 : lo; };
   // wing surface hits under a point (x, z): [{y, u, v}], from the uncut wing
   const wing0 = wingV.slice();
@@ -285,7 +478,7 @@ function prepare(scene, M) {
   };
   for (const sg of [1, -1]) {
     const X = (d) => cx + sg * d;
-    for (const [d0, d1] of M.flaps) {
+    for (const [d0, d1] of M.flaps || []) {
       const h0 = [X(d0), M.flapLine(d0)], h1 = [X(d1), M.flapLine(d1)];
       const fs = [
         (p) => sg * (p[0] - cx) - d0, (p) => d1 - sg * (p[0] - cx), (p) => p[2] - M.wingZmin,
@@ -318,7 +511,7 @@ function prepare(scene, M) {
   const seams = []; // spoiler outlines (model points) to draw into the wing texture when it has none
   for (const sg of [1, -1]) {
     const X = (d) => cx + sg * d;
-    for (const [[a0, f0d], [a1, f1d]] of M.spoilers) {
+    for (const [[a0, f0d], [a1, f1d]] of M.spoilers || []) {
       // corners: aft edge on the flap line, front edge on the spoiler front line; a hair inside the panel
       // lines so the gaps between the six panels stay visible
       const e = 0.015 * U;
@@ -344,7 +537,7 @@ function prepare(scene, M) {
   }
   addStatic(wingKey, wingV);
   // very thin seam lines round each spoiler, drawn into a copy of the wing texture (shared by every instance)
-  if (seams.length && mats[wingKey].map && mats[wingKey].map.image) {
+  if (seams.length && wingKey && mats[wingKey].map && mats[wingKey].map.image) {
     const img = mats[wingKey].map.image, W = img.width, H = img.height;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const g = cv.getContext('2d');
@@ -370,11 +563,18 @@ function prepare(scene, M) {
   }
 
   // fin: livery UVs (if repainted), rudder cut out
-  const fin = meshes.get(M.fin), finKey = matKey.get(fin.material);
-  used.add(M.fin);
-  let finV = meshVerts(fin);
-  const fb = new THREE.Box3().setFromObject(fin);
-  if (M.livery) {
+  const fin = M.fin ? meshes.get(M.fin) : null, finKey = fin ? matKey.get(fin.material) : null;
+  if (fin) used.add(M.fin);
+  let finV = fin ? meshVerts(fin) : [];
+  let fb;
+  if (fin) fb = new THREE.Box3().setFromObject(fin);
+  else { // simple models: the fin is whatever stands on the centreline above the aft fuselage
+    fb = new THREE.Box3();
+    const zt = bb.max.z - 0.6 * (bb.max.z - bb.min.z);
+    for (const v of allV) if (Math.abs(v[0] - (bb.min.x + bb.max.x) / 2) < 0.4 * U && v[1] > yc + 2.2 * U && v[2] < zt) fb.expandByPoint(new THREE.Vector3(v[0], v[1], v[2]));
+    if (fb.isEmpty()) fb.set(new THREE.Vector3(cx, yc, bb.min.z), new THREE.Vector3(cx, bb.max.y, bb.min.z + 5 * U));
+  }
+  if (M.livery && fin) {
     // the livery painter's fin layout (livery.js FIN): left face u 0..0.5, right face 0.5..1 mirrored;
     // v up the fin, u scaled like v so the logo keeps its shape, centred mid-chord at 53 % height
     const Hf = fb.max.y - fb.min.y, span = (Hf * 10) / 6.6, yL = fb.min.y + 0.53 * Hf;
@@ -392,7 +592,7 @@ function prepare(scene, M) {
       }
     }
   }
-  {
+  if (M.rudder) {
     const R = M.rudder;
     const [ya, za] = R.a, [yb, zb] = R.b;
     let ny = -(zb - za), nz = yb - ya; const L = Math.hypot(ny, nz); ny /= L; nz /= L;
@@ -403,6 +603,127 @@ function prepare(scene, M) {
     const zAt = (y) => za + ((y - ya) * (zb - za)) / (yb - ya);
     const yt = (R.y0 + yb) / 2;
     moving.push({ kind: 'rudder', key: finKey, V: rud, axisA: [cx, R.y0, zAt(R.y0)], axisB: [cx, yb, zAt(yb)], test: [cx, yt, zAt(yt) - 1.0 * U] });
+  }
+
+  // v1.12 (second round) simple models: flaps, spoilers and rudder cut out of every mesh lying there
+  if (M.simple && M.surf) {
+    const S = M.surf, gearSet = new Set([...sGear.nose, ...sGear.main]);
+    const pool = []; // [{key, V}] every non-gear mesh; what is left after the cuts is static
+    for (const m of all) if (!gearSet.has(m)) { used.add(m.name); pool.push({ key: matKey.get(m.material), V: vertsOf.get(m) }); }
+    const mz = (d) => bb.max.z - d * U, my = (h) => bb.min.y + h * U;
+    const zMax = mz(S.dMax);
+    // triangles (with their material) whose x / z box overlaps a model-space rectangle
+    const near = (x0, x1, z0, z1) => {
+      const out = [];
+      for (const { key, V } of pool) for (let i = 0; i < V.length; i += 3) {
+        const a = V[i], b = V[i + 1], c = V[i + 2];
+        if (Math.max(a[0], b[0], c[0]) < x0 || Math.min(a[0], b[0], c[0]) > x1 || Math.max(a[2], b[2], c[2]) < z0 || Math.min(a[2], b[2], c[2]) > z1) continue;
+        out.push([a, b, c, key]);
+      }
+      return out;
+    };
+    const hits = (Tn, px, pz) => { // [{y, u, v, key}] highest first
+      const out = [];
+      for (const [a, b, c, key] of Tn) {
+        const det = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]);
+        if (Math.abs(det) < 1e-12) continue;
+        const l1 = ((b[2] - c[2]) * (px - c[0]) + (c[0] - b[0]) * (pz - c[2])) / det;
+        const l2 = ((c[2] - a[2]) * (px - c[0]) + (a[0] - c[0]) * (pz - c[2])) / det, l3 = 1 - l1 - l2;
+        if (l1 < -1e-6 || l2 < -1e-6 || l3 < -1e-6) continue;
+        out.push({ y: l1 * a[1] + l2 * b[1] + l3 * c[1], u: l1 * a[6] + l2 * b[6] + l3 * c[6], v: l1 * a[7] + l2 * b[7] + l3 * c[7], key });
+      }
+      return out.sort((p, q) => q.y - p.y);
+    };
+    // the wing's upper / lower skin at a point: the highest hit and the next one down (not the fairings below)
+    const skin = (Tn, px, pz) => { const H = hits(Tn, px, pz); if (!H.length) return null; const lo = H.find((h, i) => i > 0 && H[0].y - h.y < 1.6 * U) || { ...H[0], y: H[0].y - 0.3 * U }; return { top: H[0], bot: lo }; };
+    // cut the pool by half-spaces; pieces passing keep(tri) are returned per material, the rest stays
+    const cut = (fs, keep) => {
+      const got = new Map();
+      for (const p of pool) {
+        const [inside, rest] = region(p.V, fs);
+        if (!inside.length) continue;
+        const stay = rest;
+        for (let i = 0; i < inside.length; i += 3) {
+          const t = [inside[i], inside[i + 1], inside[i + 2]];
+          if (keep(t)) { let l = got.get(p.key); if (!l) got.set(p.key, (l = [])); l.push(...t); } else stay.push(...t);
+        }
+        p.V = stay;
+      }
+      return got;
+    };
+    const hinge = (s) => S.te(s) - S.flapFrac * (S.te(s) - S.le(s)); // m aft of the nose
+    for (const sg of [1, -1]) {
+      const X = (s) => cx + sg * s * U, sOf = (p) => sg * (p[0] - cx) * s;
+      for (const [s0, s1] of S.flaps) {
+        const h0 = [X(s0), mz(hinge(s0))], h1 = [X(s1), mz(hinge(s1))], sm = (s0 + s1) / 2;
+        const Tn = near(Math.min(h0[0], h1[0]) - U, Math.max(h0[0], h1[0]) + U, mz(S.te(s1)) - U, Math.max(h0[1], h1[1]) + 2 * U);
+        // height band of the wing over the flap, from its skin at the hinge and just ahead of the trailing edge
+        const band = [s0 + 0.15, sm, s1 - 0.15].map((st) => {
+          let top = -Infinity, bot = Infinity;
+          for (const d of [hinge(st) - 0.1, hinge(st) + 0.5 * (S.te(st) - hinge(st)), S.te(st) - 0.15]) { const k = skin(Tn, X(st), mz(d)); if (k) { top = Math.max(top, k.top.y); bot = Math.min(bot, k.bot.y); } }
+          return [st, top, bot];
+        }).filter((b) => b[1] > -Infinity);
+        if (band.length < 2) continue;
+        const bandAt = (st) => { let i = 0; while (i < band.length - 2 && st > band[i + 1][0]) i++; const [a, b] = [band[i], band[i + 1]], t = Math.max(0, Math.min(1, (st - a[0]) / (b[0] - a[0]))); return [a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; };
+        const inBand = (t) => t.every((p) => { const [hi, lo] = bandAt(sOf(p)); return p[1] <= hi + 0.15 * U && p[1] >= lo - 0.15 * U; });
+        const onFairing = (t) => (S.fairings || []).some((f) => f > s0 && f < s1 && t.every((p) => { const [hi, lo] = bandAt(sOf(p)); return Math.abs(sOf(p) - f) < 0.35 && p[1] <= hi && p[1] >= lo - 0.8 * U; }));
+        const fs = [(p) => sOf(p) - s0, (p) => s1 - sOf(p), (p) => p[2] - zMax, vplane(h0, h1, [X(sm), mz(hinge(sm) + 1)])];
+        const got = cut(fs, (t) => inBand(t) || onFairing(t));
+        if (!got.size) continue;
+        let yAx = Infinity; for (const V of got.values()) for (const v of V) if (Math.abs(v[2] - (h0[1] + h1[1]) / 2) < 0.62 * U) yAx = Math.min(yAx, v[1]);
+        if (yAx === Infinity) yAx = bandAt(sm)[1];
+        // gap filler along the hinge line (as the 737 MAX), in the flap's main material (the topmost skin can
+        // be a thin overlay of another colour)
+        const top = [], bot = [];
+        for (let i = 0; i <= 12; i++) {
+          const st = s0 + 0.05 + ((s1 - s0 - 0.1) * i) / 12, z = mz(hinge(st) + 0.01), k = skin(Tn, X(st), z);
+          if (!k) continue;
+          top.push([X(st), k.top.y, z, k.top.u, k.top.v]); bot.push([X(st), k.bot.y, z, k.bot.u, k.bot.v]);
+        }
+        const fKey = [...got].sort((a, b) => b[1].length - a[1].length)[0][0];
+        moving.push({ kind: 'flap', pieces: got, axisA: [h0[0], yAx, h0[1]], axisB: [h1[0], yAx, h1[1]], test: [X(sm), yAx, mz(hinge(sm) + 1)], filler: fKey != null ? { top, bot, key: fKey, flat: !!S.fillerFlat } : null });
+      }
+      for (const [s0, s1] of S.spoilers) {
+        const e = 0.02; // m inside the panel, so neighbouring panels show a gap
+        const fr = (st) => hinge(st) - S.spoilerFrac * (S.te(st) - S.le(st));
+        const A0 = [X(s0 + e), mz(hinge(s0 + e) - e)], A1 = [X(s1 - e), mz(hinge(s1 - e) - e)];
+        const F0 = [X(s0 + e), mz(fr(s0 + e) + e)], F1 = [X(s1 - e), mz(fr(s1 - e) + e)];
+        const mid = [(A0[0] + A1[0] + F0[0] + F1[0]) / 4, (A0[1] + A1[1] + F0[1] + F1[1]) / 4];
+        const Tn = near(Math.min(A0[0], A1[0]) - U, Math.max(A0[0], A1[0]) + U, Math.min(A0[1], A1[1]) - U, Math.max(F0[1], F1[1]) + U);
+        const kMid = skin(Tn, mid[0], mid[1]);
+        if (!kMid) continue;
+        const yMid = (kMid.top.y + kMid.bot.y) / 2, fs = [vplane(A0, A1, mid), vplane(F0, F1, mid), vplane(A0, F0, mid), vplane(A1, F1, mid)];
+        // the upper skin inside the panel, copied (the wing below it is left whole) and raised a hair
+        const got = new Map();
+        for (const p of pool) {
+          const [panel] = region(p.V, fs);
+          for (let i = 0; i < panel.length; i += 3) {
+            const a = panel[i], b = panel[i + 1], c = panel[i + 2];
+            const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+            const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+            if (Math.abs(ny) / (Math.hypot(nx, ny, nz) || 1) < 0.3 || Math.min(a[1], b[1], c[1]) < yMid) continue;
+            let l = got.get(p.key); if (!l) got.set(p.key, (l = []));
+            l.push(...[a, b, c].map((v) => [v[0], v[1] + 0.015 * U, v[2], ...v.slice(3)]));
+          }
+        }
+        if (!got.size) continue;
+        const yF = (P) => { const k = skin(Tn, P[0], P[1]); return (k ? k.top.y : kMid.top.y) + 0.015 * U; };
+        const mA = [(A0[0] + A1[0]) / 2, (A0[1] + A1[1]) / 2];
+        moving.push({ kind: 'spoiler', pieces: got, axisA: [F0[0], yF(F0), F0[1]], axisB: [F1[0], yF(F1), F1[1]], test: [mA[0], yF(mA), mA[1]] });
+      }
+    }
+    if (S.rudder) {
+      const R = S.rudder, A = [my(R.a[0]), mz(R.a[1])], B = [my(R.b[0]), mz(R.b[1])];
+      let ny = -(B[1] - A[1]), nz = B[0] - A[0]; const L = Math.hypot(ny, nz); ny /= L; nz /= L;
+      let d = -(ny * A[0] + nz * A[1]);
+      if (ny * A[0] + nz * (A[1] - U) + d < 0) { ny = -ny; nz = -nz; d = -d; } // positive aft of the hinge
+      const y0 = my(R.y0);
+      const got = cut([(p) => ny * p[1] + nz * p[2] + d, (p) => p[1] - y0], (t) => t.every((p) => Math.abs(p[0] - cx) < 0.9 * U));
+      const zAt = (y) => A[1] + ((y - A[0]) * (B[1] - A[1])) / (B[0] - A[0]);
+      const yt = (y0 + B[0]) / 2;
+      if (got.size) moving.push({ kind: 'rudder', pieces: got, axisA: [cx, y0, zAt(y0)], axisB: [cx, B[0], zAt(B[0])], test: [cx, yt, zAt(yt) - U] });
+    }
+    for (const p of pool) addStatic(p.key, p.V);
   }
 
   // gear
@@ -438,10 +759,29 @@ function prepare(scene, M) {
     for (const [k, V] of Object.entries(parts)) moving.push({ kind: 'gear', gear: 'main', key: k, V, axisA: top, axisB: [top[0], top[1], top[2] + 1], test: wheel });
   }
 
+  // simple models: the model's own gear, nose about a lateral axis through its strut top, mains (split left /
+  // right) about a fore-aft axis through theirs
+  if (simpleGear) {
+    const topOf = (V) => { let top = -Infinity; for (const v of V) top = Math.max(top, v[1]); const t = V.filter((v) => v[1] > top - 0.3 * U); return centroid(t); };
+    const byMat = (ms, sel) => { const out = {}; for (const m of ms) { used.add(m.name); const k = matKey.get(m.material); const V = vertsOf.get(m); for (let i = 0; i < V.length; i += 3) { if (!sel((V[i][0] + V[i + 1][0] + V[i + 2][0]) / 3)) continue; (out[k] || (out[k] = [])).push(V[i], V[i + 1], V[i + 2]); } } return out; };
+    const groupV = (o) => { const L = []; for (const V of Object.values(o)) for (const v of V) L.push(v); return L; };
+    {
+      const parts = byMat(sGear.nose, () => true), V = groupV(parts), top = topOf(V), low = centroid(V.filter((v) => v[1] < groundY + 0.6 * U));
+      for (const [k, P] of Object.entries(parts)) moving.push({ kind: 'gear', gear: 'nose', key: k, V: P, axisA: top, axisB: [top[0] + 1, top[1], top[2]], test: low });
+    }
+    for (const sg of [1, -1]) {
+      const sel = (x) => sg * (x - cx) > 0;
+      const parts = byMat(sGear.main, sel), V = groupV(parts);
+      if (!V.length) continue;
+      const top = topOf(V), low = centroid(V.filter((v) => v[1] < groundY + 0.6 * U));
+      for (const [k, P] of Object.entries(parts)) moving.push({ kind: 'gear', gear: 'main', key: k, V: P, axisA: top, axisB: [top[0], top[1], top[2] + 1], test: low });
+    }
+  }
+
   // fuselage with livery: cylindrical UVs in the livery painter's layout (u nose → tail, v round from the belly
   // through game right, top and left), about each cross-section's own centre; triangles across the belly seam
   // get v past 1 (the texture repeats in v)
-  const fusV = meshVerts(meshes.get(M.fuselage));
+  const fusV = M.fuselage ? meshVerts(meshes.get(M.fuselage)) : [];
   let cockpitUV = null;
   if (M.livery) {
     used.add(M.fuselage);
@@ -493,17 +833,52 @@ function prepare(scene, M) {
   }
 
   // everything else is static
-  for (const m of all) if (!used.has(m.name)) addStatic(matKey.get(m.material), meshVerts(m));
+  for (const m of all) if (!used.has(m.name)) addStatic(matKey.get(m.material), vertsOf.get(m) || meshVerts(m));
 
+  // v1.12 (second round): simple models come with dozens of plain-colour materials (60 on the 737-800, 77 on
+  // the A350): every untextured static piece goes into one vertex-coloured mesh, so the model costs a handful of
+  // draw calls instead of one per material
+  let vcGeo = null;
+  if (M.simple) {
+    const plain = [...statics].filter(([key]) => !mats[key].map);
+    if (plain.length > 1) {
+      let n = 0; for (const [, V] of plain) n += V.length;
+      const col = new Float32Array(n * 3), VV = [];
+      let i = 0, sh = 0;
+      for (const [key, V] of plain) {
+        const c = mats[key].lin;
+        for (const v of V) { VV.push(v); col.set(c, i * 3); i++; }
+        sh += mats[key].shininess * V.length;
+        statics.delete(key);
+      }
+      mats._vc = { map: null, color: 0xffffff, shininess: Math.round(sh / n), metal: 0, vc: true };
+      vcGeo = { key: '_vc', ...geomOf(VV), col };
+    }
+  }
+  // moving surfaces cut from several meshes: plain-colour pieces as one vertex-coloured mesh, textured ones
+  // each on their own, all on the surface's pivot (the first as the part, the rest as extras)
+  for (const p of moving) if (p.pieces) {
+    const list = [], VV = [], cols = [];
+    for (const [key, V] of p.pieces) {
+      if (mats[key].map) { list.push({ key, V }); continue; }
+      for (const v of V) { VV.push(v); cols.push(...mats[key].lin); }
+    }
+    if (VV.length) {
+      if (!mats._vc) mats._vc = { map: null, color: 0xffffff, shininess: 30, metal: 0, vc: true };
+      list.unshift({ key: '_vc', V: VV, col: new Float32Array(cols) });
+    }
+    Object.assign(p, { key: list[0].key, V: list[0].V, col: list[0].col, extra: list.slice(1), pieces: null });
+  }
   // to game frame
   const staticGeo = [...statics].map(([key, V]) => ({ key, ...geomOf(V) }));
+  if (vcGeo) staticGeo.push(vcGeo);
   const fillTo = (L) => L.map((q) => [...toGame(q), q[3], q[4]]);
-  const movingGeo = moving.map((p) => ({ ...p, ...geomOf(p.V), V: null, axisA: toGame(p.axisA), axisB: toGame(p.axisB), test: toGame(p.test), filler: p.filler && { top: fillTo(p.filler.top), bot: fillTo(p.filler.bot) },
-    extra: p.extra && p.extra.map((e) => ({ key: e.key, ...geomOf(e.V) })),
+  const movingGeo = moving.map((p) => ({ ...p, ...geomOf(p.V), V: null, axisA: toGame(p.axisA), axisB: toGame(p.axisB), test: toGame(p.test), filler: p.filler && { top: fillTo(p.filler.top), bot: fillTo(p.filler.bot), key: p.filler.key, flat: p.filler.flat },
+    extra: p.extra && p.extra.map((e) => ({ key: e.key, ...geomOf(e.V), col: e.col })),
     skirt: p.skirt && { key: p.skirt.key, seg: p.skirt.seg.map(([a, b, ci]) => [[...toGame(a), a[6], a[7]], [...toGame(b), b[6], b[7]], ci]), cs: p.skirt.cs.map(toGame) } }));
 
   // light positions (game frame)
-  const sp = M.lightSpots({ cx, bb, zNoseW, wingV: meshVerts(wing), fusV, hitsAt });
+  const sp = M.lightSpots ? M.lightSpots({ cx, bb, zNoseW, wingV: meshVerts(wing), fusV, hitsAt }) : autoLights({ cx, bb, zNoseW, allV, U, yc });
   const tipR = toGame(sp.tip); // model +x side -> game -x (left)
   const lights = {
     navL: tipR, navR: [-tipR[0], tipR[1], tipR[2]],
@@ -513,9 +888,198 @@ function prepare(scene, M) {
   const noseZ = toGame([cx, yc, bb.max.z])[2];
   const finTipLE = toGame([cx, fb.max.y, fb.max.z - (fb.max.z - fb.min.z) * 0.85]);
   // area lit by the logo lights: the fuselage side between the cockpit and the wing root
-  const logo = { z0: noseZ + M.logoZ0, z1: toGame([cx, yc, M.logoZ1])[2] - 1.0, ring: 0.6 * (bb.max.x - bb.min.x) / 2 * s };
-  return { M, mats, fusKey: matKey.get(meshes.get(M.fuselage).material), finKey, staticGeo, movingGeo, lights, cgHeight, noseZ, finTipLE, logo,
-    hasGear: !!M.gear, wheelbase: M.gear ? (zNoseW - zMain) * s : null, cockpitUV };
+  const logo = { z0: noseZ + (M.logoZ0 ?? 4.5), z1: M.logoZ1 == null ? noseZ + 12 : toGame([cx, yc, M.logoZ1])[2] - 1.0, ring: 0.6 * (bb.max.x - bb.min.x) / 2 * s };
+  const bake = M.bake ? bakeData({ all, vertsOf, matKey, mats, cx, yc, s, U, bb, fb }) : null;
+  return { M, mats, bake, fusKey: M.fuselage ? matKey.get(meshes.get(M.fuselage).material) : null, finKey, staticGeo, movingGeo, lights, cgHeight, noseZ, finTipLE, logo,
+    winglet: M.winglet ? wingletRoot(M.winglet, vertsOf, all, cx, s, toGame) : null,
+    hasGear: !!M.gear || simpleGear, wheelbase: zNoseW != null ? (zNoseW - zMain) * s : null, cockpitUV, yc: (yc - groundY) * s, len: M.lengthM };
+}
+
+// ---------------------------------------------------------------- built winglet (v1.12 second round)
+// root section of the cut wing (game frame, the side with game x > 0): leading and trailing edge at x0
+function wingletRoot(W, vertsOf, all, cx, s, toGame) {
+  let le = null, te = null;
+  for (const m of all) for (const v of vertsOf.get(m)) {
+    const X = Math.abs(v[0] - cx) * s;
+    if (X < W.x0 - 0.25 || X > W.x0 + 0.06) continue;
+    const g = toGame(v); g[0] = Math.abs(g[0]);
+    if (!le || g[2] < le[2]) le = g;
+    if (!te || g[2] > te[2]) te = g;
+  }
+  if (!le || !te) return null;
+  const y = (le[1] + te[1]) / 2;
+  return { x: W.x0, y, zLE: le[2], zTE: te[2], ...W };
+}
+// both winglets as one mesh: a thin lofted surface that bends up from the tip chord and runs straight on
+function buildWinglets(R, color) {
+  const pos = [], N = 14, th = 0.07;
+  const bendA = (90 - R.cant) * DEG, Lb = R.r * bendA, Ls = Math.max(0.1, R.h - R.r * (1 - Math.cos(bendA)));
+  const total = Lb + Ls, c0 = R.zTE - R.zLE;
+  // the straight part leans out by the cant: direction (sin cant, cos cant)
+  const pt = (t) => {
+    const a = t * total;
+    if (a <= Lb) { const q = a / R.r; return { l: R.r * Math.sin(q), u: R.r * (1 - Math.cos(q)), n: [Math.cos(q), -Math.sin(q)] }; }
+    const e = a - Lb, ca = Math.cos(bendA), sa = Math.sin(bendA);
+    return { l: R.r * sa + e * Math.sin(R.cant * DEG), u: R.r * (1 - ca) + e * Math.cos(R.cant * DEG), n: [Math.cos(R.cant * DEG), -Math.sin(R.cant * DEG)] };
+  };
+  const rows = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, p = pt(t), k = Math.pow(t, 1.3);
+    const chord = c0 + (R.tipChord - c0) * k;
+    const zle = R.zLE + (c0 - chord) * 0.7 * k + R.sweep * k, zte = zle + chord;
+    const tk = th * (1 - 0.6 * t);
+    rows.push({ l: R.x + p.l, u: R.y + p.u, n: p.n, zle, zte, tk });
+  }
+  for (const sg of [1, -1]) {
+    const P = (r, z, side) => [sg * (r.l + r.n[0] * r.tk * side), r.u + r.n[1] * r.tk * side, z];
+    for (let i = 0; i < N; i++) {
+      const a = rows[i], b = rows[i + 1];
+      for (const side of [1, -1]) {
+        const A0 = P(a, a.zle, side), A1 = P(a, a.zte, side), B0 = P(b, b.zle, side), B1 = P(b, b.zte, side);
+        pos.push(...A0, ...A1, ...B1, ...A0, ...B1, ...B0);
+      }
+      // leading and trailing edges closed
+      for (const [za, zb] of [[a.zle, b.zle], [a.zte, b.zte]]) {
+        const zA = za === a.zle ? a.zle : a.zte, zB = zb;
+        const p0 = P(a, zA, 1), p1 = P(a, zA, -1), q0 = P(b, zB, 1), q1 = P(b, zB, -1);
+        pos.push(...p0, ...p1, ...q1, ...p0, ...q1, ...q0);
+      }
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.computeVertexNormals();
+  const mat = new THREE.MeshPhongMaterial({ color, shininess: 40, specular: 0x333333, side: THREE.DoubleSide });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.matrixAutoUpdate = false;
+  return mesh;
+}
+
+// ---------------------------------------------------------------- livery baked into a texture atlas
+// v1.12 (second round), models with bake: true. Every atlas triangle is kept with its 3-D position in metres
+// (X game right, Y above the fuselage centreline, D aft of the nose) and sorted into fuselage, fin, engine,
+// wingtip or other (left as drawn). bakeLivery then fills each fuselage / fin texel with the colour the livery
+// painter (livery.js) gives that point of the body, in the same layouts the repainted 787 uses, and multiplies
+// in the texel's own shading: panel lines, doors and windows stay, the model's own coloured paint goes.
+function bakeData({ all, vertsOf, matKey, mats, cx, yc, s, U, bb, fb }) {
+  const L = (bb.max.z - bb.min.z) * s, half = ((bb.max.x - bb.min.x) / 2) * s;
+  const M3 = (v) => [-(v[0] - cx) * s, (v[1] - yc) * s, (bb.max.z - v[2]) * s];
+  const keys = new Set(), tris = [];
+  let atlas = null;
+  for (const m of all) {
+    const key = matKey.get(m.material), mt = mats[key];
+    if (!mt || !mt.map) continue;
+    atlas = atlas || mt.map; keys.add(key);
+    const V = vertsOf.get(m) || meshVerts(m);
+    for (let i = 0; i + 2 < V.length; i += 3) tris.push([V[i], V[i + 1], V[i + 2]].map((v) => [...M3(v), v[6], v[7]]));
+  }
+  // fuselage section centres every 0.5 m along the length (the nose and the tail cone sit off the axis): the
+  // crown line less the section's half-width above the wing (the belly fairing would pull a top/bottom middle
+  // down and make the livery's stripes wave)
+  const nb = Math.ceil(L / 0.5) + 1, bin = (D) => Math.max(0, Math.min(nb - 1, Math.round(D / 0.5)));
+  // points over the surface, not only the vertices: the barrel is a few long triangles from nose to tail
+  const pts = [];
+  for (const t of tris) {
+    if (t.every((v) => Math.abs(v[0]) > 2.2 || Math.abs(v[1]) > 2.6)) continue;
+    const e = Math.max(...[0, 1, 2].map((i) => Math.hypot(t[i][0] - t[(i + 1) % 3][0], t[i][1] - t[(i + 1) % 3][1], t[i][2] - t[(i + 1) % 3][2])));
+    const n = Math.min(160, Math.ceil(e / 0.3));
+    for (let i = 0; i <= n; i++) for (let j = 0; j <= n - i; j++) {
+      const a = i / n, b = j / n, c = 1 - a - b;
+      pts.push([a * t[0][0] + b * t[1][0] + c * t[2][0], a * t[0][1] + b * t[1][1] + c * t[2][1], a * t[0][2] + b * t[1][2] + c * t[2][2]]);
+    }
+  }
+  const crown = new Array(nb).fill(-Infinity), wid = new Array(nb).fill(0);
+  for (const [X, Y, D] of pts) if (Math.abs(X) < 0.35 && Math.abs(Y) < 2.4) crown[bin(D)] = Math.max(crown[bin(D)], Y);
+  for (const [X, Y, D] of pts) { const b = bin(D); if (Math.abs(X) < 2.15 && Y < 2.4 && Y > crown[b] - 1.6) wid[b] = Math.max(wid[b], Math.abs(X)); }
+  let C = crown.map((c, i) => (c === -Infinity || !wid[i] ? null : c - wid[i]));
+  for (let i = 0; i < nb; i++) if (C[i] === null) C[i] = i ? C[i - 1] ?? 0 : 0;
+  for (let pass = 0; pass < 4; pass++) C = C.map((c, i) => (C[Math.max(0, i - 2)] + C[Math.max(0, i - 1)] + c + C[Math.min(nb - 1, i + 1)] + C[Math.min(nb - 1, i + 2)]) / 5);
+  // fin box (metres) and the livery painter's fin layout, as for the 787
+  const fMinY = (fb.min.y - yc) * s, Hf = (fb.max.y - fb.min.y) * s, span = (Hf * 10) / 6.6, yL = fMinY + 0.53 * Hf;
+  const finTris = tris.filter((t) => t.every(([X, Y, D]) => Math.abs(X) < 0.8 && Y > fMinY - 0.05 && D > 0.6 * L));
+  const sec = (sel) => { let a = Infinity, b = -Infinity, ys = 0, n = 0; for (const t of finTris) for (const v of t) if (sel(v)) { a = Math.min(a, v[2]); b = Math.max(b, v[2]); ys += v[1]; n++; } return { dm: (a + b) / 2, y: ys / Math.max(1, n) }; };
+  const rs = sec((v) => v[1] < fMinY + 0.25 * Hf), ts = sec((v) => v[1] > fMinY + 0.75 * Hf);
+  const dL = rs.dm + ((ts.dm - rs.dm) * (yL - rs.y)) / ((ts.y - rs.y) || 1);
+  // classes: 1 fuselage, 2 fin, 3 engine nacelle, 4 wingtip
+  const cls = tris.map((t) => {
+    const X = (t[0][0] + t[1][0] + t[2][0]) / 3, Y = (t[0][1] + t[1][1] + t[2][1]) / 3, D = (t[0][2] + t[1][2] + t[2][2]) / 3, ax = Math.abs(X);
+    if (ax < 0.8 && Y > fMinY + 0.1 && D > 0.6 * L) return 2;
+    if (ax < 2.15 && Y > -2.4 && Y < 2.4 && D > 0.05) return 1;
+    if (ax > 3.8 && ax < 7.6 && Y < -0.6 && D < 0.55 * L) return 3;
+    return 0; // (the wingtip: a built winglet carries the winglet colour)
+  });
+  return { atlas, keys: [...keys], tris, cls, C, L, fin: { fMinY, Hf, span, dL } };
+}
+
+const bakeCache = new Map();
+function bakeLivery(T, liv, spec, F0) {
+  const B = T.bake, img = B.atlas && B.atlas.image;
+  if (!img || !img.width) return null;
+  const key = `${spec.glb || spec.id}|${JSON.stringify(liv)}`;
+  if (bakeCache.has(key)) return bakeCache.get(key);
+  const t0 = performance.now();
+  const W = img.width, H = img.height;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d', { willReadFrequently: true });
+  g.drawImage(img, 0, 0);
+  const id = g.getImageData(0, 0, W, H), px = id.data, orig = new Uint8ClampedArray(px);
+  const grab = (tex) => { const c = tex.image, d = c.getContext('2d').getImageData(0, 0, c.width, c.height); tex.dispose(); return { w: c.width, h: c.height, d: d.data }; };
+  const fus = grab(paintFuselage(liv, F0, spec, { cockpit: false, windows: false })), tail = grab(paintTail(liv));
+  const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  const engC = hex(liv.engine), tipC = hex(liv.winglet || liv.primary);
+  const sample = (S, u, v, out) => { const x = Math.max(0, Math.min(S.w - 1, Math.floor(u * S.w))), y = Math.max(0, Math.min(S.h - 1, Math.floor((1 - v) * S.h))), i = (y * S.w + x) * 4; out[0] = S.d[i]; out[1] = S.d[i + 1]; out[2] = S.d[i + 2]; };
+  const { C, L, fin } = B, nb = C.length;
+  const centre = (D) => { const f = Math.max(0, Math.min(nb - 1.001, D / 0.5)), i = Math.floor(f); return C[i] + (C[i + 1] - C[i]) * (f - i); };
+  // the skin's own brightness: 70th percentile of the unpainted grey fuselage texels at triangle centres, so
+  // plain skin comes out at the livery colour and the old titles leave no lighter ghost
+  const ls = [];
+  for (let k = 0; k < B.tris.length; k++) if (B.cls[k] === 1) {
+    const t = B.tris[k], x = Math.floor(((t[0][3] + t[1][3] + t[2][3]) / 3) * W), y = Math.floor(((t[0][4] + t[1][4] + t[2][4]) / 3) * H), i = (Math.min(H - 1, y) * W + Math.min(W - 1, x)) * 4;
+    const r = orig[i], gg = orig[i + 1], b = orig[i + 2];
+    if (Math.max(r, gg, b) - Math.min(r, gg, b) <= 16) ls.push(0.3 * r + 0.59 * gg + 0.11 * b);
+  }
+  ls.sort((a, b) => a - b);
+  const ref = Math.max(150, ls.length ? ls[Math.floor(ls.length * 0.7)] : 232);
+  const col = [0, 0, 0];
+  for (let k = 0; k < B.tris.length; k++) {
+    const c = B.cls[k]; if (!c) continue;
+    const t = B.tris[k];
+    const P = t.map((v) => [v[3] * W, v[4] * H]);
+    const det = (P[1][1] - P[2][1]) * (P[0][0] - P[2][0]) + (P[2][0] - P[1][0]) * (P[0][1] - P[2][1]);
+    if (Math.abs(det) < 1e-6) continue;
+    const right = (t[0][0] + t[1][0] + t[2][0]) > 0;
+    // 1.5 px of overdraw past each edge, so no seam of the old paint shows where the texture is filtered
+    const el = [0, 1, 2].map((i) => Math.hypot(P[(i + 2) % 3][0] - P[(i + 1) % 3][0], P[(i + 2) % 3][1] - P[(i + 1) % 3][1]) || 1);
+    const eps = el.map((e) => (-1.5 * e) / Math.abs(det));
+    const x0 = Math.max(0, Math.floor(Math.min(P[0][0], P[1][0], P[2][0]) - 2)), x1 = Math.min(W - 1, Math.ceil(Math.max(P[0][0], P[1][0], P[2][0]) + 2));
+    const y0 = Math.max(0, Math.floor(Math.min(P[0][1], P[1][1], P[2][1]) - 2)), y1 = Math.min(H - 1, Math.ceil(Math.max(P[0][1], P[1][1], P[2][1]) + 2));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const l1 = ((P[1][1] - P[2][1]) * (x + 0.5 - P[2][0]) + (P[2][0] - P[1][0]) * (y + 0.5 - P[2][1])) / det;
+      const l2 = ((P[2][1] - P[0][1]) * (x + 0.5 - P[2][0]) + (P[0][0] - P[2][0]) * (y + 0.5 - P[2][1])) / det, l3 = 1 - l1 - l2;
+      if (l1 < eps[0] || l2 < eps[1] || l3 < eps[2]) continue;
+      const X = l1 * t[0][0] + l2 * t[1][0] + l3 * t[2][0], Y = l1 * t[0][1] + l2 * t[1][1] + l3 * t[2][1], D = l1 * t[0][2] + l2 * t[1][2] + l3 * t[2][2];
+      const i = (y * W + x) * 4, r = orig[i], gg = orig[i + 1], b = orig[i + 2];
+      const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), lum = 0.3 * r + 0.59 * gg + 0.11 * b;
+      // the model's own paint (saturated stripes, titles) counts as plain skin; grey shading and dark windows stay
+      const kd = mx - mn > 16 ? 1 : Math.min(1.04, lum / ref);
+      if (c === 1) {
+        let a = Math.atan2(X, -(Y - centre(D))) / (2 * Math.PI); if (a < 0) a += 1;
+        sample(fus, D / L, a, col);
+      } else if (c === 2) {
+        const uz = 0.59 + (D - fin.dL) / fin.span;
+        sample(tail, right ? 0.5 + 0.5 * (1 - uz) : 0.5 * uz, (Y - fin.fMinY) / fin.Hf, col);
+      } else if (c === 3) { if (lum < 150) continue; col[0] = engC[0]; col[1] = engC[1]; col[2] = engC[2]; }
+      else { if (lum < 150) continue; col[0] = tipC[0]; col[1] = tipC[1]; col[2] = tipC[2]; }
+      px[i] = col[0] * kd; px[i + 1] = col[1] * kd; px[i + 2] = col[2] * kd;
+    }
+  }
+  g.putImageData(id, 0, 0);
+  const tex = new THREE.CanvasTexture(cv);
+  const o = B.atlas;
+  tex.flipY = o.flipY; tex.colorSpace = o.colorSpace; tex.wrapS = o.wrapS; tex.wrapT = o.wrapT; tex.anisotropy = 4;
+  LOAD_MS[`bake ${liv.id || liv.name}`] = Math.round(performance.now() - t0);
+  bakeCache.set(key, tex);
+  return tex;
 }
 
 // ---------------------------------------------------------------- per-instance model
@@ -530,8 +1094,9 @@ function glowTex() {
   return (glowCache.t = new THREE.CanvasTexture(c));
 }
 
-function bufGeo({ pos, nor, uv }) {
+function bufGeo({ pos, nor, uv, col }) {
   const g = new THREE.BufferGeometry();
+  if (col) g.setAttribute('color', new THREE.BufferAttribute(col, 3)); // shared (never written)
   g.setAttribute('position', new THREE.BufferAttribute(pos.slice(), 3));
   g.setAttribute('normal', new THREE.BufferAttribute(nor.slice(), 3));
   g.setAttribute('uv', new THREE.BufferAttribute(uv.slice(), 2));
@@ -542,12 +1107,14 @@ function bufGeo({ pos, nor, uv }) {
 // Flap gap filler: strips from the wing's cut edge (fixed) to the flap's front edge (moving), upper and lower
 // skin. Only rewritten when the flap moves; zero area (hidden inside the wing) when the flaps are up.
 function makeFiller(F, mat, body) {
+  // flat: one texel per skin, the sample whose UV is nearest the median (a plain bit of skin, not a panel line)
+  const flatUV = (L) => { const mu = [3, 4].map((j) => L.map((q) => q[j]).sort((a, b) => a - b)[L.length >> 1]); let b = L[0]; for (const q of L) if (Math.hypot(q[3] - mu[0], q[4] - mu[1]) < Math.hypot(b[3] - mu[0], b[4] - mu[1])) b = q; return [b[3], b[4]]; };
   const skins = [[F.top, 1], [F.bot, -1]];
   let nTri = 0; for (const [L] of skins) nTri += (L.length - 1) * 2;
   const pos = new Float32Array(nTri * 9), nor = new Float32Array(nTri * 9), uv = new Float32Array(nTri * 6);
   const A = [], idx = [], side = []; // fixed points; per vertex: [point index, moving?], skin side
   for (const [L, up] of skins) {
-    const base = A.length;
+    const base = A.length, fu = F.flat && L.length ? flatUV(L) : null;
     for (const q of L) A.push(new THREE.Vector3(q[0], q[1], q[2]));
     for (let i = 0; i + 1 < L.length; i++) {
       const quad = up > 0 ? [[i, 0], [i + 1, 0], [i + 1, 1], [i, 0], [i + 1, 1], [i, 1]] : [[i, 0], [i + 1, 1], [i + 1, 0], [i, 0], [i, 1], [i + 1, 1]];
@@ -555,7 +1122,7 @@ function makeFiller(F, mat, body) {
         const n = idx.length;
         idx.push([base + k, mv]); side.push(up);
         nor.set([0, up, 0], n * 3);
-        uv.set([L[k][3], L[k][4]], n * 2);
+        uv.set(fu || [L[k][3], L[k][4]], n * 2);
       }
     }
   }
@@ -666,11 +1233,12 @@ export function buildGlbAircraft(spec, livery) {
     own[T.fusKey] = ft; own[T.finKey] = paintTail(livery);
     textures.push(own[T.fusKey], own[T.finKey]);
   }
+  if (T.bake && livery) { const bt = bakeLivery(T, livery, spec, F0); if (bt) for (const k of T.bake.keys) own[k] = bt; }
   const engineCol = T.M.livery && livery ? new THREE.Color(livery.engine).lerp(new THREE.Color(0xffffff), 0.12) : null;
   for (const [key, m] of Object.entries(T.mats)) {
     const map = own[key] || m.map;
     const tint = engineCol && (T.M.engineMats || []).includes(key) ? engineCol.getHex() : 0xffffff;
-    const mat = new THREE.MeshPhongMaterial({ map, color: map ? tint : m.color, shininess: m.shininess, specular: m.metal > 0.2 ? 0x555555 : 0x2a2a2a, side: THREE.DoubleSide });
+    const mat = new THREE.MeshPhongMaterial({ map, color: map ? tint : m.color, shininess: m.shininess, specular: m.metal > 0.2 ? 0x555555 : 0x2a2a2a, side: T.M.frontOnly ? THREE.FrontSide : THREE.DoubleSide, vertexColors: !!m.vc });
     if (map) { mat.emissiveMap = map; mat.emissive.setRGB(0, 0, 0); }
     materials[key] = mat;
   }
@@ -722,7 +1290,7 @@ export function buildGlbAircraft(spec, livery) {
     if (p.kind === 'gear' && p.gear === 'main' && Math.abs(v.x + A.x) > Math.abs(test.x + A.x)) sign = -1;
     if (p.kind === 'gear' && p.gear === 'nose' && v.z > test.z) sign = -1;
     const h = { pivot, axis, base: A.clone(), sign, gear: p.gear };
-    if (p.filler && p.filler.top.length > 1) h.filler = makeFiller(p.filler, materials[p.key], body);
+    if (p.filler && p.filler.top.length > 1) h.filler = makeFiller(p.filler, materials[p.filler.key ?? p.key], body);
     // more pieces riding on the same pivot (the aft parts of the flap track fairings), and their skirt
     for (const e of p.extra || []) {
       const m = new THREE.Mesh(bufGeo(e), materials[e.key]);
@@ -736,6 +1304,7 @@ export function buildGlbAircraft(spec, livery) {
     else if (p.kind === 'rudder') parts.rudder.push(h);
     else parts.gear.push(h);
   }
+  if (T.winglet) body.add(buildWinglets(T.winglet, T.bake && livery ? livery.winglet || livery.primary : T.winglet.color || '#d9dde2'));
   // no gear in the model: the parametric gear (struts, bogies, wheels) for this type
   if (!T.hasGear) {
     const metal = new THREE.MeshPhongMaterial({ color: 0xb4b9c0, shininess: 60, specular: 0x555555 });
@@ -766,7 +1335,7 @@ export function buildGlbAircraft(spec, livery) {
   // v1.12 taxi / take-off / landing lights (src/aircraft-lights.js)
   const noseGearZ = L.taxi ? L.taxi[2] : F0.noseZ; // the model's taxi-light spot sits at the nose wheel
   const rudderTip = mk(0xffffff, [0, T.finTipLE[1] - 0.2, T.finTipLE[2] + 2.6], 1.3, false);
-  const taxiSrc = mk(0xffd27a, L.taxi || [0, -spec.cgHeight + 1.2, noseGearZ - 0.4], 2.2, false);
+  const taxiSrc = mk(0xffd27a, L.taxi || [0, -spec.cgHeight + 1.2, noseGearZ - 0.4], 2.8, false);
   const spot = buildTaxiSpot(body, -T.cgHeight, noseGearZ);
   const finMat = materials[T.finKey];
   body.updateMatrix();
@@ -791,7 +1360,7 @@ export function buildGlbAircraft(spec, livery) {
   const off = new THREE.Vector3();
   function update(ac, t) {
     const fp = ac.flapPos || 0, ab = ac.airbrake || 0, gp = ac.gearPos ?? 1, rd = ac.rudderPos || 0;
-    const [fd, fa] = T.M.flapTravel;
+    const [fd, fa] = T.M.flapTravel || [0, 0];
     if (ch('fp', fp)) for (const f of parts.flaps) turn(f, fp * 30 * DEG, off.set(0, -fd * fp, fa * fp));
     if (ch('ab', ab)) for (const s of parts.spoilers) turn(s, ab * 48 * DEG);
     if (ch('rd', rd)) for (const r of parts.rudder) turn(r, rd * 25 * DEG);
@@ -830,4 +1399,4 @@ export function buildGlbAircraft(spec, livery) {
   return { root, body, update, setNight, parts, frame, materials: Object.values(materials), textures, glb: true };
 }
 
-export function glbInfo(id) { const T = TEMPL.get(id); return T && { cgHeight: T.cgHeight, noseZ: T.noseZ, wheelbase: T.wheelbase }; }
+export function glbInfo(id) { const T = TEMPL.get(id); return T && { cgHeight: T.cgHeight, noseZ: T.noseZ, wheelbase: T.wheelbase, hasGear: T.hasGear, bake: T.bake }; }

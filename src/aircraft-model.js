@@ -327,7 +327,7 @@ export function buildAircraftModel(spec, livery) {
   // v1.12 taxi / take-off / landing lights (src/aircraft-lights.js): rudder-tip light, taxi light at the nose gear
   // and its pool on the ground 20 m ahead, floodlights on the front fuselage livery and the fin logo
   const rudderTip = mkL(F.finTop, 1.3); rudderTip.material.color.set(0xffffff);
-  const taxiSrc = mkL([0, -spec.cgHeight + 1.2, F.noseZ - 0.4], 2.2); taxiSrc.material.color.set(0xffd27a);
+  const taxiSrc = mkL([0, -spec.cgHeight + 1.2, F.noseZ - 0.4], 2.2); taxiSrc.material.color.set(0xffd27a); taxiSrc.scale.set(2.8, 2.8, 1);
   const spot = buildTaxiSpot(body, -spec.cgHeight, F.noseZ);
   const flood = { value: 0 };
   fuselageFlood(fusMat, flood, F.zN + 4.5 * R, F.zW - 2, 0.55 * R * 1.88, `proc-flood-${spec.id}`);

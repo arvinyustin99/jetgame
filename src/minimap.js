@@ -1,6 +1,7 @@
 import { tasks } from './lifecycle.js';
-import { DEG, srgbToLinear } from './util.js';
+import { DEG, FT, srgbToLinear } from './util.js';
 
+const ILS_NM = 10, NM_M = 1852, ILS_HALF_PX = 1.6; // v1.12 (second round): ILS rectangle length and half-width
 const toS = (c) => Math.round(255 * Math.pow(Math.max(0, Math.min(1, c)), 1 / 2.2));
 
 // North-up moving map at the bottom of the screen.
@@ -176,6 +177,17 @@ export class Minimap {
         const a = ap.toWorld(p0.a, p0.b), b = ap.toWorld(p1.a, p1.b);
         x.strokeStyle = rw.main ? '#fff' : 'rgba(255,255,255,0.55)';
         x.beginPath(); x.moveTo(...P(a.x, a.z)); x.lineTo(...P(b.x, b.z)); x.stroke();
+      }
+      // v1.12 (second round): ILS line: a plain rectangle outline 10 NM out from the arrival runway's threshold
+      // along the extended centreline, only on the approach to this airport below 6,000 ft
+      const m = g.mission, arr = m && m.stage && m.stage.approach && m.arr;
+      if (arr && arr.base === ap && !onGround && (m.phase === 'ENROUTE' || m.phase === 'APPROACH') && ac.y / FT < 6000 && scale > 0.0006) {
+        x.strokeStyle = '#5fe6ff'; x.lineWidth = 0.8;
+        const { sg, thrA } = arr.rwyEnd(m.arrDir);
+        const a = arr.toWorld(thrA, 0), b = arr.toWorld(thrA - sg * ILS_NM * NM_M, 0);
+        const p0 = P(a.x, a.z), p1 = P(b.x, b.z), L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1;
+        const nx = (-(p1[1] - p0[1]) / L) * ILS_HALF_PX, ny = ((p1[0] - p0[0]) / L) * ILS_HALF_PX;
+        x.beginPath(); x.moveTo(p0[0] + nx, p0[1] + ny); x.lineTo(p1[0] + nx, p1[1] + ny); x.lineTo(p1[0] - nx, p1[1] - ny); x.lineTo(p0[0] - nx, p0[1] - ny); x.closePath(); x.stroke();
       }
       // terminals
       if (scale > 0.02 && ap.buildingsG) for (const q of ap.buildingsG) {

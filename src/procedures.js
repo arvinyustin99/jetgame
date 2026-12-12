@@ -216,7 +216,7 @@ export function planProcedures(D, orig, dst, wantRoute = null) {
     const c = starCandidates(Pd, rw, aWp, a0, fix, Rd[rw], a00), best = c.find((x) => x.ok) || null;
     return { rw, candidates: c, best, status: best ? 'ok' : c.length ? 'turn too sharp' : 'no STAR to this runway' };
   });
-  return { orig, dst, routeId, routeIds: ids, chain, D: dWp, A: aWp, dep, arr, issues, noPos, fix, Ro, Rd, Po, Pd };
+  return { orig, dst, routeId, routeIds: ids, chain, routeNodes: route, D: dWp, A: aWp, dep, arr, issues, noPos, fix, Ro, Rd, Po, Pd };
 }
 
 // A2 / A3: keep the wanted runway if it has a procedure, otherwise one of the runways that do, picked with

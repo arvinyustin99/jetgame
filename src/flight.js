@@ -1,5 +1,14 @@
 import { DEG, KT, G, FPM, clamp, lerp, approach, smoothstep, isaDensity, wrapPi } from './util.js';
 
+// v1.12 (second round) flap settings: deflection per lever position UP/1/2/3, and how much of the full-flap lift and
+// drag the deflection gives
+export const FLAP_POS = [0, 1 / 3, 2 / 3, 1];
+export const FLAP_TO = 1; // take-off setting
+export const FLAP_NAMES = ['UP', '1', '2', '3'];
+const FLAP_LIFT = [0, 0.75, 0.9, 1];
+const FLAP_DRAG = [0, 0.3, 0.55, 1];
+const flapCurve = (p, tab) => { const x = clamp(p, 0, 1) * 3, i = Math.min(2, Math.floor(x)); return tab[i] + (tab[i + 1] - tab[i]) * (x - i); };
+
 // Point-mass flight model in wind axes with attitude control.
 // Pure JS (no three.js) so it can be unit-tested headlessly.
 export class FlightModel {
@@ -22,7 +31,11 @@ export class FlightModel {
     this.throttle = o.throttle ?? 0; this.n1 = this.throttle;
     this.airbrake = 0;
     this.gearDown = o.gearDown ?? true; this.gearPos = this.gearDown ? 1 : 0;
-    this.flapsDown = o.flapsDown ?? false; this.flapPos = this.flapsDown ? 1 : 0;
+    // v1.12 (second round): flaps have four lever positions, UP and 1–3 (flapSel 0–3). Flap 1 for take-off and
+    // the start of the approach, 2 for the approach, 3 (full) for final and landing. flapPos is the deflection
+    // (0, 1/3, 2/3, 1 of full travel); flapsDown stays true at any setting below UP.
+    this.flapSel = clamp(Math.round(o.flapSel ?? (o.flapsDown ? FLAP_TO : 0)), 0, 3);
+    this.flapsDown = this.flapSel > 0; this.flapPos = FLAP_POS[this.flapSel];
     this.steer = 0;
     this.beta = 0; // sideslip (rad) from rudder
     this.parkBrake = o.parkBrake ?? false;
@@ -40,28 +53,32 @@ export class FlightModel {
       // trim pitch for level flight at the given speed
       const rho = isaDensity(this.y);
       const cl = (s.mass * G) / (0.5 * rho * this.V * this.V * s.wingArea);
-      const cl0 = lerp(s.cl0Clean, s.cl0Flaps, this.flapPos);
+      const cl0 = lerp(s.cl0Clean, s.cl0Flaps, this.flapLift());
       this.theta = this.gamma + ((cl - cl0) / s.clAlphaPerDeg) * DEG;
     }
   }
 
-  // flap placard speed relaxes as the flaps travel up
-  flapLimit() { return this.spec.vfe + (1 - this.flapPos) * 70; }
+  // flap placard speed: the type's vfe is for flap 3 (full); flap 2 allows 20 kt more, flap 1 40 kt more, and the
+  // limit relaxes as the flaps travel
+  flapLimit() { return this.spec.vfe + (1 - this.flapPos) * 60; }
+  // the first notches give most of the lift for little drag; the last mostly adds drag (v1.12 second round)
+  flapLift() { return flapCurve(this.flapPos, FLAP_LIFT); }
+  flapDrag() { return flapCurve(this.flapPos, FLAP_DRAG); }
 
   get ias() { return this.V * Math.sqrt(isaDensity(this.y) / 1.225); }
   get vs() { return this.V * Math.sin(this.gamma); }
-  stallAoa() { const s = this.spec; return lerp(s.stallAoaClean, s.stallAoaFlaps, this.flapPos) * DEG; }
+  stallAoa() { const s = this.spec; return lerp(s.stallAoaClean, s.stallAoaFlaps, this.flapLift()) * DEG; }
   stallIas() {
     // 1-g stall speed (IAS, m/s) in current configuration
     const s = this.spec;
-    const cl0 = lerp(s.cl0Clean, s.cl0Flaps, this.flapPos);
+    const cl0 = lerp(s.cl0Clean, s.cl0Flaps, this.flapLift());
     const clmax = cl0 + s.clAlphaPerDeg * (this.stallAoa() / DEG) - s.spoilerLiftAir * this.airbrake;
     return Math.sqrt((2 * s.mass * G) / (1.225 * s.wingArea * Math.max(clmax, 0.3)));
   }
 
   liftCoef(alpha, ground) {
     const s = this.spec;
-    const cl0 = lerp(s.cl0Clean, s.cl0Flaps, this.flapPos);
+    const cl0 = lerp(s.cl0Clean, s.cl0Flaps, this.flapLift());
     const cla = s.clAlphaPerDeg / DEG;
     const as = this.stallAoa();
     let cl;
@@ -77,7 +94,7 @@ export class FlightModel {
   dragCoef(cl) {
     const s = this.spec;
     const k = 1 / (Math.PI * s.oswald * (s.span * s.span) / s.wingArea);
-    return s.cd0 + s.cdFlaps * this.flapPos + s.cdGear * this.gearPos + s.cdSpoiler * this.airbrake + k * cl * cl + 0.9 * this.beta * this.beta;
+    return s.cd0 + s.cdFlaps * this.flapDrag() + s.cdGear * this.gearPos + s.cdSpoiler * this.airbrake + k * cl * cl + 0.9 * this.beta * this.beta;
   }
 
   toggleGear() {
@@ -85,11 +102,17 @@ export class FlightModel {
     this.gearDown = !this.gearDown;
     this.emit('gear', this.gearDown);
   }
-  toggleFlaps() { this.setFlaps(!this.flapsDown); }
-  setFlaps(down) {
-    if (this.flapsDown === down) { this.emit('flapsSame', down); return; }
-    this.flapsDown = down;
-    this.emit('flaps', this.flapsDown);
+  // one notch down (G) / up (T); the cockpit button steps down and from 3 goes back UP
+  flapsMore() { this.setFlapSel(this.flapSel + 1); }
+  flapsLess() { this.setFlapSel(this.flapSel - 1); }
+  toggleFlaps() { this.setFlapSel(this.flapSel >= 3 ? 0 : this.flapSel + 1); }
+  // setFlaps(true) = take-off flap 1 (or keep a deeper setting), setFlaps(false) = UP
+  setFlaps(down) { this.setFlapSel(down ? Math.max(this.flapSel, FLAP_TO) : 0); }
+  setFlapSel(n) {
+    n = clamp(Math.round(n), 0, 3);
+    if (n === this.flapSel) { this.emit('flapsSame', n); return; }
+    this.flapSel = n; this.flapsDown = n > 0;
+    this.emit('flaps', n);
   }
   toggleParkBrake() {
     this.parkBrake = !this.parkBrake;
@@ -118,13 +141,13 @@ export class FlightModel {
     const tc = this.throttle > this.n1 ? s.spoolUp : s.spoolDown;
     this.n1 += (this.throttle - this.n1) * (1 - Math.exp(-dt / tc));
     this.gearPos = approach(this.gearPos, this.gearDown ? 1 : 0, dt / s.gearTime);
-    this.flapPos = approach(this.flapPos, this.flapsDown ? 1 : 0, dt / s.flapTime);
+    this.flapPos = approach(this.flapPos, FLAP_POS[this.flapSel], dt / s.flapTime);
 
     const rho = isaDensity(this.y);
     const sigma = rho / 1.225;
     const V = this.V;
     const q = 0.5 * rho * V * V;
-    this.T = s.thrustMax * (s.idleThrust + (1 - s.idleThrust) * this.n1) * Math.pow(sigma, 0.7) * Math.max(0.55, 1 - 0.0011 * V);
+    this.T = s.thrustMax * (s.thrustTune || 1) * (s.idleThrust + (1 - s.idleThrust) * this.n1) * Math.pow(sigma, 0.7) * Math.max(0.55, 1 - 0.0011 * V);
     const auth = clamp(q / s.qRef, 0.1, 1);
     if (this.onGround) this.stepGround(dt, inp, env, q, auth);
     else this.stepAir(dt, inp, env, q, auth);

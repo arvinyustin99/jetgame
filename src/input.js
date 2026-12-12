@@ -19,12 +19,14 @@ export const KEYMAP = {
 // one-shot actions
 export const KEY_EVENTS = {
   Space: 'speedBrake',
-  KeyG: 'flapsToggle', // v1.6: one flap key, toggles up/down (T no longer used)
-  KeyV: 'camera', // v1.6: chase → nose → fin-top camera
+  KeyG: 'flapsDown', // v1.12 (second round): flaps one notch down (UP → 1 → 2 → 3)
+  KeyT: 'flapsUp', // … and one notch up
+  KeyV: 'camera', // v1.6: chase → nose → fin-top camera (→ belly camera, v1.12 second round)
   KeyH: 'gear',
   KeyP: 'pause',
   Escape: 'pause',
   KeyM: 'map',
+  KeyK: 'speedCard', // v1.12 (second round): show / hide the speed card
   KeyZ: 'time',
   KeyN: 'mute',
   F1: 'help',
@@ -85,7 +87,7 @@ export class Input {
       if (gp.buttons[4] && gp.buttons[4].pressed) this.airbrake = clamp(this.airbrake - dt, 0, 1);
       if (gp.buttons[1] && gp.buttons[1].pressed) this.gpBrake = 1;
       const edge = (i, ev) => { const p = gp.buttons[i] && gp.buttons[i].pressed; if (p && !this.gpPrev[i]) this.events.push(ev); this.gpPrev[i] = p; };
-      edge(0, 'gear'); edge(2, 'flapsToggle'); edge(3, 'map'); edge(9, 'pause'); edge(8, 'speedBrake');
+      edge(0, 'gear'); edge(2, 'flapsDown'); edge(10, 'flapsUp'); edge(3, 'map'); edge(9, 'pause'); edge(8, 'speedBrake');
     }
     const kbd = !this.stick;
     this.pitch = kbd ? approach(this.pitch, tp, (tp === 0 ? 5 : 2.2) * dt) : tp;

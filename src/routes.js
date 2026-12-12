@@ -4,7 +4,7 @@ import { project, unproject } from './geo.js';
 import { glidePathAlt } from './airport.js';
 import { DEG, FT, NM, angDiffDeg, hash2, isaDensity } from './util.js';
 import { PROCEDURES } from './gen/procedures-data.js';
-import { planProcedures, chooseRunway, enrouteIds, procedureOptions } from './procedures.js';
+import { planProcedures, chooseRunway, enrouteIds, procedureOptions, altFt } from './procedures.js';
 
 const r5 = (v) => Math.round(v / 5) * 5;
 const SRC_LABEL = (t = '') => (/real/i.test(t) && !/from real/i.test(t) ? 'Real flight plan' : /extrapolated/i.test(t) ? 'Extrapolated' : 'Airway route');
@@ -58,11 +58,61 @@ function planDescent(boxes, B, thr) {
       if (a.tas) a.spd = boxSpd(a.alt, a.tas, 'T');
     }
   }
+  smoothDescent(boxes);
   // planned vertical speed into each box (fpm at the planned ground speed): the advisor and autopilot use it
   for (let i = 1; i < n; i++) {
     const a = boxes[i - 1], b = boxes[i];
     const min = Math.hypot(b.x - a.x, b.z - a.z) / NM / legGs(b, (a.alt + b.alt) / 2) * 60;
     b.vs = Math.round((b.alt - a.alt) / Math.max(min, 0.1) / 10) * 10;
+  }
+}
+
+// v1.12 smooth descent. The ceilings above leave a descent of steps: level legs at a STAR maximum, then
+// a dive to the next one (KNO-SIN TEBUN … VAMPO 10,000 · IBASU · VEXEL · ABVIP · AGROT 10,000 · BITAM 7,000).
+// From the top of descent (the last box still at its planned level, or an "at" level such as VKL FL250) to the
+// approach entry, the box altitudes become the taut line under the ceilings (their lower convex hull: one
+// constant gradient wherever the restrictions allow, steepest first, never steeper than the ceilings allow).
+// A first leg flatter than MIN_DESC_FT_PER_NM starts later instead (the boxes before it stay level).
+// Speeds follow a descent schedule: the cruise Mach while it gives less than DESC_IAS, then DESC_IAS, 250 kt
+// at or below FL100, the charted maximums, and an enroute box just before a STAR speed limit 10 kt under it
+// (ARAMA 240 kt before LELIB 250 kt). Before v1.12 a lowered cruise box kept its Mach as TAS and asked
+// 335–365 kt IAS at 16,000 ft.
+const DESC_IAS = 280;
+const MIN_DESC_FT_PER_NM = 200;
+const machIas = (alt) => CRUISE_TAS * Math.sqrt(isaDensity(alt * FT) / 1.225);
+function smoothDescent(boxes) {
+  const e = boxes.length - 1;
+  if (e < 2) return;
+  let s = -1;
+  for (let i = e - 1; i >= 0; i--) if (boxes[i].at || (!boxes[i].altPub && (boxes[i].kind === 'dep' || boxes[i].kind === 'enr'))) { s = i; break; }
+  if (s < 0 || boxes[s].alt <= boxes[e].alt) return;
+  const D = [0];
+  for (let i = s + 1; i <= e; i++) D.push(D[D.length - 1] + Math.hypot(boxes[i].x - boxes[i - 1].x, boxes[i].z - boxes[i - 1].z) / NM);
+  const pts = D.map((d, k) => [d, boxes[s + k].alt]);
+  // lower convex hull (monotone chain), from the top of descent to the approach entry
+  const H = [];
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  for (const p of pts) { while (H.length >= 2 && cross(H[H.length - 2], H[H.length - 1], p) <= 0) H.pop(); H.push(p); }
+  const hullAt = (d) => { for (let j = 1; j < H.length; j++) if (d <= H[j][0] + 1e-9) { const [d0, a0] = H[j - 1], [d1, a1] = H[j]; return a0 + ((a1 - a0) * (d - d0)) / Math.max(1e-9, d1 - d0); } return H[H.length - 1][1]; };
+  const top = boxes[s].alt, [d1, a1] = H[1];
+  const lateTod = (top - a1) / Math.max(1e-9, d1) < MIN_DESC_FT_PER_NM;
+  for (let k = 1; k < pts.length - 1; k++) {
+    const b = boxes[s + k], d = D[k];
+    let alt = hullAt(d);
+    if (lateTod && d < d1) alt = Math.min(top, a1 + (d1 - d) * MIN_DESC_FT_PER_NM);
+    alt = Math.floor(alt / 100) * 100;
+    if (alt < b.alt) { b.altPub ??= b.alt; b.alt = alt; }
+  }
+  // descent speeds
+  for (let i = s + 1; i < e; i++) {
+    const b = boxes[i], nx = boxes[i + 1];
+    if (b.kind === 'dep') continue;
+    let ias = b.alt <= 10000 ? 250 : Math.min(DESC_IAS, machIas(b.alt));
+    let max = b.rSpd || null;
+    if (b.kind === 'enr' && nx.rSpd) max = Math.min(max ?? Infinity, nx.rSpd - 10);
+    if (b.alt >= 26000 && b.tas && !max) { b.spd = boxSpd(b.alt, b.tas, 'T'); continue; }
+    b.tas = null;
+    b.spd = iasWindow(b.alt, Math.min(ias, max ?? Infinity), max);
   }
 }
 
@@ -89,6 +139,7 @@ function procedurePlan(r, A, B, routeId = null) {
 }
 function iasWindow(alt, ias, max) {
   let [lo, hi] = boxSpd(alt, ias, 'I');
+  if (alt <= 10000 && hi > 250) { lo -= hi - 250; hi = 250; } // v1.12: 250 kt below FL100 is a limit, not a centre
   if (max && hi > max) { lo -= hi - max; hi = max; }
   return [lo, hi];
 }
@@ -98,7 +149,8 @@ function procedureBoxes(P, r, Av, depDir, Bv, arrDir) {
   const sid = P.dep ? P.dep.best.seq.filter((q) => q.kind !== 'rwy') : [];
   const star = P.arr ? P.arr.best.seq.filter((q) => q.kind !== 'rwy') : [];
   const used = new Set([...sid, ...star].map((q) => q.id));
-  const mid = P.plan.chain.slice(1, -1).filter((id) => !used.has(id)).map((id) => ({ id, pos: P.plan.fix[id] || null, kind: 'enroute' }));
+  // v1.12: an enroute node may carry a level ("altitude": "FL250", KNO-SIN VKL), flown as an "at" altitude
+  const mid = P.plan.chain.slice(1, -1).filter((id) => !used.has(id)).map((id) => ({ id, pos: P.plan.fix[id] || null, kind: 'enroute', atFt: altFt(P.plan.routeNodes?.[id]?.altitude ?? null) }));
   // the enroute fixes between the SID's last fix and the STAR's first one, in route order
   const order = P.plan.chain;
   const midAfter = (id) => order.indexOf(id);
@@ -109,7 +161,7 @@ function procedureBoxes(P, r, Av, depDir, Bv, arrDir) {
   const thrA = Av.toWorld(-(depDir ? -1 : 1) * Av.L2, 0);
   const { sg: sgB, thrA: tB } = Bv.rwyEnd(arrDir), thrB = Bv.toWorld(tB, 0);
   const boxes = [];
-  let d = 0, px = thrA.x, pz = thrA.z, prevAlt = elevFt;
+  let d = 0, px = thrA.x, pz = thrA.z, prevAlt = elevFt, cap = Infinity;
   for (const q of seq) {
     if (!q.pos) continue;
     const p = project(q.pos.lat, q.pos.lon), x = Math.round(p.x), z = Math.round(p.z);
@@ -121,12 +173,17 @@ function procedureBoxes(P, r, Av, depDir, Bv, arrDir) {
       alt = q.role === 'sid' ? Math.max(q.altFt || 0, climb, prevAlt) : Math.min(q.altFt ?? cruise, climb);
       if (alt >= 26000 && !q.spdKt) { tas = CRUISE_TAS; spd = boxSpd(alt, tas, 'T'); } // high up: the cruise Mach
       else spd = iasWindow(alt, alt < 10000 ? 250 : q.role === 'sid' ? 290 : 280, q.spdKt);
+    } else if (q.atFt) {
+      alt = q.atFt; tas = alt >= 26000 ? CRUISE_TAS : null; spd = tas ? boxSpd(alt, tas, 'T') : iasWindow(alt, Math.min(DESC_IAS, machIas(alt)));
+      if (alt < climb) cap = alt; // a level below the climb: everything after it stays at or below it
     } else {
-      alt = climb; tas = CRUISE_TAS; spd = boxSpd(alt, tas, 'T');
+      alt = Math.min(climb, cap); tas = CRUISE_TAS; spd = boxSpd(alt, tas, 'T');
     }
+    if (q.role === 'star') alt = Math.min(alt, cap);
     alt = Math.round(alt / 100) * 100; prevAlt = q.role === 'sid' ? alt : prevAlt;
-    boxes.push({ name: q.id, x, z, alt, spd, kind: q.role === 'sid' ? 'dep' : q.role === 'star' ? 'star' : 'enr', verified: true, tas,
-      restr: [q.alt, q.spd].filter(Boolean).join(' ') || null, altMode: q.altMode || null, lat: q.pos.lat, lon: q.pos.lon, rAlt: q.altFt || null, rSpd: q.spdKt || null, inh: q.inherited || [], desc: q.role === 'sid' ? P.dep.best.proc : q.role === 'star' ? P.arr.best.proc : 'Enroute' });
+    const atLvl = !q.altFt && q.atFt ? (q.atFt >= 18000 ? `FL${q.atFt / 100}` : `${q.atFt}`) : null;
+    boxes.push({ name: q.id, x, z, alt, spd, kind: q.role === 'sid' ? 'dep' : q.role === 'star' ? 'star' : 'enr', verified: true, tas, at: !!atLvl,
+      restr: [q.alt || atLvl, q.spd].filter(Boolean).join(' ') || null, altMode: q.altMode || (atLvl ? 'at' : null), lat: q.pos.lat, lon: q.pos.lon, rAlt: q.altFt || q.atFt || null, rSpd: q.spdKt || null, inh: q.inherited || [], desc: q.role === 'sid' ? P.dep.best.proc : q.role === 'star' ? P.arr.best.proc : 'Enroute' });
   }
   // the last box is the approach entry: the STAR's last fix outside the finals, or a 12 NM fix on the centreline
   if (!P.arr || !boxes.length || boxes[boxes.length - 1].kind !== 'star') {
@@ -210,7 +267,7 @@ function chartWaypoints(P, r, A, B, Av, depDir, Bv, arrDir, boxes, finals, cruis
   const thr = (ap, v, dir) => unproject(v.toWorld((dir ? 1 : -1) * v.L2, 0).x, v.toWorld((dir ? 1 : -1) * v.L2, 0).z);
   const restr = (b) => {
     const t = [];
-    if (b.rAlt) t.push(`${b.altMode === 'min' ? 'at or above' : 'at or below'} ${lvl(b.rAlt).replace(' FT', ' ft')}${b.inh.includes('alt') ? ' (carried)' : ''}`);
+    if (b.rAlt) t.push(`${b.altMode === 'min' ? 'at or above' : b.altMode === 'at' ? 'at' : 'at or below'} ${lvl(b.rAlt).replace(' FT', ' ft')}${b.inh.includes('alt') ? ' (carried)' : ''}`);
     if (b.rSpd) t.push(`max ${b.rSpd} kt${b.inh.includes('spd') ? ' (carried)' : ''}`);
     return t.length ? ` · ${t.join(', ')}` : '';
   };
@@ -331,9 +388,9 @@ export function assignAircraft(r, key) {
   const minRwy = Math.min(A ? A.length : 3000, B ? B.length : 3000);
   const ok = (id) => AIRCRAFT[id] && minRwy >= AIRCRAFT[id].minRunway;
   let pool;
-  if (r.distNm >= 420 && r.daily >= 8) pool = ['b788', 'b772', 'a21n', 'b38m', 'b738', 'a320'];
-  else if (r.distNm >= 400) pool = ['b739', 'b38m', 'a21n', 'b753', 'b738', 'a320'];
-  else pool = ['b738', 'a320', 'b739', 'b38m', 'a21n'];
+  if (r.distNm >= 420 && r.daily >= 8) pool = ['b788', 'b772', 'a359', 'b38m', 'b738', 'a20n'];
+  else if (r.distNm >= 400) pool = ['b739', 'b38m', 'b753', 'b738', 'a20n'];
+  else pool = ['b738', 'a20n', 'b739', 'b38m'];
   pool = pool.filter(ok);
   if (!pool.length) pool = ['b738'];
   return pool[Math.floor(hash2(key, r.index * 17 + 3, 5) * pool.length) % pool.length];

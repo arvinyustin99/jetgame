@@ -4,6 +4,8 @@ import { CHARTS } from './gen/charts.js';
 import { polarToWorld } from './aerodrome.js';
 import { createGroundRouter } from './ground-routing.js';
 import { buildTaxiJunctions, orientChains } from './taxi-junctions.js';
+const PAVED_GRID_PAD = 180; // m: largest margin isPaved answers from the grid (the terrain asks 170)
+const EMPTY = [];
 
 // Airport logic: local frame of the active runway, real layout (every runway, taxiway network, aprons,
 // stands), paved surfaces, terrain shaping, ILS/PAPI geometry.
@@ -414,7 +416,10 @@ export class Airport {
       const d = (ns - a) * sg;
       if (d >= 0 && d < best && (ns - exit) * sg <= 0.5) { best = d; startId = id; }
     }
-    let res = this.router.arrival({ runway: half.designator, startNodeId: startId, gateId: st.nodeId, exitNodeId: exitId });
+    // v1.12 (second round): the exit is not forced to the next connector: any exit from the one ahead of the
+    // stopping point onward, the one with the least turning effort (a rapid exit rather than a 90° turn off)
+    let res = this.router.arrival({ runway: half.designator, startNodeId: startId, gateId: st.nodeId, earliestExitNodeId: exitId });
+    if (!(res && res.ok)) res = this.router.arrival({ runway: half.designator, startNodeId: startId, gateId: st.nodeId, exitNodeId: exitId });
     // v1.11: an exit that leads to the far side of the landing runway has no legal route to the gate (that would
     // mean re-crossing the landing runway): take the next exit ahead, then the router's own choice
     if (!(res && res.ok)) {
@@ -649,8 +654,29 @@ export class Airport {
     this.paved = R;
   }
 
+  // v1.12 (second round): a 100 m grid over the paved pieces (each listed in every cell its box, grown by
+  // PAVED_GRID_PAD, touches), so isPaved tests only the few pieces near the point. Before, every call scanned
+  // the whole list; the terrain colours call it with a 170 m margin for each vertex near the airport, and at
+  // Changi (hundreds of strips and junction polygons) a tile took 250–330 ms: the stutter on approach.
+  pavedGrid() {
+    const P = this.paved;
+    if (this._pg && this._pg.src === P && this._pg.n === P.length) return this._pg;
+    const C = 100, pad = PAVED_GRID_PAD, cells = new Map();
+    for (const r of P) {
+      let a0, a1, b0, b1;
+      if (r.kind === 'disc') { a0 = r.a - r.r; a1 = r.a + r.r; b0 = r.b - r.r; b1 = r.b + r.r; }
+      else if (r.kind === 'poly' || r.kind === 'jpoly') { a0 = b0 = Infinity; a1 = b1 = -Infinity; for (const [a, b] of r.pts) { a0 = Math.min(a0, a); a1 = Math.max(a1, a); b0 = Math.min(b0, b); b1 = Math.max(b1, b); } }
+      else { const ea = Math.abs(r.hl * r.ua) + Math.abs(r.hw * r.ub), eb = Math.abs(r.hl * r.ub) + Math.abs(r.hw * r.ua); a0 = r.a - ea; a1 = r.a + ea; b0 = r.b - eb; b1 = r.b + eb; }
+      for (let i = Math.floor((a0 - pad) / C); i <= Math.floor((a1 + pad) / C); i++) for (let j = Math.floor((b0 - pad) / C); j <= Math.floor((b1 + pad) / C); j++) {
+        const k = i * 100003 + j; let l = cells.get(k); if (!l) cells.set(k, (l = [])); l.push(r);
+      }
+    }
+    return (this._pg = { src: P, n: P.length, C, cells });
+  }
   isPaved(a, b, pad = 0) {
-    for (const r of this.paved) {
+    let list = this.paved;
+    if (pad <= PAVED_GRID_PAD && list.length > 24) { const G = this.pavedGrid(); list = G.cells.get(Math.floor(a / G.C) * 100003 + Math.floor(b / G.C)) || EMPTY; }
+    for (const r of list) {
       if (r.kind === 'disc') { if (Math.hypot(a - r.a, b - r.b) <= r.r + pad) return true; continue; }
       if (r.kind === 'jpoly') { if (inPoly(a, b, r.pts) || pad > 0 && distPoly(a, b, r.pts) <= pad) return true; continue; }
       if (r.kind === 'poly') { if (pad <= 0 ? inPoly(a, b, r.pts) : inPoly(a, b, r.pts) || r.ptsPad && distPoly(a, b, r.pts) <= pad) return true; continue; }

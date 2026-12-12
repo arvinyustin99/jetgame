@@ -147,7 +147,7 @@ Each `v1.X` tag marks a released version, so `git checkout v1.11` gets you back 
    Warnings about the data (a missing fix, a bad graph edge) are printed here.
 2. **Bundles** `src/main.js` and everything it imports (three.js, the generated data and the embedded `.glb`
    aircraft models) with esbuild into one minified script.
-3. **Inlines** that script into `template.html` and writes `dist/index.html` (about 16 MB, most of it the compressed terrain heights and ground grids).
+3. **Inlines** that script into `template.html` and writes `dist/index.html` (about 24 MB: the compressed terrain heights and ground grids, and the embedded aircraft models, the 737-800 alone 4 MB).
 4. **Copies** everything in `assets/` to `dist/assets/` (music, menu photos, click sound) and writes a `README.txt` there.
 5. **Creates** `dist/saves/` with a `README.txt`. Existing save files are left alone.
 
@@ -155,11 +155,11 @@ A successful build ends like this (the counts change as data is added):
 
 ```
 aerodromes: YIA, PKU, CGK, KNO
-landcover: JOG 1000×1000 @ 40 m, YIA 1000×1000 @ 40 m, … (24 airports: CGK and KNO 600×600 @ 20 m, the others 1000×1000 @ 40 m), WORLD 4815×4160 @ 400 m
+landcover: JOG 1000×1000 @ 40 m, YIA 1000×1000 @ 40 m, … (24 airports: CGK and KNO 300×300 @ 40 m, the others 1000×1000 @ 40 m), WORLD 4815×4160 @ 400 m
 terrain heights: WORLD 4815×4160 @ 400 m
 procedures: 10 enroute pairs, 4 airports, 196 fixes
 route map: 10 routes (68 without an enroute file left out), 24 airports, 0 reused fix codes
-dist/index.html 16436 KB
+dist/index.html 24239 KB
 ```
 
 ### Build options
@@ -262,7 +262,7 @@ preview/           screenshots per version (preview/v1.11/ …)
 
 W/S pitch (inverted by default; option in the menu) · A/D bank, steer on the ground · J/L or Q/E rudder · ↑/↓ thrust ·
 R/F airbrake · C wheel brakes (hold) · Space speed brake, and parks and finishes inside the assigned gate ·
-G flaps · H gear · V camera · M map · Z time compression · P pause · F1 help.
+G / T flaps down / up (UP, 1, 2, 3) · H gear · V camera · K speed card · M map · Z time compression · P pause · F1 help.
 Keys can be rebound in `src/input.js` (`KEYMAP` / `KEY_EVENTS`). Full details are in `PROMPT.md` section 6.
 
 ## Performance

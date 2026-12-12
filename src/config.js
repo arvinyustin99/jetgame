@@ -87,9 +87,15 @@ const B738 = {
     { cls: 'Y', name: 'Economy', layout: 'ABC DEF', rows: [21, 45], pitch: 31, exits: [30, 31] },
   ],
   model: 'b738',
+  // v1.12 (second round): drawn from the supplied GLB model (own livery)
+  glb: 'b738', modelCredit: '"Boeing 737-800" by andriiharbut (Sketchfab), CC-BY-4.0',
+  wheelbase: 15.84, cgHeight: 3.21, noseToCg: 18.86, // as measured on the model (its wheels touch the runway)
 };
 
-const type = (o) => ({ ...B738, ...o, geo: { ...B738.geo, ...(o.geo || {}) }, model: o.id });
+// the 737-800's GLB model, its credit and its measured gear geometry are not inherited
+const B738_PARAM = { wheelbase: 15.6, cgHeight: 3.0, noseToCg: 18 };
+// (types derive from the 737-800:) by the types derived from it
+const type = (o) => ({ ...B738, glb: undefined, modelCredit: undefined, ...B738_PARAM, ...o, geo: { ...B738.geo, ...(o.geo || {}) }, model: o.id });
 
 export const AIRCRAFT = {
   b738: B738,
@@ -139,17 +145,39 @@ export const AIRCRAFT = {
   b772: type({
     id: 'b772', name: '777-200', category: 'Wide-body twinjet',
     mass: 200000, mtow: 247200, wingArea: 427.8, span: 60.9, length: 63.7, height: 18.5, oswald: 0.8,
-    engineName: 'PW4077', engineMaker: 'Pratt & Whitney', engineFamily: 'pw', thrustMax: 2 * 342500,
+    engineName: 'PW4077', engineMaker: 'Pratt & Whitney', engineFamily: 'pw', thrustMax: 2 * 342500, thrustTune: 1.15,
     spoolUp: 3.6, spoolDown: 2.6, cd0: 0.0185, cl0Flaps: 0.78, cl0Clean: 0.27,
     vmo: 330, vfe: 180, vle: 270, v1: 150, vr: 155, v2: 162, vref: 140, flapsUpSpeed: 195,
     maxPitchRate: 3.5, maxRollRate: 12, tailstrikePitch: 11, wheelbase: 25.9, cgHeight: 5.1, maxSteer: 70, noseToCg: 29,
     gearTime: 10, flapTime: 12, minRunway: 2800,
     winglet: 'none', wingletName: 'None (plain raked tip)',
     geo: { fusR: 3.1, sweep: 1.22, engX: 9.9, fan: 2.84, track: 5.5, axles: 3, wheelR: 0.66, stab: 21.5, flex: 0.6, nacelle: 'round', doors: [-14.5, 7.8], owExits: false, winPitch: 0.533, winW: 0.26, winH: 0.38 },
-    operator: 'Singapore Airlines (regional, 2-class)',
+    // v1.12 (second round): drawn from the supplied GLB model (Emirates colours, parametric gear)
+    glb: 'b772', modelCredit: 'supplied 777-200 model (Blender export; no author or licence in the file)',
+    operator: 'Emirates (2-class)',
     cabin: [
       { cls: 'J', name: 'Business', layout: 'AC DEF HK', rows: [11, 16], pitch: 50, partial: { 16: 'AHK' } },
       { cls: 'Y', name: 'Economy', layout: 'ABC DEF HJK', rows: [31, 56], pitch: 32, exits: [41], partial: { 56: 'DEF' } },
+    ],
+  }),
+  // v1.12 (second round): A350-900 from the supplied GLB model (Airbus house colours, own gear).
+  // Airbus: length 66.8 m, span 64.75 m, height 17.05 m, wing 442 m², MTOW 283,000 kg, 2 × Trent XWB-84
+  // (374.5 kN), wheelbase 28.7 m, track 10.6 m. cl0Flaps / cd0 as the 787 (same class of wing).
+  a359: type({
+    id: 'a359', maker: 'Airbus', name: 'A350-900', category: 'Wide-body twinjet',
+    mass: 205000, mtow: 283000, wingArea: 442, span: 64.75, length: 66.8, height: 17.05, oswald: 0.83,
+    engineName: 'Trent XWB-84', engineMaker: 'Rolls-Royce', engineFamily: 'rr', thrustMax: 2 * 374500, thrustTune: 1.15,
+    spoolUp: 3.5, spoolDown: 2.5, cd0: 0.0175, cl0Flaps: 0.8, cl0Clean: 0.28,
+    vmo: 340, vfe: 185, vle: 250, v1: 148, vr: 153, v2: 160, vref: 140, flapsUpSpeed: 195,
+    maxPitchRate: 3.6, maxRollRate: 12, tailstrikePitch: 11, wheelbase: 27.97, cgHeight: 5.92, maxSteer: 70, noseToCg: 31.47, // gear as measured on the model
+    gearTime: 10, flapTime: 12, minRunway: 2700,
+    winglet: 'blended', wingletName: 'Curved blended wingtips',
+    glb: 'a359', modelCredit: '"A350" by manilov.ap (Sketchfab), CC-BY-4.0',
+    geo: { fusR: 2.98, sweep: 1.3, engX: 10.3, fan: 3.0, track: 5.3, axles: 2, wheelR: 0.68, stab: 19.2, flex: 1.4, nacelle: 'round', chevron: false, doors: [-14.8, 8.2], owExits: false, winPitch: 0.61, winW: 0.28, winH: 0.42 },
+    operator: 'Singapore Airlines (medium-haul, 2-class)',
+    cabin: [
+      { cls: 'J', name: 'Business', layout: 'A DF K', rows: [11, 20], pitch: 60 },
+      { cls: 'Y', name: 'Economy', layout: 'ABC DEF HJK', rows: [31, 60], pitch: 32, exits: [41] },
     ],
   }),
   b753: type({
@@ -168,32 +196,27 @@ export const AIRCRAFT = {
       { cls: 'Y', name: 'Economy / Economy Plus', layout: 'ABC DEF', rows: [7, 43], skip: [13], pitch: 31, exits: [21, 22, 35], partial: { 7: 'DEF', 22: 'BCDE', 43: 'ABCDE' } },
     ],
   }),
-  a320: type({
-    id: 'a320', maker: 'Airbus', name: 'A320-200', category: 'Narrow-body twinjet',
-    mass: 64000, mtow: 78000, wingArea: 122.6, span: 35.8, length: 37.6, height: 11.8,
-    engineName: 'IAE V2527-A5', engineMaker: 'International Aero Engines (Pratt & Whitney-led)', engineFamily: 'pw', thrustMax: 2 * 117900,
-    cl0Flaps: 1.15, v1: 140, vr: 143, v2: 148, vref: 136, vmo: 350, vfe: 177, vle: 250,
-    maxRollRate: 15, tailstrikePitch: 11.5, wheelbase: 12.6, cgHeight: 3.4, noseToCg: 16.8,
+  // v1.12 (second round): the A320-200 and A321neo are replaced by one A320neo, drawn from the supplied GLB model
+  // (FAIB AI A320 in its own Airbus rollout paint, built winglets). Airbus: length 37.57 m, span 35.8 m (sharklets),
+  // height 11.76 m, wing 122.6 m², MTOW 79,000 kg, 2 × CFM LEAP-1A26 (120.6 kN), wheelbase 12.64 m.
+  a20n: type({
+    id: 'a20n', maker: 'Airbus', name: 'A320neo', category: 'Narrow-body twinjet, re-engined',
+    mass: 64000, mtow: 79000, wingArea: 122.6, span: 35.8, length: 37.57, height: 11.76,
+    engineName: 'LEAP-1A26', engineMaker: 'CFM International', engineFamily: 'cfm', thrustMax: 2 * 120600,
+    spoolUp: 2.9, spoolDown: 2.1, cd0: 0.0205, cl0Flaps: 1.15,
+    v1: 140, vr: 143, v2: 148, vref: 136, vmo: 350, vfe: 177, vle: 250,
+    maxRollRate: 15, tailstrikePitch: 11.5, wheelbase: 12.64, cgHeight: 3.4, noseToCg: 16.8, minRunway: 1900,
     winglet: 'sharklet', wingletName: 'Sharklets',
-    geo: { fusR: 1.98, engX: 5.75, fan: 1.61, track: 3.8, wheelR: 0.58, stab: 12.45, nacelle: 'round', winPitch: 0.533, winW: 0.23, winH: 0.33 },
+    geo: { fusR: 1.98, engX: 5.75, fan: 1.98, track: 3.8, wheelR: 0.58, stab: 12.45, nacelle: 'round', winPitch: 0.533, winW: 0.23, winH: 0.33 },
+    glb: 'a20n', modelCredit: 'supplied A320 model (FAIB AI aircraft, Airbus rollout paint by Erez Werber, 2013; no licence in the file)',
     operator: 'Citilink (all-economy)',
     cabin: [{ cls: 'Y', name: 'Economy', layout: 'ABC DEF', rows: [1, 30], pitch: 28, exits: [11, 12] }],
-  }),
-  a21n: type({
-    id: 'a21n', maker: 'Airbus', name: 'A321neo', category: 'Narrow-body twinjet, re-engined',
-    mass: 80000, mtow: 97000, wingArea: 122.4, span: 35.8, length: 44.5, height: 11.8,
-    engineName: 'PW1133G-JM', engineMaker: 'Pratt & Whitney (geared turbofan)', engineFamily: 'gtf', thrustMax: 2 * 147300,
-    spoolUp: 3.0, spoolDown: 2.2, cd0: 0.0205, cl0Flaps: 1.31,
-    v1: 147, vr: 152, v2: 158, vref: 146, vmo: 350, vfe: 177, vle: 250,
-    maxPitchRate: 4.2, maxRollRate: 15, tailstrikePitch: 9.5, wheelbase: 16.9, cgHeight: 3.4, noseToCg: 20.3, minRunway: 2100,
-    winglet: 'sharklet', wingletName: 'Sharklets',
-    geo: { fusR: 1.98, engX: 5.75, fan: 2.06, track: 3.8, wheelR: 0.6, stab: 12.45, nacelle: 'round', doors: [-6.8, 5.6], owExits: false, winPitch: 0.533, winW: 0.23, winH: 0.33 },
-    operator: 'AirAsia (all-economy)',
-    cabin: [{ cls: 'Y', name: 'Economy', layout: 'ABC DEF', rows: [1, 40], pitch: 29, exits: [10, 11, 25, 26], partial: { 1: 'DEF', 40: 'ABCDE' } }],
   }),
 };
 // saves and careers from before v1.8 may name the retired 737 MAX 9: they fly the MAX 8 (not listed twice)
 Object.defineProperty(AIRCRAFT, 'b39m', { value: AIRCRAFT.b38m, enumerable: false });
+// v1.12 (second round): saves and careers that name the retired A320-200 or A321neo fly the A320neo
+for (const old of ['a320', 'a21n']) Object.defineProperty(AIRCRAFT, old, { value: AIRCRAFT.a20n, enumerable: false });
 
 // Seat list for a cabin definition: [{row, letter, cls, x (0..1 across), exit}]
 export function seatMap(spec) {
@@ -276,8 +299,8 @@ export const TOD = Object.fromEntries(TIMES_OF_DAY.map((t) => [t.id, t]));
 // Fixed daily departures on top of the popularity-weighted slot schedule (v1.6): Jakarta ⇄ Singapore at
 // 05:00, 09:00, 11:00, 14:00 and 19:00 both ways. tod = sky preset used for that departure time.
 export const FIXED_DEPARTURES = [
-  { route: 'CGK-SIN', flight: 951, times: [[300, 'dawn'], [540, 'morning'], [660, 'noon'], [840, 'afternoon'], [1140, 'night']], aircraft: ['a320', 'b772', 'b738', 'b788', 'a21n'] },
-  { route: 'SIN-CGK', flight: 952, times: [[300, 'dawn'], [540, 'morning'], [660, 'noon'], [840, 'afternoon'], [1140, 'night']], aircraft: ['b739', 'b788', 'a21n', 'b772', 'b38m'] },
+  { route: 'CGK-SIN', flight: 951, times: [[300, 'dawn'], [540, 'morning'], [660, 'noon'], [840, 'afternoon'], [1140, 'night']], aircraft: ['a20n', 'b772', 'b738', 'b788', 'a359'] },
+  { route: 'SIN-CGK', flight: 952, times: [[300, 'dawn'], [540, 'morning'], [660, 'noon'], [840, 'afternoon'], [1140, 'night']], aircraft: ['b739', 'b788', 'a20n', 'b772', 'b38m'] },
 ];
 
 export const APPROACH_BOXES = [

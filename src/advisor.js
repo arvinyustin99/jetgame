@@ -42,7 +42,7 @@ export function advise(m, ac, g) {
     const total = (() => { let s = T.idx < cps.length ? Math.hypot(cps[T.idx].x - ac.x, cps[T.idx].z - ac.z) : 0; for (let k = T.idx + 1; k < cps.length; k++) s += Math.hypot(cps[k].x - cps[k - 1].x, cps[k].z - cps[k - 1].z); return s; })();
     if (T.kind === 'out') {
       const eta = total / Math.max(ac.V, 7);
-      if (!ac.flapsDown) push('flapsTO', eta - 10, 'Set flaps DOWN (G toggles) for takeoff before you reach the runway', 'Set flaps DOWN (G) for takeoff');
+      if (ac.flapSel !== 1) push('flapsTO', eta - 10, 'Set flaps 1 for take-off (G down, T up) before you reach the runway', ac.flapSel ? `Flaps ${ac.flapSel} — take-off is flaps 1 (T)` : 'Set flaps 1 (G) for take-off');
       push('lineup', eta, `Line up on runway ${m.dep.ident(m.depDir)}, then thrust 100% (↑) for takeoff`);
     } else {
       const eta = total / Math.max(ac.V, 5);
@@ -63,12 +63,12 @@ export function advise(m, ac, g) {
 
   // ---------------- takeoff roll ----------------
   if (ph === 'TAKEOFF' && ac.onGround) {
-    if (!ac.flapsDown) push('toflaps', 0, '', 'Flaps are UP — set flaps DOWN (G) before takeoff!');
+    if (!ac.flapsDown) push('toflaps', 0, '', 'Flaps are UP — set flaps 1 (G) before take-off!');
     if (ac.throttle < 0.95) push('tothr', 0, '', 'Thrust 100% — hold ↑ (or press 0)');
     const etaR = Math.max(0, spec.vr - ias) / Math.max(accel, 1.8);
     if (ias >= spec.vr - 3) push('rotate', 0, '', `ROTATE — hold ${K.up} to raise the nose to about 12°`);
     else push('rotate', etaR, `Rotate at ${spec.vr} kt — hold ${K.up} to raise the nose to about 12°`);
-    push('gearplan', etaR + 6, `After liftoff: gear UP (H), then flaps UP (G) passing ${spec.flapsUpSpeed} kt`);
+    push('gearplan', etaR + 6, `After liftoff: gear UP (H), then flaps UP (T) passing ${spec.flapsUpSpeed} kt`);
     push('cl', 0, '', `Keep the centreline with A/D (${K.yawL}/${K.yawR} rudder)`);
   }
 
@@ -78,8 +78,8 @@ export function advise(m, ac, g) {
     if (departing && ac.gearDown && aglFt > 40) push('gearup', 0, '', 'Positive climb — gear UP (H)');
     if (departing && ac.flapsDown) {
       const tgt = spec.flapsUpSpeed;
-      if (ias >= tgt - 3) push('flapsup', 0, '', `Flaps UP (G) now — limit ${spec.vfe} kt`);
-      else push('flapsup', (tgt - ias) / Math.max(accel, 0.6), `Flaps UP (G) passing ${tgt} kt`);
+      if (ias >= tgt - 3) push('flapsup', 0, '', `Flaps UP (T) now — limit ${Math.round(ac.flapLimit())} kt`);
+      else push('flapsup', (tgt - ias) / Math.max(accel, 0.6), `Flaps UP (T) passing ${tgt} kt`);
     }
     const b = m.boxes[m.boxIdx];
     if (b) {
@@ -135,12 +135,17 @@ export function advise(m, ac, g) {
         return d / gs;
       };
       const i8 = idx(8), i6 = idx(6), i4 = idx(4);
-      if (!ac.flapsDown && i6 >= 0) {
-        const e = etaTo(i6);
-        const t = e < 0 ? 0 : e - 45;
-        if (t > 0) push('appflaps', t, `Slow below ${spec.vfe} kt, then flaps DOWN (G) before the 6 NM box`);
-        else push('appflaps', 0, '', ias < spec.vfe ? 'Flaps DOWN (G)' : `Slow below ${spec.vfe} kt for flaps: thrust idle (↓), airbrake (R)`);
-      }
+      // v1.12 (second round): flaps in three steps — 1 descending toward the approach (8 NM box), 2 before the 6 NM
+      // box, 3 (full) on final before the 4 NM box
+      const flapStep = (n, i, lead, where) => {
+        if (ac.flapSel >= n || i < 0) return;
+        const lim = Math.round(spec.vfe + (3 - n) * 20), e = etaTo(i), t = e < 0 ? 0 : e - lead;
+        if (t > 0) push('appflaps' + n, t, `Slow below ${lim} kt, then flaps ${n} (G) ${where}`);
+        else if (ac.flapSel === n - 1) push('appflaps' + n, 0, '', ias < lim ? `Flaps ${n} (G)` : `Slow below ${lim} kt for flaps ${n}: thrust idle (↓), airbrake (R)`);
+      };
+      flapStep(1, i8, 60, 'as you descend toward the 8 NM box');
+      flapStep(2, i6, 30, 'before the 6 NM box');
+      flapStep(3, i4, 15, 'with the gear before the 4 NM box');
       if (!ac.gearDown && i4 >= 0) {
         const e = etaTo(i4);
         const t = e < 0 ? 0 : e - 25;

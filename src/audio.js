@@ -10,7 +10,8 @@ import { Music } from './music.js';
 // A user-supplied recording can replace the synth (pitched with N1).
 // v1.6: each engine model has its own voice (ENGINE_SOUNDS) — CFM (CFM56 buzz-saw, LEAP softer and
 // whooshier), Pratt & Whitney (PW4077 deep growl, IAE V2500 rattle, PW1100G geared-fan whine) and
-// Rolls-Royce (three-shaft IP-compressor "howl": Trent 1000 smooth, RB211-535 loud and raw).
+// Rolls-Royce (three-shaft IP-compressor "howl": Trent 1000 smooth, Trent XWB deeper and quieter, RB211-535 loud and
+// raw). v1.12 (second round): LEAP-1A (A320neo) and Trent XWB (A350) added; they had fallen back to the CFM56.
 //   blades fan blades · shaft fan Hz at 100 % N1 · buzzOn/buzz buzz-saw onset and level · fan fan-tone level
 //   roarF0/roarF1 exhaust low-pass Hz (idle → full) · roar/hiss levels · core0/core1 core whistle Hz ·
 //   howl/howl0/howl1 extra tone (RR IP compressor, GTF gearbox) · growl/growlHz roar amplitude wobble
@@ -21,6 +22,10 @@ export const ENGINE_SOUNDS = {
   V2527: { family: 'Pratt & Whitney (IAE)', blades: 22, shaft: 94, buzzOn: 0.74, buzz: 0.06, fan: 1, roarF0: 170, roarF1: 1400, roar: 0.55, hiss: 0.035, core0: 7600, core1: 3000, howl: 0, growl: 0.035, growlHz: 13 },
   PW1133G: { family: 'Pratt & Whitney GTF', blades: 20, shaft: 55, buzzOn: 0.9, buzz: 0.015, fan: 0.9, roarF0: 140, roarF1: 1150, roar: 0.48, hiss: 0.04, core0: 9000, core1: 3500, howl: 0.012, howl0: 2400, howl1: 2200, growl: 0 },
   'Trent 1000': { family: 'Rolls-Royce', blades: 20, shaft: 45, buzzOn: 0.82, buzz: 0.03, fan: 0.85, roarF0: 130, roarF1: 1250, roar: 0.55, hiss: 0.04, core0: 6800, core1: 2600, howl: 0.01, howl0: 1500, howl1: 1500, growl: 0 },
+  // v1.12 (second round): the A350's Trent XWB (RR: big slow 22-blade fan, smooth, the three-shaft howl low and
+  // quiet) and the A320neo's LEAP-1A (CFM: like the LEAP-1B, a touch higher fan tone, a little more whoosh)
+  'Trent XWB': { family: 'Rolls-Royce', blades: 22, shaft: 42, buzzOn: 0.86, buzz: 0.02, fan: 0.8, roarF0: 115, roarF1: 1150, roar: 0.52, hiss: 0.045, core0: 6200, core1: 2400, howl: 0.014, howl0: 1100, howl1: 1250, growl: 0.012, growlHz: 5 },
+  'LEAP-1A': { family: 'CFM', blades: 18, shaft: 84, buzzOn: 0.82, buzz: 0.03, fan: 0.85, roarF0: 165, roarF1: 1350, roar: 0.5, hiss: 0.05, core0: 8400, core1: 2800, howl: 0.005, howl0: 1000, howl1: 1650, growl: 0 },
   'RB211-535': { family: 'Rolls-Royce', blades: 22, shaft: 75, buzzOn: 0.7, buzz: 0.06, fan: 1, roarF0: 150, roarF1: 1400, roar: 0.62, hiss: 0.035, core0: 6500, core1: 2800, howl: 0.012, howl0: 1200, howl1: 1600, growl: 0.02, growlHz: 7 },
 };
 export function engineSound(spec) {
@@ -77,6 +82,12 @@ export class AudioFX {
     const hf = ctx.createBiquadFilter(); hf.type = 'bandpass'; hf.frequency.value = 420; hf.Q.value = 2;
     this.hydGain = ctx.createGain(); this.hydGain.gain.value = 0;
     this.hyd.connect(hf); hf.connect(this.hydGain); this.hydGain.connect(this.sfx); this.hyd.start();
+    // v1.12 (second round): gear (hydraulic pump and doors, low) and flap (drive motor, a rising whine) voices
+    this.gearHyd = this.noiseVoice(this.brown, 'bandpass', 210, 1.4, this.sfx);
+    this.flapMot = ctx.createOscillator(); this.flapMot.type = 'sawtooth'; this.flapMot.frequency.value = 300;
+    const ff = ctx.createBiquadFilter(); ff.type = 'bandpass'; ff.frequency.value = 900; ff.Q.value = 3;
+    this.flapGain = ctx.createGain(); this.flapGain.gain.value = 0;
+    this.flapMot.connect(ff); ff.connect(this.flapGain); this.flapGain.connect(this.sfx); this.flapMot.start();
     // reverb for music
     this.music = new Music(ctx, this.master);
     if (this.pendingEngineFile) this.loadEngineFile(this.pendingEngineFile);
@@ -209,7 +220,8 @@ export class AudioFX {
     if (!ac || !running) {
       for (const e of this.engines) { T(e.fanG.gain, 0); T(e.fan2G.gain, 0); T(e.buzzG.gain, 0); T(e.roarG.gain, 0); T(e.hissG.gain, 0); T(e.coreG.gain, 0); T(e.howlG.gain, 0); T(e.growlG.gain, 0); }
       for (const v of [this.wind, this.buffet, this.gearWind, this.roll]) T(v.g.gain, 0);
-      T(this.shaker.gain, 0, 0.05); T(this.warnGain.gain, 0, 0.02); T(this.hydGain.gain, 0);
+      T(this.shaker.gain, 0, 0.05); T(this.warnGain.gain, 0, 0.02); T(this.hydGain.gain, 0); T(this.gearHyd.g.gain, 0); T(this.flapGain.gain, 0);
+      this.sfxPrev = null;
       if (this.engineSample) T(this.engineSample.g.gain, 0);
       return;
     }
@@ -250,8 +262,30 @@ export class AudioFX {
     T(this.gearWind.g.gain, ac.onGround ? 0 : 0.12 * ac.gearPos * v * v, 0.3);
     T(this.roll.g.gain, ac.onGround && !ac.crashed ? Math.min(0.5, ac.V / 70) : 0, 0.1);
     T(this.shaker.gain, ac.stallWarn && !ac.crashed && !ac.onGround ? 0.7 : 0, 0.03);
-    const moving = (ac.gearPos > 0.001 && ac.gearPos < 0.999) || (ac.flapPos > 0.001 && ac.flapPos < 0.999);
-    T(this.hydGain.gain, moving ? 0.02 : 0, 0.2);
+    // v1.12 (second round): gear, flaps and touchdown
+    const gMove = ac.gearPos > 0.001 && ac.gearPos < 0.999, fMove = ac.flapPos > 0.001 && ac.flapPos < 0.999;
+    T(this.hydGain.gain, gMove || fMove ? 0.025 : 0, 0.2);
+    T(this.gearHyd.g.gain, gMove && !ac.crashed ? 0.22 : 0, 0.15);
+    T(this.flapGain.gain, fMove && !ac.crashed ? 0.035 : 0, 0.15);
+    T(this.flapMot.frequency, 260 + 120 * ac.flapPos, 0.2);
+    const pv = this.sfxPrev;
+    if (pv && !ac.crashed && Math.abs(ac.y - pv.y) < 50) { // (not across a reset to a new position)
+      // gear: doors unlock as it starts to move, a heavy lock clunk when down, a softer uplock thud when up
+      if (pv.gear !== ac.gearPos) {
+        if (pv.gear >= 0.999 || pv.gear <= 0.001) this.noiseHit('lowpass', 400, 2, 0.25, 0.12);
+        if (ac.gearPos >= 0.999) { this.clunk(); this.noiseHit('lowpass', 140, 1, 0.45, 0.3, 0.05); }
+        else if (ac.gearPos <= 0.001) this.noiseHit('lowpass', 200, 1.5, 0.4, 0.25);
+      }
+      // flaps: a short motor start and a soft stop at the end of travel
+      if (pv.flap !== ac.flapPos) {
+        if (pv.flap >= 0.999 || pv.flap <= 0.001) this.tone(240, 0.12, 'triangle', 0.05);
+        if (ac.flapPos >= 0.999 || ac.flapPos <= 0.001) this.noiseHit('lowpass', 320, 2, 0.22, 0.15);
+      }
+      // touchdown: every arrival on the ground from the air, harder with the sink rate
+      if (!pv.ground && ac.onGround) this.thump(Math.min(1, Math.max(0, -pv.vy) / 3));
+    }
+    const vy = pv && dt > 0 ? (ac.y - pv.y) / dt : 0;
+    this.sfxPrev = { gear: ac.gearPos, flap: ac.flapPos, ground: ac.onGround, y: ac.y, vy: pv ? 0.7 * pv.vy + 0.3 * vy : 0 };
     const beep = warning && Math.floor(t * 3) % 2 === 0;
     T(this.warnGain.gain, beep ? 0.05 : 0, 0.01);
     // runway joints: thump every 18 m when rolling fast

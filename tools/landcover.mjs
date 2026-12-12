@@ -8,7 +8,7 @@
 //
 // Airport: a v2 graph (data/airports/v2), else a v1 graph (data/airports/v1/<ICAO>), else data/airports.json (ARP =
 // its position; airfield = the runway strip). Settings used (keep them when re-running):
-//   WIII (CGK) and WIMM (KNO): 12 km box, zoom 15, 10 m cells, embedded at 20 m (the defaults)
+//   WIII (CGK) and WIMM (KNO): 12 km box, zoom 15, 10 m cells (the defaults), embedded at 40 m (v1.12 second round: embedM edited from 20)
 //   WICC (BDO): node tools/landcover.mjs WICC --size=40000 --zoom=14 --cell=20 --embed=40   (20 km radius, the volcano ring)
 //   WAHI (YIA) and every other airport: node tools/landcover.mjs <ICAO> --size=40000 --zoom=14 --cell=20 --embed=40   (the same)
 //   --world: zoom 10 (≈ 150 m/px), 4×4 sub-samples per 400 m cell; run `node tools/dem.mjs --world` first (grid, open sea)

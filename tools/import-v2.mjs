@@ -339,8 +339,36 @@ export function importV2(v2, o = {}) {
     if (blocked) warnings.push(`${icao}: ${name} concourse overlaps ${blocked} taxiway/runway sample point(s)`);
     for (const s of C) { s.n = toB(s.p); s.u = [-s.n[1], s.n[0]]; s.g.noseBearingDeg = +(((Math.atan2(s.n[0], s.n[1]) / DEG) + 360) % 360).toFixed(1); }
     let ax = 0, ay = 0; for (const p of ring) { ax += p[0] / ring.length; ay += p[1] / ring.length; }
-    buildings.push({ name, points: ring.map(polarXY), labelAnchor: polarXY([ax, ay]), derived: `${kind} through ${C.length} stand(s)` });
+    buildings.push({ name, points: ring.map(polarXY), labelAnchor: polarXY([ax, ay]), derived: `${kind} through ${C.length} stand(s)`, _ring: ring, _kind: kind, _C: C });
   }
+  // v1.12 (second round): a short linear concourse of a terminal that also has a crescent (CGK T3: the apron F
+  // stands F1 / F2 and the G / H crescent) is one L-shaped building: the arm along the F stands is cut back at
+  // its end toward the crescent and a wing joins it to the crescent's nearest end
+  for (const arm of buildings.filter((b) => b._kind === 'linear')) {
+    const cres = buildings.find((b) => b !== arm && b.name === arm.name && b._kind === 'crescent');
+    if (!cres) continue;
+    const R = arm._ring, K = cres._ring.length / 2 - 1, cr = cres._ring;
+    const ends = [[cr[0], cr[2 * K + 1]], [cr[K], cr[K + 1]]];
+    const amid = [(R[0][0] + R[2][0]) / 2, (R[0][1] + R[2][1]) / 2];
+    const E = ends.map((e) => ({ e, d: Math.hypot((e[0][0] + e[1][0]) / 2 - amid[0], (e[0][1] + e[1][1]) / 2 - amid[1]) })).sort((p, q) => p.d - q.d)[0];
+    if (E.d > 700) continue;
+    // arm frame: u along R[0] → R[1], n from the facade (R[0]) to the back (R[3])
+    const u = norm([R[1][0] - R[0][0], R[1][1] - R[0][1]]), n = norm([R[3][0] - R[0][0], R[3][1] - R[0][1]]);
+    const T = (p) => (p[0] - R[0][0]) * u[0] + (p[1] - R[0][1]) * u[1], L = T(R[1]);
+    const W = (t, d) => [R[0][0] + u[0] * t + n[0] * d, R[0][1] + u[1] * t + n[1] * d], depth = Math.hypot(R[3][0] - R[0][0], R[3][1] - R[0][1]);
+    const em = [(E.e[0][0] + E.e[1][0]) / 2, (E.e[0][1] + E.e[1][1]) / 2], toEnd = T(em) > L / 2; // the crescent lies past R[1]
+    const st = arm._C.map((s) => T(s.p)), last = toEnd ? Math.max(...st) + 25 : Math.min(...st) - 25;
+    const [e0, e1] = [...E.e].sort((p, q) => (toEnd ? T(q) - T(p) : T(p) - T(q))); // e0: the far edge of the wing
+    const tw = toEnd ? Math.min(last - 60, T(e1)) : Math.max(last + 60, T(e1)); // inner edge of the wing on the arm's back
+    const ring = toEnd
+      ? [W(0, 0), W(last, 0), e0, e1, W(tw, depth), W(0, depth)]
+      : [W(L, depth), W(last, depth), e0, e1, W(tw, 0), W(L, 0)].reverse();
+    const blocked = blockedBy(ring);
+    if (blocked) warnings.push(`${icao}: ${arm.name} L wing overlaps ${blocked} taxiway/runway sample point(s)`);
+    let ax = 0, ay = 0; for (const p of ring) { ax += p[0] / ring.length; ay += p[1] / ring.length; }
+    Object.assign(arm, { points: ring.map(polarXY), labelAnchor: polarXY([ax, ay]), derived: `${arm.derived}, L wing to the ${arm.name} crescent` });
+  }
+  for (const b of buildings) { delete b._ring; delete b._kind; delete b._C; }
   // cargo warehouse behind the cargo stands (away from the taxilanes); remote stands get no building
   const cargo = S.filter((s) => s.g.terminal === 'CARGO');
   if (cargo.length) {
