@@ -161,7 +161,10 @@ function procedureBoxes(P, r, Av, depDir, Bv, arrDir) {
     ...star.map((q) => ({ ...q, role: q.kind === 'enroute' ? 'enr' : 'star' }))]
     // v1.12 (second round): the SID's last fix is also the STAR's first (WIEE_WIBB: … MKB TMABY, TMABY_1A from
     // TMABY): one box, the STAR's (its FL140 maximum starts the descent)
-    .filter((q, i, all) => !(all[i + 1] && all[i + 1].id === q.id));
+    .filter((q, i, all) => !(all[i + 1] && all[i + 1].id === q.id))
+    // v1.12 (second round): an enroute file may leave charted fixes out of its routes ("skip_fixes": PDG-PKU flies
+    // the RWY15 departure EE15A EE15B, then MKB, without the EE15C turn north that PDG-KNO and PDG-CGK keep)
+    .filter((q) => !(P.plan.skipFixes && P.plan.skipFixes.includes(q.id)));
   const thrA = Av.toWorld(-(depDir ? -1 : 1) * Av.L2, 0);
   const { sg: sgB, thrA: tB } = Bv.rwyEnd(arrDir), thrB = Bv.toWorld(tB, 0);
   const boxes = [];

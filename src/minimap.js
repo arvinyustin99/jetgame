@@ -271,8 +271,8 @@ export class Minimap {
           x.fillStyle = col; x.strokeStyle = '#000'; x.lineWidth = 1.5;
           x.beginPath(); x.moveTo(10, 0); x.lineTo(-6, -8); x.lineTo(-3, 0); x.lineTo(-6, 8); x.closePath(); x.fill(); x.stroke();
           x.restore();
-          const km = Math.hypot(b.x - ac.x, b.z - ac.z) / 1000;
-          const label = `${b.name} ${km < 10 ? km.toFixed(1) : Math.round(km)} km`;
+          // v1.12 (second round): the arrow and the name only; the distance is on the route box card
+          const label = b.name;
           x.font = '800 12px system-ui, sans-serif';
           const tw = x.measureText(label).width + 10;
           let lx = ax - Math.cos(ang) * 30 - tw / 2, ly = ay - Math.sin(ang) * 22 - 9;

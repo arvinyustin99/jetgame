@@ -98,12 +98,15 @@ class Game {
 
   airport(id) { return this.airports.find((a) => a.id === id); }
 
-  // Square minimap: as wide as the control panel, top right below the next-waypoint card; toasts go under it.
+  // Square minimap: as wide as the next-waypoint card, top right below it; toasts go under it.
   layoutHud() {
     const ctl = $('#ctl'), tg = $('#target'), mw = $('#mapwrap');
     if (!ctl || !tg || !mw) return;
-    const cw = ctl.getBoundingClientRect().width || 244; // includes the small-screen scale(.7)
     const tr = tg.classList.contains('hidden') ? null : tg.getBoundingClientRect();
+    // v1.12 (second round): the map is as wide as the route box card above it (was the control panel's width);
+    // the card's last width is kept while it is hidden
+    if (tr && tr.width) this._cardW = Math.round(tr.width);
+    const cw = this._cardW || Math.min(220, ctl.getBoundingClientRect().width || 220);
     const top = Math.round((tr && tr.height ? tr.bottom : (window.innerHeight <= 560 ? 96 : 124)) + 10);
     const size = Math.round(Math.min(cw, window.innerHeight - top - 220 > 120 ? cw : Math.max(120, window.innerHeight - top - 220)));
     if (this._mapLayout !== `${size},${top}`) {
@@ -126,10 +129,12 @@ class Game {
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
-    this.camera.fov = w < h ? 70 : 55;
+    this.baseFov = w < h ? 70 : 55;
+    this.camera.fov = this.baseFov; this.lensFov = null; // the camera update applies the chase lens
     this.camera.updateProjectionMatrix();
-    // HUD text is drawn at 1 canvas pixel per CSS pixel (not device pixels) so it stays legible but cheap.
-    this.hud.resize(w, h, 1);
+    // v1.12 (second round): the HUD is drawn at the device pixel ratio (up to 2×) for sharper lines and text
+    // (it was 1 canvas pixel per CSS pixel)
+    this.hud.resize(w, h, Math.min(2, window.devicePixelRatio || 1));
     this.layoutHud();
   }
 
@@ -1048,6 +1053,9 @@ class Game {
     const rear = this.state === 'playing' && this.input.held('rearView');
     if (rear !== !!this.rearView) { this.rearView = rear; this.camState = null; }
     const mode = rear ? 'rear' : this.state === 'crashed' ? 'chase' : this.camMode || 'chase';
+    // v1.12 (second round): the chase camera's lens is 20% longer (tan(fov/2) ÷ 1.2), the other views keep the base lens
+    const base = this.baseFov || cam.fov, fov = mode === 'chase' ? 2 * Math.atan(Math.tan(base * DEG / 2) / 1.2) / DEG : base;
+    if (this.lensFov !== fov) { this.lensFov = fov; cam.fov = fov; cam.updateProjectionMatrix(); }
     if (this.state !== 'crashed') this.model.root.visible = mode !== 'nose';
     if (mode !== 'chase' && mode !== 'rear') { this.updateMountedCamera(dt, mode); return; }
     if (this.state === 'crashed') {
@@ -1060,20 +1068,32 @@ class Game {
     st.yaw = wrapPi(st.yaw + wrapPi(ac.psi - st.yaw) * k);
     st.pitch += (ac.theta * 0.85 - st.pitch) * k;
     st.roll += (ac.phi * 0.9 - st.roll) * kr;
-    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(st.pitch, -st.yaw, -st.roll, 'YXZ'));
     // Camera sits further back (was 54 m) so the aircraft fills less of the lower-resolution screen.
     const ks = this.camScale || 1;
     // rear view: the mirror image of the chase camera — ~60 m ahead of the nose and a little above, looking
     // back past the aircraft at the world behind it (same damping, same ground clamp)
     const zN = (this.model.frame && this.model.frame.zN) ?? -18;
-    const off = (rear ? new THREE.Vector3(0, 12 * ks, zN - 60 * ks) : new THREE.Vector3(0, 14.5 * ks, 78 * ks)).applyQuaternion(q);
+    let q, off;
+    if (rear) {
+      q = new THREE.Quaternion().setFromEuler(new THREE.Euler(st.pitch, -st.yaw, -st.roll, 'YXZ'));
+      off = new THREE.Vector3(0, 12 * ks, zN - 60 * ks).applyQuaternion(q);
+    } else {
+      // v1.12 (second round): the chase camera holds a level view (no pitch, banks with the aircraft) and sits at the
+      // height of the middle of the rudder, 78 m behind the CG, so the rudder's centre always lies on the horizon
+      // line / pitch ladder's 0° bar (it was 14.5 m up, pitched with the aircraft and tilted 3.5° down)
+      q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -st.yaw, -st.roll, 'YXZ'));
+      const F = this.model.frame;
+      const rz = F && F.finTipLE ? F.finTipLE[2] + 1.5 : 16, ry = F && F.finTipLE ? (F.fusR + F.finTipLE[1]) / 2 : 5.5;
+      const rud = new THREE.Vector3(0, ry, rz).applyQuaternion(new THREE.Quaternion().setFromEuler(new THREE.Euler(ac.theta, -ac.psi, -ac.phi, 'YXZ')));
+      off = new THREE.Vector3(0, 0, Math.max(30, 78 * ks - rz)).applyQuaternion(q).add(rud);
+    }
     cam.position.set(ac.x + off.x, ac.y + off.y, ac.z + off.z);
     const g = this.world.ground(cam.position.x, cam.position.z);
     const clear = rear ? 3.5 : 2.5;
     if (cam.position.y < g.h + clear) cam.position.y = g.h + clear;
     cam.quaternion.copy(q);
     if (rear) cam.quaternion.multiply(_REAR_Q);
-    cam.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), (rear ? -4.5 : -3.5) * DEG));
+    if (rear) cam.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -4.5 * DEG));
     // buffet / touchdown shake
     let shake = 0;
     if (ac.stalled || ac.stallWarn) shake += 0.25;

@@ -145,7 +145,7 @@ export const AIRCRAFT = {
   b772: type({
     id: 'b772', name: '777-200', category: 'Wide-body twinjet',
     mass: 200000, mtow: 247200, wingArea: 427.8, span: 60.9, length: 63.7, height: 18.5, oswald: 0.8,
-    engineName: 'PW4077', engineMaker: 'Pratt & Whitney', engineFamily: 'pw', thrustMax: 2 * 342500, thrustTune: 1.15,
+    engineName: 'PW4077', engineMaker: 'Pratt & Whitney', engineFamily: 'pw', thrustMax: 2 * 342500, thrustTune: 1.035, // v1.12 (second round): 10% less power (was 1.15)
     spoolUp: 3.6, spoolDown: 2.6, cd0: 0.0185, cl0Flaps: 0.78, cl0Clean: 0.27,
     vmo: 330, vfe: 180, vle: 270, v1: 150, vr: 155, v2: 162, vref: 140, flapsUpSpeed: 195,
     maxPitchRate: 3.5, maxRollRate: 12, tailstrikePitch: 11, wheelbase: 25.9, cgHeight: 5.1, maxSteer: 70, noseToCg: 29,
@@ -166,7 +166,7 @@ export const AIRCRAFT = {
   a359: type({
     id: 'a359', maker: 'Airbus', name: 'A350-900', category: 'Wide-body twinjet',
     mass: 205000, mtow: 283000, wingArea: 442, span: 64.75, length: 66.8, height: 17.05, oswald: 0.83,
-    engineName: 'Trent XWB-84', engineMaker: 'Rolls-Royce', engineFamily: 'rr', thrustMax: 2 * 374500, thrustTune: 1.15,
+    engineName: 'Trent XWB-84', engineMaker: 'Rolls-Royce', engineFamily: 'rr', thrustMax: 2 * 374500, thrustTune: 1.035, // v1.12 (second round): 10% less power (was 1.15)
     spoolUp: 3.5, spoolDown: 2.5, cd0: 0.0175, cl0Flaps: 0.8, cl0Clean: 0.28,
     vmo: 340, vfe: 185, vle: 250, v1: 148, vr: 153, v2: 160, vref: 140, flapsUpSpeed: 195,
     maxPitchRate: 3.6, maxRollRate: 12, tailstrikePitch: 11, wheelbase: 27.97, cgHeight: 5.92, maxSteer: 70, noseToCg: 31.47, // gear as measured on the model

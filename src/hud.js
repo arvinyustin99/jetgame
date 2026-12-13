@@ -5,6 +5,7 @@ import { DEG, FT, KT, FPM, NM, clamp, wrap360 } from './util.js';
 const DAY = { GREEN: '#6dff9c', AMBER: '#ffbf3a', RED: '#ff4a4a', MAGENTA: '#ff5ce1', CYAN: '#5fe6ff', WHITE: '#ffffff', TAPE: 'rgba(0,0,0,0.58)' };
 const NIGHT = { GREEN: '#3fc47a', AMBER: '#d99a2b', RED: '#d63a3a', MAGENTA: '#c64bb0', CYAN: '#3fa9c4', WHITE: '#c8d2dc', TAPE: 'rgba(0,0,0,0.42)' };
 const OUTLINE = 'rgba(0,0,0,0.82)';
+const LINE_K = 0.8; // v1.12 (second round): HUD line width scale
 let GREEN = DAY.GREEN, AMBER = DAY.AMBER, RED = DAY.RED, MAGENTA = DAY.MAGENTA, CYAN = DAY.CYAN, WHITE = DAY.WHITE, TAPE = DAY.TAPE;
 
 export class Hud {
@@ -15,6 +16,15 @@ export class Hud {
     this.x = canvas.getContext('2d');
     this.hz = hz;
     this.hx = hz ? hz.getContext('2d') : null;
+    // v1.12 (second round): every HUD line and outline is 20% thinner (set at the context, so all lineWidth values
+    // drawn below scale alike; the horizon canvas too)
+    for (const c of [this.x, this.hx].filter(Boolean)) {
+      const d = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'lineWidth');
+      Object.defineProperty(c, 'lineWidth', { get() { return d.get.call(c) / LINE_K; }, set(v) { d.set.call(c, v * LINE_K); }, configurable: true });
+      // and every HUD text 20% lighter: a numeric weight × 0.8 to the nearest 100 (600 → 500, 700/800 → 600)
+      const f = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'font');
+      Object.defineProperty(c, 'font', { get() { return f.get.call(c); }, set(v) { f.set.call(c, String(v).replace(/^(\d{3}) /, (m, w) => `${Math.max(300, Math.round(w * 0.8 / 100) * 100)} `)); }, configurable: true });
+    }
     this.v = new THREE.Vector3();
     this.flash = 0;
     this.installOutline();
@@ -219,8 +229,8 @@ export class Hud {
       const p = this.projPoint(cam, tgt.x, tgt.y, tgt.z);
       const onScreen = !p.behind && p.x > 50 && p.x < w - 50 && p.y > 70 && p.y < h - 70;
       if (onScreen && isBox) {
-        const b = tgt.box, top = this.projPoint(cam, b.x, b.y + (b.h || 0) / 2, b.z);
-        this.labelBox(top.x, Math.min(top.y, p.y) - 8 * s, lines, col, 'bottom');
+        // v1.12 (second round): a box in view is shown on its own, no code or distance tag (the distance is under the
+        // minimap; the route box card names it)
       } else if (onScreen) {
         const r = 22 * s, k = 8 * s;
         x.strokeStyle = col; x.lineWidth = 3 * s;
@@ -274,7 +284,8 @@ export class Hud {
       bugs.push({ v: spec.v2, label: '2', color: CYAN });
     }
     if (mission && mission.phase === 'APPROACH') bugs.push({ v: spec.vref, label: 'REF', color: CYAN });
-    this.tape(sx, ty, tapeW, tapeH, ias, 2.6 * s, 10, 20, 'left', bands, bugs, (v) => String(Math.round(v)), Math.max(0, Math.round(ias)), 'IAS');
+    this.tape(sx, ty, tapeW, tapeH, ias, 3.4 * s, 10, 20, // v1.12 (second round): 3.4 px/kt (was 2.6), scaled in
+      'left', bands, bugs, (v) => String(Math.round(v)), Math.max(0, Math.round(ias)), 'IAS');
     // speed trend
     if (game.trendIas != null) {
       const tr = clamp(game.trendIas * 10, -60, 60) * 2.6 * s;
