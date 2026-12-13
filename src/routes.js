@@ -220,7 +220,9 @@ const TERRAIN_MARGIN_FT = 1000, TERRAIN_MOUNT_FT = 1500, MOUNTAIN_FT = 3000, TER
 // v1.12 (second round): a long leg whose ridge is at least STEP_MIN_NM from both fixes gets a step-down point over
 // the ridge instead of a raised fix (KNO-PDG JAMIS → D25MKB_N, 118 NM over Talakmau, keeps D25MKB_N at 5,000 ft)
 const STEP_MIN_NM = 6, TERRAIN_CAPPED_FT = 500;
-function terrainFloors(boxes, start, end, stepMax = Infinity) {
+// v1.12 (second round): a route may name its step-down point ("step_name", KNO-PDG RANAH: ranah Minang, the Minangkabau
+// homeland) instead of "STEP 8500"
+function terrainFloors(boxes, start, end, stepMax = Infinity, stepName = null) {
   const dem = sharedDem();
   if (!dem.list.length) return;
   const pts = [start, ...boxes, end];
@@ -261,7 +263,7 @@ function terrainFloors(boxes, start, end, stepMax = Infinity) {
       const ts = useQ ? tq : tp, msRaw = Math.ceil((useQ ? mq : mp) / 100) * 100, ms = Math.min(msRaw, stepMax), low = b, toLowNm = (useQ ? 1 - ts : ts) * L / NM;
       if (ts * L / NM >= STEP_MIN_NM && (1 - ts) * L / NM >= STEP_MIN_NM && ms <= Math.max(p.alt, q.alt) && (ms - low.alt) / toLowNm <= DESC_FT_PER_NM) {
         const x = Math.round(p.x + dx * ts), z = Math.round(p.z + dz * ts), g = unproject(x, z), hi = p.alt >= q.alt ? p : q;
-        const step = { name: `STEP ${ms}`, x, z, alt: ms, spd: hi.spd ? [...hi.spd] : [240, 270], kind: q.kind === 'iaf' ? p.kind : q.kind, verified: false, tas: null,
+        const step = { name: stepName || `STEP ${ms}`, x, z, alt: ms, spd: hi.spd ? [...hi.spd] : [240, 270], kind: q.kind === 'iaf' ? p.kind : q.kind, verified: false, tas: null,
           lat: +g.lat.toFixed(6), lon: +g.lon.toFixed(6), restr: `≥${ms}`, rAlt: null, rSpd: null, inh: [], terrainStep: true, stepCapped: ms < msRaw, desc: `Terrain step-down: ${ms} ft until past the ridge` };
         pts.splice(i, 0, step); boxes.splice(i - 1, 0, step); moved = true;
         break; // the legs changed: measure again
@@ -289,11 +291,16 @@ function buildRoute(r, A, B, routeId = null) {
   const sgA = depDir ? -1 : 1;
   const thrB = Bv.toWorld(thrA, 0);
   planDescent(boxes, Bv, thrB);
-  terrainFloors(boxes, { ...Av.toWorld(sgA * Av.L2, 0), alt: A.elev / FT + 500 }, { ...Bv.toWorld(thrA - sgB * 8 * NM, 0), alt: glidePathAlt(Bv, 8 * NM) / FT }, (P && P.plan && P.plan.stepMaxFt) || Infinity);
+  terrainFloors(boxes, { ...Av.toWorld(sgA * Av.L2, 0), alt: A.elev / FT + 500 }, { ...Bv.toWorld(thrA - sgB * 8 * NM, 0), alt: glidePathAlt(Bv, 8 * NM) / FT }, (P && P.plan && P.plan.stepMaxFt) || Infinity, (P && P.plan && P.plan.stepName) || null);
   // v1.12 (second round): an enroute file's route-wide speed band ("speed_kt": [240, 265], KNO-PDG and PDG-PKU):
   // every box asking more than its top flies the band; slower boxes (below FL100, the approach) are kept
   const band = P && P.plan && P.plan.speedKt;
   if (band) for (const b of boxes) if (b.spd && b.spd[1] > band[1]) { b.spd = [band[0], band[1]]; b.tas = null; b.rSpd = Math.min(b.rSpd ?? Infinity, band[1]); }
+  // v1.12 (second round): a route-file node may set its box's speed ("airspeed": 280, kt IAS, the centre of the
+  // window; a charted maximum still caps it), STAR fixes included (PDG-CGK: 280 kt at CARTA, 265 kt at LUVAX, so
+  // the speed steps down towards OSCAR's 250 kt maximum instead of 290 → 250)
+  const RN = P && P.plan && P.plan.routeNodes;
+  if (RN) for (const b of boxes) { const kt = Number(RN[b.name]?.airspeed); if (kt > 0) { b.spd = iasWindow(b.alt, kt, b.rSpd || null); b.tas = null; } }
   const profile = [
     { ...Av.toWorld(-sgA * Av.L2, 0), alt: A.elev },
     { ...Av.toWorld(sgA * Av.L2, 0), alt: A.elev + 150 },

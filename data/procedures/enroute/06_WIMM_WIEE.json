@@ -4,6 +4,7 @@
         265
     ],
     "step_max_ft": 8500,
+    "step_name": "RANAH",
     "route": {
         "01": {
             "WIMM": {

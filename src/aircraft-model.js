@@ -323,18 +323,19 @@ export function buildAircraftModel(spec, livery) {
   const lights = buildLights(body, F);
   // landing lights (wing roots) + nose taxi light, shown at night
   const mkL = (pos, size) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xfff6e0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); sp.position.set(...pos); sp.scale.set(size, size, 1); sp.visible = false; body.add(sp); return sp; };
-  const landing = [mkL(wing(2.4, -1.0, -6.0), 5 * R), mkL(wing(-2.4, -1.0, -6.0), 5 * R), mkL([0, -spec.cgHeight + 1.0, F.noseZ - 0.3], 3)];
+  // v1.12 (second round): wing-root glows 2.4 m (were 5 m, which spilled over the fuselage side)
+  const landing = [mkL(wing(2.4, -1.0, -6.0), 2.4 * R), mkL(wing(-2.4, -1.0, -6.0), 2.4 * R), mkL([0, -spec.cgHeight + 1.0, F.noseZ - 0.3], 3)];
   // v1.12 taxi / take-off / landing lights (src/aircraft-lights.js): rudder-tip light, taxi light at the nose gear
   // and its pool on the ground 20 m ahead, floodlights on the front fuselage livery and the fin logo
-  const rudderTip = mkL(F.finTop, 1.3); rudderTip.material.color.set(0xffffff);
+  // v1.12 (second round): no light on top of the fin (asked); the fin's floodlight only lights its logo
   const taxiSrc = mkL([0, -spec.cgHeight + 1.2, F.noseZ - 0.4], 2.2); taxiSrc.material.color.set(0xffd27a); taxiSrc.scale.set(2.8, 2.8, 1);
   const spot = buildTaxiSpot(body, -spec.cgHeight, F.noseZ);
   const flood = { value: 0 };
-  fuselageFlood(fusMat, flood, F.zN + 4.5 * R, F.zW - 2, 0.55 * R * 1.88, `proc-flood-${spec.id}`);
+  fuselageFlood(fusMat, flood, F.zN + 4.5 * R, F.zW - 2, 0.55 * R * 1.88, `proc-flood-${spec.id}`, F.fusR);
   let nightK = 0, finK = 0.5;
   finMat.emissiveMap = finTex; fusMat.emissiveMap = fusTex;
-  const setNight = (k) => { nightK = k; finMat.emissive.setRGB(finK * k, finK * k, finK * k); fusMat.emissive.setRGB(0.1 * k, 0.1 * k, 0.1 * k); };
-  const setFin = (v) => { if (v !== finK) { finK = v; finMat.emissive.setRGB(v * nightK, v * nightK, v * nightK); } };
+  const setNight = (k) => { nightK = k; fusMat.emissive.setRGB(0.1 * k, 0.1 * k, 0.1 * k); finK = -1; };
+  const setFin = (v) => { if (v !== finK) { finK = v; finMat.emissive.setRGB(v, v, v); } };
 
   root.traverse((o) => { if (o.isMesh) o.castShadow = false; });
 
@@ -361,18 +362,22 @@ export function buildAircraftModel(spec, livery) {
     const mode = ac.lightMode || 'auto';
     if (mode === 'taxi' || mode === 'tolg') {
       // only the wingtip flip-flop, the rudder tip and the taxi light; floodlights on take-off and landing
+      // v1.12 (second round): plus the wing-root lights (their beams are main.js LandingBeams)
       lights.update(t, flipFlop(t));
-      for (const l of landing) l.visible = false;
-      rudderTip.visible = true; taxiSrc.visible = gp > 0.5; spot.visible = !!ac.onGround && gp > 0.5;
-      flood.value = mode === 'tolg' ? nightK : 0; setFin(mode === 'tolg' ? 0.6 : 0);
+      for (const l of landing.slice(0, 2)) l.visible = gp > 0.5;
+      landing[2].visible = false; taxiSrc.visible = gp > 0.5; spot.visible = false;
     } else {
       lights.update(t);
       const on = nightK > 0 && ac.gearPos > 0.5;
       for (const l of landing) l.visible = on;
-      rudderTip.visible = taxiSrc.visible = spot.visible = false; flood.value = 0; setFin(0.5);
+      taxiSrc.visible = spot.visible = false;
     }
+    // v1.12 (second round): logo floodlights (front upper fuselage, fin) on from dusk to sunrise in every phase
+    const logo = ac.logoLight || 0;
+    flood.value = logo; setFin(Math.max(0.5 * nightK, 0.6 * logo));
   }
-  return { root, body, update, setNight, parts, frame: F, materials: [fusMat, finMat, engMat, bellyMat, wingletMat], textures: [fusTex, finTex] };
+  const beamSpots = { nose: taxiSrc.position.toArray(), wingL: landing[0].position.toArray(), wingR: landing[1].position.toArray() };
+  return { root, body, update, setNight, parts, frame: F, beamSpots, materials: [fusMat, finMat, engMat, bellyMat, wingletMat], textures: [fusTex, finTex] };
 }
 
 // Engine at fan scale 1 (CFM56-7); the caller scales the group by fan diameter.

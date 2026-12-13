@@ -8,7 +8,7 @@ import { K, setInvertNames } from './keys.js';
 import { Airport } from './airport.js';
 import { TerrainField } from './field.js';
 import { World, toWorldLayer } from './world.js';
-import { lightModeFor } from './aircraft-lights.js';
+import { lightModeFor, LOGO_LIGHT, LandingBeams, unlitByOwnBeams } from './aircraft-lights.js';
 import { buildAircraftModel, shadowTexture, shadowSize, aircraftFrame, cockpitAhead } from './aircraft-model.js';
 import { preloadGlbModels, glbInfo, LOAD_MS } from './glb-aircraft.js';
 import { Boarding } from './boarding.js';
@@ -318,6 +318,7 @@ class Game {
       this.model.root.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose()); } });
     }
     this.model = buildAircraftModel(this.spec, liv);
+    this.model.root.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (!m.isSpriteMaterial) unlitByOwnBeams(m); });
     this.model.setNight(this.night ? 1 : 0);
     this.scene.add(this.model.root);
     this.syncModel(0);
@@ -1010,7 +1011,12 @@ class Game {
     r.position.set(ac.x, ac.y, ac.z);
     r.rotation.set(ac.theta, -ac.psi, -ac.phi, 'YXZ');
     ac.lightMode = lightModeFor(this.night, this.mission && this.mission.phase); // v1.12: taxi / take-off / landing lights after dark
+    // v1.12 (second round): logo floodlights from dusk to sunrise, whatever the phase (aircraft-lights.js LOGO_LIGHT)
+    const tod = this.world && (this.world.todTo || this.world.tod);
+    ac.logoLight = (tod && LOGO_LIGHT[tod.id]) || 0;
     this.model.update(ac, t);
+    if (!this.beams) this.beams = new LandingBeams(this.scene);
+    this.beams.update(this.state === 'menu' ? null : this.model, ac);
   }
 
   // v1.6 cameras: chase (behind), nose (mounted in the radome: horizon, terrain, sky + HUD) and
@@ -1032,7 +1038,9 @@ class Game {
     // v1.12 (second round) belly camera: under the fuselage ahead of the wing, looking forward along the belly at
     // the nose gear
     else if (mode === 'belly') { off = new THREE.Vector3(0, -F.fusR - 0.45, 0.42 * F.zN); tilt = -5 * DEG; }
-    else { off = new THREE.Vector3(0, F.finTipLE[1] + 0.9, F.finTipLE[2] + 0.6); tilt = -9 * DEG; }
+    // v1.12 (second round): fin-top camera lower, just clear of the tip (0.35 m above it, was 0.9 m; any lower and it
+    // sits inside the fin) and tilted less (-5°, was -9°) so the view lies back towards the horizon; wider lens below
+    else { off = new THREE.Vector3(0, F.finTipLE[1] + 0.35, F.finTipLE[2] + 0.6); tilt = -5 * DEG; }
     off.applyQuaternion(q);
     cam.position.set(ac.x + off.x, ac.y + off.y, ac.z + off.z);
     cam.quaternion.copy(q).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), tilt));
@@ -1054,7 +1062,9 @@ class Game {
     if (rear !== !!this.rearView) { this.rearView = rear; this.camState = null; }
     const mode = rear ? 'rear' : this.state === 'crashed' ? 'chase' : this.camMode || 'chase';
     // v1.12 (second round): the chase camera's lens is 20% longer (tan(fov/2) ÷ 1.2), the other views keep the base lens
-    const base = this.baseFov || cam.fov, fov = mode === 'chase' ? 2 * Math.atan(Math.tan(base * DEG / 2) / 1.2) / DEG : base;
+    // and the fin-top camera's 20% wider (tan(fov/2) × 1.2)
+    const base = this.baseFov || cam.fov, lens = mode === 'chase' ? 1 / 1.2 : mode === 'fin' ? 1.2 : 1;
+    const fov = lens === 1 ? base : 2 * Math.atan(Math.tan(base * DEG / 2) * lens) / DEG;
     if (this.lensFov !== fov) { this.lensFov = fov; cam.fov = fov; cam.updateProjectionMatrix(); }
     if (this.state !== 'crashed') this.model.root.visible = mode !== 'nose';
     if (mode !== 'chase' && mode !== 'rear') { this.updateMountedCamera(dt, mode); return; }
@@ -1085,7 +1095,9 @@ class Game {
       const F = this.model.frame;
       const rz = F && F.finTipLE ? F.finTipLE[2] + 1.5 : 16, ry = F && F.finTipLE ? (F.fusR + F.finTipLE[1]) / 2 : 5.5;
       const rud = new THREE.Vector3(0, ry, rz).applyQuaternion(new THREE.Quaternion().setFromEuler(new THREE.Euler(ac.theta, -ac.psi, -ac.phi, 'YXZ')));
-      off = new THREE.Vector3(0, 0, Math.max(30, 78 * ks - rz)).applyQuaternion(q).add(rud);
+      // v1.12 (second round): 50% closer (39 m behind the CG, was 78 m) and 1.2 m above the rudder's centre
+      // v1.12 (second round): then 25% further again (49 m), then 55 m (asked)
+      off = new THREE.Vector3(0, 1.2 * ks, Math.max(12, 55 * ks - rz)).applyQuaternion(q).add(rud);
     }
     cam.position.set(ac.x + off.x, ac.y + off.y, ac.z + off.z);
     const g = this.world.ground(cam.position.x, cam.position.z);

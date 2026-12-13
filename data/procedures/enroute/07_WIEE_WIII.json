@@ -1,4 +1,5 @@
 {
+    "note": "v1.12 (second round, 2026-12-14): DOLTA → CARTA → LUVAX replaces DOLTA → BUNIK (BUNIK added 23 NM and an 86° turn); the RWY06 STAR is joined at LUVAX. DOLTA at FL350 and CARTA at FL250 / 280 kt, LUVAX 265 kt: about 240–270 ft/NM and 280 → 265 → 235 kt down to OSCAR.",
     "route": {
         "01": {
             "WIEE": {
@@ -23,13 +24,22 @@
             },
             "DOLTA": {
                 "next": [
-                    "BUNIK"
-                ]
+                    "CARTA"
+                ],
+                "altitude": "FL350"
             },
-            "BUNIK": {
+            "CARTA": {
+                "next": [
+                    "LUVAX"
+                ],
+                "altitude": "FL250",
+                "airspeed": 280
+            },
+            "LUVAX": {
                 "next": [
                     "WIII"
-                ]
+                ],
+                "airspeed": 265
             },
             "WIII": {
                 "next": [

@@ -11,6 +11,7 @@ import B738_GLB from '../data/models/B738.glb';
 import B772_GLB from '../data/models/B772.glb';
 import A359_GLB from '../data/models/A359.glb';
 import A20N_GLB from '../data/models/A20N.glb';
+import B753_GLB from '../data/models/B753.glb';
 
 // v1.8: aircraft from a supplied GLB model instead of the parametric builder.
 // "737 MAX Lion Air" by Oyan3D (sketchfab.com/oyan3D), CC-BY-4.0 — keeps its own Lion Air livery.
@@ -224,6 +225,30 @@ const MODELS = {
       fairings: [4.9, 8.3, 11.9],
     },
     frontOnly: true,
+    flapTravel: [0.15, 0.7],
+  },
+  // v1.12 (second round) 757-300: supplied AI model (AIG / ALPHA-INDIA Group freeware, Boeing house colours,
+  // "N757X"). Fuselage, fin and stabiliser on one mesh, wings, engines and gear on another, one texture atlas.
+  // Units metres. The fan discs come in three copies (still / slow / blurred): only the still one is kept.
+  b753: {
+    data: B753_GLB, lengthM: 54.4, simple: true, cgHeight: 3.95, noseToCg: 25.5,
+    hide: /_blurred|_slow|node_25/,
+    // moving surfaces measured on the model (metres aft of the nose at span station s; heights above its lowest
+    // point): leading edge 22.47 + 0.54 (s − 3); trailing edge straight at 30.03 to the kink at 7.8 m, then swept
+    // (0.245 m per m). Inboard flap from the fuselage to the kink, outboard flap to the aileron at 14.5 m, with
+    // the flap track fairings at 9.2 and 12.5 m; two ground spoilers inboard of the engine and four flight
+    // spoilers outboard; rudder about 30 % of the fin chord, above the stabiliser
+    surf: {
+      te: (s) => (s <= 7.8 ? 30.03 : 30.12 + 0.245 * (s - 8)),
+      le: (s) => 22.47 + 0.54 * (s - 3),
+      flaps: [[2.0, 7.6], [7.8, 14.5]], flapFrac: 0.3,
+      spoilers: [[2.3, 3.95], [3.95, 5.6], [8.0, 9.6], [9.6, 11.2], [11.2, 12.8], [12.8, 14.4]], spoilerFrac: 0.15,
+      dMax: 34, rudder: { y0: 6.2, a: [6.2, 50.0], b: [12.6, 53.65] },
+      fairings: [9.2, 12.5],
+      // the skin along the hinge carries dark panel lines on this atlas, stretched into stripes across the gap
+      // at flap 3: the gap is filled in a plain light grey instead (the wing's lower-surface grey)
+      fillerColor: '#c4c8cc',
+    },
     flapTravel: [0.15, 0.7],
   },
 };
@@ -887,10 +912,16 @@ function prepare(scene, M) {
   };
   const noseZ = toGame([cx, yc, bb.max.z])[2];
   const finTipLE = toGame([cx, fb.max.y, fb.max.z - (fb.max.z - fb.min.z) * 0.85]);
+  // v1.12 (second round): the rudder-tip light sits on the fin's own trailing edge at the top (it was a fixed 2.6 m
+  // behind the tip's leading edge, which left it hanging in the air behind short fins such as the 737 MAX's)
+  let te = null;
+  const Hfb = fb.max.y - fb.min.y;
+  for (const v of fin ? meshVerts(fin) : allV) if (Math.abs(v[0] - cx) < 0.4 * U && v[1] > fb.max.y - 0.12 * Hfb && v[1] <= fb.max.y + 1e-6 && v[2] >= fb.min.z - 1e-6 && v[2] <= fb.max.z + 1e-6 && (!te || v[2] < te[2])) te = v;
+  const finTipTE = te && toGame([cx, te[1], te[2]]);
   // area lit by the logo lights: the fuselage side between the cockpit and the wing root
   const logo = { z0: noseZ + (M.logoZ0 ?? 4.5), z1: M.logoZ1 == null ? noseZ + 12 : toGame([cx, yc, M.logoZ1])[2] - 1.0, ring: 0.6 * (bb.max.x - bb.min.x) / 2 * s };
   const bake = M.bake ? bakeData({ all, vertsOf, matKey, mats, cx, yc, s, U, bb, fb }) : null;
-  return { M, mats, bake, fusKey: M.fuselage ? matKey.get(meshes.get(M.fuselage).material) : null, finKey, staticGeo, movingGeo, lights, cgHeight, noseZ, finTipLE, logo,
+  return { M, mats, bake, fusKey: M.fuselage ? matKey.get(meshes.get(M.fuselage).material) : null, finKey, staticGeo, movingGeo, lights, cgHeight, noseZ, finTipLE, finTipTE, logo,
     winglet: M.winglet ? wingletRoot(M.winglet, vertsOf, all, cx, s, toGame) : null,
     hasGear: !!M.gear || simpleGear, wheelbase: zNoseW != null ? (zNoseW - zMain) * s : null, cockpitUV, yc: (yc - groundY) * s, len: M.lengthM };
 }
@@ -1212,7 +1243,7 @@ export function buildGlbAircraft(spec, livery) {
   const F0 = aircraftFrame(spec);
 
   // materials: shared textures, own material objects (the game disposes materials on a type change)
-  const logoU = { value: 0 };
+  const logoU = { value: 0 }, finU = { value: 0 };
   const materials = {}, textures = [];
   // models without their own livery are painted with the player's livery (fuselage and fin textures per instance)
   const own = {};
@@ -1246,16 +1277,20 @@ export function buildGlbAircraft(spec, livery) {
   const fus = materials[T.fusKey];
   if (fus) {
     fus.onBeforeCompile = (sh) => {
-      sh.uniforms.uLogo = logoU;
+      sh.uniforms.uLogo = logoU; sh.uniforms.uFin = finU;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBodyP; varying vec3 vBodyN;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBodyP = position; vBodyN = normal;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uLogo; varying vec3 vBodyP; varying vec3 vBodyN;`)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uLogo; uniform float uFin; varying vec3 vBodyP; varying vec3 vBodyN;`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         {
           float zs = smoothstep(${T.logo.z0.toFixed(2)} - 1.5, ${T.logo.z0.toFixed(2)}, vBodyP.z) * (1.0 - smoothstep(${T.logo.z1.toFixed(2)}, ${T.logo.z1.toFixed(2)} + 2.0, vBodyP.z));
-          float side = smoothstep(0.2, 0.6, abs(normalize(vBodyN).x)) * smoothstep(-1.4, -0.4, vBodyP.y);
+          // v1.12 (second round): the upper fuselage side only (from just above the centreline), not the whole side
+          float side = smoothstep(0.15, 0.5, abs(normalize(vBodyN).x)) * smoothstep(${(0.05 * F0.fusR).toFixed(2)}, ${(0.35 * F0.fusR).toFixed(2)}, vBodyP.y);
           float ring = abs(vBodyP.x) > ${T.logo.ring.toFixed(2)} ? 1.0 : 0.0;
-          totalEmissiveRadiance += diffuseColor.rgb * uLogo * zs * side * ring * 0.95;
+          totalEmissiveRadiance += diffuseColor.rgb * uLogo * zs * side * ring * 0.7;
+          // v1.12 (second round): fin floodlight when the fin shares the fuselage's material (737 MAX): only above
+          // the fuselage top and aft of the CG, not the whole body
+          totalEmissiveRadiance += diffuseColor.rgb * uFin * smoothstep(${(F0.fusR + 0.2).toFixed(2)}, ${(F0.fusR + 0.6).toFixed(2)}, vBodyP.y) * step(0.0, vBodyP.z);
         }`);
     };
     fus.customProgramCacheKey = () => `${spec.glb}-logo`;
@@ -1290,7 +1325,11 @@ export function buildGlbAircraft(spec, livery) {
     if (p.kind === 'gear' && p.gear === 'main' && Math.abs(v.x + A.x) > Math.abs(test.x + A.x)) sign = -1;
     if (p.kind === 'gear' && p.gear === 'nose' && v.z > test.z) sign = -1;
     const h = { pivot, axis, base: A.clone(), sign, gear: p.gear };
-    if (p.filler && p.filler.top.length > 1) h.filler = makeFiller(p.filler, materials[p.filler.key ?? p.key], body);
+    // v1.12 (second round): a model may fill the gap in one plain colour (surf.fillerColor) instead of skin
+    // texels stretched from its atlas
+    const fc = T.M.surf && T.M.surf.fillerColor;
+    if (fc && !materials.__filler) materials.__filler = new THREE.MeshPhongMaterial({ color: fc, shininess: 20, specular: 0x2a2a2a, side: THREE.DoubleSide });
+    if (p.filler && p.filler.top.length > 1) h.filler = makeFiller(p.filler, fc ? materials.__filler : materials[p.filler.key ?? p.key], body);
     // more pieces riding on the same pivot (the aft parts of the flap track fairings), and their skirt
     for (const e of p.extra || []) {
       const m = new THREE.Mesh(bufGeo(e), materials[e.key]);
@@ -1331,13 +1370,17 @@ export function buildGlbAircraft(spec, livery) {
   const navL = mk(0xff2020, L.navL, 1.6), navR = mk(0x20ff40, L.navR, 1.6), tail = mk(0xffffff, L.tail, 1.2);
   const strobes = [mk(0xffffff, [L.navL[0] - 0.1, L.navL[1], L.navL[2] + 0.5], 3.4, false), mk(0xffffff, [L.navR[0] + 0.1, L.navR[1], L.navR[2] + 0.5], 3.4, false), mk(0xffffff, [L.tail[0], L.tail[1], L.tail[2] + 0.15], 2.6, false)];
   const beacons = [mk(0xff1a1a, L.beaconT, 1.9, false), mk(0xff1a1a, L.beaconB, 1.9, false)];
-  const landing = [mk(0xfff6e0, L.landL, 5, false), mk(0xfff6e0, L.landR, 5, false), mk(0xfff6e0, L.taxi || [0, -spec.cgHeight + 1.0, F0.noseZ - 0.3], 3, false)];
+  // v1.12 (second round): wing-root glows 2.4 m (were 5 m, which spilled over the fuselage side)
+  const landing = [mk(0xfff6e0, L.landL, 2.4, false), mk(0xfff6e0, L.landR, 2.4, false), mk(0xfff6e0, L.taxi || [0, -spec.cgHeight + 1.0, F0.noseZ - 0.3], 3, false)];
   // v1.12 taxi / take-off / landing lights (src/aircraft-lights.js)
   const noseGearZ = L.taxi ? L.taxi[2] : F0.noseZ; // the model's taxi-light spot sits at the nose wheel
-  const rudderTip = mk(0xffffff, [0, T.finTipLE[1] - 0.2, T.finTipLE[2] + 2.6], 1.3, false);
+  // v1.12 (second round): no light on top of the fin (asked); the fin's floodlight only lights its logo
   const taxiSrc = mk(0xffd27a, L.taxi || [0, -spec.cgHeight + 1.2, noseGearZ - 0.4], 2.8, false);
   const spot = buildTaxiSpot(body, -T.cgHeight, noseGearZ);
-  const finMat = materials[T.finKey];
+  // v1.12 (second round): on the 737 MAX the fin and the fuselage are one material; lighting it as the fin's
+  // floodlight on take-off lit the whole fuselage (a bright ghost on the runway), so there the fin is lit in the shader
+  const finShared = T.finKey != null && T.finKey === T.fusKey;
+  const finMat = finShared ? null : materials[T.finKey];
   body.updateMatrix();
 
   let nightK = 0;
@@ -1379,24 +1422,27 @@ export function buildGlbAircraft(spec, livery) {
     const on = live && nightK > 0 && gp > 0.5;
     for (const l of landing) l.visible = on;
     navL.visible = navR.visible = tail.visible = true;
-    rudderTip.visible = taxiSrc.visible = spot.visible = false;
+    taxiSrc.visible = spot.visible = false;
     const mode = ac.lightMode || 'auto';
-    let logo = nightK, fin = 0.07;
     if (mode === 'taxi' || mode === 'tolg') {
-      // v1.12: only the wingtip flip-flop, the rudder tip and the taxi light; floodlights on take-off and landing
+      // v1.12: the wingtip flip-flop and the taxi light; v1.12 (second round): plus the wing-root lights (their
+      // beams are main.js LandingBeams)
       for (const s of strobes) s.visible = false;
       beacons[0].visible = beacons[1].visible = false;
-      for (const l of landing) l.visible = false;
+      landing[0].visible = landing[1].visible = gp > 0.5; landing[2].visible = false;
       const ff = flipFlop(t); navL.visible = ff; navR.visible = !ff; tail.visible = false;
-      rudderTip.visible = true; taxiSrc.visible = gp > 0.5; spot.visible = !!ac.onGround && gp > 0.5;
-      logo = mode === 'tolg' ? nightK : 0; fin = mode === 'tolg' ? 0.6 : 0;
+      taxiSrc.visible = gp > 0.5;
     }
+    // v1.12 (second round): logo floodlights (front upper fuselage, fin) on from dusk to sunrise in every phase
+    const logo = ac.logoLight || 0, fin = Math.max(0.07 * nightK, 0.6 * logo);
     logoU.value = logo;
-    if (finMat && finMat.emissiveMap) finMat.emissive.setRGB(fin * nightK, fin * nightK, fin * nightK);
+    if (finMat && finMat.emissiveMap) finMat.emissive.setRGB(fin, fin, fin);
+    finU.value = finShared ? Math.max(0, fin - 0.07 * nightK) : 0;
   }
 
   const frame = { ...F0, zN: T.noseZ, noseTip: [0, -0.4, T.noseZ], finTipLE: T.finTipLE };
-  return { root, body, update, setNight, parts, frame, materials: Object.values(materials), textures, glb: true };
+  const beamSpots = { nose: taxiSrc.position.toArray(), wingL: landing[0].position.toArray(), wingR: landing[1].position.toArray() };
+  return { root, body, update, setNight, parts, frame, beamSpots, materials: Object.values(materials), textures, glb: true };
 }
 
 export function glbInfo(id) { const T = TEMPL.get(id); return T && { cgHeight: T.cgHeight, noseZ: T.noseZ, wheelbase: T.wheelbase, hasGear: T.hasGear, bake: T.bake }; }

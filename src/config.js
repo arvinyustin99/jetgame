@@ -115,7 +115,7 @@ export const AIRCRAFT = {
   b38m: type({
     id: 'b38m', name: '737 MAX 8', category: 'Narrow-body twinjet, re-engined',
     mass: 66000, mtow: 82191, wingArea: 127, span: 35.9, length: 39.5, height: 12.3,
-    engineName: 'LEAP-1B27', engineFamily: 'cfm', thrustMax: 2 * 130000, cl0Flaps: 1.06, cd0: 0.0205,
+    engineName: 'LEAP-1B27', engineFamily: 'cfm', thrustMax: 2 * 130000, thrustTune: 0.9, cl0Flaps: 1.06, cd0: 0.0205, // v1.12 (second round): 10% less power (thrust/weight 0.40 → 0.36, the highest of the fleet before)
     spoolUp: 2.9, spoolDown: 2.1,
     v1: 143, vr: 147, v2: 155, vref: 144,
     maxPitchRate: 4.5, maxRollRate: 16, tailstrikePitch: 10, wheelbase: 15.6, cgHeight: 3.45, noseToCg: 18.55, minRunway: 1900,
@@ -190,6 +190,8 @@ export const AIRCRAFT = {
     gearTime: 8, flapTime: 10, minRunway: 2300,
     wingletName: 'Blended winglets (Aviation Partners retrofit)',
     geo: { engX: 7.3, fan: 1.88, track: 3.66, axles: 2, wheelR: 0.55, stab: 15.2, nacelle: 'round', doors: [-8.5, 9.6] },
+    // v1.12 (second round): drawn from the supplied GLB model in its own Boeing house colours
+    glb: 'b753', modelCredit: 'AIG (ALPHA-INDIA Group) 757-300 AI model, freeware (Boeing house colours)',
     operator: 'United Airlines (2-class)',
     cabin: [
       { cls: 'F', name: 'First', layout: 'AC DF', rows: [1, 6], pitch: 38 },
