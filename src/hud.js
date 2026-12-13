@@ -334,6 +334,16 @@ export class Hud {
       x.fillRect(bx - 10 * s, by, 20 * s, 5 * s);
     }
 
+    // -------- turn radius (v1.12 second round): above 5° of bank, from true airspeed and bank --------
+    {
+      const R = ac.turnRadius;
+      if (R) {
+        const nm = Math.abs(R) / 1852;
+        x.font = font(12); x.fillStyle = GREEN; x.textAlign = 'center'; x.textBaseline = 'top';
+        x.fillText(`${R > 0 ? '' : '◀ '}TURN R ${nm < 10 ? nm.toFixed(1) : Math.round(nm)} NM${R > 0 ? ' ▶' : ''}`, cx, cy - 245 * s + 30 * s);
+      }
+    }
+
     // -------- ILS & PAPI --------
     if (mission && mission.ils && mission.phase === 'APPROACH') this.ils(cx, cy, mission.ils);
 

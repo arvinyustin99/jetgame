@@ -1,0 +1,25 @@
+{
+    "speed_kt": [
+        240,
+        265
+    ],
+    "route": {
+        "01": {
+            "WIEE": {
+                "next": [
+                    "TMABY"
+                ]
+            },
+            "TMABY": {
+                "next": [
+                    "WIBB"
+                ]
+            },
+            "WIBB": {
+                "next": [
+                    "RWY36"
+                ]
+            }
+        }
+    }
+}

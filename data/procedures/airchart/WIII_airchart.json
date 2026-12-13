@@ -97,6 +97,55 @@
       "next": []
     }
   },
+  "APCH RWY06": {
+    "BUNIK": {
+      "altitude": "FL290",
+      "airspeed": null,
+      "next": [
+        "LUVAX"
+      ]
+    },
+    "LUVAX": {
+      "altitude": "FL210",
+      "airspeed": null,
+      "next": [
+        "OSCAR"
+      ]
+    },
+    "OSCAR": {
+      "altitude": "FL130",
+      "airspeed": "250kt",
+      "next": [
+        "KAKAP"
+      ]
+    },
+    "KAKAP": {
+      "altitude": "FL100",
+      "airspeed": "230kt",
+      "next": [
+        "DAKAR"
+      ]
+    },
+    "DAKAR": {
+      "altitude": "6000",
+      "airspeed": "210kt",
+      "next": [
+        "SEPAT"
+      ]
+    },
+    "SEPAT": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "RWY06"
+      ]
+    },
+    "RWY06": {
+      "altitude": null,
+      "airspeed": null,
+      "next": []
+    }
+  },
   "APCH RW25R": {
     "BIDAK": {
       "altitude": null,
@@ -343,7 +392,7 @@
       ]
     },
     "DOLTA": {
-      "altitude": "FL140",
+      "altitude": "FL210",
       "airspeed": null,
       "next": []
     },

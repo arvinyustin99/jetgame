@@ -60,6 +60,7 @@ export class FlightModel {
 
   // flap placard speed: the type's vfe is for flap 3 (full); flap 2 allows 20 kt more, flap 1 40 kt more, and the
   // limit relaxes as the flaps travel
+  get flapTarget() { return FLAP_POS[this.flapSel]; } // deflection the flaps are travelling to
   flapLimit() { return this.spec.vfe + (1 - this.flapPos) * 60; }
   // the first notches give most of the lift for little drag; the last mostly adds drag (v1.12 second round)
   flapLift() { return flapCurve(this.flapPos, FLAP_LIFT); }
@@ -67,6 +68,13 @@ export class FlightModel {
 
   get ias() { return this.V * Math.sqrt(isaDensity(this.y) / 1.225); }
   get vs() { return this.V * Math.sin(this.gamma); }
+  // v1.12 (second round): level-turn radius in metres from true airspeed and bank, R = V² / (g·tan φ), shown
+  // (HUD, minimap arc) above 5° of bank in the air; null otherwise. Sign: + right turn, − left.
+  get turnRadius() {
+    if (this.onGround || Math.abs(this.phi) <= 5 * DEG) return null;
+    const v = this.V * Math.cos(this.gamma);
+    return (Math.sign(this.phi) * v * v) / (9.81 * Math.tan(Math.abs(this.phi)));
+  }
   stallAoa() { const s = this.spec; return lerp(s.stallAoaClean, s.stallAoaFlaps, this.flapLift()) * DEG; }
   stallIas() {
     // 1-g stall speed (IAS, m/s) in current configuration

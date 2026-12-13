@@ -31,3 +31,7 @@ HLP-JOG,Jakarta - Central Java,HLP,WIHH,Halim Perdanakusuma International Airpor
 JOG-HLP,Jakarta - Central Java,JOG,WAHH,Adisutjipto International Airport,Yogyakarta,HLP,WIHH,Halim Perdanakusuma International Airport,Jakarta,230,62,1,7,W17,Modelled route (added in v1.7; frequency estimated)
 KNO-PKU,Sumatra - Sumatra,KNO,WIMM,Kualanamu International Airport,Medan / Deli Serdang,PKU,WIBB,Sultan Syarif Kasim II International Airport,Pekanbaru,244,60,3.0,21,W12,Modelled route (added in v1.11)
 PKU-KNO,Sumatra - Sumatra,PKU,WIBB,Sultan Syarif Kasim II International Airport,Pekanbaru,KNO,WIMM,Kualanamu International Airport,Medan / Deli Serdang,244,60,3.0,21,W12,Modelled route (added in v1.11)
+KNO-PDG,Sumatra - Sumatra,KNO,WIMM,Kualanamu International Airport,Medan / Deli Serdang,PDG,WIEE,Minangkabau International Airport,Padang / Padang Pariaman,279,65,2.0,14,direct,Modelled route (added in v1.12)
+PDG-KNO,Sumatra - Sumatra,PDG,WIEE,Minangkabau International Airport,Padang / Padang Pariaman,KNO,WIMM,Kualanamu International Airport,Medan / Deli Serdang,279,65,2.0,14,direct,Modelled route (added in v1.12)
+PKU-PDG,Sumatra - Sumatra,PKU,WIBB,Sultan Syarif Kasim II International Airport,Pekanbaru,PDG,WIEE,Minangkabau International Airport,Padang / Padang Pariaman,102,40,1.0,7,W22,Modelled route (added in v1.12)
+PDG-PKU,Sumatra - Sumatra,PDG,WIEE,Minangkabau International Airport,Padang / Padang Pariaman,PKU,WIBB,Sultan Syarif Kasim II International Airport,Pekanbaru,102,40,1.0,7,W22,Modelled route (added in v1.12)

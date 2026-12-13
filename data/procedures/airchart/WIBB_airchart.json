@@ -34,6 +34,46 @@
             "next": [
                 "RWY18"
             ]
+        },
+        "RWY18": {
+            "altitude": null,
+            "airspeed": null,
+            "next": []
+        }
+    },
+    "APCH IDMUX_1A": {
+        "IDMUX": {
+            "altitude": "3000",
+            "airspeed": 185,
+            "next": [
+                "BB701"
+            ]
+        },
+        "BB701": {
+            "altitude": "2500",
+            "airspeed": null,
+            "next": [
+                "BB702"
+            ]
+        },
+        "BB702": {
+            "altitude": "1700",
+            "airspeed": null,
+            "next": [
+                "FI36"
+            ]
+        },
+        "FI36": {
+            "altitude": "1500",
+            "airspeed": null,
+            "next": [
+                "RWY36"
+            ]
+        },
+        "RWY36": {
+            "altitude": null,
+            "airspeed": null,
+            "next": []
         }
     },
     "APCH ROKAN_1A": {
@@ -71,6 +111,11 @@
             "next": [
                 "RWY18"
             ]
+        },
+        "RWY18": {
+            "altitude": null,
+            "airspeed": null,
+            "next": []
         }
     },
     "APCH KUALA_1B": {
@@ -117,11 +162,16 @@
             ]
         },
         "FI36": {
-            "altitude": "2000",
+            "altitude": "1500",
             "airspeed": null,
             "next": [
                 "RWY36"
             ]
+        },
+        "RWY36": {
+            "altitude": null,
+            "airspeed": null,
+            "next": []
         }
     },
     "APCH ROKAN_1B": {
@@ -161,11 +211,16 @@
             ]
         },
         "FI36": {
-            "altitude": "2000",
+            "altitude": "1500",
             "airspeed": null,
             "next": [
                 "RWY36"
             ]
+        },
+        "RWY36": {
+            "altitude": null,
+            "airspeed": null,
+            "next": []
         }
     },
     "DEPT SALAX_1A": {
@@ -273,7 +328,7 @@
             "next": []
         }
     },
-     "DEPT JATAM_1B": {
+    "DEPT JATAM_1B": {
         "RWY36": {
             "altitude": null,
             "airspeed": null,

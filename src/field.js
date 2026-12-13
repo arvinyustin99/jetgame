@@ -1,7 +1,7 @@
 import { createNoise2D } from './noise.js';
 import { clamp, lerp, smoothstep, hash2, srgbToLinear } from './util.js';
 import { Landcover, LandcoverSlots, LC, LC_LIN } from './landcover.js';
-import { Dem } from './dem.js';
+import { sharedDem } from './dem.js';
 import { project, REGION, decodeRing, LAT0, LON0, M_PER_DEG_LAT, M_PER_DEG_LON } from './geo.js';
 import { SPINES, PEAKS, PLATEAUS, LAKES, CITIES, SETTLED } from './region.js';
 
@@ -53,7 +53,7 @@ export class TerrainField {
     this.airports = airports;
     this.landcover = new Landcover(airports); // v1.12: satellite land cover (whole map at 400 m, airports 20–40 m)
     this.lcSlots = new LandcoverSlots(this.landcover); // the shader side (world texture, nearest airport canvases)
-    this.dem = new Dem(); // v1.12: measured terrain heights (whole map, 400 m)
+    this.dem = sharedDem(); // v1.12: measured terrain heights (whole map 400 m, WIEE 100 m)
     this.apQuick = airports.map((ap) => ({ ap, x: ap.x, z: ap.z, r2: (Math.max(ap.L2, ap.flatR) + 31500) ** 2, f2: (ap.flatR + 300) ** 2 }));
     this.initRoutes(route);
     this.urban = coast && coast.urban ? coast.urban : null;

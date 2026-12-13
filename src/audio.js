@@ -263,36 +263,33 @@ export class AudioFX {
     T(this.roll.g.gain, ac.onGround && !ac.crashed ? Math.min(0.5, ac.V / 70) : 0, 0.1);
     T(this.shaker.gain, ac.stallWarn && !ac.crashed && !ac.onGround ? 0.7 : 0, 0.03);
     // v1.12 (second round): gear, flaps and touchdown
-    const gMove = ac.gearPos > 0.001 && ac.gearPos < 0.999, fMove = ac.flapPos > 0.001 && ac.flapPos < 0.999;
-    T(this.hydGain.gain, gMove || fMove ? 0.025 : 0, 0.2);
-    T(this.gearHyd.g.gain, gMove && !ac.crashed ? 0.22 : 0, 0.15);
-    T(this.flapGain.gain, fMove && !ac.crashed ? 0.035 : 0, 0.15);
+    const gMove = ac.gearPos > 0.001 && ac.gearPos < 0.999;
+    // v1.12 (second round): gear and flap sounds three times their old level (asked: twice, then 50 % more)
+    const fTo = ac.flapTarget ?? (ac.flapsDown ? 1 : 0), fRun = Math.abs(ac.flapPos - fTo) > 0.001; // notches 1/2 stop mid-travel
+    T(this.hydGain.gain, gMove || fRun ? 0.075 : 0, 0.2);
+    T(this.gearHyd.g.gain, gMove && !ac.crashed ? 0.66 : 0, 0.15);
+    T(this.flapGain.gain, fRun && !ac.crashed ? 0.105 : 0, 0.15);
     T(this.flapMot.frequency, 260 + 120 * ac.flapPos, 0.2);
     const pv = this.sfxPrev;
     if (pv && !ac.crashed && Math.abs(ac.y - pv.y) < 50) { // (not across a reset to a new position)
       // gear: doors unlock as it starts to move, a heavy lock clunk when down, a softer uplock thud when up
       if (pv.gear !== ac.gearPos) {
-        if (pv.gear >= 0.999 || pv.gear <= 0.001) this.noiseHit('lowpass', 400, 2, 0.25, 0.12);
-        if (ac.gearPos >= 0.999) { this.clunk(); this.noiseHit('lowpass', 140, 1, 0.45, 0.3, 0.05); }
-        else if (ac.gearPos <= 0.001) this.noiseHit('lowpass', 200, 1.5, 0.4, 0.25);
+        if (pv.gear >= 0.999 || pv.gear <= 0.001) this.noiseHit('lowpass', 400, 2, 0.75, 0.12);
+        if (ac.gearPos >= 0.999) { this.clunk(3); this.noiseHit('lowpass', 140, 1, 1.35, 0.3, 0.05); }
+        else if (ac.gearPos <= 0.001) this.noiseHit('lowpass', 200, 1.5, 1.2, 0.25);
       }
-      // flaps: a short motor start and a soft stop at the end of travel
-      if (pv.flap !== ac.flapPos) {
-        if (pv.flap >= 0.999 || pv.flap <= 0.001) this.tone(240, 0.12, 'triangle', 0.05);
-        if (ac.flapPos >= 0.999 || ac.flapPos <= 0.001) this.noiseHit('lowpass', 320, 2, 0.22, 0.15);
-      }
+      // flaps: a short motor start and a soft stop at the end of every travel (each notch, not only full / up)
+      if (fRun && !pv.flapRun) this.tone(240, 0.12, 'triangle', 0.15);
+      if (!fRun && pv.flapRun) this.noiseHit('lowpass', 320, 2, 0.66, 0.15);
       // touchdown: every arrival on the ground from the air, harder with the sink rate
       if (!pv.ground && ac.onGround) this.thump(Math.min(1, Math.max(0, -pv.vy) / 3));
     }
     const vy = pv && dt > 0 ? (ac.y - pv.y) / dt : 0;
-    this.sfxPrev = { gear: ac.gearPos, flap: ac.flapPos, ground: ac.onGround, y: ac.y, vy: pv ? 0.7 * pv.vy + 0.3 * vy : 0 };
+    this.sfxPrev = { gear: ac.gearPos, flap: ac.flapPos, flapRun: fRun, ground: ac.onGround, y: ac.y, vy: pv ? 0.7 * pv.vy + 0.3 * vy : 0 };
     const beep = warning && Math.floor(t * 3) % 2 === 0;
     T(this.warnGain.gain, beep ? 0.05 : 0, 0.01);
-    // runway joints: thump every 18 m when rolling fast
-    if (ac.onGround && !ac.crashed && ac.V > 8) {
-      this.rollDist += ac.V * dt;
-      if (this.rollDist > 18) { this.rollDist = 0; this.knock(Math.min(1, ac.V / 80) * 0.25); }
-    }
+    // v1.12 (second round): the generic thump every 18 m is gone; the wheels thud on the in-pavement lights they
+    // roll over instead (Game.wheelLights → wheelThud), on taxiways and on the runway centre line
   }
 
   // one-shots ---------------------------------------------------------------
@@ -312,6 +309,8 @@ export class AudioFX {
     const g = this.ctx.createGain(); this.env(g, t, 0.005, vol, dur);
     s.connect(fl); fl.connect(g); g.connect(this.sfx); s.start(t, Math.random() * 2); s.stop(t + dur + 0.1);
   }
+  // a tyre rolling over an in-pavement light: a short low thud, like crossing a joint; k 0..1 with speed and gear
+  wheelThud(k) { this.noiseHit('lowpass', 150, 1.2, 0.55 * k, 0.1); this.tone(52, 0.12, 'sine', 0.3 * k); }
   knock(k) { this.noiseHit('lowpass', 180, 1, 0.3 * k, 0.12); }
   chime(perfect) { this.tone(880, 0.35, 'sine', 0.14); this.tone(perfect ? 1318 : 1175, 0.5, 'sine', 0.12, 0.12); }
   advise() { this.tone(660, 0.18, 'sine', 0.08); this.tone(990, 0.25, 'sine', 0.07, 0.1); }
@@ -320,7 +319,7 @@ export class AudioFX {
   seatClick(i = 0) { this.noiseHit('bandpass', 2400 + ((i * 397) % 900), 6, 0.16, 0.035); this.tone(1100 + ((i * 131) % 300), 0.04, 'triangle', 0.025); }
   doorsChime() { this.tone(988, 0.55, 'sine', 0.12); this.tone(784, 0.8, 'sine', 0.11, 0.42); }
   buzz() { this.tone(180, 0.35, 'sawtooth', 0.1); }
-  clunk() { this.noiseHit('lowpass', 260, 2, 0.5, 0.18); this.tone(70, 0.2, 'sine', 0.25); }
+  clunk(k = 1) { this.noiseHit('lowpass', 260, 2, 0.5 * k, 0.18); this.tone(70, 0.2, 'sine', 0.25 * k); }
   thump(k) {
     this.tone(55, 0.35, 'sine', 0.35 * (0.4 + k));
     this.noiseHit('lowpass', 220, 1, 0.5 * (0.3 + k), 0.25);

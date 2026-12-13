@@ -780,7 +780,15 @@ export function buildAirportMesh(ap) {
 
   // night: taxiway edges (blue), taxi centrelines (green), runway ends (red), active runway centreline
   const np = [], nc = [];
-  const pushN = (a, b, h, c) => { const p = W(a, b); np.push(p.x, y + h, p.z); nc.push(c[0], c[1], c[2]); };
+  // v1.12 (second round): in-pavement lights (≤ 0.3 m: centre lines, lead-on, stop bars, clearance bars) are also
+  // kept in a 16 m grid, so a wheel rolling over one can thud (padLightsNear)
+  const pad = new Map(), PC = 16;
+  const pushN = (a, b, h, c, inPave = h <= 0.3) => {
+    const p = W(a, b); np.push(p.x, y + h, p.z); nc.push(c[0], c[1], c[2]);
+    if (inPave) { const k = `${Math.floor(p.x / PC)},${Math.floor(p.z / PC)}`; let l = pad.get(k); if (!l) pad.set(k, (l = [])); l.push(p.x, p.z); }
+  };
+  // x, z and the returned points are in the airport group's own frame (world minus group.position)
+  const padLightsNear = (x, z) => { const out = []; const i0 = Math.floor(x / PC), j0 = Math.floor(z / PC); for (let i = i0 - 1; i <= i0 + 1; i++) for (let j = j0 - 1; j <= j0 + 1; j++) { const l = pad.get(`${i},${j}`); if (l) out.push(l); } return out; };
   const BLUE = [0.25, 0.45, 1], GRN = [0.3, 1, 0.45], RED = [1, 0.15, 0.1];
   const rgl = []; // runway guard lights (wig-wag pairs, animated)
   if (ap.aero) graphLights();
@@ -806,7 +814,7 @@ export function buildAirportMesh(ap) {
   //   the taxiway) at every runway holding position.
   function graphLights() {
     // light points sit ≥ 0.65 m up: the paving's polygon offset would hide in-pavement heights at grazing angles
-    const lift = (a, b, h, c) => pushN(a, b, h + 0.45, c);
+    const lift = (a, b, h, c) => pushN(a, b, h + 0.45, c, h <= 0.3);
     const LT = ap.aero.lights || {}, eSp = LT.edgeSpacingM ?? 50, cSp = LT.centrelineSpacingM ?? eSp / 2, lSp = LT.leadOnSpacingM ?? 15;
     const AMBER = [1, 0.72, 0.1], YEL = [1, 0.85, 0.15];
     const deg = new Map();
@@ -926,12 +934,12 @@ export function buildAirportMesh(ap) {
   const hazeMats = [];
   { const seen = new Set();
     grp.traverse((o) => { if (!o.isMesh || o.userData.runway) return; for (const m of [].concat(o.material)) if (m && m.color && !rwMats.has(m) && !seen.has(m)) { seen.add(m); hazeMats.push([m, m.color.clone()]); } }); }
-  let distK = 0, nightK = 0;
+  let distK = 0, nightK = 0, finalK = 0; // finalK: v1.12 (second round) taxiway lights dimmed on final
   const applyNight = () => {
     const far = 1 - 0.8 * distK;
     for (const [m, c, rwy] of nightMats) m.emissive.copy(c).multiplyScalar(nightK * (rwy ? 1 : far));
     const tv = nightK > 0 && distK < 0.97;
-    taxiPts.visible = tv; taxiPts.material.opacity = TAXI_OP * (1 - distK);
+    taxiPts.visible = tv; taxiPts.material.opacity = TAXI_OP * (1 - distK) * (1 - 0.5 * finalK);
     for (const p of rglSets) p.material.opacity = 0.85 * (1 - distK);
     rwyNightPts.visible = nightK > 0;
     for (const r of rabbits) r.p.visible = nightK > 0;
@@ -957,13 +965,14 @@ export function buildAirportMesh(ap) {
     }
     applyNight();
   };
-  const updateLights = (t, cam, fogColor) => {
+  const updateLights = (t, cam, fogColor, onFinal = false) => {
+    const fk = onFinal ? 1 : 0; if (fk !== finalK) { finalK = fk; applyNight(); }
     setDistance(cam, fogColor, t);
     if (rgl.length) { const ph = Math.floor(t * 2) % 2; rglSets[0].visible = nightK > 0 && distK < 0.97 && ph === 0; rglSets[1].visible = nightK > 0 && distK < 0.97 && ph === 1; }
     for (const r of rabbits) { if (!r.p.visible) continue; r.p.geometry.setDrawRange(Math.floor(((t * 2) % 1) * r.n), 1); } };
   // v1.12: taxiway and runway placards at the graph's intersections (src/taxi-placards.js)
   if (ap.gEdges) { const PL = buildPlacards(ap, W, y); grp.add(PL.group); ap.placards = PL.info; }
-  return { group: grp, updatePapi, setNight, updateLights };
+  return { group: grp, updatePapi, setNight, updateLights, padLightsNear };
 }
 
 // v1.8c light sprite: a solid disc with a narrow anti-aliased rim (radius 0.40 of the quad, rim to 0.46)

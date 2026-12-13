@@ -78,6 +78,7 @@ AIRPORTS.TJQ.icao = 'WIKT'; AIRPORTS.DJB.icao = 'WIJJ'; AIRPORTS.PGK.icao = 'WIK
 // VOR/DME/NDB: OurAirports navaids (public domain) / Flight Plan Database navdata.
 // 5-letter fixes: coordinates as listed by flightplandatabase.com route tables (navdata cycle used by that site).
 const FIX = {
+  OSNIS: [-0.601958, 100.671828], // v1.12 (second round): W22, = TMABY (WIEE.csv)
   // Jakarta terminal area and southern Sumatra
   SIKAD: [-5.73861, 106.271], DOLTA: [-5.12614, 105.925], DOMIL: [-3.91892, 105.238], PAKAR: [-6.04843, 106.822], RATIH: [-5.92238, 107.006],
   BIKAL: [-4.87884, 106.468], BIDAK: [-4.04127, 106.032], TODAK: [-2.52186, 105.388], FIR07: [-0.20833, 104.407],
@@ -205,6 +206,11 @@ const ROUTES = {
   // v1.11: Medan ⇄ Pekanbaru (data/procedures enroute 02: the charted SID/STAR route replaces this in the game)
   'KNO-PKU': R(['MEDIA'], 'W12', { kind: 'extrapolated', ref: 'data/procedures/enroute/02_WIMM_WIBB.json' }, 'Direct MEDIA, then Pekanbaru'),
   'PKU-KNO': R(['MEDIA'], 'W12', { kind: 'extrapolated', ref: 'data/procedures/enroute/02_WIBB_WIMM.json' }, 'Direct MEDIA, then Kualanamu'),
+  // v1.12 (second round): Padang ⇄ Medan and Padang ⇄ Pekanbaru (data/procedures enroute 06 and 08: the charted SID/STAR route replaces this in the game)
+  'KNO-PDG': R(['JAMIS'], 'direct', { kind: 'extrapolated', ref: 'data/procedures/enroute/06_WIMM_WIEE.json' }, 'Direct JAMIS, then the JAMIS arrival into Minangkabau'),
+  'PDG-KNO': R(['JAMIS'], 'direct', { kind: 'extrapolated', ref: 'data/procedures/enroute/06_WIEE_WIMM.json' }, 'Departure to JAMIS, then direct Kualanamu'),
+  'PKU-PDG': R(['OSNIS'], 'W22', { kind: 'extrapolated', ref: 'data/procedures/enroute/08_WIBB_WIEE.json' }, 'Across the Bukit Barisan to OSNIS (TMABY), then the TMABY arrival'),
+  'PDG-PKU': R(['OSNIS'], 'W22', { kind: 'extrapolated', ref: 'data/procedures/enroute/08_WIEE_WIBB.json' }, 'Departure over the Bukit Barisan to OSNIS (TMABY), then Pekanbaru'),
   // ------------------------------------------------ v1.7: Central Java, Yogyakarta, West Java (modelled routes, data/extra_flight_routes.csv)
   // Airways from flightplandatabase.com plans: W17 BND–CLP (WAHH–WIII 1947935, WILL–WAHI 3153429), G461 KASAL–CA–PIALA (WARS–WIII 97880,
   // WIII–WARQ 807294), W13 DKI–KIMON–IMU–KIDET (8483823), PIALA–WICA (2983034). YIA / KJT procedure fixes: positions estimated (see FIX).

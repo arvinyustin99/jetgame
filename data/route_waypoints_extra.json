@@ -251,6 +251,508 @@
      "source": "OurAirports"
     }
    ]
+  },
+  {
+   "route_id": "KNO-PDG",
+   "corridor": "Sumatra - Sumatra",
+   "origin": {
+    "iata": "KNO",
+    "icao": "WIMM",
+    "airport": "Kualanamu International Airport",
+    "city": "Medan / Deli Serdang"
+   },
+   "destination": {
+    "iata": "PDG",
+    "icao": "WIEE",
+    "airport": "Minangkabau International Airport",
+    "city": "Padang / Padang Pariaman"
+   },
+   "distance_nm": 279,
+   "path_nm": 284,
+   "est_flight_duration_min": 65,
+   "daily_flights_avg": 2,
+   "ats_airway": "direct",
+   "departure_runway": "23",
+   "arrival_runway": "15",
+   "cruise_level": "FL310",
+   "route_string": "WIMM/23 JAMIS WIEE/15",
+   "source": {
+    "type": "extrapolated",
+    "reference": "data/procedures/enroute/06_WIMM_WIEE.json",
+    "note": "Direct JAMIS, then the JAMIS arrival into Minangkabau"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIMM",
+     "description": "Kualanamu International Airport (Departure, runway 23)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 3.63787,
+      "longitude": 98.87053
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "KNO23D",
+     "description": "Departure fix, runway 23 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 3.53136,
+      "longitude": 98.76456
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "JAMIS",
+     "description": "Enroute fix JAMIS",
+     "phase": "Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 1.45329,
+      "longitude": 99.4268
+     },
+     "altitude_ft": 30800,
+     "flight_level": "FL308",
+     "recommended_airspeed_kts": 275,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 4,
+     "code": "PDG15",
+     "description": "Initial approach fix, 12 NM final runway 15 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -0.59186,
+      "longitude": 100.19456
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 5,
+     "code": "WIEE",
+     "description": "Minangkabau International Airport (Arrival, runway 15)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": -0.78692,
+      "longitude": 100.281
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "PDG-KNO",
+   "corridor": "Sumatra - Sumatra",
+   "origin": {
+    "iata": "PDG",
+    "icao": "WIEE",
+    "airport": "Minangkabau International Airport",
+    "city": "Padang / Padang Pariaman"
+   },
+   "destination": {
+    "iata": "KNO",
+    "icao": "WIMM",
+    "airport": "Kualanamu International Airport",
+    "city": "Medan / Deli Serdang"
+   },
+   "distance_nm": 279,
+   "path_nm": 287,
+   "est_flight_duration_min": 65,
+   "daily_flights_avg": 2,
+   "ats_airway": "direct",
+   "departure_runway": "33",
+   "arrival_runway": "05",
+   "cruise_level": "FL320",
+   "route_string": "WIEE/33 JAMIS WIMM/05",
+   "source": {
+    "type": "extrapolated",
+    "reference": "data/procedures/enroute/06_WIEE_WIMM.json",
+    "note": "Departure to JAMIS, then direct Kualanamu"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIEE",
+     "description": "Minangkabau International Airport (Departure, runway 33)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": -0.78692,
+      "longitude": 100.281
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "PDG33D",
+     "description": "Departure fix, runway 33 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -0.65277,
+      "longitude": 100.22155
+     },
+     "altitude_ft": 2900,
+     "flight_level": "2900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "JAMIS",
+     "description": "Enroute fix JAMIS",
+     "phase": "Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 1.45329,
+      "longitude": 99.4268
+     },
+     "altitude_ft": 31400,
+     "flight_level": "FL314",
+     "recommended_airspeed_kts": 270,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 4,
+     "code": "KNO05J",
+     "description": "Arrival join point, 30° intercept to the runway 05 final (extrapolated)",
+     "phase": "STAR / Descent",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 3.40357,
+      "longitude": 98.69622
+     },
+     "altitude_ft": 5100,
+     "flight_level": "5100 FT",
+     "recommended_airspeed_kts": 220,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 5,
+     "code": "KNO05",
+     "description": "Initial approach fix, 12 NM final runway 05 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 3.48408,
+      "longitude": 98.71753
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 6,
+     "code": "WIMM",
+     "description": "Kualanamu International Airport (Arrival, runway 05)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": 3.63787,
+      "longitude": 98.87053
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "PKU-PDG",
+   "corridor": "Sumatra - Sumatra",
+   "origin": {
+    "iata": "PKU",
+    "icao": "WIBB",
+    "airport": "Sultan Syarif Kasim II International Airport",
+    "city": "Pekanbaru"
+   },
+   "destination": {
+    "iata": "PDG",
+    "icao": "WIEE",
+    "airport": "Minangkabau International Airport",
+    "city": "Padang / Padang Pariaman"
+   },
+   "distance_nm": 102,
+   "path_nm": 127,
+   "est_flight_duration_min": 40,
+   "daily_flights_avg": 1,
+   "ats_airway": "W22",
+   "departure_runway": "18",
+   "arrival_runway": "15",
+   "cruise_level": "FL180",
+   "route_string": "WIBB/18 OSNIS WIEE/15",
+   "source": {
+    "type": "extrapolated",
+    "reference": "data/procedures/enroute/08_WIBB_WIEE.json",
+    "note": "Across the Bukit Barisan to OSNIS (TMABY), then the TMABY arrival"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIBB",
+     "description": "Sultan Syarif Kasim II International Airport (Departure, runway 18)",
+     "phase": "SID / Initial Climb",
+     "airway": "W22",
+     "position": {
+      "latitude": 0.46079,
+      "longitude": 101.4445
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "PKU18D",
+     "description": "Departure fix, runway 18 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 0.31602,
+      "longitude": 101.43742
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "OSNIS",
+     "description": "Enroute fix OSNIS",
+     "phase": "STAR / Descent",
+     "airway": "W22",
+     "position": {
+      "latitude": -0.60196,
+      "longitude": 100.67183
+     },
+     "altitude_ft": 14300,
+     "flight_level": "FL143",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 4,
+     "code": "PDG15J",
+     "description": "Arrival join point, 30° intercept to the runway 15 final (extrapolated)",
+     "phase": "STAR / Descent",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -0.50905,
+      "longitude": 100.20341
+     },
+     "altitude_ft": 5100,
+     "flight_level": "5100 FT",
+     "recommended_airspeed_kts": 220,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 5,
+     "code": "PDG15",
+     "description": "Initial approach fix, 12 NM final runway 15 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -0.59186,
+      "longitude": 100.19456
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 6,
+     "code": "WIEE",
+     "description": "Minangkabau International Airport (Arrival, runway 15)",
+     "phase": "Final Approach",
+     "airway": "W22",
+     "position": {
+      "latitude": -0.78692,
+      "longitude": 100.281
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "PDG-PKU",
+   "corridor": "Sumatra - Sumatra",
+   "origin": {
+    "iata": "PDG",
+    "icao": "WIEE",
+    "airport": "Minangkabau International Airport",
+    "city": "Padang / Padang Pariaman"
+   },
+   "destination": {
+    "iata": "PKU",
+    "icao": "WIBB",
+    "airport": "Sultan Syarif Kasim II International Airport",
+    "city": "Pekanbaru"
+   },
+   "distance_nm": 102,
+   "path_nm": 117,
+   "est_flight_duration_min": 40,
+   "daily_flights_avg": 1,
+   "ats_airway": "W22",
+   "departure_runway": "33",
+   "arrival_runway": "36",
+   "cruise_level": "FL170",
+   "route_string": "WIEE/33 OSNIS WIBB/36",
+   "source": {
+    "type": "extrapolated",
+    "reference": "data/procedures/enroute/08_WIEE_WIBB.json",
+    "note": "Departure over the Bukit Barisan to OSNIS (TMABY), then Pekanbaru"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIEE",
+     "description": "Minangkabau International Airport (Departure, runway 33)",
+     "phase": "SID / Initial Climb",
+     "airway": "W22",
+     "position": {
+      "latitude": -0.78692,
+      "longitude": 100.281
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "PDG33D",
+     "description": "Departure fix, runway 33 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -0.65277,
+      "longitude": 100.22155
+     },
+     "altitude_ft": 2900,
+     "flight_level": "2900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "OSNIS",
+     "description": "Enroute fix OSNIS",
+     "phase": "Climb",
+     "airway": "W22",
+     "position": {
+      "latitude": -0.60196,
+      "longitude": 100.67183
+     },
+     "altitude_ft": 11300,
+     "flight_level": "FL113",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 4,
+     "code": "PKU36",
+     "description": "Initial approach fix, 12 NM final runway 36 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 0.24948,
+      "longitude": 101.43417
+     },
+     "altitude_ft": 3600,
+     "flight_level": "3600 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 5,
+     "code": "WIBB",
+     "description": "Sultan Syarif Kasim II International Airport (Arrival, runway 36)",
+     "phase": "Final Approach",
+     "airway": "W22",
+     "position": {
+      "latitude": 0.46079,
+      "longitude": 101.4445
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
   }
  ]
 }

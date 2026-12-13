@@ -44,6 +44,78 @@
             "WIMM": {
                 "next": []
             }
+        },
+        "02": {
+            "RWY06": {
+                "next": [
+                    "PUTRI"
+                ]
+            },
+            "PUTRI": {
+                "next": [
+                    "BIDAK"
+                ]
+            },
+            "BIDAK": {
+                "next": [
+                    "TODAK"
+                ]
+            },
+            "TODAK": {
+                "next": [
+                    "NE"
+                ]
+            },
+            "NE": {
+                "next": [
+                    "FIR07"
+                ]
+            },
+            "FIR07": {
+                "next": [
+                    "BAVAL"
+                ]
+            },
+            "BAVAL": {
+                "next": [
+                    "BONSU"
+                ]
+            },
+            "BONSU": {
+                "next": [
+                    "TOPOR"
+                ]
+            },
+            "TOPOR": {
+                "next": [
+                    "DUMOK"
+                ]
+            },
+            "DUMOK": {
+                "next": [
+                    "GOBAS"
+                ]
+            },
+            "GOBAS": {
+                "next": [
+                    "MDN"
+                ]
+            },
+            "PUGER": {
+                "next": [
+                    "WIMM"
+                ]
+            },
+            "ELMOM": {
+                "next": [
+                    "WIMM"
+                ]
+            },
+            "WIMM": {
+                "next": [
+                    "RWY23"
+                ]
+            }
         }
     },
     "waypoints": [
@@ -81,6 +153,51 @@
             "name": "DOLTA",
             "latitude": "S05 07.57",
             "longitude": "E105 55.50"
+        },
+        {
+            "name": "GOBAS",
+            "latitude": "N03 21.38",
+            "longitude": "E100 57.37"
+        },
+        {
+            "name": "ELMOM",
+            "latitude": "N03 31.70",
+            "longitude": "E099 20.10"
+        },
+        {
+            "name": "DUMOK",
+            "latitude": "N02 18.17",
+            "longitude": "E102 00.12"
+        },
+        {
+            "name": "TOPOR",
+            "latitude": "N01 44.20",
+            "longitude": "E102 53.50"
+        },
+        {
+            "name": "BONSU",
+            "latitude": "N01 19.47",
+            "longitude": "E103 37.17"
+        },
+        {
+            "name": "BAVAL",
+            "latitude": "N00 45.30",
+            "longitude": "E104 02.70"
+        },
+        {
+            "name": "FIR07",
+            "latitude": "S00 12.50",
+            "longitude": "E104 24.42"
+        },
+        {
+            "name": "NE",
+            "latitude": "S00 28.98",
+            "longitude": "E104 34.56"
+        },
+        {
+            "name": "PUTRI",
+            "latitude": "S05 54.00",
+            "longitude": "E106 37.07"
         }
     ]
 }

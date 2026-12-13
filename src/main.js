@@ -533,6 +533,7 @@ class Game {
       + `<div class="tab">SPEEDS ▸</div>`;
     el.onclick = () => this.toggleSpeedCard();
     el.classList.remove('hidden', 'folded');
+    document.body.classList.remove('cards-folded');
     el.title = 'Click or K to hide';
     this.speedCard = { ground: !(stage.start && stage.start.type === 'air'), t0: this.clock, liftT: null, auto: true };
   }
@@ -542,7 +543,8 @@ class Game {
     if (!c || el.classList.contains('hidden')) return;
     const show = open ?? el.classList.contains('folded');
     el.classList.toggle('folded', !show);
-    el.title = show ? 'Click or K to hide' : 'Speed card — click or K to show';
+    document.body.classList.toggle('cards-folded', !show); // the keys panel (bottom left) hides and shows with it
+    el.title = show ? 'Click or K to hide' : 'Speed card and keys — click or K to show';
     c.auto = false; c.k = null;
   }
   updateSpeedCard() {
@@ -558,6 +560,37 @@ class Game {
     if (!c.auto) return;
     const rolling = !fits && ac && ac.onGround && this.mission && this.mission.phase === 'TAKEOFF' && ac.ias > 5 * KT;
     if (rolling || (c.ground && c.liftT != null && this.clock - c.liftT > 20) || (!c.ground && this.clock - c.t0 > (fits ? 30 : 15))) { this.toggleSpeedCard(false); }
+  }
+
+  // v1.12 (second round): a thud each time a wheel rolls over an in-pavement light (taxiway / runway centre line,
+  // lead-on, stop bar, clearance bar). Nose wheel and both main gears: a wheel "crosses" a light when the light
+  // goes from ahead of it to behind it within 0.7 m to the side.
+  wheelLights() {
+    const ac = this.ac;
+    if (!ac || ac.crashed || !ac.onGround || ac.V < 0.8) { this._wl = null; return; }
+    const s = this.spec, wb = s.wheelbase || 15, aft = 0.06 * wb, half = (s.geo && s.geo.track) || 0.085 * s.span;
+    const fx = Math.sin(ac.psi), fz = -Math.cos(ac.psi), rx = Math.cos(ac.psi), rz = Math.sin(ac.psi);
+    const wheels = [[wb - aft, 0, 0.6], [-aft, half, 1], [-aft, -half, 1]]; // [ahead of CG, right, weight]
+    const prev = this._wl || new Map(), now = new Map();
+    let hit = 0;
+    for (const am of this.world.airportMeshes) {
+      if (!am.padLightsNear || !am.group.visible) continue;
+      const ox = am.group.position.x, oz = am.group.position.z; // lights are kept in the airport's own frame
+      for (const l of am.padLightsNear(ac.x - ox, ac.z - oz)) for (let i = 0; i < l.length; i += 2) {
+        const dx = l[i] + ox - ac.x, dz = l[i + 1] + oz - ac.z;
+        if (dx * dx + dz * dz > 900) continue;
+        const along = dx * fx + dz * fz, side = dx * rx + dz * rz;
+        wheels.forEach(([a, r, w], k) => {
+          if (Math.abs(side - r) > 0.7) return;
+          const key = `${l[i]}|${l[i + 1]}|${k}`, d = along - a;
+          now.set(key, d);
+          const p = prev.get(key);
+          if (p !== undefined && Math.sign(p) !== Math.sign(d) && d !== 0) hit = Math.max(hit, w);
+        });
+      }
+    }
+    this._wl = now;
+    if (hit) this.audio.wheelThud(hit * Math.min(1, 0.35 + ac.V / 25));
   }
 
   // v1.6: boarding cutaway before taxi (gate starts only)
@@ -663,7 +696,7 @@ class Game {
         this.updateCameraForMenu(dt);
         this.syncModel(this.clock);
         this.world.update(this.camera, this.ac.y, dt);
-        for (const am of this.world.airportMeshes) am.updateLights(this.clock, this.camera.position, this.world.scene.fog.color);
+        for (const am of this.world.airportMeshes) am.updateLights(this.clock, this.camera.position, this.world.scene.fog.color, this.onFinal());
         this.render();
       }
       if (this.audio.music) this.audio.music.play('menu');
@@ -681,12 +714,13 @@ class Game {
     this.updateBoxes();
     this.updateShadowAndBeacon();
     if (this.fire) this.updateFire(dt);
-    for (const am of this.world.airportMeshes) if (am.group.visible) am.updateLights(this.clock, this.camera.position, this.world.scene.fog.color);
+    for (const am of this.world.airportMeshes) if (am.group.visible) am.updateLights(this.clock, this.camera.position, this.world.scene.fog.color, this.onFinal());
     this.render();
     this.hud.draw(this, dt);
     this.minimap.draw();
     this.updatePanels();
     this.audio.update(this.ac, this.warnings.some((w) => w.level === 'red'), this.state === 'playing' && !this.paused, dt * this.timeScale);
+    if (this.state === 'playing' && !this.paused) this.wheelLights();
     if (this.audio.music) this.audio.music.play(this.musicTrack());
   }
 
@@ -784,7 +818,7 @@ class Game {
       if (agl < 600 && !ac.gearDown && vs < -200 && ias < 220) W.push({ text: 'TOO LOW · GEAR', level: 'red' });
       if (agl < 300 && ac.gearDown && ac.flapSel < 3 && vs < -200) W.push({ text: 'TOO LOW · FLAPS', level: 'amber' }); // v1.12 (second round): land with flap 3
       if (Math.abs(ac.phi) > 35 * DEG) W.push({ text: 'BANK ANGLE', level: 'amber' });
-      if (m && m.phase === 'APPROACH' && m.ils && agl < 1000 && agl > 100 && m.ils.gsDots < -1.3) W.push({ text: 'GLIDESLOPE', level: 'amber' });
+      if (m && m.phase === 'APPROACH' && m.ils && m.onIls() && agl < 1000 && agl > 100 && m.ils.gsDots < -1.3) W.push({ text: 'GLIDESLOPE', level: 'amber' });
     } else {
       if (ac.throttle > 0.7 && !ac.flapsDown && ac.V < s.vr * KT) W.push({ text: 'TAKEOFF CONFIG · FLAPS', level: 'red' });
       if (m && (m.phase === 'TAXI_OUT' || m.phase === 'TAXI_IN' || m.phase === 'PARKING') && ias > 30) W.push({ text: 'TAXI SPEED', level: 'amber' });
@@ -1073,8 +1107,17 @@ class Game {
       const next = i === m.boxIdx;
       bm.mat.color.copy(bm.base);
       if (next) bm.mat.color.lerp(new THREE.Color(0xffffff), 0.25 * pulse);
-      bm.mat.opacity = next ? 0.95 : 0.4;
+      bm.mat.opacity = (next ? 0.95 : 0.4) * (bm.box.kind === 'approach' ? 0.75 : 1); // v1.12 (second round): final boxes 25% more transparent
     });
+  }
+
+  // v1.12 (second round): on final = airborne on an approach stage with the next box an approach (ILS) box,
+  // or in the APPROACH / LANDING phase; the airport's taxiway lights are dimmed then
+  onFinal() {
+    const m = this.mission, ac = this.ac;
+    if (!m || !m.stage || !m.stage.approach || !ac || ac.onGround) return false;
+    const b = m.boxes && m.boxes[m.boxIdx];
+    return (b && b.kind === 'approach') || m.phase === 'APPROACH' || m.phase === 'LANDING';
   }
 
   updateShadowAndBeacon() {
@@ -1856,7 +1899,7 @@ class Game {
 
   toMenu() {
     for (const id of ['#results', '#crash', '#pause', '#vcard']) $(id).classList.add('hidden');
-    this.speedCard = null;
+    this.speedCard = null; document.body.classList.remove('cards-folded');
     this.paused = false;
     this.state = 'menu';
     this.mission = null;

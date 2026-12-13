@@ -1,0 +1,22 @@
+{
+    "route": {
+        "01": {
+            "WIBB": {
+                "next": ["PKU"]
+            },
+            "TMABY": {
+                "next": ["WIEE"]
+            },
+            "WIEE": {
+                "next": ["RWY15"]
+            }
+        }
+    },
+    "waypoints": [
+        {
+            "name": "PKU",
+            "latitude": "N00 25.53",
+            "longitude": "E101 26.52"
+        }
+    ]
+}

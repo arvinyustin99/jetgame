@@ -1,0 +1,50 @@
+{
+    "speed_kt": [
+        240,
+        265
+    ],
+    "step_max_ft": 8500,
+    "route": {
+        "01": {
+            "WIMM": {
+                "next": [
+                    "PUJAS"
+                ]
+            },
+            "PUJAS": {
+                "next": [
+                    "BATOR"
+                ]
+            },
+            "BATOR": {
+                "next": [
+                    "GALOT"
+                ],
+                "altitude": "12200"
+            },
+            "GALOT": {
+                "next": [
+                    "LOKBA"
+                ],
+                "altitude": "FL150"
+            },
+            "LOKBA": {
+                "next": [
+                    "JAMIS"
+                ],
+                "altitude": "FL150"
+            },
+            "JAMIS": {
+                "next": [
+                    "WIEE"
+                ]
+            },
+            "WIEE": {
+                "next": [
+                    "RWY15"
+                ]
+            }
+        }
+    },
+    "waypoints": []
+}

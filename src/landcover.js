@@ -191,7 +191,12 @@ export function applyLandcover(material, slots) {
     sh.vertexShader = 'varying vec2 vLcW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vLcW = (modelMatrix * vec4(transformed, 1.0)).xz;');
     sh.fragmentShader = decl + '\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n float lcCov = 0.0;\n' + cover + '\n' + world + '\n' + slotsBody);
   };
+  // v1.12 (second round): the key must name the shader edit this wraps (prev). three.js keys a program by the
+  // material's onBeforeCompile text, which is this wrapper for every material, so the terrain tiles and the far
+  // terrain (whose own edit discards the inner ring) shared one program: in the reduced-resolution world pass the
+  // tiles ran with the far terrain's discard, and the sea showed through the mountains (KNO-PDG over Talakmau)
   const key = material.customProgramCacheKey ? material.customProgramCacheKey.bind(material) : () => '';
-  material.customProgramCacheKey = () => key() + '|landcover' + SLOTS;
+  const prevKey = prev ? '|' + prev.toString() : '';
+  material.customProgramCacheKey = () => key() + '|landcover' + SLOTS + prevKey;
   material.needsUpdate = true;
 }

@@ -159,7 +159,7 @@ landcover: JOG 1000×1000 @ 40 m, YIA 1000×1000 @ 40 m, … (24 airports: CGK a
 terrain heights: WORLD 4815×4160 @ 400 m
 procedures: 10 enroute pairs, 4 airports, 196 fixes
 route map: 10 routes (68 without an enroute file left out), 24 airports, 0 reused fix codes
-dist/index.html 24239 KB
+dist/index.html 25395 KB
 ```
 
 ### Build options
@@ -262,7 +262,7 @@ preview/           screenshots per version (preview/v1.11/ …)
 
 W/S pitch (inverted by default; option in the menu) · A/D bank, steer on the ground · J/L or Q/E rudder · ↑/↓ thrust ·
 R/F airbrake · C wheel brakes (hold) · Space speed brake, and parks and finishes inside the assigned gate ·
-G / T flaps down / up (UP, 1, 2, 3) · H gear · V camera · K speed card · M map · Z time compression · P pause · F1 help.
+G / T flaps down / up (UP, 1, 2, 3) · H gear · V camera · K speed card & keys panel · M map · Z time compression · P pause · F1 help.
 Keys can be rebound in `src/input.js` (`KEYMAP` / `KEY_EVENTS`). Full details are in `PROMPT.md` section 6.
 
 ## Performance

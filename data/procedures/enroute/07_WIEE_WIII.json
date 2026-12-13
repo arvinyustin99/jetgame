@@ -1,0 +1,53 @@
+{
+    "route": {
+        "01": {
+            "WIEE": {
+                "next": [
+                    "PASOL"
+                ]
+            },
+            "PASOL": {
+                "next": [
+                    "PLB"
+                ]
+            },
+            "PLB": {
+                "next": [
+                    "DOMIL"
+                ]
+            },
+            "DOMIL": {
+                "next": [
+                    "DOLTA"
+                ]
+            },
+            "DOLTA": {
+                "next": [
+                    "BUNIK"
+                ]
+            },
+            "BUNIK": {
+                "next": [
+                    "WIII"
+                ]
+            },
+            "WIII": {
+                "next": [
+                    "RWY06"
+                ]
+            }
+        }
+    },
+    "waypoints": [
+        {
+            "name": "IF33",
+            "latitude": "S00 57.88",
+            "longitude": "E100 21.75"
+        },
+        {
+            "name": "FAF33",
+            "latitude": "S00 54.43",
+            "longitude": "E100 20.16"
+        }
+    ]
+}

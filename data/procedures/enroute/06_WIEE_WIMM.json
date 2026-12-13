@@ -1,0 +1,26 @@
+{
+    "route": {
+        "01": {
+            "WIEE": {
+                "next": [
+                    "JAMIS"
+                ]
+            },
+            "JAMIS": {
+                "next": [
+                    "MOLDI"
+                ]
+            },
+            "MOLDI": {
+                "next": [
+                    "WIMM"
+                ]
+            },
+            "WIMM": {
+                "next": [
+                    "RWY05"
+                ]
+            }
+        }
+    }
+}

@@ -85,6 +85,13 @@ export class Mission {
     }
   }
 
+  // v1.12 (second round): on the ILS = past the first approach box (glide slope sampling, prompts and the
+  // GLIDESLOPE warning start there)
+  onIls() {
+    const i = this.boxes ? this.boxes.findIndex((b) => b.kind === 'approach') : -1;
+    return i >= 0 && this.boxIdx > i;
+  }
+
   // ---------- setup ----------
   buildBoxes() {
     const st = this.stage;
@@ -211,7 +218,10 @@ export class Mission {
       this.ils = near && (this.phase === 'APPROACH' || this.phase === 'ENROUTE' || this.phase === 'LANDING') ? info : null;
       if (this.ils && this.phase === 'APPROACH' && !ac.onGround) {
         const aglFt = ac.agl / FT;
-        if (info.dGS > 200 && info.dGS < 8.6 * NM && aglFt > 100 && this.t - this.samples.lastSample > 0.25) {
+        // v1.12 (second round): sampling starts at the first approach (ILS) box, not 8.6 NM out along the whole
+        // 3° path: some arrivals turn onto the final late (WSSS 20C from BIPOP, approach boxes dropped), and the
+        // aircraft needs that distance to intercept the localizer and the glide slope
+        if (info.dGS > 200 && this.onIls() && aglFt > 100 && this.t - this.samples.lastSample > 0.25) {
           this.samples.lastSample = this.t;
           const gsAcc = clamp(1.25 - Math.abs(info.gsDots) / 2.5, 0, 1);
           const locAcc = clamp(1.25 - Math.abs(info.locDots) / 2.5, 0, 1);
@@ -536,10 +546,11 @@ export class Mission {
       const sn = (ac.x - c.x) * c.nx + (ac.z - c.z) * c.nz;
       const lat = (ac.x - c.x) * c.rx + (ac.z - c.z) * c.rz;
       if (sp < 0 && sn >= 0 && Math.abs(lat) < 45) {
-        const al = Math.abs(lat);
-        const pts = al <= 4 ? 20 : al <= 10 ? 15 : al <= 20 ? 10 : 5;
+        // v1.12 (second round): every taxi point passed scores the same, however far the aircraft's centre is from
+        // it (was 20 / 15 / 10 / 5 by the distance to the side)
+        const pts = 20;
         this.score.add(T.kind === 'out' ? 'taxiOut' : 'taxiIn', pts);
-        this.g.toast(`TAXI ${al <= 4 ? 'PERFECT' : al <= 10 ? 'GOOD' : 'OK'} +${pts}`, al <= 4 ? 'good' : '');
+        this.g.toast(`TAXI +${pts}`, 'good');
         this.g.audio.tick();
         T.idx++;
         continue;

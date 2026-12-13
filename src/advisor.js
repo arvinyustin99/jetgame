@@ -163,7 +163,7 @@ export function advise(m, ac, g) {
           else push('flare', t, `Flare at 30 ft: raise the nose gently (${K.up}), thrust idle (X)`);
         }
         if (m.ils.dGS < 4 * NM && ias > spec.vref + 25) push('fast', 0, '', `Too fast — target ${spec.vref + 5} kt: thrust back (↓), airbrake (R)`);
-        if (m.ils.dGS < 6 * NM && aglFt > 300) {
+        if (m.ils.dGS < 6 * NM && aglFt > 300 && m.onIls()) { // v1.12 (second round): from the first approach box
           if (m.ils.gsDots > 1) push('gshi', 0, '', `Above the glide path — nose down a little (${K.down})`);
           else if (m.ils.gsDots < -1) push('gslo', 0, '', `Below the glide path — nose up a little (${K.up}), add thrust (↑)`);
         }

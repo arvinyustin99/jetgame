@@ -5,6 +5,7 @@ import { glidePathAlt } from './airport.js';
 import { DEG, FT, NM, angDiffDeg, hash2, isaDensity } from './util.js';
 import { PROCEDURES } from './gen/procedures-data.js';
 import { planProcedures, chooseRunway, enrouteIds, procedureOptions, altFt } from './procedures.js';
+import { sharedDem } from './dem.js';
 
 const r5 = (v) => Math.round(v / 5) * 5;
 const SRC_LABEL = (t = '') => (/real/i.test(t) && !/from real/i.test(t) ? 'Real flight plan' : /extrapolated/i.test(t) ? 'Extrapolated' : 'Airway route');
@@ -157,7 +158,10 @@ function procedureBoxes(P, r, Av, depDir, Bv, arrDir) {
   const sidEnd = sid.length ? midAfter(sid[sid.length - 1].id) : 0, starStart = star.length ? midAfter(star[0].id) : order.length - 1;
   const seq = [...sid.map((q) => ({ ...q, role: q.kind === 'enroute' ? 'enr' : 'sid' })),
     ...mid.filter((q) => midAfter(q.id) > Math.max(0, sidEnd) && midAfter(q.id) < (starStart < 0 ? order.length : starStart)).map((q) => ({ ...q, role: 'enr' })),
-    ...star.map((q) => ({ ...q, role: q.kind === 'enroute' ? 'enr' : 'star' }))];
+    ...star.map((q) => ({ ...q, role: q.kind === 'enroute' ? 'enr' : 'star' }))]
+    // v1.12 (second round): the SID's last fix is also the STAR's first (WIEE_WIBB: … MKB TMABY, TMABY_1A from
+    // TMABY): one box, the STAR's (its FL140 maximum starts the descent)
+    .filter((q, i, all) => !(all[i + 1] && all[i + 1].id === q.id));
   const thrA = Av.toWorld(-(depDir ? -1 : 1) * Av.L2, 0);
   const { sg: sgB, thrA: tB } = Bv.rwyEnd(arrDir), thrB = Bv.toWorld(tB, 0);
   const boxes = [];
@@ -175,9 +179,16 @@ function procedureBoxes(P, r, Av, depDir, Bv, arrDir) {
       else spd = iasWindow(alt, alt < 10000 ? 250 : q.role === 'sid' ? 290 : 280, q.spdKt);
     } else if (q.atFt) {
       alt = q.atFt; tas = alt >= 26000 ? CRUISE_TAS : null; spd = tas ? boxSpd(alt, tas, 'T') : iasWindow(alt, Math.min(DESC_IAS, machIas(alt)));
-      if (alt < climb) cap = alt; // a level below the climb: everything after it stays at or below it
+      // a level below the climb: everything after it stays at or below it, until the next level (v1.12 second round:
+      // KNO-PDG BATOR 12,200 ft, then GALOT FL150)
+      cap = alt < climb ? alt : Infinity;
     } else {
-      alt = Math.min(climb, cap); tas = CRUISE_TAS; spd = boxSpd(alt, tas, 'T');
+      alt = Math.min(climb, cap);
+      // v1.12 (second round): an enroute fix still in the climb (below FL260) gets the SID's climb speed
+      // (250 kt below FL100, 290 kt above), not the cruise TAS (KNO-PDG BATOR 16,000 ft asked 335–365 kt IAS,
+      // then GALOT FL210 slowed it to 270–290)
+      if (alt >= 26000) { tas = CRUISE_TAS; spd = boxSpd(alt, tas, 'T'); }
+      else spd = iasWindow(alt, alt < 10000 ? 250 : Math.min(290, machIas(alt)));
     }
     if (q.role === 'star') alt = Math.min(alt, cap);
     alt = Math.round(alt / 100) * 100; prevAlt = q.role === 'sid' ? alt : prevAlt;
@@ -194,6 +205,72 @@ function procedureBoxes(P, r, Av, depDir, Bv, arrDir) {
 }
 const A_ELEV = (ap) => ap.elev / FT;
 
+// v1.12 (second round): terrain floors. The planned path (straight lines between the boxes, from the departure
+// runway end to the 8 NM approach box) keeps TERRAIN_MARGIN_FT above the measured ground within
+// TERRAIN_LAT_M of the track (TERRAIN_MOUNT_FT where the ground is above MOUNTAIN_FT: mountainous terrain),
+// (the first and last TERRAIN_SKIP_NM next to the runways are left to the climb-out and the final approach),
+// so the game no longer cuts the mountains down under a route (field.js route corridors) and the Bukit
+// Barisan stays in the way. Where a leg is too low its lower end is raised (an enroute or STAR box; the runway
+// ends and approach boxes stay), even above a charted maximum (b.terrainFt marks it). KNO→PDG JAMIS →
+// D25MKB_N: 4,300 → about 6,000 ft, the line passed 700 ft over the 5,900 ft ground south of Talakmau.
+const TERRAIN_MARGIN_FT = 1000, TERRAIN_MOUNT_FT = 1500, MOUNTAIN_FT = 3000, TERRAIN_LAT_M = 2000, TERRAIN_SKIP_NM = 8;
+// v1.12 (second round): a long leg whose ridge is at least STEP_MIN_NM from both fixes gets a step-down point over
+// the ridge instead of a raised fix (KNO-PDG JAMIS → D25MKB_N, 118 NM over Talakmau, keeps D25MKB_N at 5,000 ft)
+const STEP_MIN_NM = 6, TERRAIN_CAPPED_FT = 500;
+function terrainFloors(boxes, start, end, stepMax = Infinity) {
+  const dem = sharedDem();
+  if (!dem.list.length) return;
+  const pts = [start, ...boxes, end];
+  // a step capped by the route ("step_max_ft", KNO-PDG 8,500 ft over Talakmau) keeps 500 ft on its two legs
+  const need = (h, capped) => h / FT + (capped ? TERRAIN_CAPPED_FT : h / FT > MOUNTAIN_FT ? TERRAIN_MOUNT_FT : TERRAIN_MARGIN_FT);
+  for (let pass = 0; pass < 6; pass++) {
+    let moved = false;
+    for (let i = 1; i < pts.length; i++) {
+      const p = pts[i - 1], q = pts[i];
+      if (Math.min(p.alt, q.alt) > 14500) continue; // above every summit (Kerinci 12,480 ft) with margin
+      const dx = q.x - p.x, dz = q.z - p.z, L = Math.hypot(dx, dz);
+      if (L < 1) continue;
+      const n = Math.max(4, Math.ceil(L / 400));
+      let rq = 0, rp = 0, tq = 0, mq = 0, tp = 0, mp = 0;
+      for (let k = 1; k < n; k++) {
+        const t = k / n;
+        if ((i === 1 && t * L < TERRAIN_SKIP_NM * NM) || (i === pts.length - 1 && (1 - t) * L < TERRAIN_SKIP_NM * NM)) continue;
+        let h = 0;
+        for (const o of [-TERRAIN_LAT_M, -TERRAIN_LAT_M / 2, 0, TERRAIN_LAT_M / 2, TERRAIN_LAT_M]) {
+          const d = dem.at(p.x + dx * t - (dz / L) * o, p.z + dz * t + (dx / L) * o);
+          if (d && d.h > h) h = d.h;
+        }
+        if (h <= 0) continue;
+        const m = need(h, p.stepCapped || q.stepCapped);
+        if (p.alt + (q.alt - p.alt) * t >= m) continue;
+        const aq = (m - p.alt * (1 - t)) / t, ap = (m - q.alt * t) / (1 - t);
+        if (aq > rq) { rq = aq; tq = t; mq = m; } // q raised, p kept
+        if (ap > rp) { rp = ap; tp = t; mp = m; } // p raised, q kept
+      }
+      if (!rq && !rp) continue;
+      const canP = i - 1 > 0 && pts[i - 1].kind !== 'iaf', canQ = i < pts.length - 1 && q.kind !== 'iaf';
+      // raise the lower adjustable end (the one the descent or climb is heading to), by the least that clears
+      const useQ = canQ && (!canP || q.alt <= p.alt);
+      const b = useQ ? q : canP ? p : null, req = useQ ? rq : rp;
+      if (!b || req <= b.alt) continue;
+      // a step-down point over the ridge, when it is well away from both fixes, at or below the higher one and the
+      // descent (or climb) from it to the lower fix stays within 3°
+      const ts = useQ ? tq : tp, msRaw = Math.ceil((useQ ? mq : mp) / 100) * 100, ms = Math.min(msRaw, stepMax), low = b, toLowNm = (useQ ? 1 - ts : ts) * L / NM;
+      if (ts * L / NM >= STEP_MIN_NM && (1 - ts) * L / NM >= STEP_MIN_NM && ms <= Math.max(p.alt, q.alt) && (ms - low.alt) / toLowNm <= DESC_FT_PER_NM) {
+        const x = Math.round(p.x + dx * ts), z = Math.round(p.z + dz * ts), g = unproject(x, z), hi = p.alt >= q.alt ? p : q;
+        const step = { name: `STEP ${ms}`, x, z, alt: ms, spd: hi.spd ? [...hi.spd] : [240, 270], kind: q.kind === 'iaf' ? p.kind : q.kind, verified: false, tas: null,
+          lat: +g.lat.toFixed(6), lon: +g.lon.toFixed(6), restr: `≥${ms}`, rAlt: null, rSpd: null, inh: [], terrainStep: true, stepCapped: ms < msRaw, desc: `Terrain step-down: ${ms} ft until past the ridge` };
+        pts.splice(i, 0, step); boxes.splice(i - 1, 0, step); moved = true;
+        break; // the legs changed: measure again
+      }
+      b.terrainFt ??= b.alt; b.altPub ??= b.alt;
+      b.alt = Math.ceil(req / 100) * 100; moved = true;
+      if (b.tas) b.spd = boxSpd(b.alt, b.tas, 'T');
+    }
+    if (!moved) break;
+  }
+}
+
 function buildRoute(r, A, B, routeId = null) {
   const P = procedurePlan(r, A, B, routeId);
   const RA = A.runwayFor(P && P.dep ? P.dep.rw : r.depRwy), RB = B.runwayFor(P && P.arr ? P.arr.rw : r.arrRwy);
@@ -209,6 +286,11 @@ function buildRoute(r, A, B, routeId = null) {
   const sgA = depDir ? -1 : 1;
   const thrB = Bv.toWorld(thrA, 0);
   planDescent(boxes, Bv, thrB);
+  terrainFloors(boxes, { ...Av.toWorld(sgA * Av.L2, 0), alt: A.elev / FT + 500 }, { ...Bv.toWorld(thrA - sgB * 8 * NM, 0), alt: glidePathAlt(Bv, 8 * NM) / FT }, (P && P.plan && P.plan.stepMaxFt) || Infinity);
+  // v1.12 (second round): an enroute file's route-wide speed band ("speed_kt": [240, 265], KNO-PDG and PDG-PKU):
+  // every box asking more than its top flies the band; slower boxes (below FL100, the approach) are kept
+  const band = P && P.plan && P.plan.speedKt;
+  if (band) for (const b of boxes) if (b.spd && b.spd[1] > band[1]) { b.spd = [band[0], band[1]]; b.tas = null; b.rSpd = Math.min(b.rSpd ?? Infinity, band[1]); }
   const profile = [
     { ...Av.toWorld(-sgA * Av.L2, 0), alt: A.elev },
     { ...Av.toWorld(sgA * Av.L2, 0), alt: A.elev + 150 },
@@ -334,8 +416,17 @@ export function buildRoutes(airports) {
 // group (WIMM→WSSS: 01 50 %, 02 25 %, 03 25 %; WSSS→WIMM: 01 50 %, 02 50 %). Each flight on the board draws
 // one with a seed (pickVariant), so the board, preview and flight agree. The first is the route's default.
 function buildVariants(r, A, B) {
-  const ids = A.icao && B.icao ? enrouteIds(PROCEDURES, A.icao, B.icao) : [];
-  if (ids.length < 2) return buildRoute(r, A, B);
+  let ids = A.icao && B.icao ? enrouteIds(PROCEDURES, A.icao, B.icao) : [];
+  // v1.12 (second round): a route no charted SID reaches is dropped when another route of the pair starts where
+  // the SIDs end. WIII→WSSS 02 starts at BIKAL, but every CGK SID (07L, 25L) ends at DOLTA, the first fix of
+  // route 01: route 02 was flown as the SID to DOLTA, a 36 NM direct leg north-east to BIKAL and a sharp turn back
+  // north-west to BIDAK, instead of DOLTA → GUSKO.
+  if (ids.length > 1) {
+    const depJoin = (id) => { const P = planProcedures(PROCEDURES, A.icao, B.icao, id); const j = P ? P.dep.filter((d) => d.best).map((d) => d.best.join) : []; return j.length ? Math.min(...j) : Infinity; };
+    const J = new Map(ids.map((id) => [id, depJoin(id)]));
+    if ([...J.values()].some((j) => j === 0)) ids = ids.filter((id) => J.get(id) === 0);
+  }
+  if (ids.length < 2) return buildRoute(r, A, B, ids[0]);
   const vs = ids.map((id) => buildRoute(r, A, B, id)).filter((v) => v.enroute);
   if (vs.length < 2) return vs[0] || buildRoute(r, A, B);
   const key = (v) => v.enrouteChain.slice(0, -2).join(' ');

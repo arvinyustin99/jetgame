@@ -1,0 +1,227 @@
+{
+    "APCH JAMIS_1A": {
+        "JAMIS": {
+            "altitude": "FL140",
+            "airspeed": null,
+            "next": [
+                "D25MKB_N"
+            ]
+        },
+        "D25MKB_N": {
+            "altitude": "5000",
+            "airspeed": null,
+            "next": [
+                "NMBIN"
+            ]
+        },
+        "NMBIN": {
+            "altitude": "3500",
+            "airspeed": "185kt",
+            "next": [
+                "IF15"
+            ]
+        },
+        "IF15": {
+            "altitude": "2500",
+            "airspeed": null,
+            "next": [
+                "FAF15"
+            ]
+        },
+        "FAF15": {
+            "altitude": "2500",
+            "airspeed": null,
+            "next": [
+                "RWY15"
+            ]
+        },
+        "RWY15": {
+            "altitude": null,
+            "airspeed": null,
+            "next": []
+        }
+    },
+    "APCH TMABY_1A": {
+        "TMABY": {
+            "altitude": "FL140",
+            "airspeed": null,
+            "next": [
+                "MKB"
+            ]
+        },
+        "MKB": {
+            "altitude": "9000",
+            "airspeed": null,
+            "next": [
+                "NMBIN"
+            ]
+        },
+        "NMBIN": {
+            "altitude": "3500",
+            "airspeed": "185kt",
+            "next": [
+                "IF15"
+            ]
+        },
+        "IF15": {
+            "altitude": "2500",
+            "airspeed": null,
+            "next": [
+                "FAF15"
+            ]
+        },
+        "FAF15": {
+            "altitude": "2500",
+            "airspeed": null,
+            "next": [
+                "RWY15"
+            ]
+        },
+        "RWY15": {
+            "altitude": null,
+            "airspeed": null,
+            "next": []
+        }
+    },
+    "APCH KATAN_1A": {
+        "KATAN": {
+            "altitude": "FL140",
+            "airspeed": null,
+            "next": [
+                "D25MKB_S"
+            ]
+        },
+        "D25MKB_S": {
+            "altitude": "8800",
+            "airspeed": null,
+            "next": [
+                "BAYUR"
+            ]
+        },
+        "BAYUR": {
+            "altitude": "5000",
+            "airspeed": null,
+            "next": [
+                "IF33"
+            ]
+        },
+        "IF33": {
+            "altitude": "3500",
+            "airspeed": "185kt",
+            "next": [
+                "FAF33"
+            ]
+        },
+        "FAF33": {
+            "altitude": "2500",
+            "airspeed": null,
+            "next": [
+                "RWY33"
+            ]
+        },
+        "RWY33": {
+            "altitude": null,
+            "airspeed": null,
+            "next": []
+        }
+    },
+    "APCH PASOL_1A": {
+        "PASOL": {
+            "altitude": "FL180",
+            "airspeed": null,
+            "next": [
+                "TMABY"
+            ]
+        },
+        "TMABY": {
+            "altitude": "FL140",
+            "airspeed": null,
+            "next": [
+                "MKB"
+            ]
+        },
+        "MKB": {
+            "altitude": "9000",
+            "airspeed": null,
+            "next": [
+                "NMBIN"
+            ]
+        },
+        "NMBIN": {
+            "altitude": "3500",
+            "airspeed": "185kt",
+            "next": [
+                "IF15"
+            ]
+        },
+        "IF15": {
+            "altitude": "2500",
+            "airspeed": null,
+            "next": [
+                "FAF15"
+            ]
+        },
+        "FAF15": {
+            "altitude": "2500",
+            "airspeed": null,
+            "next": [
+                "RWY15"
+            ]
+        },
+        "RWY15": {
+            "altitude": null,
+            "airspeed": null,
+            "next": []
+        }
+    },
+    "DEPT RWY15": {
+        "RWY15": {
+            "altitude": null,
+            "airspeed": null,
+            "next": [
+                "EE15A"
+            ]
+        },
+        "EE15A": {
+            "altitude": "800",
+            "airspeed": "210kt",
+            "next": [
+                "EE15B"
+            ]
+        },
+        "EE15B": {
+            "altitude": "2500",
+            "airspeed": "230kt",
+            "next": [
+                "EE15C",
+                "KATAN"
+            ]
+        },
+        "EE15C": {
+            "altitude": "4000",
+            "airspeed": null,
+            "next": [
+                "MKB",
+                "JAMIS"
+            ]
+        },
+        "MKB": {
+            "altitude": null,
+            "airspeed": null,
+            "next": [
+                "TMABY",
+                "PASOL"
+            ]
+        },
+        "TMABY": {
+            "altitude": "7000",
+            "airspeed": null,
+            "next": []
+        },
+        "PASOL": {
+            "altitude": "8000",
+            "airspeed": null,
+            "next": []
+        }
+    }
+}

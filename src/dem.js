@@ -14,9 +14,14 @@ function heights(d) {
   return h;
 }
 
+// v1.12 (second round): one decoded copy for the whole game (the terrain and the route planner's terrain floors)
+let SHARED = null;
+export function sharedDem() { return SHARED || (SHARED = new Dem()); }
+
 export class Dem {
   constructor() {
-    this.list = Object.values(DEMS).map((d) => {
+    // finest grids first (an airport box before the world grid)
+    this.list = Object.values(DEMS).sort((p, q) => p.cellM - q.cellM).map((d) => {
       const a = project(d.bounds.north, d.bounds.west), c = project(d.bounds.south, d.bounds.east);
       // the source stores the sea surface as 0 m: sea cells become a 30 m deep floor (deep enough not to show through
       // the water as a flat shallow shelf), so the coastline (the zero
@@ -27,16 +32,20 @@ export class Dem {
     });
   }
   // { h: metres, w: 0–1 blend weight } or null outside every grid
-  at(x, z) {
-    for (const D of this.list) {
+  // v1.12 (second round): a finer airport grid (WIEE, 100 m) sits inside the world grid; at its edge it fades into
+  // the next grid that covers the point, not into the generated relief
+  at(x, z, from = 0) {
+    for (let n = from; n < this.list.length; n++) {
+      const D = this.list[n];
       if (x <= D.x0 || x >= D.x1 || z <= D.z0 || z >= D.z1) continue;
       const fx = ((x - D.x0) / (D.x1 - D.x0)) * D.w - 0.5, fz = ((z - D.z0) / (D.z1 - D.z0)) * D.h - 0.5;
       const i = Math.max(0, Math.min(D.w - 2, Math.floor(fx))), j = Math.max(0, Math.min(D.h - 2, Math.floor(fz)));
       const u = Math.max(0, Math.min(1, fx - i)), v = Math.max(0, Math.min(1, fz - j)), A = D.data, k = j * D.w + i;
       const h = A[k] * (1 - u) * (1 - v) + A[k + 1] * u * (1 - v) + A[k + D.w] * (1 - u) * v + A[k + D.w + 1] * u * v;
       const edge = Math.min(x - D.x0, D.x1 - x, z - D.z0, D.z1 - z);
-      const t = Math.min(1, edge / D.fadeM);
-      return { h, w: t * t * (3 - 2 * t) };
+      const t = Math.min(1, edge / D.fadeM), w = t * t * (3 - 2 * t);
+      if (w < 1) { const o = this.at(x, z, n + 1); if (o) return { h: o.h + (h - o.h) * w, w: o.w + (1 - o.w) * w }; }
+      return { h, w };
     }
     return null;
   }

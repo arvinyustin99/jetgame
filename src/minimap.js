@@ -178,17 +178,6 @@ export class Minimap {
         x.strokeStyle = rw.main ? '#fff' : 'rgba(255,255,255,0.55)';
         x.beginPath(); x.moveTo(...P(a.x, a.z)); x.lineTo(...P(b.x, b.z)); x.stroke();
       }
-      // v1.12 (second round): ILS line: a plain rectangle outline 10 NM out from the arrival runway's threshold
-      // along the extended centreline, only on the approach to this airport below 6,000 ft
-      const m = g.mission, arr = m && m.stage && m.stage.approach && m.arr;
-      if (arr && arr.base === ap && !onGround && (m.phase === 'ENROUTE' || m.phase === 'APPROACH') && ac.y / FT < 6000 && scale > 0.0006) {
-        x.strokeStyle = '#5fe6ff'; x.lineWidth = 0.8;
-        const { sg, thrA } = arr.rwyEnd(m.arrDir);
-        const a = arr.toWorld(thrA, 0), b = arr.toWorld(thrA - sg * ILS_NM * NM_M, 0);
-        const p0 = P(a.x, a.z), p1 = P(b.x, b.z), L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1;
-        const nx = (-(p1[1] - p0[1]) / L) * ILS_HALF_PX, ny = ((p1[0] - p0[0]) / L) * ILS_HALF_PX;
-        x.beginPath(); x.moveTo(p0[0] + nx, p0[1] + ny); x.lineTo(p1[0] + nx, p1[1] + ny); x.lineTo(p1[0] - nx, p1[1] - ny); x.lineTo(p0[0] - nx, p0[1] - ny); x.closePath(); x.stroke();
-      }
       // terminals
       if (scale > 0.02 && ap.buildingsG) for (const q of ap.buildingsG) {
         x.fillStyle = '#6b4a33'; x.beginPath();
@@ -203,6 +192,21 @@ export class Minimap {
       if (!onGround) {
         x.fillStyle = '#fff'; x.font = '600 11px system-ui, sans-serif'; x.textAlign = 'left'; x.textBaseline = 'middle';
         const p = P(ap.x, ap.z); x.fillText(ap.id, p[0] + 10, p[1] - 10);
+      }
+    }
+    // v1.12 (second round): ILS line: a plain rectangle outline 10 NM out from the arrival runway's threshold
+    // along the extended centreline, only on the approach below 6,000 ft. Drawn after the airports, not inside
+    // their loop: that loop skips an airport whose centre is out of view, which at the 2.7 NM zoom hid the line
+    // for most of the approach (WSSS: the 20C threshold and the line are well off the airport's centre).
+    {
+      const m = g.mission, arr = m && m.stage && m.stage.approach && m.arr;
+      if (arr && !onGround && (m.phase === 'ENROUTE' || m.phase === 'APPROACH') && ac.y / FT < 6000 && scale > 0.0006) {
+        x.strokeStyle = '#5fe6ff'; x.lineWidth = 0.8;
+        const { sg, thrA } = arr.rwyEnd(m.arrDir);
+        const a = arr.toWorld(thrA, 0), b = arr.toWorld(thrA - sg * ILS_NM * NM_M, 0);
+        const p0 = P(a.x, a.z), p1 = P(b.x, b.z), L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1;
+        const nx = (-(p1[1] - p0[1]) / L) * ILS_HALF_PX, ny = ((p1[0] - p0[0]) / L) * ILS_HALF_PX;
+        x.beginPath(); x.moveTo(p0[0] + nx, p0[1] + ny); x.lineTo(p1[0] + nx, p1[1] + ny); x.lineTo(p1[0] - nx, p1[1] - ny); x.lineTo(p0[0] - nx, p0[1] - ny); x.closePath(); x.stroke();
       }
     }
     const m = g.mission;
@@ -276,6 +280,20 @@ export class Minimap {
           x.fillStyle = 'rgba(0,0,0,0.75)'; x.fillRect(lx, ly, tw, 18);
           x.fillStyle = col; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText(label, lx + 5, ly + 9);
         }
+      }
+    }
+    // v1.12 (second round, experimental): turn arc above 5° of bank: the circle of the current turn radius
+    // (true airspeed and bank), drawn ahead of the aircraft for half the zoom's range (1.4 NM at the
+    // 2.7 NM zoom, 4 NM at 8 NM), at most one full circle
+    {
+      const R = ac.turnRadius;
+      if (R) {
+        const r = Math.abs(R), sgn = Math.sign(R), fx = Math.sin(ac.psi), fz = -Math.cos(ac.psi);
+        const ccx = ac.x - fz * sgn * r, ccz = ac.z + fx * sgn * r; // centre on the inside of the turn
+        const sweep = Math.min(Math.PI * 2, (0.5 * radius) / r), a0 = Math.atan2(ac.z - ccz, ac.x - ccx);
+        const [qx, qy] = P(ccx, ccz);
+        x.strokeStyle = 'rgba(120,255,140,0.9)'; x.lineWidth = 3; x.setLineDash([8, 6]);
+        x.beginPath(); x.arc(qx, qy, r * scale, a0, a0 + sgn * sweep, sgn < 0); x.stroke(); x.setLineDash([]);
       }
     }
     // aircraft

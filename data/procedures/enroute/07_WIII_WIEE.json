@@ -1,0 +1,68 @@
+{
+    "route": {
+        "01": {
+            "WIII": {
+                "next": [
+                    "TULIP"
+                ]
+            },
+            "TULIP": {
+                "next": [
+                    "TKG"
+                ]
+            },
+            "TKG": {
+                "next": [
+                    "TUNDA"
+                ]
+            },
+            "TUNDA": {
+                "next": [
+                    "TALAM"
+                ]
+            },
+            "TALAM": {
+                "next": [
+                    "KATAN"
+                ]
+            },
+            "KATAN": {
+                "next": [
+                    "WIEE"
+                ]
+            },
+            "WIEE": {
+                "next": [
+                    "RWY33"
+                ]
+            }
+        }
+    },
+    "waypoints": [
+        {
+            "name": "TULIP",
+            "latitude": "S05 25.41",
+            "longitude": "E105 37.79"
+        },
+        {
+            "name": "TKG",
+            "latitude": "S05 15.62",
+            "longitude": "E105 11.64"
+        },
+        {
+            "name": "TUNDA",
+            "latitude": "S04 41.84",
+            "longitude": "E104 32.82"
+        },
+        {
+            "name": "TALAM",
+            "latitude": "S02 30.20",
+            "longitude": "E102 08.40"
+        },
+        {
+            "name": "KATAN",
+            "latitude": "S01 53.20",
+            "longitude": "E100 34.10"
+        }
+    ]
+}

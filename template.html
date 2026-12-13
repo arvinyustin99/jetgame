@@ -68,6 +68,7 @@ body:not(.playing) #vcard { display:none; }
 #vcard .to b { background:#5fe6ff; } #vcard .fl b { background:#ffcf3a; } #vcard .mx b { background:#ff5a5a; }
 #vcard .ft { font-size:10px; opacity:.55; margin-top:6px; }
 #vcard .tab { display:none; }
+body.cards-folded #keys { display:none; } /* K hides the keys panel together with the speed card */
 /* hidden by the player (click, K) or after lift-off: folds to a tab on the left edge; click or K opens it again */
 #vcard.folded { left:0; width:auto; padding:8px 5px; border-radius:0 8px 8px 0; border-left:0; transform:none !important; opacity:.8; }
 #vcard.folded > :not(.tab) { display:none; }
@@ -411,7 +412,7 @@ body.night #mapwrap { filter:brightness(.8); }
     <kbd>R F</kbd><span>Airbrake more / less · <kbd>C</kbd> wheel brakes</span>
     <kbd>G T</kbd><span>Flaps down / up · <kbd>H</kbd> gear · <kbd>V</kbd> camera · hold <kbd>B</kbd> look back</span>
     <kbd>Space</kbd><span>Speed brake · at your gate: park &amp; finish</span>
-    <kbd>K</kbd><span>Speed card show / hide</span>
+    <kbd>K</kbd><span>Speed card &amp; this panel hide / show</span>
     <kbd>M</kbd><span>Map zoom · <kbd>Z</kbd> time × · <kbd>P</kbd> pause · <kbd>F1</kbd> help</span>
   </div>
   <div id="mapwrap"><canvas id="map"></canvas></div>
@@ -624,7 +625,7 @@ body.night #mapwrap { filter:brightness(.8); }
       <tr><td><kbd>R</kbd> <kbd>F</kbd></td><td>Airbrake (speed brake) more / less, 0–100%.</td></tr>
       <tr><td><kbd>C</kbd></td><td>Wheel brakes (hold for full braking).</td></tr>
       <tr><td><kbd>Space</kbd></td><td>Speed brake in / out. Inside your assigned gate's parking area (below 5 kt) it parks the aircraft and finishes the flight.</td></tr>
-      <tr><td><kbd>K</kbd></td><td>Speed card show / hide: the type's V1, VR, flap 1/2/3 limits and maximum speed. Hidden, it is the SPEEDS tab on the left edge (click it to open).</td></tr>
+      <tr><td><kbd>K</kbd></td><td>Speed card and keys panel hide / show: the card shows the type's V1, VR, flap 1/2/3 limits and maximum speed, the panel at the bottom left the keys. Hidden, they become the SPEEDS tab on the left edge (click it to open both).</td></tr>
       <tr><td><kbd>G</kbd> / <kbd>T</kbd></td><td>Flaps one notch down (G) or up (T): UP → 1 → 2 → 3. Flap 1 for take-off and when you start down to the approach, flap 2 for the approach, flap 3 (full) on final for landing. Each notch adds lift and drag and lowers the stall speed; flap 1 gives most of the lift, flap 3 mostly drag. Limits: flap 3 about 180 kt (per type), flap 2 20 kt more, flap 1 40 kt more.</td></tr>
       <tr><td><kbd>V</kbd></td><td>Camera: chase → nose camera (horizon, terrain, sky + HUD) → fin-top camera (fuselage top and wings + HUD) → belly camera (under the fuselage, looking at the belly and the nose gear). Also the CAM button.</td></tr>
       <tr><td>hold <kbd>B</kbd></td><td>Rear view: a chase camera ahead of the nose, looking back past the aircraft. Release to return to the camera you were using.</td></tr>

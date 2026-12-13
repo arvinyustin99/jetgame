@@ -148,7 +148,33 @@ function starCandidates(P, rw, A, A0, fix, thr, A00 = null) {
   return dedupe(out);
 }
 // distance, the turns the planner adds (outside the chart), fixes without coordinates, the verdict
+// v1.12 (second round): zig-zag smoothing. A charted SID / STAR fix where the path turns more than ZIG_TURN next
+// to a leg shorter than ZIG_NM is left out when flying past it leaves both neighbouring turns within SMOOTH_TURN
+// (WIEE JAMIS_1A D25MKB_N → NMBIN → IF15: 123° and 92° turns on 7 and 4 NM legs, direct D25MKB_N → IF15 is a
+// straight-in). Fixes a turn needs (WIEE TMABY_1A MKB → NMBIN → IF15, the turn back onto the final) stay.
+export const ZIG_NM = 10, ZIG_TURN = 90, SMOOTH_TURN = 30;
+function smooth(c) {
+  const dropped = [];
+  for (let pass = 0; pass < 6; pass++) {
+    const k = c.seq.map((s, i) => [s, i]).filter(([s]) => s.pos);
+    let hit = -1;
+    for (let j = 1; j < k.length - 1 && hit < 0; j++) {
+      const [b, bi] = k[j], a = k[j - 1][0], d = k[j + 1][0];
+      if (![a, b, d].every((q) => q.kind === 'sid' || q.kind === 'star')) continue; // inside the chart only, never next to a runway or the enroute
+      if (Math.min(distNm(a.pos, b.pos), distNm(b.pos, d.pos)) >= ZIG_NM) continue;
+      if (Math.abs(turn(bearing(a.pos, b.pos), bearing(b.pos, d.pos))) <= ZIG_TURN) continue;
+      const h = bearing(a.pos, d.pos);
+      const tin = j > 1 ? Math.abs(turn(bearing(k[j - 2][0].pos, a.pos), h)) : 0;
+      const tout = j < k.length - 2 ? Math.abs(turn(h, bearing(d.pos, k[j + 2][0].pos))) : 0;
+      if (tin <= SMOOTH_TURN && tout <= SMOOTH_TURN) hit = bi;
+    }
+    if (hit < 0) break;
+    dropped.push(c.seq[hit].id); c.seq = c.seq.filter((_, i) => i !== hit);
+  }
+  c.smoothed = dropped;
+}
 function rank(c) {
+  smooth(c);
   const known = c.seq.filter((s) => s.pos);
   const { nm, legs } = legInfo(known);
   c.nm = nm;
@@ -167,7 +193,9 @@ function rank(c) {
   c.maxAdded = Math.max(0, ...added.map((t) => Math.abs(t.deg)));
   c.ok = c.maxAdded <= MAX_TURN;
   c.sharp = c.ok && c.maxAdded > SHARP_TURN;
-  c.score = (c.ok ? 0 : 1e6) + c.join * 100 + c.nm;
+  // v1.12 (second round): a sharp join (over SHARP_TURN) is only taken when no gentler one exists for the runway
+  // (CGK→SIN 02 was DOLTA → BIKAL with 94° / 93° turns while SIKAD → BIKAL turns 29° / 40°)
+  c.score = (c.ok ? 0 : 1e6) + (c.sharp ? 1e5 : 0) + c.join * 100 + c.nm;
   return c;
 }
 function dedupe(list) {
@@ -182,7 +210,19 @@ function dedupe(list) {
 // The enroute routes of a pair that start at the origin (flight_route.md: "the next node after the origin exists").
 export function enrouteIds(D, orig, dst) {
   const er = D.enroute[`${orig}_${dst}`];
-  return er ? Object.keys(er.routes).filter((k) => (er.routes[k][orig]?.next || []).length) : [];
+  return er ? Object.keys(er.routes).filter((k) => (er.routes[k][routeStart(er.routes[k], orig)]?.next || []).length) : [];
+}
+// v1.12 (second round): runway-bound routes. A route may start at a departure runway instead of the origin
+// (WIII_WIMM 02: "RWY06" → PUTRI, take-off from 06 only) and the destination may lead on to a runway
+// (WIEE → "RWY15": land on 15 only). routeStart is the node the route starts from; forcedRunways the two runways.
+export function routeStart(route, orig) {
+  if (route[orig]) return orig;
+  const refd = new Set(Object.values(route).flatMap((n) => n.next || []));
+  return Object.keys(route).find((k) => rwOf(k) && !refd.has(k) && (route[k].next || []).length) || orig;
+}
+export function forcedRunways(route, orig, dst) {
+  const s = routeStart(route, orig);
+  return { dep: s !== orig ? rwOf(s) : null, arr: rwOf((route[dst]?.next || [])[0] || '') };
 }
 export function planProcedures(D, orig, dst, wantRoute = null) {
   const er = D.enroute[`${orig}_${dst}`];
@@ -191,15 +231,30 @@ export function planProcedures(D, orig, dst, wantRoute = null) {
   const ids = enrouteIds(D, orig, dst);
   const routeId = ids.includes(wantRoute) ? wantRoute : ids[0];
   if (!routeId) return null;
-  const route = er.routes[routeId], chain = [orig];
-  while (chain.length < 200) { const nx = route[chain[chain.length - 1]]?.next?.[0]; if (!nx || chain.includes(nx)) break; chain.push(nx); }
+  const route = er.routes[routeId], chain = [orig], force = forcedRunways(route, orig, dst);
+  const issues = [];
+  let at = routeStart(route, orig);
+  // v1.12 (second round): a route that stops short of the destination continues with its one unlinked piece
+  // (WIBB_WIEE 01: WIBB → PKU and TMABY → WIEE, nothing from PKU: flown PKU → TMABY)
+  const refd = new Set(Object.values(route).flatMap((n) => n.next || []));
+  const loose = Object.keys(route).filter((k) => k !== at && !rwOf(k) && !refd.has(k) && (route[k].next || []).length);
+  while (chain.length < 200) {
+    let nx = route[at]?.next?.[0];
+    if (!nx && at !== dst && loose.length === 1 && !chain.includes(loose[0])) { nx = loose[0]; issues.push(`route ${routeId}: nothing follows ${at}; joined to ${nx} → ${route[nx].next[0]}`); }
+    if (!nx || chain.includes(nx) || rwOf(nx)) break;
+    chain.push(nx); at = nx;
+  }
   // a route may stop at the approach entry (WIMM_WSSS 02: … ARAMA TEBUN): the destination follows it
   if (chain[chain.length - 1] !== dst) chain.push(dst);
+  // v1.12 (second round): a first or last enroute fix on the airport itself (WIBB_WIEE: PKU VOR, 1.4 NM from the
+  // runway 36 threshold) is not a departure / arrival waypoint: the SID or STAR starts / ends past it
+  const near = (n, R) => fix[n] && Object.values(R || {}).some((t) => distNm(fix[n], t) < 5);
+  if (chain.length > 3 && near(chain[1], D.airports[orig]?.runways)) { issues.push(`route ${routeId}: ${chain[1]} is on ${orig}; the SID joins ${chain[2]}`); chain.splice(1, 1); }
+  if (chain.length > 3 && near(chain[chain.length - 2], D.airports[dst]?.runways)) { issues.push(`route ${routeId}: ${chain[chain.length - 2]} is on ${dst}; the STAR ends the route`); chain.splice(chain.length - 2, 1); }
   const dWp = chain[1], d2 = chain[2] !== dst ? chain[2] : null, d3 = d2 && chain[3] !== dst ? chain[3] : null;
   const aWp = chain[chain.length - 2], a0 = chain.length > 3 ? chain[chain.length - 3] : null, a00 = chain.length > 4 ? chain[chain.length - 4] : null;
   const ao = D.airports[orig] || { procs: {}, runways: {} }, ad = D.airports[dst] || { procs: {}, runways: {} };
   const Po = procTrees(ao.procs), Pd = procTrees(ad.procs), Ro = ao.runways, Rd = ad.runways;
-  const issues = [];
   for (const p of Pd.filter((q) => q.kind === 'STAR')) {
     const ends = p.sinks.map(rwOf).filter(Boolean);
     if (p.named && ends.length && !ends.includes(p.named)) issues.push(`${dst} "${p.name}" ends at RW${ends.join('/RW')}; planned to RW${p.named}`);
@@ -208,15 +263,26 @@ export function planProcedures(D, orig, dst, wantRoute = null) {
   }
   const allIds = new Set([...Po, ...Pd].flatMap((p) => Object.keys(p.nodes)).filter((n) => !rwOf(n)));
   const noPos = [...allIds].filter((n) => !fix[n]).sort();
-  const dep = Object.keys(Ro).sort().map((rw) => {
-    const c = sidCandidates(Po, rw, dWp, d2, fix, Ro[rw], d3), best = c.find((x) => x.ok) || null;
+  // a runway-bound route plans only its runway (when the airport has it)
+  const only = (R, rw) => (rw && R[rw] ? [rw] : Object.keys(R).sort());
+  if (force.dep && !Ro[force.dep]) issues.push(`route ${routeId}: departure runway ${force.dep} is not a runway of ${orig}`);
+  if (force.arr && !Rd[force.arr]) issues.push(`route ${routeId}: arrival runway ${force.arr} is not a runway of ${dst}`);
+  const dep = only(Ro, force.dep).map((rw) => {
+    const c = sidCandidates(Po, rw, dWp, d2, fix, Ro[rw], d3);
+    // v1.12 (second round): a runway-bound route whose runway has no SID (WIII_WIMM 02 from 06) flies direct
+    if (rw === force.dep && !c.some((x) => x.ok) && fix[dWp]) c.push(rank({ proc: `RW${rw} direct`, branch: [], join: 0, how: 'direct (no SID from this runway)',
+      seq: [{ id: `RW${rw}`, pos: Ro[rw], alt: null, spd: null, kind: 'rwy' }, { id: dWp, pos: fix[dWp], alt: null, spd: null, kind: 'enroute' }], next: d2 && fix[d2] ? { id: d2, pos: fix[d2] } : null }));
+    const best = c.find((x) => x.ok) || null;
     return { rw, candidates: c, best, status: best ? 'ok' : c.length ? 'turn too sharp' : 'no SID from this runway' };
   });
-  const arr = Object.keys(Rd).sort().map((rw) => {
-    const c = starCandidates(Pd, rw, aWp, a0, fix, Rd[rw], a00), best = c.find((x) => x.ok) || null;
+  const arr = only(Rd, force.arr).map((rw) => {
+    const c = starCandidates(Pd, rw, aWp, a0, fix, Rd[rw], a00);
+    if (rw === force.arr && !c.some((x) => x.ok) && fix[aWp]) c.push(rank({ proc: `RW${rw} direct`, branch: [], join: 0, star: true, how: 'direct (no STAR to this runway)',
+      seq: [{ id: aWp, pos: fix[aWp], alt: null, spd: null, kind: 'enroute' }, { id: `RW${rw}`, pos: Rd[rw], alt: null, spd: null, kind: 'rwy' }], prev: a0 && fix[a0] ? { id: a0, pos: fix[a0] } : null }));
+    const best = c.find((x) => x.ok) || null;
     return { rw, candidates: c, best, status: best ? 'ok' : c.length ? 'turn too sharp' : 'no STAR to this runway' };
   });
-  return { orig, dst, routeId, routeIds: ids, chain, routeNodes: route, D: dWp, A: aWp, dep, arr, issues, noPos, fix, Ro, Rd, Po, Pd };
+  return { orig, dst, routeId, routeIds: ids, chain, routeNodes: route, speedKt: er.speedKt || null, stepMaxFt: er.stepMaxFt || null, D: dWp, A: aWp, dep, arr, issues, noPos, fix, Ro, Rd, Po, Pd, force };
 }
 
 // A2 / A3: keep the wanted runway if it has a procedure, otherwise one of the runways that do, picked with
