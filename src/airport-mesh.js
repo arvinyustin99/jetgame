@@ -7,6 +7,7 @@ import { buildChangiTerminal, buildChangiTower, buildJewel, jewelTexture } from 
 import { buildPlacards } from './taxi-placards.js';
 import { buildTerminal3, t3GlassTexture } from './terminal3.js';
 import { buildWingTerminal } from './terminal-wing.js';
+import { buildBdoTerminal, buildHangar, buildShed } from './bdo-buildings.js';
 
 // Airport visuals from the real layout (airport.js + layouts.js): every runway with painted markings,
 // the taxiway network, aprons, stand markings, terminals in the airport's own architecture, tower, lights.
@@ -363,7 +364,7 @@ export function buildAirportMesh(ap) {
   if (nums.length) add(merge(nums), new THREE.MeshLambertMaterial({ map: standAtlas(ap.stands), polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
 
   // ---------------- buildings ----------------
-  const B = { wall: [], glass: [], roof: [], roof2: [], accent: [], metal: [], dark: [], jwall: [], jroof: [], jroof2: [], jwood: [], jglass: [], t3glass: [], t3roof: [], t3fascia: [], jbwhite: [], jbdark: [], jbglass: [], alu: [], csolar: [], cskylight: [], cdeck: [], cdeck4: [], cgreen: [], cfin: [], twhite: [], tstrip: [], tcab: [], tdome: [], tred: [], jewel: [] };
+  const B = { wall: [], glass: [], roof: [], roof2: [], accent: [], metal: [], dark: [], jwall: [], jroof: [], jroof2: [], jwood: [], jglass: [], t3glass: [], t3roof: [], t3fascia: [], jbwhite: [], jbdark: [], jbglass: [], alu: [], csolar: [], cskylight: [], cdeck: [], cdeck4: [], cgreen: [], cfin: [], twhite: [], tstrip: [], tcab: [], tdome: [], tred: [], jewel: [], tframe: [], hdoor: [] };
   const box = (part, a, b, h0, lenA, wid, hgt, rot = 0) => B[part].push(place(new THREE.BoxGeometry(lenA, hgt, wid).translate(0, hgt / 2, 0), a, b, y + h0, rot));
   const pyramid = (part, a, b, h0, lenA, wid, hgt, top = 0.08, rot = 0) => {
     const g = new THREE.CylinderGeometry(top * Math.SQRT1_2, Math.SQRT1_2, hgt, 4, 1).rotateY(Math.PI / 4).scale(lenA, 1, wid).translate(0, hgt / 2, 0);
@@ -595,12 +596,20 @@ export function buildAirportMesh(ap) {
       // v1.12: a plain cargo warehouse (v2 airports' derived CARGO VILLAGE): pale walls under a flat metal roof
       if (bd.style === 'warehouse') { const W = warehouse(bd.pts, 14); B.wall.push(place(W.walls, 0, 0, y)); B.metal.push(place(W.roof, 0, 0, y)); continue; }
       const R = bd.roof || {};
+      // v1.12 (second round): Husein Sastranegara (WICC.structures.json): the glass-and-concrete terminal under square
+      // tiered roofs, hangars with big sliding doors, workshop sheds (src/bdo-buildings.js)
+      const isBdo = /^bdo-/.test(bd.style || '');
+      if (isBdo) {
+        const J = bd.style === 'bdo-terminal' ? buildBdoTerminal(bd.pts, R) : bd.style === 'bdo-hangar' ? buildHangar(bd.pts, R) : buildShed(bd.pts, R);
+        for (const [k, part] of [['wall', 'wall'], ['frame', 'tframe'], ['glass', 'glass'], ['roof', bd.style === 'bdo-terminal' ? 'roof' : 'metal'], ['roof2', 'roof2'], ['dark', 'dark'], ['door', 'hdoor']]) for (const g of J[k] || []) B[part].push(place(g, 0, 0, y));
+        if (bd.style !== 'bdo-terminal') continue;
+      }
       if (/^changi-/.test(bd.style || '')) { // v1.12 (second round): Changi terminals (src/changi.js)
         const J = buildChangiTerminal(bd.pts, bd.style, { height: R.heightM, pier: R.pier });
         for (const [k, part] of [['glass', 't3glass'], ['roof', 't3roof'], ['fascia', 't3fascia'], ['dark', 'dark'], ['solar', 'csolar'], ['skylight', 'cskylight'], ['fins', 'cfin'], ['canopy', 'alu'], ['deck', 'cdeck'], ['deck4', 'cdeck4'], ['green', 'cgreen'], ['white', 'twhite']]) for (const g of J[k] || []) B[part].push(place(g, 0, 0, y));
         if (R.pier) continue;
       }
-      const J = isWing ? buildWingTerminal(bd.pts, { wallH: R.wallHeightM, mainW: R.mainWidthM, overhang: R.overhangM, wingsAt: R.wingsAt || 'ends' })
+      const J = isBdo ? {} : isWing ? buildWingTerminal(bd.pts, { wallH: R.wallHeightM, mainW: R.mainWidthM, overhang: R.overhangM, wingsAt: R.wingsAt || 'ends' })
         : isT3 ? buildTerminal3(bd.pts) : /^changi-/.test(bd.style || '') ? {} : buildJoglo(bd.pts, { anchor: bd.anchor });
       const parts = isWing ? [['glass', 't3glass'], ['main', 't3roof'], ['alu', 'alu'], ['dark', 'dark']]
         : isT3 ? [['glass', 't3glass'], ['roof', 't3roof'], ['fascia', 't3fascia'], ['dark', 'dark']]
@@ -697,6 +706,7 @@ export function buildAirportMesh(ap) {
     wall: lam(C(look.wall, '#e6e2da')), glass: lam(C(look.glass, '#5f7f9c')), roof: lam(C(look.roof, '#9aa6b1'), { side: THREE.DoubleSide }),
     roof2: lam(C(look.roof2, '#7a8590'), { side: THREE.DoubleSide }), accent: lam(C(look.accent, '#d8a63c'), { side: THREE.DoubleSide }),
     metal: lam(C('#b9c1c8'), { side: THREE.DoubleSide }), dark: lam(C('#333333')),
+    tframe: lam(C('#d8d4ca')), hdoor: lam(C('#7f8b95')), // v1.12 (second round): BDO concrete frame, hangar door leaves
     jwall: lam(C(JOGLO_COLORS.wall)), jroof: lam(C(JOGLO_COLORS.roof), { side: THREE.DoubleSide, flatShading: true }),
     jroof2: lam(C(JOGLO_COLORS.roof2), { side: THREE.DoubleSide, flatShading: true }), jwood: lam(C(JOGLO_COLORS.wood)), jglass: lam(C(JOGLO_COLORS.glass)),
   };

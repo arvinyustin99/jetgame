@@ -434,7 +434,9 @@ function buildVariants(r, A, B) {
   if (ids.length > 1) {
     const depJoin = (id) => { const P = planProcedures(PROCEDURES, A.icao, B.icao, id); const j = P ? P.dep.filter((d) => d.best).map((d) => d.best.join) : []; return j.length ? Math.min(...j) : Infinity; };
     const J = new Map(ids.map((id) => [id, depJoin(id)]));
-    if ([...J.values()].some((j) => j === 0)) ids = ids.filter((id) => J.get(id) === 0);
+    // v1.12 (second round): only a long direct leg (over 30 NM: WIII→WSSS 02 needs 53 NM) drops a route; WIII→WICC 01
+    // leaves the 25L SID at BUNGA for ADJIS, 19 NM straight ahead, and stays
+    if ([...J.values()].some((j) => j === 0)) ids = ids.filter((id) => J.get(id) <= 30);
   }
   if (ids.length < 2) return buildRoute(r, A, B, ids[0]);
   const vs = ids.map((id) => buildRoute(r, A, B, id)).filter((v) => v.enroute);
@@ -569,7 +571,7 @@ export function scenarioProfiles(stages, airports) {
 // procedures (WIII, WIBB, WIMM), a mode (taxi gate → runway, take-off flying a SID, landing flying a STAR to a
 // gate), the runway, the SID / STAR and the gate; any of them may be "random". Returns the options available and
 // builds the stage; random picks use `seed` (a new one per start, so every start is a new combination).
-export const CUSTOM_AIRPORTS = ['CGK', 'PKU', 'KNO'];
+export const CUSTOM_AIRPORTS = ['CGK', 'PKU', 'KNO', 'PDG', 'BDO']; // v1.12 (second round): + PDG (WIEE) and BDO (WICC)
 export function customOptions(A) {
   if (!A || !A.icao) return null;
   const o = procedureOptions(PROCEDURES, A.icao);

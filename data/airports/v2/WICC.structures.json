@@ -1,0 +1,379 @@
+{
+ "note": "v1.12 (second round): Husein Sastranegara (WICC) buildings drawn from the chart's verbal description, in chart metres east/north of the chart ARP (\"en\", taken through the same fit as the graph: the 2,393 m chart runway mapped onto the real 2,250 m one). One terminal behind (south of) taxiways C to D, apart from the apron (passengers walk); the tower just west of it; three hangars with big sliding doors south of taxiways D and E; eight workshop sheds north of taxiway B1. Stands are entered from Primary Taxiway 1 and left forward onto Primary Taxiway 2 (no push-back): the G-T-n lead-ins from PRI_1 are arrival-only and departure-only links G-T-n -> PRI_2_n are added. No boarding bridges. Taxiway F stops 38 m short of runway node RWY29_S3, in line with it: joined (E-F2-S3). Runway entries: RWY 11 at the CDS2 pad and taxiway A (N3, N4); RWY 29 at the CDS1 pad and taxiway F.",
+ "noseAlongLead": true,
+ "buildings": [
+  {
+   "name": "TERMINAL",
+   "style": "bdo-terminal",
+   "height": 12,
+   "en": [
+    [
+     230.0,
+     -188.3
+    ],
+    [
+     636.3,
+     -329.1
+    ],
+    [
+     619.9,
+     -376.3
+    ],
+    [
+     213.6,
+     -235.6
+    ]
+   ]
+  },
+  {
+   "name": "HANGAR 1",
+   "style": "bdo-hangar",
+   "height": 22,
+   "roof": {
+    "door": 0
+   },
+   "en": [
+    [
+     685.1,
+     -264.5
+    ],
+    [
+     762.6,
+     -291.4
+    ],
+    [
+     739.0,
+     -359.4
+    ],
+    [
+     661.6,
+     -332.6
+    ]
+   ]
+  },
+  {
+   "name": "HANGAR 2",
+   "style": "bdo-hangar",
+   "height": 22,
+   "roof": {
+    "door": 0
+   },
+   "en": [
+    [
+     779.6,
+     -297.3
+    ],
+    [
+     857.1,
+     -324.1
+    ],
+    [
+     833.5,
+     -392.1
+    ],
+    [
+     756.1,
+     -365.3
+    ]
+   ]
+  },
+  {
+   "name": "HANGAR 3",
+   "style": "bdo-hangar",
+   "height": 22,
+   "roof": {
+    "door": 0
+   },
+   "en": [
+    [
+     872.8,
+     -333.8
+    ],
+    [
+     950.3,
+     -360.6
+    ],
+    [
+     926.7,
+     -428.7
+    ],
+    [
+     849.2,
+     -401.8
+    ]
+   ]
+  },
+  {
+   "name": "WORKSHOP 1",
+   "style": "bdo-shed",
+   "height": 15,
+   "en": [
+    [
+     239.6,
+     358.7
+    ],
+    [
+     294.4,
+     339.7
+    ],
+    [
+     319.0,
+     410.6
+    ],
+    [
+     264.2,
+     429.5
+    ]
+   ]
+  },
+  {
+   "name": "WORKSHOP 2",
+   "style": "bdo-shed",
+   "height": 15,
+   "en": [
+    [
+     305.8,
+     335.8
+    ],
+    [
+     360.6,
+     316.8
+    ],
+    [
+     385.1,
+     387.6
+    ],
+    [
+     330.3,
+     406.6
+    ]
+   ]
+  },
+  {
+   "name": "WORKSHOP 3",
+   "style": "bdo-shed",
+   "height": 15,
+   "en": [
+    [
+     371.9,
+     312.8
+    ],
+    [
+     426.7,
+     293.9
+    ],
+    [
+     451.3,
+     364.7
+    ],
+    [
+     396.4,
+     383.7
+    ]
+   ]
+  },
+  {
+   "name": "WORKSHOP 4",
+   "style": "bdo-shed",
+   "height": 15,
+   "en": [
+    [
+     438.0,
+     289.9
+    ],
+    [
+     492.8,
+     270.9
+    ],
+    [
+     517.4,
+     341.8
+    ],
+    [
+     462.6,
+     360.8
+    ]
+   ]
+  },
+  {
+   "name": "WORKSHOP 5",
+   "style": "bdo-shed",
+   "height": 15,
+   "en": [
+    [
+     504.2,
+     267.0
+    ],
+    [
+     559.0,
+     248.0
+    ],
+    [
+     583.5,
+     318.9
+    ],
+    [
+     528.7,
+     337.9
+    ]
+   ]
+  },
+  {
+   "name": "WORKSHOP 6",
+   "style": "bdo-shed",
+   "height": 15,
+   "en": [
+    [
+     570.3,
+     244.1
+    ],
+    [
+     625.1,
+     225.1
+    ],
+    [
+     649.7,
+     296.0
+    ],
+    [
+     594.9,
+     315.0
+    ]
+   ]
+  },
+  {
+   "name": "WORKSHOP 7",
+   "style": "bdo-shed",
+   "height": 15,
+   "en": [
+    [
+     636.5,
+     221.2
+    ],
+    [
+     691.3,
+     202.2
+    ],
+    [
+     715.8,
+     273.1
+    ],
+    [
+     661.0,
+     292.0
+    ]
+   ]
+  },
+  {
+   "name": "WORKSHOP 8",
+   "style": "bdo-shed",
+   "height": 15,
+   "en": [
+    [
+     702.6,
+     198.3
+    ],
+    [
+     757.4,
+     179.3
+    ],
+    [
+     782.0,
+     250.1
+    ],
+    [
+     727.2,
+     269.1
+    ]
+   ]
+  }
+ ],
+ "tower": {
+  "en": [
+   190.4,
+   -195.8
+  ],
+  "heightM": 34
+ },
+ "stands": {
+  "G-T-1": {
+   "terminal": "TERMINAL",
+   "apron": "A"
+  },
+  "G-T-2": {
+   "terminal": "TERMINAL",
+   "apron": "A"
+  },
+  "G-T-3": {
+   "terminal": "TERMINAL",
+   "apron": "A"
+  }
+ },
+ "apronNodes": {
+  "A": [
+   "PRI_1_1",
+   "PRI_1_2",
+   "PRI_1_3",
+   "PRI_2_1",
+   "PRI_2_2",
+   "PRI_2_3",
+   "C_0",
+   "C_3",
+   "D_4"
+  ]
+ },
+ "edgeUse": {
+  "E-034": "arrival",
+  "E-035": "arrival",
+  "E-036": "arrival"
+ },
+ "edges": [
+  {
+   "id": "E-PRI2-1",
+   "from": "G-T-1",
+   "to": "PRI_2_1",
+   "type": "sec_twy",
+   "use": "departure"
+  },
+  {
+   "id": "E-PRI2-2",
+   "from": "G-T-2",
+   "to": "PRI_2_2",
+   "type": "sec_twy",
+   "use": "departure"
+  },
+  {
+   "id": "E-PRI2-3",
+   "from": "G-T-3",
+   "to": "PRI_2_3",
+   "type": "sec_twy",
+   "use": "departure"
+  },
+  {
+   "id": "E-F2-S3",
+   "from": "F_2",
+   "to": "RWY29_S3",
+   "type": "rwy_twy"
+  }
+ ],
+ "jetbridges": {
+  "skipStands": [
+   "G-T-1",
+   "G-T-2",
+   "G-T-3"
+  ]
+ },
+ "entries": {
+  "RWY11": [
+   "RWY29_N1",
+   "RWY29_N2",
+   "RWY29_N3",
+   "RWY29_N4"
+  ],
+  "RWY29": [
+   "RWY29_S1",
+   "RWY29_S2",
+   "RWY29_S3"
+  ]
+ }
+}

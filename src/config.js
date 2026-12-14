@@ -379,12 +379,12 @@ export const STAGES = [
     minutes: '6–8',
   },
   {
-    // v1.11: built from the form under the list (routes.js buildCustomStage): WIII, WIBB or WIMM, taxi / take-off /
+    // v1.11: built from the form under the list (routes.js buildCustomStage): WIII, WIBB, WIMM, WIEE or WICC (v1.12 second round), taxi / take-off /
     // landing, runway, SID / STAR and gate, each of them may be random
     id: 'custom', custom: true, placeholder: true,
     name: 'Airport scenario',
-    subtitle: 'CGK · PKU · KNO — pick the mode, runway, SID / STAR and gate (or random)',
-    desc: 'Taxi from a gate to the runway, take off and fly a SID, or fly a STAR, land and taxi to a gate, at Soekarno-Hatta, Pekanbaru or Kualanamu. Taxi routes come from the airport\'s node-and-edge graph.',
+    subtitle: 'CGK · PKU · KNO · PDG · BDO — pick the mode, runway, SID / STAR and gate (or random)',
+    desc: 'Taxi from a gate to the runway, take off and fly a SID, or fly a STAR, land and taxi to a gate, at Soekarno-Hatta, Pekanbaru, Kualanamu, Minangkabau (Padang) or Husein Sastranegara (Bandung). Taxi routes come from the airport\'s node-and-edge graph.',
     from: 'CGK', to: 'CGK', start: { type: 'none' }, route: [], approach: false, minutes: '3–10',
   },
 ];

@@ -1,6 +1,12 @@
 import * as THREE from 'three';
 import { mulberry32, hash2, smoothstep, srgbToLinear } from './util.js';
 import { applyLandcover } from './landcover.js';
+import { project } from './geo.js';
+
+// v1.12 (second round): terrain shown finer around airports in dramatic country (BDO: the Bandung basin ringed by
+// volcanoes, 60 m heights). Inside r the camera keeps the 50 m grid up to 1,800 m above the ground and the 100 m grid
+// up to 3,600 m (elsewhere 450 / 1,200 m), and every detail ring reaches 40 % further; fades out over the last fade metres.
+export const DETAIL_ZONES = [{ id: 'BDO', lat: -6.9006, lon: 107.5765, r: 45000, fade: 10000 }];
 
 // Streams terrain tiles around the camera. Tiles inside the visible radius are
 // built (nearest first, within a per-frame time budget); tiles beyond it are freed.
@@ -69,14 +75,19 @@ export class TerrainChunks {
       box.min.set(x0, -150, z0); box.max.set(x0 + sz, 3900, z0 + sz);
       return fr.intersectsBox(box);
     };
-    const up = [450, 1200], hy = 120;
+    let zw = 0;
+    for (const Z of this.zones || (this.zones = DETAIL_ZONES.map((q) => ({ ...q, ...project(q.lat, q.lon) })))) {
+      const d = Math.hypot(cx - Z.x, cz - Z.z); zw = Math.max(zw, Math.min(1, Math.max(0, (Z.r - d) / Z.fade)));
+    }
+    const up = [450 + 1350 * zw, 1200 + 2400 * zw], hy = 120, lodK = 1 + 0.4 * zw;
+    this.zoneW = zw; // world.js: the far terrain and haze in a detail zone
     if (this.minLod === 0 && camAgl > up[0] + hy) this.minLod = 1;
     if (this.minLod === 1 && camAgl > up[1] + hy) this.minLod = 2;
     if (this.minLod === 2 && camAgl < up[1] - hy) this.minLod = 1;
     if (this.minLod === 1 && camAgl < up[0] - hy) this.minLod = 0;
     const minLod = this.minLod;
     const decorOk = camAgl < 800;
-    const lodOf = (d, pad) => (d < this.lodDist[0] + pad ? 0 : d < this.lodDist[1] + pad ? 1 : d < this.lodDist[2] + pad ? 2 : 3);
+    const lodOf = (d, pad) => (d < this.lodDist[0] * lodK + pad ? 0 : d < this.lodDist[1] * lodK + pad ? 1 : d < this.lodDist[2] * lodK + pad ? 2 : 3);
     const r = Math.ceil(reach / S) + 1;
     const IX = Math.floor(cx / S), IZ = Math.floor(cz / S);
     const want = [], wanted = new Set();

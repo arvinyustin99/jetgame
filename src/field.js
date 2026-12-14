@@ -536,10 +536,13 @@ export class TerrainField {
       }
     }
     // planned route profiles keep terrain below them
+    // v1.12 (second round): not over the measured Bandung relief (dem.js KEEP_RELIEF): there the profile near the
+    // 742 m field pressed a 200 m trench along the runway's extension
     const ri = this.routeInfo(x, z);
-    if (ri) {
+    const keep = dm && dm.keep ? dm.keep : 0;
+    if (ri && keep < 1) {
       const cap = Math.max(ri.alt - 330, 25) + smoothstep(1500, 6500, ri.d) * 4000;
-      if (h > cap) h = cap + (h - cap) * 0.12;
+      if (h > cap) h = lerp(cap + (h - cap) * 0.12, h, keep);
     }
     // lakes: rim above the water, flat bed below it
     if (S.lv > 0) {

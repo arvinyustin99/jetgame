@@ -1,0 +1,231 @@
+{
+    "APCH RWY29": {
+        "CC500": {
+            "altitude": "8500",
+            "airspeed": "230kt",
+            "next": [
+                "BND"
+            ]
+        },
+        "BND": {
+            "altitude": "8500",
+            "airspeed": "220kt",
+            "next": [
+                "CC556"
+            ]
+        },
+        "CC556": {
+            "altitude": "8200",
+            "airspeed": "210kt",
+            "next": [
+                "FAJAR"
+            ]
+        },
+        "FAJAR": {
+            "altitude": "7900",
+            "airspeed": "200kt",
+            "next": [
+                "DARIP"
+            ]
+        },
+        "DARIP": {
+            "altitude": "6000",
+            "airspeed": "180kt",
+            "next": [
+                "NIBAS"
+            ]
+        },
+        "MASET": {
+            "altitude": "7900",
+            "airspeed": "230kt",
+            "next": [
+                "CC514"
+            ]
+        },
+        "CC514": {
+            "altitude": "5500",
+            "airspeed": "220kt",
+            "next": [
+                "EKAVI"
+            ]
+        },
+        "EKAVI": {
+            "altitude": "4700",
+            "airspeed": "210kt",
+            "next": [
+                "CC510"
+            ]
+        },
+        "CC510": {
+            "altitude": "4600",
+            "airspeed": "190kt",
+            "next": [
+                "NIBAS"
+            ]
+        },
+        "KUSMA": {
+            "altitude": "6200",
+            "airspeed": "240kt",
+            "next": [
+                "CC542"
+            ]
+        },
+        "CC542": {
+            "altitude": "6200",
+            "airspeed": "230kt",
+            "next": [
+                "CC540"
+            ]
+        },
+        "CC540": {
+            "altitude": "6000",
+            "airspeed": "225kt",
+            "next": [
+                "CC538"
+            ]
+        },
+        "CC538": {
+            "altitude": "5700",
+            "airspeed": "220kt",
+            "next": [
+                "CC536"
+            ]
+        },
+        "CC536": {
+            "altitude": "5600",
+            "airspeed": "220kt",
+            "next": [
+                "CC534"
+            ]
+        },
+        "CC534": {
+            "altitude": "5300",
+            "airspeed": "215kt",
+            "next": [
+                "RIFKA"
+            ]
+        },
+        "RIFKA": {
+            "altitude": "5200",
+            "airspeed": "210kt",
+            "next": [
+                "PRIMA"
+            ]
+        },
+        "PRIMA": {
+            "altitude": "4800",
+            "airspeed": "200kt",
+            "next": [
+                "NIBAS"
+            ]
+        },
+        "NIBAS": {
+            "altitude": "4500",
+            "airspeed": "180kt",
+            "next": [
+                "ZUFKA"
+            ]
+        },
+        "ZUFKA": {
+            "altitude": "4500",
+            "airspeed": "170kt",
+            "next": [
+                "RWY29"
+            ]
+        },
+        "RWY29": {
+            "altitude": null,
+            "airspeed": null,
+            "next": []
+        }
+    },
+    "DEPT RWY11": {
+        "RWY11": {
+            "altitude": null,
+            "airspeed": null,
+            "next": [
+                "CC82",
+                "CC8"
+            ]
+        },
+        "CC8": {
+            "altitude": "4000",
+            "airspeed": "200kt",
+            "next": [
+                "CC81"
+            ]
+        },
+        "CC81": {
+            "altitude": "5000",
+            "airspeed": "205kt",
+            "next": [
+                "SIDKI"
+            ]
+        },
+        "SIDKI": {
+            "altitude": "6000",
+            "airspeed": "205kt",
+            "next": [
+                "CC805"
+            ]
+        },
+        "CC805": {
+            "altitude": "7000",
+            "airspeed": "210kt",
+            "next": [
+                "DAGUM"
+            ]
+        },
+        "DAGUM": {
+            "altitude": "10000",
+            "airspeed": "250kt",
+            "next": []
+        },
+        "CC82": {
+            "altitude": "4000",
+            "airspeed": "200kt",
+            "next": [
+                "CC61"
+            ]
+        },
+        "CC61": {
+            "altitude": "7000",
+            "airspeed": "220kt",
+            "next": [
+                "CILOK"
+            ]
+        },
+        "CILOK": {
+            "altitude": "9000",
+            "airspeed": "240kt",
+            "next": [
+                "AVITY"
+            ]
+        },
+        "AVITY": {
+            "altitude": "11000",
+            "airspeed": "250kt",
+            "next": [
+                "CC616",
+                "CLP"
+            ]
+        },
+        "CC616": {
+            "altitude": "13000",
+            "airspeed": "250kt",
+            "next": [
+                "PIALA"
+            ]
+        },
+        "PIALA": {
+            "altitude": "FL150",
+            "airspeed": "280kt",
+            "next": []
+        },
+        "CLP": {
+            "altitude": "FL150",
+            "airspeed": "280kt",
+            "next": []
+        }
+    }
+}

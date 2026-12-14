@@ -35,3 +35,5 @@ KNO-PDG,Sumatra - Sumatra,KNO,WIMM,Kualanamu International Airport,Medan / Deli 
 PDG-KNO,Sumatra - Sumatra,PDG,WIEE,Minangkabau International Airport,Padang / Padang Pariaman,KNO,WIMM,Kualanamu International Airport,Medan / Deli Serdang,279,65,2.0,14,direct,Modelled route (added in v1.12)
 PKU-PDG,Sumatra - Sumatra,PKU,WIBB,Sultan Syarif Kasim II International Airport,Pekanbaru,PDG,WIEE,Minangkabau International Airport,Padang / Padang Pariaman,102,40,1.0,7,W22,Modelled route (added in v1.12)
 PDG-PKU,Sumatra - Sumatra,PDG,WIEE,Minangkabau International Airport,Padang / Padang Pariaman,PKU,WIBB,Sultan Syarif Kasim II International Airport,Pekanbaru,102,40,1.0,7,W22,Modelled route (added in v1.12)
+CGK-BDO,Jakarta - West Java,CGK,WIII,Soekarno-Hatta International Airport,Jakarta / Tangerang,BDO,WICC,Husein Sastranegara International Airport,Bandung,66,35,1.0,7,direct,Modelled route (added in v1.12)
+BDO-CGK,Jakarta - West Java,BDO,WICC,Husein Sastranegara International Airport,Bandung,CGK,WIII,Soekarno-Hatta International Airport,Jakarta / Tangerang,66,35,1.0,7,direct,Modelled route (added in v1.12)

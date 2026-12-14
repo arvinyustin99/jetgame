@@ -753,6 +753,308 @@
      "source": "OurAirports"
     }
    ]
+  },
+  {
+   "route_id": "CGK-BDO",
+   "corridor": "Jakarta - West Java",
+   "origin": {
+    "iata": "CGK",
+    "icao": "WIII",
+    "airport": "Soekarno-Hatta International Airport",
+    "city": "Jakarta / Tangerang"
+   },
+   "destination": {
+    "iata": "BDO",
+    "icao": "WICC",
+    "airport": "Husein Sastranegara International Airport",
+    "city": "Bandung"
+   },
+   "distance_nm": 66,
+   "path_nm": 81,
+   "est_flight_duration_min": 35,
+   "daily_flights_avg": 1,
+   "ats_airway": "direct",
+   "departure_runway": "07R",
+   "arrival_runway": "11",
+   "cruise_level": "FL130",
+   "route_string": "WIII/07R ADJIS LUTKI DAGUM WICC/11",
+   "source": {
+    "type": "extrapolated",
+    "reference": "data/procedures/enroute/11_WIII_WICC.json",
+    "note": "ADJIS, LUTKI and DAGUM over the Purwakarta hills, then the CC500 arrival into the Bandung basin"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIII",
+     "description": "Soekarno-Hatta International Airport (Departure, runway 07R)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": -6.13646,
+      "longitude": 106.659
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "CGK07RD",
+     "description": "Departure fix, runway 07R heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -6.0794,
+      "longitude": 106.79819
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "ADJIS",
+     "description": "Enroute fix ADJIS",
+     "phase": "Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": -6.40998,
+      "longitude": 106.95333
+     },
+     "altitude_ft": 10200,
+     "flight_level": "10200 FT",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 4,
+     "code": "LUTKI",
+     "description": "Enroute fix LUTKI",
+     "phase": "STAR / Descent",
+     "airway": "direct",
+     "position": {
+      "latitude": -6.6295,
+      "longitude": 107.20639
+     },
+     "altitude_ft": 11500,
+     "flight_level": "FL115",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 5,
+     "code": "DAGUM",
+     "description": "Enroute fix DAGUM",
+     "phase": "STAR / Descent",
+     "airway": "direct",
+     "position": {
+      "latitude": -6.79767,
+      "longitude": 107.27563
+     },
+     "altitude_ft": 8000,
+     "flight_level": "8000 FT",
+     "recommended_airspeed_kts": 250,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 6,
+     "code": "BDO11",
+     "description": "Initial approach fix, 12 NM final runway 11 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -6.83118,
+      "longitude": 107.3769
+     },
+     "altitude_ft": 5900,
+     "flight_level": "5900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 7,
+     "code": "WICC",
+     "description": "Husein Sastranegara International Airport (Arrival, runway 11)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": -6.90062,
+      "longitude": 107.5765
+     },
+     "altitude_ft": 2400,
+     "flight_level": "2400 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "BDO-CGK",
+   "corridor": "Jakarta - West Java",
+   "origin": {
+    "iata": "BDO",
+    "icao": "WICC",
+    "airport": "Husein Sastranegara International Airport",
+    "city": "Bandung"
+   },
+   "destination": {
+    "iata": "CGK",
+    "icao": "WIII",
+    "airport": "Soekarno-Hatta International Airport",
+    "city": "Jakarta / Tangerang"
+   },
+   "distance_nm": 66,
+   "path_nm": 88,
+   "est_flight_duration_min": 35,
+   "daily_flights_avg": 1,
+   "ats_airway": "direct",
+   "departure_runway": "29",
+   "arrival_runway": "25L",
+   "cruise_level": "FL140",
+   "route_string": "WICC/29 DAGUM ADJIS WIII/25L",
+   "source": {
+    "type": "extrapolated",
+    "reference": "data/procedures/enroute/11_WICC_WIII.json",
+    "note": "Departure out of the Bandung basin to DAGUM, then ADJIS and the Soekarno-Hatta arrival"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WICC",
+     "description": "Husein Sastranegara International Airport (Departure, runway 29)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": -6.90062,
+      "longitude": 107.5765
+     },
+     "altitude_ft": 2400,
+     "flight_level": "2400 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "BDO29D",
+     "description": "Departure fix, runway 29 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -6.85322,
+      "longitude": 107.44022
+     },
+     "altitude_ft": 5300,
+     "flight_level": "5300 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "DAGUM",
+     "description": "Enroute fix DAGUM",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": -6.79767,
+      "longitude": 107.27563
+     },
+     "altitude_ft": 8700,
+     "flight_level": "8700 FT",
+     "recommended_airspeed_kts": 250,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 4,
+     "code": "ADJIS",
+     "description": "Enroute fix ADJIS",
+     "phase": "STAR / Descent",
+     "airway": "direct",
+     "position": {
+      "latitude": -6.40998,
+      "longitude": 106.95333
+     },
+     "altitude_ft": 11800,
+     "flight_level": "FL118",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 5,
+     "code": "CGK25LJ2",
+     "description": "Arrival join point, 30° intercept to the runway 25L final (extrapolated)",
+     "phase": "STAR / Descent",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -6.065,
+      "longitude": 106.94313
+     },
+     "altitude_ft": 5100,
+     "flight_level": "5100 FT",
+     "recommended_airspeed_kts": 220,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 6,
+     "code": "CGK25L",
+     "description": "Initial approach fix, 12 NM final runway 25L (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -6.05399,
+      "longitude": 106.86012
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 7,
+     "code": "WIII",
+     "description": "Soekarno-Hatta International Airport (Arrival, runway 25L)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": -6.13646,
+      "longitude": 106.659
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
   }
  ]
 }

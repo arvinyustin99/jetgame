@@ -101,7 +101,7 @@ export function loadV2Airports() {
     const thr = ap ? Object.fromEntries(Object.entries(runwayThresholds(ap)).map(([k, v]) => [k, [v.lat, v.lon]])) : null;
     const sf = path.join(ROOT_V2, `${icao}.structures.json`); // v1.12 (second round): hand-drawn buildings (WSSS)
     const structures = fs.existsSync(sf) ? JSON.parse(fs.readFileSync(sf, 'utf8')) : null;
-    const r = importV2(v2, { v1Spec, v1Graph, refThresholds: thr, styles, structures });
+    const r = importV2(v2, { v1Spec, v1Graph, refThresholds: thr, styles, structures, iata: ap && ap.iata });
     const wpFile = path.join(dir, (v1Spec && v1Spec.waypoints) || 'waypoints.csv');
     out.push({ ...r, file: f, waypoints: fs.existsSync(wpFile) ? readWaypoints(wpFile) : [] });
   }
@@ -142,7 +142,7 @@ export function writeLandcoverModule() {
 // v1.12: measured terrain heights (tools/dem.mjs, data/terrain/<ICAO>.dem.json) embedded in src/gen/dem.js, keyed by IATA
 export function writeDemModule() {
   const dir = path.join('data', 'terrain'), out = {};
-  if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir).filter((f) => /^([A-Z]{4}|world)\.dem\.json$/.test(f)).sort()) {
+  if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir).filter((f) => /^([A-Z]{4}(-[a-z]+)?|world)\.dem\.json$/.test(f)).sort()) {
     const d = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
     out[d.iata] = d;
   }

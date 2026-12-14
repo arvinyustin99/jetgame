@@ -18,6 +18,11 @@ function heights(d) {
 let SHARED = null;
 export function sharedDem() { return SHARED || (SHARED = new Dem()); }
 
+// v1.12 (second round): grids whose measured relief stays as it is under the planned route profiles (the profiles
+// are planned over it, src/routes.js terrainFloors): the Bandung basin and its approaches. Elsewhere a route still
+// presses low generated or coarse terrain under its profile (src/field.js natural)
+const KEEP_RELIEF = new Set(['BDO', 'BDO-wide']);
+
 export class Dem {
   constructor() {
     // finest grids first (an airport box before the world grid)
@@ -28,7 +33,7 @@ export class Dem {
       // crossing between a land cell and a sea cell) lies under the game's water
       const data = heights(d);
       for (let k = 0; k < data.length; k++) if (data[k] <= 0) data[k] = -30;
-      return { ...d, data, x0: a.x, z0: a.z, x1: c.x, z1: c.z };
+      return { ...d, data, x0: a.x, z0: a.z, x1: c.x, z1: c.z, keep: KEEP_RELIEF.has(d.iata) ? 1 : 0 };
     });
   }
   // { h: metres, w: 0–1 blend weight } or null outside every grid
@@ -44,8 +49,9 @@ export class Dem {
       const h = A[k] * (1 - u) * (1 - v) + A[k + 1] * u * (1 - v) + A[k + D.w] * (1 - u) * v + A[k + D.w + 1] * u * v;
       const edge = Math.min(x - D.x0, D.x1 - x, z - D.z0, D.z1 - z);
       const t = Math.min(1, edge / D.fadeM), w = t * t * (3 - 2 * t);
-      if (w < 1) { const o = this.at(x, z, n + 1); if (o) return { h: o.h + (h - o.h) * w, w: o.w + (1 - o.w) * w }; }
-      return { h, w };
+      // keep: 0–1 weight of a keep-relief grid at this point
+      if (w < 1) { const o = this.at(x, z, n + 1); if (o) return { h: o.h + (h - o.h) * w, w: o.w + (1 - o.w) * w, keep: o.keep + (D.keep - o.keep) * w }; }
+      return { h, w, keep: D.keep * w };
     }
     return null;
   }

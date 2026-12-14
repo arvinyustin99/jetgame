@@ -115,6 +115,9 @@ export function createGroundRouter(graphJson, opts = {}) {
   const eA = new Int32Array(E), eB = new Int32Array(E);
   const eLen = new Float64Array(E), eHead = new Float64Array(E); // heading A->B
   const eLv = new Uint8Array(E), eRwy = new Int16Array(E).fill(-1);
+  // v1.12 (second round): one-way use ("use": "departure" | "arrival"): BDO stands are entered from Primary
+  // Taxiway 1 and left forward onto Primary Taxiway 2 (no push-back), so each lead-in serves one direction only
+  const eUse = new Uint8Array(E);
   const edgeIds = new Array(E), eBase = new Array(E);
   const edgeIdx = new Map();
   const deg = new Int32Array(N);
@@ -127,6 +130,7 @@ export function createGroundRouter(graphJson, opts = {}) {
     eLen[k] = Math.hypot(dx, dy);
     eHead[k] = ((Math.atan2(dx, dy) * DEG) + 360) % 360;
     eLv[k] = edgeLevel(e);
+    eUse[k] = e.use === 'departure' ? 1 : e.use === 'arrival' ? 2 : 0;
     if (e.type === 'runway') eRwy[k] = rwyIndex.has(e.runway) ? rwyIndex.get(e.runway) : -2;
     edgeIds[k] = e.id; eBase[k] = e.baseName; edgeIdx.set(e.id, k);
     deg[a]++; deg[b]++;
@@ -333,6 +337,7 @@ export function createGroundRouter(graphJson, opts = {}) {
       for (let p = adjStart[cur]; p < adjStart[cur + 1]; p++) {
         const k = adjEdge[p];
         if (k === inE) continue; // no reversal along the same edge
+        if (eUse[k] === 2) continue; // arrival-only edge
         const to = adjTo[p], lv = eLv[k];
         if (nIsGate[to]) continue; // never pass through another gate
         let np = -1, cross = -1, pen = 0;
@@ -421,6 +426,7 @@ export function createGroundRouter(graphJson, opts = {}) {
       for (let p = adjStart[cur]; p < adjStart[cur + 1]; p++) {
         const k = adjEdge[p];
         if (k === inE) continue;
+        if (eUse[k] === 1) continue; // departure-only edge
         const to = adjTo[p], lv = eLv[k];
         if (nIsGate[to] && to !== g) continue;
         let np = -1, cross = -1, pen = 0;

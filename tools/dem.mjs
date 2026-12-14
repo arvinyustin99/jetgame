@@ -39,6 +39,9 @@ else {
   const lcFile = path.join('data', 'airports', 'landcover', `${ICAO}.landcover.json`);
   if (fs.existsSync(lcFile)) bounds = JSON.parse(fs.readFileSync(lcFile, 'utf8')).bounds;
   else { const dLat = SIZE / 2 / M_PER_DEG_LAT, dLon = SIZE / 2 / M_PER_DEG_LON; bounds = { north: AP.lat + dLat, south: AP.lat - dLat, west: AP.lon - dLon, east: AP.lon + dLon }; }
+  // v1.12 (second round): --bounds=N,S,W,E sets the box outright (WICC: the Bandung basin and its approaches)
+  const bArg = args.find((a) => a.startsWith('--bounds='));
+  if (bArg) { const [N, S, Wb, E] = bArg.split('=')[1].split(',').map(Number); bounds = { north: N, south: S, west: Wb, east: E }; }
   const ext = (args.find((a) => a.startsWith('--extend=')) || '--extend=0,0,0,0').split('=')[1].split(',').map(Number);
   bounds = { north: bounds.north + (ext[0] * 1000) / M_PER_DEG_LAT, east: bounds.east + (ext[1] * 1000) / M_PER_DEG_LON, south: bounds.south - (ext[2] * 1000) / M_PER_DEG_LAT, west: bounds.west - (ext[3] * 1000) / M_PER_DEG_LON };
 }
@@ -100,9 +103,11 @@ for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
 const delta = new Int16Array(W * H);
 for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const k = j * W + i; delta[k] = data[k] - (i ? data[k - 1] : j ? data[k - W] : 0); }
 const packed = zlib.deflateRawSync(Buffer.from(delta.buffer), { level: 9 });
-const out = { icao: ICAO, iata: WORLD ? 'WORLD' : AP.iata, bounds, w: W, h: H, cellM: CELL, fadeM: FADE, credit: CREDIT, enc: 'delta-deflate', data: packed.toString('base64') };
+// v1.12 (second round): --name=wide writes a second grid for the same airport (<ICAO>-wide.dem.json, key <IATA>-wide)
+const NAME = (args.find((a) => a.startsWith('--name=')) || '').slice(7);
+const out = { icao: ICAO, iata: WORLD ? 'WORLD' : AP.iata + (NAME ? `-${NAME}` : ''), bounds, w: W, h: H, cellM: CELL, fadeM: FADE, credit: CREDIT, enc: 'delta-deflate', data: packed.toString('base64') };
 fs.mkdirSync(path.join('data', 'terrain'), { recursive: true });
-const file = path.join('data', 'terrain', `${WORLD ? 'world' : ICAO}.dem.json`);
+const file = path.join('data', 'terrain', `${WORLD ? 'world' : ICAO + (NAME ? `-${NAME}` : '')}.dem.json`);
 fs.writeFileSync(file, JSON.stringify(out));
 const arp = AP ? ` at the airport ${sample(AP.lat, AP.lon).toFixed(0)} m (field ${(AP.elevation_ft * 0.3048).toFixed(0)} m),` : '';
 console.log(`${ICAO}: ${n} tiles (zoom ${Z}), ${W}×${H} @ ${CELL} m, land ${((land * CELL * CELL) / 1e6).toFixed(0)} km², highest ${hi} m,${arp} → ${file} (${(fs.statSync(file).size / 1024).toFixed(0)} KB)`);

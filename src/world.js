@@ -250,8 +250,12 @@ export class World {
     const Rf = fwd ? R * (1 + this.terrain.ext) : R; // forward draw range of the detail tiles
     // Streamed detail terrain stops at Rf (≤ 26 km × (1 + ext)). Above ~900 m the coarse far terrain carries
     // the view out to the haze (≈ 135 km at FL360), so the coast and the mountains of the region stay in sight.
-    const farOn = camAgl > 900;
-    const fogT = farOn ? Math.min(150000, Rf * 0.97 + (camAgl - 900) * 11) : Rf * 0.97;
+    // v1.12 (second round): inside a terrain detail zone (chunks.js DETAIL_ZONES: the Bandung basin) the far terrain and
+    // the longer haze come in from 120 m above the ground (not 900 m) and the haze lies 20 km further out, so the ring
+    // of volcanoes round the basin stays in sight down the approach
+    const zw = this.chunks.zoneW || 0;
+    const farOn = camAgl > 900 - 780 * zw;
+    const fogT = farOn ? Math.min(150000, Rf * 0.97 + Math.max(0, camAgl - 900) * 11 + 20000 * zw) : Rf * 0.97;
     this.fogFar += (fogT - this.fogFar) * Math.min(1, dt * 0.6);
     if (force) this.fogFar = fogT;
     const F = Math.max(this.fogFar, Rf * 0.97);

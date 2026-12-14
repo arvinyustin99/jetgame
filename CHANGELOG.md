@@ -6,6 +6,48 @@ v1.0–v1.3 were written up after the fact from the project's own docs (`OPTIMIZ
 
 ---
 
+## v1.13 — Bandung (BDO / WICC) airport, procedures and CGK ⇄ BDO routes, Bandung terrain, chase camera lens and roll, PDG and BDO airport scenarios (2026-12-14)
+
+**Asked for**
+1. BDO / WICC airport, procedures and the WIII ⇄ WICC routes from the supplied files (`WICC.csv` airchart with blank altitudes and speeds to fill, `BDO_WICC.json` airport graph to read with importV2, scaled to the 2,250 m runway if needed, a written description of the terminal and surroundings).
+2. More detailed terrain round Bandung, so the approach into the basin feels like it does.
+3. A copy of the airport JSON in `data/airports/v2`.
+4. Previews of the airport, its surroundings, the approaches, departures and flight paths.
+5. Chase camera 1.5 m higher, and a lens that keeps every type's wingspan within 70 % of the screen width (preview first, before settling the number). After the previews: 60 %.
+6. The chase camera should not roll with the aircraft at once: it rolls gradually only past 15° of bank (to be tested first). After a first try: less sensitive, and the HUD follows the horizon; then slightly more sensitive; then rolling only past 20°, delayed and gradual; then 15° with a 0.4 s delay; then 7.5° with a 0.2 s delay.
+7. The HUD horizon line 50 % shorter.
+8. WIEE (PDG) and WICC (BDO) in the Airport scenario.
+9. Released as v1.13.
+
+**Done**
+- **Airport (`data/airports/v2/WICC_BDO_Aerodrome_Graph.json`, a verbatim copy, plus `WICC.structures.json`):** importV2 fits the chart to the two runway thresholds exactly (scale 0.9408 → runway 2,251 m, 109.3°). 72 nodes, 91 edges, 1 apron. The structures file adds the terminal between taxiways C and D, the tower, three hangars south of taxiways D / E, eight workshops in a row north of taxiway B1, stand-to-apron links, the RWY 11 / 29 entries, a link F_2 → S3 (F_2 stopped 38 m short of S3, in line with it) and departure-only lead-outs from the three stands.
+- **One-way taxi edges (`src/ground-routing.js`, `tools/import-v2.mjs`):** an edge can carry `use: "departure"` or `"arrival"`; the router skips it in the other direction. BDO's E-034/035/036 are arrival-only.
+- **Buildings (`src/bdo-buildings.js`):** the terminal has a concrete ground floor, a glazed upper floor with a white frame and a row of square tiered roofs with glass lanterns, after the Sundanese roof of the real building, and the HUSEIN SASTRANEGARA sign. The hangars have barrel roofs and sliding doors; the workshops are low gabled sheds.
+- **Procedures:** `data/procedures/airnav/WICC.csv` (chart fixes from the airchart; the partial chart coordinates converted to decimal), `data/procedures/airchart/WICC_airchart.json` with the blank altitudes and speeds filled so each leg descends or climbs smoothly (STAR to RWY 29: BND 8,500 ft / 220 kt … DARIP 6,000 / 180 … ZUFKA 4,500 / 170; SID from RWY 11: CC8 4,000 / 200 … DAGUM 10,000 / 250 … PIALA / CLP FL150 / 280).
+- **Routes:** CGK→BDO 01 RW07L ADJIS LUTKI DAGUM CC500, STAR to RWY 29 (the loose `PW` node in `11_WIII_WICC.json` was removed: 15 NM east of LUTKI, it forced a 160° turn back), and 02 via TATIK IDNAP D10BDO_N. BDO→CGK departs RWY 11 via CC8 CC81 SIDKI CC805 DAGUM ADJIS, arriving 25L (RWY 29 has no SID in the chart). Rows in `data/extra_flight_routes.csv`, waypoints in `route_waypoints_extra.json`.
+- **Route drop rule (`src/routes.js`):** an enroute variant is dropped when its link to the SID is more than 30 NM (was: any gap). This kept CGK→BDO 01 (19 NM BUNGA → ADJIS); WIII→WSSS 02 (53 NM) is still dropped.
+- **Terrain (`tools/dem.mjs --bounds --name`):** `data/terrain/WICC.dem.json`, 60 m cells over the basin and its volcanoes (highest 2,425 m), and `WICC-wide.dem.json`, 150 m cells over a wider area (highest 3,041 m). Measured heights win over the route profile cap there (`src/dem.js` KEEP_RELIEF, `src/field.js`), which had cut a 200 m trench along the runway extension. A detail zone 45 km round BDO (`src/chunks.js` DETAIL_ZONES) uses finer terrain tiles further out, and brings in the far terrain and a haze 20 km further away from 120 m above the ground (`src/world.js`), so Tangkuban Perahu, Burangrang, Malabar and Patuha stay in sight on the approach.
+- **Chase camera (`src/main.js`):** 1.5 m higher. The lens is fitted to the wingtips measured from the model, so the wingspan fills `CHASE_SPAN_FRAC` (60 %, chosen from the 60 / 70 / 80 % previews) of the screen width for every type (`window.__jl.game.chaseSpanFrac` overrides it for previews).
+- **Chase camera roll (`src/main.js`):** the camera stays level up to 7.5° of bank (`CHASE_ROLL_FREE`). Past it, it answers the bank of 0.2 s ago (`CHASE_ROLL_DELAY`) and rolls by 70 % of the bank beyond 7.5° (`CHASE_ROLL_GAIN`, eased in over 5°) with a 1.6 s lag (`CHASE_ROLL_TAU`) and at most 8°/s (`CHASE_ROLL_RATE`): in a 15° turn it settles at 3.5° and in a 35° turn at 17.5° (the aircraft seen banked about 11.5° and 17.5°). It was 90 % of the bank with a 0.35 s lag. Earlier tries in this round: all of the bank beyond 15° with a 1.2 s lag and a HUD that banked on its own (too sensitive), then half the bank beyond 15° with a 2 s lag (slightly too little), then 20° and a 0.8 s delay, then 15° and 0.4 s. The HUD's horizon line, pitch ladder and flight path vector stay conformal, on the horizon seen on screen. The rear view keeps its old roll. `window.__jl.game.chaseRollFree` (degrees) and `.chaseRollGain` override the band and gain for testing.
+- **HUD horizon line (`src/hud.js`):** half as long: ±150 px (× HUD scale) along the line from the point nearest the screen centre; it ran the full 600 px clip width.
+
+- **Airport scenario (`src/routes.js` CUSTOM_AIRPORTS, `src/config.js`):** PDG (WIEE) and BDO (WICC) added to the Scenario Mode airport list. PDG: taxi to RWY 15 / 33 from gates 1–7, take-off on RWY 15 (JAMIS, KATAN, PASOL, TMABY), landing on RWY 15 (JAMIS, PASOL, TMABY) or 33 (KATAN). BDO: taxi to RWY 11 / 29 from G-T-1..3, take-off on RWY 11 (CLP, DAGUM, PIALA), landing on RWY 29 (CC500, KUSMA, MASET); RWY 29 has no SID, so take-off is RWY 11 only.
+
+**Verified**
+- Ground tests: 92,948 passed, 0 failed. All six BDO departures route (RWY 29 backtrack 118 m, RWY 11 278 m); 60 of 84 arrival exits route, the rest are exits behind the aircraft or on the far side.
+- Runway-axis profile 3 km either side: 722–748 m, no trench. Lowest clearance of the route profile over the terrain more than 4 km from an airport: CGK→BDO 184 m, BDO→CGK 135 m.
+- Airport scenario: every mode at PDG and BDO built 40 random combinations without error; BDO landing, BDO take-off and PDG taxi stages started and ran (no console errors).
+- Wingtips on the 70 % lines for the 737-800, A320neo, 777-200 and A350-900.
+- Bank preview (737-800, frozen attitude, camera stepped in time) with 20° / 0.8 s: 18° held 4 s → camera 0°; rolled to 35° → 0° after 0.5 s, 8.7° after 10 s; the HUD horizon on the screen horizon, half length (`bank-35-held`). The final 7.5° / 0.2 s, worked out from the same code and not re-captured: rolled to 35° → 2.0° after 0.5 s, 5.9° after 1 s, 11.3° after 2 s, 15.7° after 4 s, 17.5° after 10 s; rolled to 15° → 3.5° after 10 s. Not yet flown by hand.
+- Previews: `preview/v1.13/bdo/` (airport, terminal, hangars, workshops, basin views, procedure maps) and `preview/v1.13/chase/` (737-800 at 60 / 70 / 80 %, the others at 70 %; `bank-35-held`).
+
+**Known limits**
+- The eight workshops are placed along B1 (the description's "north of taxiway B1_2" could mean either side of its end); E_3 stays a stub as in the graph.
+- Filled altitudes and speeds are interpolated, not from an AIP.
+- BANDO, BILIS, LEFTA, LIMAU and SPADA still have no coordinates in the airnav data (as before).
+
+---
+
 ## v1.12 (second round) — cockpit reference point, jetbridges at CGK and KNO, KNO and BDO ground canvases, taxi and landing lights, taxiway and runway placards, YIA airport graph, satellite ground and real terrain heights over the whole map, Changi (WSSS) v2 airport with its terminals, tower and Jewel (2026-12-11)
 
 The version stays 1.12 (asked for).

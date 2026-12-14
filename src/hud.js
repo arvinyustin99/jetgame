@@ -142,6 +142,15 @@ export class Hud {
         const a2 = this.proj(cam, d[0] - R[0] * 0.05, d[1], d[2] - R[2] * 0.05);
         const b2 = this.proj(cam, d[0] + R[0] * 0.05, d[1], d[2] + R[2] * 0.05);
         if (a && b && a2 && b2) {
+          // v1.12 (second round): the horizon line half as long: ±clipW / 2 along the line from the point nearest the
+          // screen centre (it ran the full clip width), the gap at the heading kept where it falls inside
+          {
+            const ux0 = b[0] - a[0], uy0 = b[1] - a[1], ul = Math.hypot(ux0, uy0) || 1, ux = ux0 / ul, uy = uy0 / ul;
+            const t0 = (cx - a[0]) * ux + (cy - a[1]) * uy, o = [a[0] + ux * t0, a[1] + uy * t0], L = clipW / 2;
+            const at = (t) => [o[0] + ux * t, o[1] + uy * t];
+            const ta = clamp((a2[0] - o[0]) * ux + (a2[1] - o[1]) * uy, -L, L), tb = clamp((b2[0] - o[0]) * ux + (b2[1] - o[1]) * uy, -L, L);
+            a.splice(0, 2, ...at(-L)); b.splice(0, 2, ...at(L)); a2.splice(0, 2, ...at(ta)); b2.splice(0, 2, ...at(tb));
+          }
           if (hx) { // smooth (anti-aliased) horizon on its own canvas, same clip and dark outline as the HUD
             hx.save(); hx.beginPath(); hx.rect(cx - clipW, cy - clipH, clipW * 2, clipH * 2); hx.clip();
             hx.lineCap = 'round';

@@ -1,0 +1,74 @@
+{
+    "note": "Route 01: the supplied file had LUTKI with no next and a loose \"PW \u2192 DAGUM\"; joined as LUTKI \u2192 DAGUM (PW, the Purwakarta NDB, lies 15 NM east of LUTKI and would have forced a 160\u00b0 reversal) (game simulation 2026-12-14)",
+    "route": {
+        "01": {
+            "WIII": {
+                "next": [
+                    "ADJIS"
+                ]
+            },
+            "ADJIS": {
+                "next": [
+                    "LUTKI"
+                ]
+            },
+            "LUTKI": {
+                "next": [
+                    "DAGUM"
+                ]
+            },
+            "DAGUM": {
+                "next": [
+                    "CC500"
+                ]
+            },
+            "CC500": {
+                "next": [
+                    "WICC"
+                ]
+            },
+            "WICC": {
+                "next": [
+                    "RWY29"
+                ]
+            }
+        },
+        "02": {
+            "WIII": {
+                "next": [
+                    "ONIKA"
+                ]
+            },
+            "ONIKA": {
+                "next": [
+                    "TATIK"
+                ]
+            },
+            "TATIK": {
+                "next": [
+                    "IDNAP"
+                ]
+            },
+            "IDNAP": {
+                "next": [
+                    "D10BDO_N"
+                ]
+            },
+            "D10BDO_N": {
+                "next": [
+                    "BND"
+                ]
+            },
+            "BND": {
+                "next": [
+                    "WICC"
+                ]
+            },
+            "WICC": {
+                "next": [
+                    "RWY29"
+                ]
+            }
+        }
+    }
+}

@@ -36,6 +36,34 @@ import { DEG, FT, KT, NM, FPM, clamp, lerp, wrapPi, isaDensity } from './util.js
 const $ = (s) => document.querySelector(s);
 const FRAME_MS = 1000 / 30;
 const _REAR_Q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI); // rear-view camera: look back
+// v1.12 (second round): chase camera 55 m behind the CG (× the aircraft's camScale); its lens fitted so the wingspan
+// fills CHASE_SPAN_FRAC of the screen width (window.__jl.game.chaseSpanFrac overrides it for previews)
+const CHASE_BACK_M = 55, CHASE_SPAN_FRAC = 0.6;
+// v1.12 (second round): the chase camera does not bank with the aircraft at once: it stays level up to
+// CHASE_ROLL_FREE of bank and then rolls by CHASE_ROLL_GAIN of the bank beyond it, slowly (time constant
+// CHASE_ROLL_TAU, at most CHASE_ROLL_RATE per second). The HUD stays conformal: its horizon line, pitch ladder and
+// flight path vector follow the horizon seen on screen. window.__jl.game.chaseRollFree (degrees) and
+// .chaseRollGain override the first two for testing.
+const CHASE_ROLL_DELAY = 0.2; // s: the camera answers the bank of this long ago (v1.12 second round; 0.8 / 0.4 s tried)
+const CHASE_ROLL_FREE = 7.5 * Math.PI / 180, // 20° / 15° tried
+  CHASE_ROLL_GAIN = 0.7, CHASE_ROLL_TAU = 1.6, CHASE_ROLL_RATE = 8 * Math.PI / 180; // was 0.5 / 2.0 s / 6°/s
+// half span and the tips' distance aft of the CG (model frame: +x right wing, +z aft), from the drawn meshes
+function measureWingTips(model) {
+  if (!model || !model.root) return null;
+  const root = model.root, inv = new THREE.Matrix4(), m = new THREE.Matrix4(), v = new THREE.Vector3();
+  root.updateMatrixWorld(true); inv.copy(root.matrixWorld).invert();
+  const pts = [];
+  root.traverse((o) => {
+    if (!o.isMesh || o.isSprite || !o.geometry || !o.geometry.attributes.position || o.material?.isSpriteMaterial) return;
+    const P = o.geometry.attributes.position; m.multiplyMatrices(inv, o.matrixWorld);
+    const step = Math.max(1, Math.floor(P.count / 4000));
+    for (let i = 0; i < P.count; i += step) { v.fromBufferAttribute(P, i).applyMatrix4(m); pts.push(v.x, v.z); }
+  });
+  let half = 0; for (let i = 0; i < pts.length; i += 2) half = Math.max(half, Math.abs(pts[i]));
+  if (!half) return null;
+  let z = 0, n = 0; for (let i = 0; i < pts.length; i += 2) if (Math.abs(pts[i]) > 0.95 * half) { z += pts[i + 1]; n++; }
+  return { half, z: n ? z / n : 0 };
+}
 
 class Game {
   constructor() {
@@ -317,7 +345,7 @@ class Game {
       // free the old aircraft's geometry and materials (sprites share one glow texture, kept)
       this.model.root.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose()); } });
     }
-    this.model = buildAircraftModel(this.spec, liv);
+    this.model = buildAircraftModel(this.spec, liv); this.wingTips = null; // re-measured for the chase lens
     this.model.root.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (!m.isSpriteMaterial) unlitByOwnBeams(m); });
     this.model.setNight(this.night ? 1 : 0);
     this.scene.add(this.model.root);
@@ -1064,7 +1092,17 @@ class Game {
     // v1.12 (second round): the chase camera's lens is 20% longer (tan(fov/2) ÷ 1.2), the other views keep the base lens
     // and the fin-top camera's 20% wider (tan(fov/2) × 1.2)
     const base = this.baseFov || cam.fov, lens = mode === 'chase' ? 1 / 1.2 : mode === 'fin' ? 1.2 : 1;
-    const fov = lens === 1 ? base : 2 * Math.atan(Math.tan(base * DEG / 2) * lens) / DEG;
+    let fov = lens === 1 ? base : 2 * Math.atan(Math.tan(base * DEG / 2) * lens) / DEG;
+    // v1.12 (second round): the chase lens is fitted to the aircraft: its wingspan (tip to tip, as modelled) covers
+    // chaseSpanFrac (70 %) of the screen width at the camera's distance, so every type looks the same size
+    if (mode === 'chase' && this.state !== 'crashed') {
+      const W = this.wingTips || (this.wingTips = measureWingTips(this.model));
+      if (W) {
+        const d = CHASE_BACK_M * (this.camScale || 1) - W.z, frac = this.chaseSpanFrac || CHASE_SPAN_FRAC;
+        const tanH = W.half / Math.max(10, d) / frac; // tan(horizontal fov / 2)
+        fov = 2 * Math.atan(tanH / Math.max(0.3, cam.aspect)) / DEG;
+      }
+    }
     if (this.lensFov !== fov) { this.lensFov = fov; cam.fov = fov; cam.updateProjectionMatrix(); }
     if (this.state !== 'crashed') this.model.root.visible = mode !== 'nose';
     if (mode !== 'chase' && mode !== 'rear') { this.updateMountedCamera(dt, mode); return; }
@@ -1073,11 +1111,31 @@ class Game {
       return;
     }
     let st = this.camState;
-    if (!st) st = this.camState = { yaw: ac.psi, pitch: ac.theta, roll: ac.phi, shake: 0 };
+    if (!st) {
+      const free = this.chaseRollFree != null ? this.chaseRollFree * DEG : CHASE_ROLL_FREE;
+      const gain = this.chaseRollGain != null ? this.chaseRollGain : CHASE_ROLL_GAIN;
+      st = this.camState = { yaw: ac.psi, pitch: ac.theta, roll: ac.phi, croll: Math.sign(ac.phi) * Math.max(0, Math.abs(ac.phi) - free) * gain, rollHist: [0, ac.phi], rt: CHASE_ROLL_DELAY, shake: 0 };
+    }
     const k = 1 - Math.exp(-dt / 0.25), kr = 1 - Math.exp(-dt / 0.35);
     st.yaw = wrapPi(st.yaw + wrapPi(ac.psi - st.yaw) * k);
     st.pitch += (ac.theta * 0.85 - st.pitch) * k;
-    st.roll += (ac.phi * 0.9 - st.roll) * kr;
+    st.roll += (ac.phi * 0.9 - st.roll) * kr; // rear view
+    {
+      // chase view: level up to the free bank, then the bank beyond it with a slow lag. The free band's edge is
+      // eased over 5° so the camera starts to roll gently instead of at a corner.
+      const free = this.chaseRollFree != null ? this.chaseRollFree * DEG : CHASE_ROLL_FREE;
+      // delayed: the bank of CHASE_ROLL_DELAY ago (a short history of samples), then eased in and lagged below
+      const H = st.rollHist || (st.rollHist = []);
+      st.rt = (st.rt || 0) + dt;
+      H.push(st.rt, ac.phi);
+      while (H.length > 4 && H[2] <= st.rt - CHASE_ROLL_DELAY) H.splice(0, 2);
+      const phiD = H[0] <= st.rt - CHASE_ROLL_DELAY ? H[1] : 0;
+      const a = Math.abs(phiD), e = 5 * DEG;
+      const over = a <= free ? 0 : a >= free + e ? a - free - e / 2 : (a - free) * (a - free) / (2 * e);
+      const gain = this.chaseRollGain != null ? this.chaseRollGain : CHASE_ROLL_GAIN;
+      const step = (Math.sign(phiD) * over * gain - st.croll) * (1 - Math.exp(-dt / CHASE_ROLL_TAU));
+      st.croll += clamp(step, -CHASE_ROLL_RATE * dt, CHASE_ROLL_RATE * dt);
+    }
     // Camera sits further back (was 54 m) so the aircraft fills less of the lower-resolution screen.
     const ks = this.camScale || 1;
     // rear view: the mirror image of the chase camera — ~60 m ahead of the nose and a little above, looking
@@ -1091,13 +1149,14 @@ class Game {
       // v1.12 (second round): the chase camera holds a level view (no pitch, banks with the aircraft) and sits at the
       // height of the middle of the rudder, 78 m behind the CG, so the rudder's centre always lies on the horizon
       // line / pitch ladder's 0° bar (it was 14.5 m up, pitched with the aircraft and tilted 3.5° down)
-      q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -st.yaw, -st.roll, 'YXZ'));
+      q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -st.yaw, -st.croll, 'YXZ'));
       const F = this.model.frame;
       const rz = F && F.finTipLE ? F.finTipLE[2] + 1.5 : 16, ry = F && F.finTipLE ? (F.fusR + F.finTipLE[1]) / 2 : 5.5;
       const rud = new THREE.Vector3(0, ry, rz).applyQuaternion(new THREE.Quaternion().setFromEuler(new THREE.Euler(ac.theta, -ac.psi, -ac.phi, 'YXZ')));
       // v1.12 (second round): 50% closer (39 m behind the CG, was 78 m) and 1.2 m above the rudder's centre
       // v1.12 (second round): then 25% further again (49 m), then 55 m (asked)
-      off = new THREE.Vector3(0, 1.2 * ks, Math.max(12, 55 * ks - rz)).applyQuaternion(q).add(rud);
+      // v1.12 (second round): 1.5 m higher (2.7 m above the rudder's centre, was 1.2 m)
+      off = new THREE.Vector3(0, 1.2 * ks + 1.5, Math.max(12, CHASE_BACK_M * ks - rz)).applyQuaternion(q).add(rud);
     }
     cam.position.set(ac.x + off.x, ac.y + off.y, ac.z + off.z);
     const g = this.world.ground(cam.position.x, cam.position.z);

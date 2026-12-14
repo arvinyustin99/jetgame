@@ -1,0 +1,29 @@
+{
+    "route": {
+        "01": {
+            "RWY29": {
+                "next": ["WICC"]
+            },
+            "WICC": {
+                "next": [
+                    "DAGUM"
+                ]
+            },
+            "DAGUM": {
+                "next": [
+                    "ADJIS"
+                ]
+            },
+            "ADJIS": {
+                "next": [
+                    "WIII"
+                ]
+            },
+            "WIII": {
+                "next": [
+                    "RW25L"
+                ]
+            }
+        }
+    }
+}
