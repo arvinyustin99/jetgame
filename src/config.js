@@ -297,6 +297,14 @@ export const TIMES_OF_DAY = [
 ];
 export const TOD = Object.fromEntries(TIMES_OF_DAY.map((t) => [t.id, t]));
 
+// v1.14 weather (world.js setWeather / weather.js). 'fair' is the look of every version before v1.14.
+// a / b: the menu button's gradient.
+export const WEATHERS = [
+  { id: 'fair', name: 'Fair', desc: 'Scattered fair-weather cumulus', a: '#cfe0ee', b: '#3d78c4' },
+  { id: 'cloudy', name: 'Cloudy', desc: 'Broken to overcast layer, 2,600–5,500 ft; dull light and haze below it', a: '#b9bec4', b: '#6f7780' },
+  { id: 'cb', name: 'Cumulonimbus', desc: 'Towering storm cells, bases 2,500 ft, anvils to FL390, rain below; dark under them', a: '#8d939c', b: '#2f3540' },
+];
+
 // Final approach boxes, distance from threshold on a 3 deg glide path.
 // Fixed daily departures on top of the popularity-weighted slot schedule (v1.6): Jakarta ⇄ Singapore at
 // 05:00, 09:00, 11:00, 14:00 and 19:00 both ways. tod = sky preset used for that departure time.

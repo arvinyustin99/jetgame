@@ -6,6 +6,59 @@ v1.0–v1.3 were written up after the fact from the project's own docs (`OPTIMIZ
 
 ---
 
+## v1.14 — Weather: cloudy and cumulonimbus (2026-12-15)
+
+**Asked for**
+1. Two new weather options next to the time of day: "cloudy" (a broken to overcast cumulus / stratocumulus layer) and "big cloudy cumulonimbus" (towering cells, tall anvils, dark bases), for Scenario Mode and Pilot Mode flights, defaulting to today's look.
+2. Cloudy: lower, wider, greyer cloud with dimmer light and denser haze. Cumulonimbus: a few huge cells (bases ~2,000–3,000 ft, tops FL350+ with anvils) round the route and airport, darker light under them. Light turbulence near them only if cheap and safe.
+3. Original, procedural clouds in the game's low-resolution, hard-edged look; previews at several altitudes and times of day.
+4. A performance assessment of clear vs cloudy vs cumulonimbus (frame time, draw calls, triangles, transparent overdraw) at a busy airport and in cruise, with costs kept low.
+
+**Done**
+- **Weather choice (`src/config.js` WEATHERS, `src/main.js`, `template.html`):** a Weather row (Fair · Cloudy · Cumulonimbus) under Time of day in Scenario Mode and under the departures board in Pilot Mode; one choice for both, remembered (`Store` key `weather`, default `fair`). It is applied with the time of day when a stage is placed (`Game.applyWeather`), and recorded on the stage (`stage.weather`). Fair leaves the scene exactly as before.
+- **Clouds as one instanced draw (`src/weather.js`):** every puff of a weather is one instance of a single quad, billboarded in the vertex shader, with a 2×2 atlas of procedural puff shapes (canvas gradients, nearest-filtered up close). Puffs are drawn opaque with a 4×4 ordered-dither cut-out instead of alpha blending: no sorting, depth is written, so nearer cloud hides what is behind it, and the edges are a hard pixel stipple that matches the chunky world pass. Shading per puff: dark base → lit top, a fake sphere normal lit by the sun, faded into the haze; far puffs dissolve before the end of their range (no pop-in). Instances are sorted front to back when rebuilt.
+- **Cloudy (`CloudyLayer`):** a world-anchored grid of puffs (3 km cells out to 24 km, 5 puffs each, about a quarter of the cells left open in broad gaps: ≈ 1,100–1,300 instances) between 2,600 and 5,500 ft, plus two hard-edged sheets: a grey underside at the base (seen from below) and a lit top (seen from above); each faces one way, so only one is drawn over the screen. The layer replaces the fair-weather cumulus and the v1.7 night deck. Below the base the sky, haze and hemisphere light go 62 % toward grey, the sun drops to 30 % and its disk is hidden, the hemisphere light to 72 % and the haze comes in to 60 % of its distance; above the tops the sky is blue again (12 % grey, haze at 85 %). The change follows the camera's height through the layer.
+- **Cumulonimbus (`CbField`):** cells on a 40 km world grid (about one cell in three) plus two placed 20–35 km from each airport of the stage, at least 40° off the runway axis. Each cell is ~200 puffs: a flat, dark base shelf at 2,500–4,500 ft, a cauliflower column leaning downwind to ~FL330, an anvil spread 4–7 km downwind at FL355–FL410 and an overshooting top; a rain shaft (one instanced cylinder for all cells, streak texture) hangs under each. The cells have their own longer haze and are drawn out to 160 km, so they stand on the horizon in cruise (the camera's far plane goes out to 168 km while this weather is on). Fair-weather cumulus stays. Under a cell's base or anvil (fading out 2–9 km beyond its edge, and between FL295 and FL360) the light dims smoothly: sun to 22 %, hemisphere to 55 %, sky 60 % grey, haze at 62 %, no sun disk. Elsewhere: sun 88 %, haze 80 %.
+- **World (`src/world.js`):** `setWeather(id, anchors)`, and `applyAtmos()` puts the weather on top of the (blended) time-of-day preset every time it is applied, always from the preset values so nothing compounds; the sun disk stays hidden through cloud when the clock moves the sun. The aircraft's ground shadow now follows the live sun intensity (`src/main.js`), so it fades under overcast; with Fair the value is unchanged.
+- **Perf script:** `tools/perf/weather-ab.mjs` (same method as `night-ab.mjs`).
+- **Fix: lights through cloud and terrain from above (`src/main.js` render, older than v1.14).** Above 1,500 ft the world is drawn at reduced resolution and composited before the full-resolution layer-0 pass (airport lights, aircraft, approach boxes). The composite had `depthTest: false`, and with the depth test off WebGL writes no depth, so nothing on layer 0 was ever hidden by the world: runway and taxiway lights showed through a cloud deck and through hills. The composite now has the test on with `AlwaysDepth`, so it writes the world's depth. That depth comes from the low-resolution pass and is a few pixels off at grazing angles, so it is pushed 3 % further away (a constant step in log depth); without that, 24 % of the bright light pixels at CGK from 2,500 ft at night were wrongly hidden, with it 1.5 % (1,669 against 1,694 before the fix). Below 1,500 ft the scene is one pass, as before. This is now consistent with what low altitude always did: the cloudy layer and cumulonimbus also hide the approach boxes behind them (puffs within a few hundred metres of the camera are thinned, so the aircraft and the nearest boxes stay in view inside cloud).
+
+**Performance** (real GPU, the desktop app's browser pane, 960 × 720 canvas, morning; frame = render + 1-pixel readback, median of 11 interleaved reps of 5 frames; draw calls and triangles over all render passes; overdraw = summed screen area of the cloud quads in view, 1.0 = one full screen, the cloudy layer's sheets not counted: at most one screen more)
+
+| Scene | Weather | Draw calls | Triangles | Cloud instances | Overdraw | Frame (ms) |
+|---|---|---|---|---|---|---|
+| CGK gate (taxi stage, full resolution) | Fair | 160 | 273,710 | 0 (14 sprites) | 0.10 | 3.34 |
+| | Cloudy | 147 | 272,606 | 1,260 | 1.74 | 4.14 |
+| | Cumulonimbus | 162 | 283,470 | 5,656 | 4.02 | 3.80 |
+| 3,000 ft near CGK (world pass 0.6×) | Fair | 277 | 504,709 | 0 | 0.05 | 6.72 |
+| | Cloudy (in the layer) | 263 | 507,119 | 1,220 | 7.25 | 6.88 |
+| | Cumulonimbus | 280 | 517,589 | 5,656 | 1.26 | 6.94 |
+| Cruise FL350 (world pass 0.25×) | Fair | 150 | 139,571 | 0 | 0.02 | 3.02 |
+| | Cloudy | 111 | 141,671 | 1,090 | 0.46 | 2.94 |
+| | Cumulonimbus | 153 | 148,771 | 4,040 | 0.51 | 3.28 |
+| 1,500 ft beside a cell (worst case, full resolution) | Fair | 123 | 235,299 | 0 | 0.04 | 3.40 |
+| | Cloudy | 106 | 237,215 | 1,215 | 3.62 | 3.38 |
+| | Cumulonimbus | 125 | 246,319 | 5,050 | 8.12 | 4.68 |
+
+- Every case stays far inside the 33 ms budget of the 30 fps cap (≈ 145–340 fps uncapped). Run-to-run noise is about ±0.5–0.8 ms (the CGK gate Fair case measured 3.34 and 4.10 ms in two runs), so the gate, 3,000 ft and cruise differences are within noise; the one clear cost is beside a cumulonimbus at full resolution, +1.3 ms (+38 %).
+- **Draw calls:** each weather adds one instanced draw (Cumulonimbus: two, with the rain), and Cloudy is *cheaper* than Fair (−13 to −39 calls), because the fair-weather sprites it replaces cost one draw each. Triangles: +2 per puff (+2.5k cloudy, +8–11k cumulonimbus).
+- **CPU:** `world.update` unchanged (0.04–0.08 ms). Rebuilding the instances when the camera crosses a cell: Cloudy 0.5–0.7 ms every 3 km (≈ every 12 s in cruise), Cumulonimbus 1.7–2.4 ms every 40 km (≈ every 2.7 min).
+- **Overdraw** is high in the layer (7×) and beside a cell (8×), but the puffs are opaque cut-outs drawn front to back, not blended, and above 1,500 ft the world pass is drawn at 0.25–0.6× resolution, so it costs little here.
+
+**Verified**
+- Screenshots in `preview/v1.13/weather/`: CGK gate (morning: fair, cloudy, cumulonimbus; sunrise: cloudy), 2,000 ft below the cloudy base, 3,000 ft (fair, in the cloudy layer, cumulonimbus morning and afternoon), 3,500 ft in the cloudy layer (aircraft in view), 1,500 ft under a cell, 7,000 ft above the cloudy layer (morning; night before and after the depth fix), 2,500 ft at night over CGK (lights still lit after the fix), FL350 (fair, cloudy, cumulonimbus morning and daybreak), and the menu row.
+- The menu row selects and remembers the weather; Scenario Mode stages start with it. Pilot Mode uses the same stage path (`placeForStage` → `applyWeather` with the route's two airports) and was not flown here (no career was created in the shared preview browser).
+- `node build.mjs` succeeds; `node tools/test-ground-routing.mjs`: 92,948 passed, 0 failed.
+
+**Known limits**
+- **No turbulence near cumulonimbus.** Shaking the flight model is not cheap and safe without retuning the autopilot and scoring; left out.
+- The dither stipple is fixed to the screen, so cloud edges shimmer slightly as the view moves. Flying through the cloudy layer is a stippled white-out rather than a smooth fog.
+- The cloudy layer's sheets and its puffs come from different noise, so the gaps in the two do not match exactly.
+- Weather is fixed for the flight (no change en route) and the cells do not move.
+- The frame times were taken on a tile-based GPU (Apple), which hides overdraw well; on an immediate-mode GPU the 8× case beside a cell will cost more. Not measured with SwiftShader (Playwright is not installed here); `tools/perf/weather-ab.mjs` runs that comparison where it is.
+
+---
+
 ## v1.13 — Bandung (BDO / WICC) airport, procedures and CGK ⇄ BDO routes, Bandung terrain, chase camera lens and roll, PDG and BDO airport scenarios (2026-12-14)
 
 **Asked for**

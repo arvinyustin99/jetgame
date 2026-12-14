@@ -6,6 +6,7 @@ import { mulberry32, hash2, clamp, smoothstep, lerp, DEG } from './util.js';
 import { TOD } from './config.js';
 import { SKYLINES, BRIDGES } from './region.js';
 import { project } from './geo.js';
+import { WX, CloudyLayer, CbField, CLOUDY_BASE, CLOUDY_TOP } from './weather.js';
 
 // Layer 1 = "world" (terrain, sky, water, clouds, airports, city lights): may be rendered at
 // reduced resolution when flying high. Layer 0 = player aircraft, boxes, lights, HUD-like 3D.
@@ -143,12 +144,15 @@ export class World {
     });
     this.clouds = new Clouds(scene);
     this.deck = new CloudDeck(scene); // v1.7: the dispersed night cloud layer, 5,000–8,000 ft
+    this.cloudy = new CloudyLayer(scene); // v1.14 weather (weather.js)
+    this.cb = new CbField(scene);
+    this.wxId = 'fair'; this.wx = null; this.wxBelow = 0; this.wxDisk = 1;
     this.cityLights = buildCityLights(field, airports);
     scene.add(this.cityLights);
     this.skylines = new Skylines(scene, field);
     this.bridges = buildBridges(field);
     scene.add(this.bridges);
-    for (const o of [this.sky, this.water, this.clouds.group, this.deck.group, this.chunks.group, this.cityLights, this.lakes, this.far.mesh, this.skylines.group, this.bridges]) toWorldLayer(o);
+    for (const o of [this.sky, this.water, this.clouds.group, this.deck.group, this.cloudy.group, this.cb.group, this.chunks.group, this.cityLights, this.lakes, this.far.mesh, this.skylines.group, this.bridges]) toWorldLayer(o);
     this.radius = 12000;
     this.fogFar = 12000;
     // Forward-biased terrain (see OPTIMIZATION.md, round 4): tiles are streamed only inside a widened camera
@@ -174,6 +178,47 @@ export class World {
     this.tod = cloneTod(r);
     this.clockMin = clockMin ?? t.clock;
     this.applyTod(this.tod);
+  }
+
+  // v1.14: weather ('fair' | 'cloudy' | 'cb'), set at stage start. `anchors` = the stage's airports ({ x, z, heading }):
+  // cumulonimbus cells are placed round them. 'fair' leaves the scene exactly as before v1.14.
+  setWeather(id, anchors = []) {
+    this.wxId = WX[id] !== undefined ? id : 'fair';
+    this.wx = WX[this.wxId];
+    this.clouds.group.visible = this.wxId !== 'cloudy';
+    this.cloudy.group.visible = this.wxId === 'cloudy'; this.cloudy.key = null;
+    this.cb.group.visible = this.wxId === 'cb'; this.cb.setAnchors(anchors);
+    this.wxBelow = 0; this._wxApplied = -1; this._wxSnap = true; this.wxDisk = 1;
+    if (this.tod) this.applyTod(this.tod);
+  }
+
+  // Weather on top of the time-of-day preset: sky, haze and light go toward grey and dim as the camera goes
+  // below the cloudy layer or into the shade of a cumulonimbus (wxBelow 0 … 1). Always derived from the
+  // preset values, so repeated calls never compound.
+  applyAtmos() {
+    const s = this.tod, W = this.wx;
+    this.wxDisk = 1;
+    if (!s || !W) return;
+    const b = this.wxBelow, m = (p) => p[0] + (p[1] - p[0]) * b;
+    const c = this._wxC || (this._wxC = new THREE.Color());
+    const grey = (out, src, g) => { const l = src.r * 0.3 + src.g * 0.59 + src.b * 0.11; return out.copy(src).lerp(c.setRGB(l, l, l), g); };
+    const u = this.sky.material.uniforms, g = m(W.grey);
+    grey(u.top.value, s.top, g); grey(u.mid.value, s.mid, g); grey(u.hor.value, s.hor, g * 0.8);
+    grey(this.scene.fog.color, s.fog, m(W.fogGrey));
+    u.glowAmt.value = s.glowAmt * m(W.glow);
+    this.sun.intensity = s.sunInt * m(W.sun);
+    this.hemi.intensity = s.hemiInt * m(W.hemi);
+    grey(this.hemi.color, s.hemiSky, g * 0.6);
+    this.wxDisk = m(W.disk);
+    u.sunDisk.value = s.sunDisk * smoothstep(-3, 1, this.sunElev ?? 30) * this.wxDisk;
+    const lit = grey(this._wxLit || (this._wxLit = new THREE.Color()), s.cloud, W.cloudGrey + g * 0.35);
+    lit.multiplyScalar(1 - 0.3 * b);
+    const dark = (this._wxDark || (this._wxDark = new THREE.Color())).copy(lit).multiplyScalar(this.wxId === 'cb' ? 0.3 : 0.5);
+    dark.b = Math.min(1, dark.b * 1.12);
+    this.clouds.mat.color.copy(lit);
+    this.cloudy.setTint(lit, dark); this.cb.setTint(lit, dark);
+    if (this.wxId === 'cloudy') this.deck.group.visible = false; // the layer stands in for the night deck
+    this._wxApplied = b;
   }
 
   // Start a smooth change to preset `id` over `dur` seconds of real time (from whatever is shown now, so a
@@ -208,7 +253,7 @@ export class World {
     const sd = sunDirFromClock(this.clockMin, u.sunDir.value);
     this.sunElev = Math.asin(Math.max(-1, Math.min(1, sd.y))) / DEG;
     this.sunAz = ((Math.atan2(sd.x, -sd.z) / DEG) + 360) % 360;
-    u.sunDisk.value = s.sunDisk * smoothstep(-3, 1, this.sunElev); // no disk drawn below the horizon
+    u.sunDisk.value = s.sunDisk * smoothstep(-3, 1, this.sunElev) * (this.wxDisk ?? 1); // no disk drawn below the horizon (v1.14: nor through cloud)
     u.moonDir.value.copy(s.moonDir); u.moon.value = s.moon;
     // light comes from the sun when it is up; below the horizon from the sky glow above the sun's bearing,
     // or from the moon at night (blended by the moon weight)
@@ -235,6 +280,7 @@ export class World {
     this.nightK = s.night;
     this.night = s.night >= 0.5; // discrete flag (HUD night mode, aircraft lights) flips at the blend midpoint
     this.applySunGeometry(s);
+    this.applyAtmos();
   }
 
   visibleRadius(alt) { return clamp(11000 + alt * 4.2, 11000, 26000); }
@@ -258,10 +304,17 @@ export class World {
     const fogT = farOn ? Math.min(150000, Rf * 0.97 + Math.max(0, camAgl - 900) * 11 + 20000 * zw) : Rf * 0.97;
     this.fogFar += (fogT - this.fogFar) * Math.min(1, dt * 0.6);
     if (force) this.fogFar = fogT;
-    const F = Math.max(this.fogFar, Rf * 0.97);
+    // v1.14: weather brings the haze in (denser below the cloudy layer and under a cumulonimbus)
+    if (this.wx) {
+      const bT = this.wxId === 'cloudy' ? 1 - smoothstep(CLOUDY_BASE, CLOUDY_TOP + 200, cp.y) : this.cb.shadeAt(cp);
+      this.wxBelow = this._wxSnap || force ? bT : this.wxBelow + (bT - this.wxBelow) * Math.min(1, dt * 1.2);
+      if (this.wxId !== 'cb' || this.cb.key !== null) this._wxSnap = false; // snap until the cells exist (built below)
+      if (Math.abs(this.wxBelow - this._wxApplied) > 0.01) this.applyAtmos();
+    }
+    const F = Math.max(this.fogFar, Rf * 0.97) * (this.wx ? this.wx.fog[0] + (this.wx.fog[1] - this.wx.fog[0]) * this.wxBelow : 1);
     this.scene.fog.near = F * ((farOn ? 0.24 : 0.3) + (0.2 - (farOn ? 0.24 : 0.3)) * (this.nightK || 0)); // night factor blends with the time of day
     this.scene.fog.far = F;
-    const far = Math.max(Rf * 1.6, F * 1.15);
+    const far = Math.max(Rf * 1.6, F * 1.15, this.wxId === 'cb' ? this.cb.range * 1.05 : 0); // v1.14: cumulonimbus seen from 160 km
     if (Math.abs(camera.far - far) > 50) { camera.far = far; camera.updateProjectionMatrix(); }
     this.sky.position.copy(cp);
     this.sky.scale.setScalar(far * 0.9);
@@ -269,8 +322,13 @@ export class World {
     this.water.scale.set(F * 2.6, 1, F * 2.6);
     this.sun.position.copy(cp).addScaledVector(this.lightDir, 1000);
     this.sun.target.position.copy(cp);
-    this.clouds.update(cp, R);
+    if (this.clouds.group.visible) this.clouds.update(cp, R);
     this.deck.update(cp, F);
+    if (this.wx) {
+      const sunK = Math.min(1.2, this.sun.intensity / 2.3);
+      this.cloudy.update(cp, F, this.scene.fog, this.lightDir, sunK);
+      this.cb.update(cp, this.scene.fog, this.lightDir, sunK);
+    }
     // v1.7: no stars below the night cloud deck; they come out between 8,000 and 10,000 ft
     this.sky.material.uniforms.stars.value = (this.tod ? this.tod.stars : 0) * smoothstep(8000, 10000, cp.y / 0.3048);
     // view frustum for streaming: load inside fov × 1.3, keep inside fov × 1.6 (so a tile does not flicker at

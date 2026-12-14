@@ -225,7 +225,7 @@ body:not(.playing) #bottom, body:not(.playing) #hint, body:not(.playing) #stick 
 .mode { text-align:left; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.18); border-radius:12px; padding:10px 14px; font-weight:800; font-size:16px; }
 .mode small { display:block; font-weight:500; font-size:11px; opacity:.7; }
 .mode.sel { border-color:var(--acc); background:rgba(255,207,58,.14); }
-#tods { display:flex; flex-wrap:wrap; gap:6px; }
+#tods, .wxs { display:flex; flex-wrap:wrap; gap:6px; }
 .tod { border:1px solid rgba(255,255,255,.2); border-radius:999px; padding:5px 12px; font-size:12px; font-weight:700; background:linear-gradient(180deg,var(--b),var(--a)); text-shadow:0 1px 2px rgba(0,0,0,.7); }
 .tod.sel { outline:2px solid var(--acc); outline-offset:1px; }
 .career-card { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.14); border-radius:12px; padding:10px 12px; }
@@ -466,6 +466,8 @@ body.night #mapwrap { filter:brightness(.8); }
       </div>
       <h3>Time of day</h3>
       <div id="tods"></div>
+      <h3>Weather</h3>
+      <div id="wxs" class="wxs"></div>
       <div class="row-btns"><button class="btn primary" id="btn-start">START SCENARIO ▸</button><button class="btn" id="btn-help">Controls &amp; scoring</button></div>
     </div>
     <div id="pane-pil" class="hidden">
@@ -480,6 +482,8 @@ body.night #mapwrap { filter:brightness(.8); }
         <div class="career-card" id="pil-status"></div>
         <h3>Departures from <span id="pil-loc"></span></h3>
         <div id="board"></div>
+        <h3>Weather</h3>
+        <div id="wxs-pil" class="wxs"></div>
         <div class="row-btns"><button class="btn primary" id="btn-fly">FLY ▸</button><button class="btn" id="btn-rest">Rest until tomorrow</button><button class="btn" id="btn-reset-career" style="margin-left:auto;font-size:12px">New career</button></div>
       </div>
     </div>

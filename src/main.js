@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { AIRCRAFT, LIVERIES, AIRPORTS, STAGES, WORLD_SEED, GAME_TITLE, GAME_SUBTITLE, TIMES_OF_DAY, TOD, seatCount } from './config.js';
+import { AIRCRAFT, LIVERIES, AIRPORTS, STAGES, WORLD_SEED, GAME_TITLE, GAME_SUBTITLE, TIMES_OF_DAY, TOD, WEATHERS, seatCount } from './config.js';
 import { buildRoutes, prepareStages, scenarioProfiles, buildCustomStage, customOptions, CUSTOM_AIRPORTS } from './routes.js';
 import { ROUTEMAP } from './gen/routemap-data.js';
 import { REGION } from './geo.js';
@@ -84,6 +84,8 @@ class Game {
     this.records = new Records(this.routes);
     this.options = Store.get('options', { invert: true, assist: true, quality: 'high' });
     this.scenarioTod = 'morning';
+    this.weather = Store.get('weather', 'fair'); // v1.14: 'fair' | 'cloudy' | 'cb', for Scenario Mode and Pilot Mode alike
+    if (!WEATHERS.some((w) => w.id === this.weather)) this.weather = 'fair';
     this.menuMode = 'scenario';
     this.world = new World(this.scene, this.field, this.airports);
     this.spec = AIRCRAFT[Store.get('scenarioAircraft', 'b738')] || AIRCRAFT.b738;
@@ -392,6 +394,13 @@ class Game {
     this.applyNightFlags();
   }
 
+  // v1.14: the weather picked in the menu; cumulonimbus cells are placed round the stage's airports
+  applyWeather(stage) {
+    const anchors = [...new Set([stage.from, stage.to].filter(Boolean))].map((id) => this.airport(id)).filter(Boolean).map((a) => ({ x: a.x, z: a.z, heading: a.heading }));
+    stage.weather = this.weather;
+    this.world.setWeather(this.weather, anchors);
+  }
+
   // unwrapped clock (minutes) at which the preset after todIdx begins, strictly after `now`
   nextTodAt(now) {
     let at = TIMES_OF_DAY[(this.todIdx + 1) % TIMES_OF_DAY.length].clock;
@@ -439,10 +448,13 @@ class Game {
     if (!this.lowRT) {
       this.lowRT = new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true, depthTexture: new THREE.DepthTexture(w, h) });
       const mat = new THREE.ShaderMaterial({
-        uniforms: { tColor: { value: this.lowRT.texture }, tDepth: { value: this.lowRT.depthTexture } },
+        uniforms: { tColor: { value: this.lowRT.texture }, tDepth: { value: this.lowRT.depthTexture }, uBias: { value: 0 } },
         vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-        fragmentShader: 'uniform sampler2D tColor; uniform sampler2D tDepth; varying vec2 vUv;\nvoid main(){ gl_FragColor = texture2D(tColor, vUv); gl_FragDepth = texture2D(tDepth, vUv).x;\n#include <colorspace_fragment>\n}',
-        depthTest: false, depthWrite: true,
+        fragmentShader: 'uniform sampler2D tColor; uniform sampler2D tDepth; uniform float uBias; varying vec2 vUv;\nvoid main(){ gl_FragColor = texture2D(tColor, vUv); gl_FragDepth = min(1.0, texture2D(tDepth, vUv).x + uBias);\n#include <colorspace_fragment>\n}',
+        // v1.14: the world's depth must reach the depth buffer, so the layer-0 pass (airport lights, aircraft,
+        // approach boxes) is hidden behind terrain and cloud. With depthTest off WebGL writes no depth at all, so the
+        // test is on and always passes.
+        depthTest: true, depthFunc: THREE.AlwaysDepth, depthWrite: true,
       });
       this.comp = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
       this.comp.frustumCulled = false;
@@ -450,6 +462,10 @@ class Game {
       this.compScene.add(this.comp);
     }
     if (this.lowRT.width !== w || this.lowRT.height !== h) this.lowRT.setSize(w, h);
+    // the low-resolution depth is a few full-res pixels off at grazing angles, so it is pushed 3 % further away
+    // (in log depth a constant step is a constant distance ratio): lights on the pavement stay lit, while what is
+    // behind a hill or a cloud (kilometres further) is still hidden
+    this.comp.material.uniforms.uBias.value = Math.log2(1.03) / Math.log2(cam.far + 1);
     cam.layers.set(1);
     r.setRenderTarget(this.lowRT); r.clear(); r.render(this.scene, cam);
     r.setRenderTarget(null); r.clear();
@@ -494,6 +510,7 @@ class Game {
     if (stage.start && stage.start.type === 'gate') this.reserved.add(`${stage.from}:${stage.start.gate}`);
     if (stage.approach && stage.arrGate != null) this.reserved.add(`${stage.to}:${stage.arrGate}`);
     this.applyTimeOfDay(stage.tod || this.scenarioTod || 'morning', stage.pilot ? stage.pilot.dep : undefined);
+    this.applyWeather(stage);
     const st = this.startState(stage);
     this.ac.reset(st);
     this.input.throttle = st.throttle;
@@ -1224,7 +1241,7 @@ class Game {
       const gh = this.world.ground(sx, sz).h;
       this.shadow.position.set(sx, gh + 0.35, sz);
       this.shadow.rotation.set(0, -ac.psi, 0);
-      this.shadow.material.opacity = 0.42 * (1 - agl / 300) * Math.min(1, this.world.tod.sun.int / 2);
+      this.shadow.material.opacity = 0.42 * (1 - agl / 300) * Math.min(1, this.world.sun.intensity / 2) /* v1.14: the live light (weather dims it) */;
     }
     // v1.12 (second round): no pool of light on the ground after dark (night, dusk, evening); the lights show as
     // bright dots on the aircraft (src/aircraft-lights.js)
@@ -1380,6 +1397,17 @@ class Game {
       this.scenarioTod = b.dataset.id;
       this.selectScenario(this.currentScenario());
     }));
+    // v1.14 weather: one choice for both modes, shown in each pane and remembered
+    const wxEls = ['#wxs', '#wxs-pil'].map((q) => $(q)).filter(Boolean);
+    const drawWx = () => { for (const el of wxEls) el.innerHTML = WEATHERS.map((w) => `<button class="tod wx ${w.id === this.weather ? 'sel' : ''}" data-id="${w.id}" title="${w.desc}" style="--a:${w.a};--b:${w.b}">${w.name}</button>`).join(''); };
+    drawWx();
+    for (const el of wxEls) el.addEventListener('click', (e) => {
+      const b = e.target.closest('.wx');
+      if (!b) return;
+      this.weather = b.dataset.id;
+      Store.set('weather', this.weather);
+      drawWx();
+    });
     $('#btn-start').addEventListener('click', () => this.startStage(this.currentScenario()));
     this.buildCustomForm();
     // ---- mode tabs
