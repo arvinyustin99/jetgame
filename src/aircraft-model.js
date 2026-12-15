@@ -374,7 +374,7 @@ export function buildAircraftModel(spec, livery) {
     }
     // v1.12 (second round): logo floodlights (front upper fuselage, fin) on from dusk to sunrise in every phase
     const logo = ac.logoLight || 0;
-    flood.value = logo; setFin(Math.max(0.5 * nightK, 0.6 * logo));
+    flood.value = logo; setFin(0.5 * nightK); // v1.14: the fin's floodlight is the tail light (aircraft-lights.js finFlood)
   }
   const beamSpots = { nose: taxiSrc.position.toArray(), wingL: landing[0].position.toArray(), wingR: landing[1].position.toArray() };
   return { root, body, update, setNight, parts, frame: F, beamSpots, materials: [fusMat, finMat, engMat, bellyMat, wingletMat], textures: [fusTex, finTex] };

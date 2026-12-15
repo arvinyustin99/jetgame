@@ -6,7 +6,7 @@ import { mulberry32, hash2, clamp, smoothstep, lerp, DEG } from './util.js';
 import { TOD } from './config.js';
 import { SKYLINES, BRIDGES } from './region.js';
 import { project } from './geo.js';
-import { WX, CloudyLayer, CbField, CLOUDY_BASE, CLOUDY_TOP } from './weather.js';
+import { WX, CloudyLayer, CbField, CLOUDY_BASE, CLOUDY_TOP, CLOUD_ALPHA, cloudStencil } from './weather.js';
 
 // Layer 1 = "world" (terrain, sky, water, clouds, airports, city lights): may be rendered at
 // reduced resolution when flying high. Layer 0 = player aircraft, boxes, lights, HUD-like 3D.
@@ -753,7 +753,7 @@ class CloudDeck {
     // in the software-GPU tests, over the 1.25× budget; two stay within it)
     this.layers = [[5200, 14000, 11], [8000, 17000, 37]].map(([ft, tile, seed]) => {
       const tex = deckTexture(seed);
-      const mat = new THREE.MeshBasicMaterial({ map: tex, color: 0x2a3142, transparent: true, depthWrite: false, fog: true, side: THREE.DoubleSide });
+      const mat = cloudStencil(new THREE.MeshBasicMaterial({ map: tex, color: 0x2a3142, transparent: true, depthWrite: false, fog: true, side: THREE.DoubleSide }));
       const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), mat);
       m.frustumCulled = false;
       m.renderOrder = 2;
@@ -765,7 +765,7 @@ class CloudDeck {
   // s = resolved/interpolated time-of-day state: the deck fades in with the night factor
   setNight(s) {
     this.group.visible = s.deck > 0.01;
-    for (const L of this.layers) { L.m.material.color.copy(s.deckColor); L.m.material.opacity = s.deck; }
+    for (const L of this.layers) { L.m.material.color.copy(s.deckColor); L.m.material.opacity = s.deck * CLOUD_ALPHA; } // v1.14: 25 % more transparent
   }
   update(cp, F) {
     if (!this.group.visible) return;
@@ -784,7 +784,7 @@ class Clouds {
   constructor(scene) {
     this.scene = scene;
     this.cell = 4000;
-    this.mat = new THREE.SpriteMaterial({ map: puffTexture(), color: 0xffffff, transparent: true, depthWrite: false, fog: true, opacity: 0.92 });
+    this.mat = cloudStencil(new THREE.SpriteMaterial({ map: puffTexture(), color: 0xffffff, transparent: true, depthWrite: false, fog: true, opacity: 0.92 * CLOUD_ALPHA }));
     this.active = new Map();
     this.group = new THREE.Group();
     scene.add(this.group);
@@ -792,7 +792,7 @@ class Clouds {
   // s = resolved/interpolated time-of-day state (tint precomputed per preset in resolveTod)
   setTint(s) {
     this.mat.color.copy(s.cloud);
-    this.mat.opacity = s.cloudOpacity;
+    this.mat.opacity = s.cloudOpacity * CLOUD_ALPHA; // v1.14: 25 % more transparent
   }
   update(cp, R) {
     const c = this.cell, r = Math.ceil(Math.min(R, 22000) / c);

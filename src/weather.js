@@ -19,6 +19,16 @@ export const WX = {
   cloudy: { grey: [0.12, 0.62], sun: [0.95, 0.3], hemi: [1, 0.72], fog: [0.85, 0.6], fogGrey: [0.2, 0.5], disk: [1, 0], glow: [1, 0.35], cloudGrey: 0.25 },
   cb: { grey: [0.12, 0.6], sun: [0.88, 0.22], hemi: [0.95, 0.55], fog: [0.8, 0.62], fogGrey: [0.15, 0.45], disk: [1, 0], glow: [1, 0.4], cloudGrey: 0.15 },
 };
+// v1.14 (second round): every cloud 25 % more transparent (dither coverage / opacity × 0.75)
+export const CLOUD_ALPHA = 0.75;
+// Clouds are not drawn where a waypoint box's stencil proxy marked the stencil (main.js buildBoxMeshes), so the boxes
+// show through cloud; they still hide what is behind them otherwise (depth is written as before).
+export function cloudStencil(mat) {
+  return Object.assign(mat, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.KeepStencilOp, stencilZPass: THREE.KeepStencilOp });
+}
+export function boxProxyMaterial() {
+  return new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, depthTest: true, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp });
+}
 export const CLOUDY_BASE = 2600 * FT, CLOUDY_TOP = 5500 * FT;
 export const CB_BASE = 2500 * FT;
 
@@ -50,11 +60,12 @@ function puffAtlas() {
 // One instanced billboard material. Per instance: aPuff = (x, y, z, half-height), aMisc = (aspect, variant +
 // dither seed, shade 0 = cloud base … 1 = top, unused).
 function puffMaterial() {
-  return new THREE.ShaderMaterial({
+  return cloudStencil(new THREE.ShaderMaterial({
     uniforms: {
       map: { value: puffAtlas() }, uLit: { value: new THREE.Color(1, 1, 1) }, uDark: { value: new THREE.Color(0.4, 0.42, 0.46) },
       uLight: { value: new THREE.Vector3(0, 1, 0) }, uSunK: { value: 1 }, fogColor: { value: new THREE.Color() },
       uFog: { value: new THREE.Vector2(4000, 20000) }, uFade: { value: new THREE.Vector2(20000, 24000) }, uNear: { value: 0.25 },
+      uOpacity: { value: CLOUD_ALPHA },
     },
     vertexShader: `#include <common>
       #include <logdepthbuf_pars_vertex>
@@ -76,7 +87,7 @@ function puffMaterial() {
         vL = normalize(mat3(viewMatrix) * uLight);
         vVar = aMisc.y;
       }`,
-    fragmentShader: `uniform sampler2D map; uniform vec3 uLit; uniform vec3 uDark; uniform vec3 fogColor; uniform float uSunK;
+    fragmentShader: `uniform sampler2D map; uniform vec3 uLit; uniform vec3 uDark; uniform vec3 fogColor; uniform float uSunK; uniform float uOpacity;
       #include <logdepthbuf_pars_fragment>
       varying vec2 vUv; varying float vFog; varying float vFade; varying float vShade; varying vec3 vL; varying float vVar;
       float bayer(vec2 p){ // 4×4 ordered dither, 0..1
@@ -90,7 +101,7 @@ function puffMaterial() {
         #include <logdepthbuf_fragment>
         float v = floor(vVar);
         vec2 uv = (vUv + vec2(mod(v, 2.0), floor(v / 2.0))) * 0.5;
-        float a = smoothstep(0.2, 0.55, texture2D(map, uv).a) * vFade; // hard edge: the stipple is a narrow rim
+        float a = smoothstep(0.2, 0.55, texture2D(map, uv).a) * vFade * uOpacity; // hard edge: the stipple is a narrow rim
         float seed = fract(vVar) * 16.0;
         if (a < bayer(gl_FragCoord.xy + floor(vec2(seed, seed * 2.7)))) discard;
         vec2 p = vUv * 2.0 - 1.0;
@@ -101,7 +112,7 @@ function puffMaterial() {
         gl_FragColor = vec4(mix(c, fogColor, vFog), 1.0);
         #include <colorspace_fragment>
       }`,
-  });
+  }));
 }
 
 class PuffBatch {
@@ -179,9 +190,9 @@ export class CloudyLayer {
     this.group.add(this.batch.mesh);
     this.sheets = [[CLOUDY_BASE + 40, Math.PI / 2, 21, 0.3, 0.5, 15000], [CLOUDY_TOP - 250, -Math.PI / 2, 33, 0.47, 0.6, 18000]].map(([y, rx, seed, lo, hi, tile]) => {
       const tex = sheetTexture(seed, lo, hi);
-      const mat = new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.25, fog: true }); // low cut: the mipmaps average the gaps away at a distance, so the far layer closes up instead of vanishing
+      const mat = cloudStencil(new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.25, fog: true, transparent: true, opacity: CLOUD_ALPHA })); // low cut: the mipmaps average the gaps away at a distance, so the far layer closes up instead of vanishing
       const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(rx), mat);
-      m.frustumCulled = false;
+      m.frustumCulled = false; m.renderOrder = 2; // after the puffs: a sheet blends over the puffs behind it
       this.group.add(m);
       return { m, tex, y, tile };
     });
@@ -275,7 +286,7 @@ export class CbField {
     const x = c.getContext('2d'); const rnd = mulberry32(77);
     for (let i = 0; i < 26; i++) { x.fillStyle = `rgba(255,255,255,${0.25 + rnd() * 0.5})`; x.fillRect(Math.floor(rnd() * 32), 0, 1 + Math.floor(rnd() * 2), 64); }
     const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.magFilter = THREE.NearestFilter; tex.repeat.set(10, 1);
-    this.rainMat = new THREE.MeshBasicMaterial({ map: tex, color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide, fog: false });
+    this.rainMat = cloudStencil(new THREE.MeshBasicMaterial({ map: tex, color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide, fog: false }));
     this.rainCol = new THREE.Color(0x6a7078); this._c = new THREE.Color();
     this.rain = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 0.8, 1, 14, 1, true).translate(0, 0.5, 0), this.rainMat, 40);
     this.rain.frustumCulled = false; this.rain.count = 0; this.rain.renderOrder = 3;

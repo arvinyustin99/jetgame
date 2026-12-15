@@ -12,6 +12,7 @@ import B772_GLB from '../data/models/B772.glb';
 import A359_GLB from '../data/models/A359.glb';
 import A20N_GLB from '../data/models/A20N.glb';
 import B753_GLB from '../data/models/B753.glb';
+import B739_GLB from '../data/models/B739.glb';
 
 // v1.8: aircraft from a supplied GLB model instead of the parametric builder.
 // "737 MAX Lion Air" by Oyan3D (sketchfab.com/oyan3D), CC-BY-4.0 — keeps its own Lion Air livery.
@@ -160,6 +161,35 @@ const MODELS = {
       flaps: [[2.0, 5.5], [5.5, 11.6]], flapFrac: 0.3,
       spoilers: [[2.4, 5.0], [5.8, 7.2], [7.2, 8.6], [8.6, 10.0], [10.0, 11.4]], spoilerFrac: 0.17,
       dMax: 27, rudder: { y0: 5.6, a: [6.0, 35.7], b: [12.2, 38.5] },
+    },
+    flapTravel: [0.15, 0.7],
+  },
+  // v1.14 737-900ER: "Boeing 737-900ER (Lion Air)" by prajaandromeda (Sketchfab), CC-BY-NC-4.0. SketchUp export
+  // grouped by material (one mesh per colour across the whole aircraft); its own Lion Air livery (PK-LGO) is
+  // modelled as geometry (titles, tail logo). Slimmed with tools/slim-glb.mjs --drop-lines --split (7.6 MB ->
+  // 3.1 MB: the 83k SketchUp edge lines and the normals dropped, 16-bit indices, the gear split out into meshes
+  // of its own by boxes so gearSel finds it). Units 7.4 mm. Every skin face comes twice, back to back (white
+  // outside, black inside, often triangulated differently), so only front faces are drawn and no flipped copies are
+  // added (frontOnly: 'strict').
+  b739: {
+    data: B739_GLB, lengthM: 42.1, simple: true, frontOnly: 'strict',
+    gearSel: (b) => {
+      const cxm = (b.x0 + b.x1) / 2;
+      if (Math.abs(cxm) < 0.8 && b.d0 > 1.8 && b.d1 < 5.0 && b.y1 < 2.0) return 'nose';
+      if (Math.abs(cxm) > 1.0 && Math.abs(cxm) < 3.6 && b.d0 > 20.0 && b.d1 < 23.2 && b.y1 < 3.1) return 'main';
+      return null;
+    },
+    // measured on the model's panel lines (m aft of the nose at span station s). Inboard flap from the fuselage to
+    // 5.0 m with one ground spoiler ahead of it; outboard flap to the aileron at 10.35 m under five spoilers.
+    surf: {
+      te: (s) => (s <= 5.0 ? 23.08 : 23.11 + 0.294 * (s - 5.0)),
+      le: (s) => (s <= 5.9 ? 16.4 + 0.67 * (s - 2) : 19.0 + 0.52 * (s - 5.9)),
+      hinge: (s) => (s <= 5.0 ? 22.49 : 22.43 + 0.324 * (s - 5.23)),
+      spoilerFront: (s) => (s <= 5.0 ? 21.9 : 21.74 + 0.354 * (s - 5.23)),
+      flaps: [[1.95, 5.0], [5.0, 10.35]],
+      spoilers: [[2.17, 4.5], [5.05, 6.03], [6.03, 6.94], [6.94, 8.06], [8.06, 9.07], [9.07, 10.3]],
+      // no rudder panel line on the model (the red trailing-edge stripe is paint): hinge at 30 % of the fin chord
+      dMax: 29.5, rudder: { y0: 5.7, a: [5.7, 38.45], b: [12.3, 41.6] },
     },
     flapTravel: [0.15, 0.7],
   },
@@ -318,7 +348,7 @@ function split(V, f) {
 // keep the part inside every half-space; the rest is returned as well
 function region(V, fs) {
   let inside = V; const rest = [];
-  for (const f of fs) { const [a, b] = split(inside, f); inside = a; rest.push(...b); }
+  for (const f of fs) { const [a, b] = split(inside, f); inside = a; for (const v of b) rest.push(v); } // v1.14: no spread (the 737-900ER's pieces overflow the stack)
   return [inside, rest];
 }
 // vertical plane through two (x, z) points, positive on the side of (tx, tz)
@@ -374,7 +404,9 @@ function prepare(scene, M) {
     // inner copy on other parts of the atlas) and also asks for double-sided drawing, so both copies were drawn
     // in the same place and fought (speckle on the flaps at flap 3). frontOnly: draw front faces only, and give a
     // flipped copy to the triangles that have no back twin, so one-sided parts still show from behind.
-    if (M.frontOnly) {
+    // v1.14: frontOnly 'strict' (SketchUp exports: every face already has its back face, often triangulated
+    // differently, so the twin test fails and the flipped copies of the dark back faces covered the skin): no copies
+    if (M.frontOnly && M.frontOnly !== 'strict') {
       const r = (v) => `${Math.round(v[0] * 2e3)},${Math.round(v[1] * 2e3)},${Math.round(v[2] * 2e3)}`;
       for (const m of all) {
         const V = vertsOf.get(m), seen = new Map(), add = [];
@@ -676,7 +708,8 @@ function prepare(scene, M) {
       }
       return got;
     };
-    const hinge = (s) => S.te(s) - S.flapFrac * (S.te(s) - S.le(s)); // m aft of the nose
+    // m aft of the nose; v1.14: a model may give the hinge line itself (hinge(s), spoilerFront(s): its panel lines)
+    const hinge = S.hinge || ((s) => S.te(s) - S.flapFrac * (S.te(s) - S.le(s)));
     for (const sg of [1, -1]) {
       const X = (s) => cx + sg * s * U, sOf = (p) => sg * (p[0] - cx) * s;
       for (const [s0, s1] of S.flaps) {
@@ -710,7 +743,7 @@ function prepare(scene, M) {
       }
       for (const [s0, s1] of S.spoilers) {
         const e = 0.02; // m inside the panel, so neighbouring panels show a gap
-        const fr = (st) => hinge(st) - S.spoilerFrac * (S.te(st) - S.le(st));
+        const fr = S.spoilerFront || ((st) => hinge(st) - S.spoilerFrac * (S.te(st) - S.le(st)));
         const A0 = [X(s0 + e), mz(hinge(s0 + e) - e)], A1 = [X(s1 - e), mz(hinge(s1 - e) - e)];
         const F0 = [X(s0 + e), mz(fr(s0 + e) + e)], F1 = [X(s1 - e), mz(fr(s1 - e) + e)];
         const mid = [(A0[0] + A1[0] + F0[0] + F1[0]) / 4, (A0[1] + A1[1] + F0[1] + F1[1]) / 4];
@@ -911,17 +944,24 @@ function prepare(scene, M) {
     landL: toGame(sp.landL), landR: toGame(sp.landR), taxi: sp.taxi && toGame(sp.taxi),
   };
   const noseZ = toGame([cx, yc, bb.max.z])[2];
+  // v1.14: the tip's leading edge measured on the fin itself (finLE): the foremost vertex on the centreline in the
+  // top 12 % of the fin. finTipLE (85 % of the way back along the fin's bounding box, kept for the rear view and the
+  // tail light) lies behind the real tip on the A350, 787 and A320neo, so the fin-top camera, 0.6 m behind it, sat
+  // over the fin and its 1 m near plane cut the tip open at the bottom of the view.
+  const Hfb = fb.max.y - fb.min.y;
+  let le = null;
+  for (const v of fin ? meshVerts(fin) : allV) if (Math.abs(v[0] - cx) < 0.4 * U && v[1] > fb.max.y - 0.12 * Hfb && v[1] <= fb.max.y + 1e-6 && v[2] >= fb.min.z - 1e-6 && v[2] <= fb.max.z + 1e-6 && (!le || v[2] > le[2])) le = v;
   const finTipLE = toGame([cx, fb.max.y, fb.max.z - (fb.max.z - fb.min.z) * 0.85]);
+  const finLE = le ? toGame([cx, fb.max.y, le[2]]) : finTipLE; // the fin-top camera's mount
   // v1.12 (second round): the rudder-tip light sits on the fin's own trailing edge at the top (it was a fixed 2.6 m
   // behind the tip's leading edge, which left it hanging in the air behind short fins such as the 737 MAX's)
   let te = null;
-  const Hfb = fb.max.y - fb.min.y;
   for (const v of fin ? meshVerts(fin) : allV) if (Math.abs(v[0] - cx) < 0.4 * U && v[1] > fb.max.y - 0.12 * Hfb && v[1] <= fb.max.y + 1e-6 && v[2] >= fb.min.z - 1e-6 && v[2] <= fb.max.z + 1e-6 && (!te || v[2] < te[2])) te = v;
   const finTipTE = te && toGame([cx, te[1], te[2]]);
   // area lit by the logo lights: the fuselage side between the cockpit and the wing root
   const logo = { z0: noseZ + (M.logoZ0 ?? 4.5), z1: M.logoZ1 == null ? noseZ + 12 : toGame([cx, yc, M.logoZ1])[2] - 1.0, ring: 0.6 * (bb.max.x - bb.min.x) / 2 * s };
   const bake = M.bake ? bakeData({ all, vertsOf, matKey, mats, cx, yc, s, U, bb, fb }) : null;
-  return { M, mats, bake, fusKey: M.fuselage ? matKey.get(meshes.get(M.fuselage).material) : null, finKey, staticGeo, movingGeo, lights, cgHeight, noseZ, finTipLE, finTipTE, logo,
+  return { M, mats, bake, fusKey: M.fuselage ? matKey.get(meshes.get(M.fuselage).material) : null, finKey, staticGeo, movingGeo, lights, cgHeight, noseZ, finTipLE, finLE, finTipTE, logo,
     winglet: M.winglet ? wingletRoot(M.winglet, vertsOf, all, cx, s, toGame) : null,
     hasGear: !!M.gear || simpleGear, wheelbase: zNoseW != null ? (zNoseW - zMain) * s : null, cockpitUV, yc: (yc - groundY) * s, len: M.lengthM };
 }
@@ -1377,10 +1417,6 @@ export function buildGlbAircraft(spec, livery) {
   // v1.12 (second round): no light on top of the fin (asked); the fin's floodlight only lights its logo
   const taxiSrc = mk(0xffd27a, L.taxi || [0, -spec.cgHeight + 1.2, noseGearZ - 0.4], 2.8, false);
   const spot = buildTaxiSpot(body, -T.cgHeight, noseGearZ);
-  // v1.12 (second round): on the 737 MAX the fin and the fuselage are one material; lighting it as the fin's
-  // floodlight on take-off lit the whole fuselage (a bright ghost on the runway), so there the fin is lit in the shader
-  const finShared = T.finKey != null && T.finKey === T.fusKey;
-  const finMat = finShared ? null : materials[T.finKey];
   body.updateMatrix();
 
   let nightK = 0;
@@ -1434,13 +1470,12 @@ export function buildGlbAircraft(spec, livery) {
       taxiSrc.visible = gp > 0.5;
     }
     // v1.12 (second round): logo floodlights (front upper fuselage, fin) on from dusk to sunrise in every phase
-    const logo = ac.logoLight || 0, fin = Math.max(0.07 * nightK, 0.6 * logo);
-    logoU.value = logo;
-    if (finMat && finMat.emissiveMap) finMat.emissive.setRGB(fin, fin, fin);
-    finU.value = finShared ? Math.max(0, fin - 0.07 * nightK) : 0;
+    // v1.14: the fin's floodlight is now the tail light patched in by main.js (aircraft-lights.js finFlood)
+    logoU.value = ac.logoLight || 0;
+    finU.value = 0;
   }
 
-  const frame = { ...F0, zN: T.noseZ, noseTip: [0, -0.4, T.noseZ], finTipLE: T.finTipLE };
+  const frame = { ...F0, zN: T.noseZ, noseTip: [0, -0.4, T.noseZ], finTipLE: T.finTipLE, finLE: T.finLE };
   const beamSpots = { nose: taxiSrc.position.toArray(), wingL: landing[0].position.toArray(), wingR: landing[1].position.toArray() };
   return { root, body, update, setNight, parts, frame, beamSpots, materials: Object.values(materials), textures, glb: true };
 }

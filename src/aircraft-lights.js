@@ -53,6 +53,9 @@ export function fuselageFlood(mat, u, z0, z1, ring, key, yTop = 1.88) {
 // (the Daybreak and Night presets, Dawn and Sunrise), whatever the phase; at sunrise a little dimmer.
 export const LOGO_LIGHT = { daybreak: 1, night: 1, dawn: 1, sunrise: 0.6 };
 
+// v1.14: beam brightness (× the v1.12 values) and the reach of the beams on the ground
+export const BEAM_K = 0.03125, TAXI_BEAM_RANGE = 63, TAXI_BEAM_AIM = 60; // earlier rounds: 0.5, 0.25, 0.0625; 105 / 100 m
+
 // v1.12 (second round): landing and taxi beams that light the ground and anything ahead, after dark only:
 //  - airborne on take-off, approach and landing: nose-gear light narrow and intense (30° cone) and one light at
 //    each wing root focused forward (30°);
@@ -70,8 +73,9 @@ export class LandingBeams {
     });
     this._p = new THREE.Vector3();
   }
-  // model.beamSpots: { nose, wingL, wingR } in the body frame (forward -Z, up +Y)
-  update(model, ac) {
+  // model.beamSpots: { nose, wingL, wingR } in the body frame (forward -Z, up +Y); groundY = ground height under
+  // the aircraft (world metres)
+  update(model, ac, groundY) {
     const mode = ac.lightMode || 'auto', on = (mode === 'taxi' || mode === 'tolg') && (ac.gearPos ?? 1) > 0.5 && model && model.beamSpots;
     if (!on) { for (const L of this.beams) L.intensity = 0; return; }
     const wide = !!ac.onGround, S = model.beamSpots, body = model.body;
@@ -79,10 +83,14 @@ export class LandingBeams {
     [S.nose, S.wingL, S.wingR].forEach((p, i) => {
       const L = this.beams[i];
       L.position.copy(body.localToWorld(this._p.set(p[0], p[1], p[2])));
-      L.target.position.copy(body.localToWorld(this._p.set(p[0], p[1] - 4, p[2] - 100))); // ~2.3° below the body axis
+      L.target.position.copy(body.localToWorld(this._p.set(p[0], p[1] - 4, p[2] - (wide ? TAXI_BEAM_AIM : 100)))); // ~2.3° below the body axis
+      // v1.14: on the ground the beams are aimed down at the pavement 60 m ahead and end there (light radius 60 m)
+      if (wide && groundY !== undefined) L.target.position.y = groundY;
       L.target.updateMatrixWorld();
       L.angle = (wide ? 30 : 15) * Math.PI / 180; // half angles: 60° / 30° cones
-      L.intensity = i === 0 ? (wide ? 1.5e5 : 3e5) : (wide ? 1e5 : 1.8e5); // narrow beams brighter (they reach further)
+      L.distance = wide ? TAXI_BEAM_RANGE : 900;
+      // v1.14: 1/32 of the v1.12 brightness (it was 1.5e5 / 3e5 nose, 1e5 / 1.8e5 wing)
+      L.intensity = BEAM_K * (i === 0 ? (wide ? 1.5e5 : 3e5) : (wide ? 1e5 : 1.8e5)); // narrow beams brighter (they reach further)
     });
   }
 }
@@ -99,5 +107,37 @@ export function unlitByOwnBeams(m) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_begin>', NO_SPOT);
   };
   m.customProgramCacheKey = function () { return key.call(this) + '-nobeams'; };
+  m.needsUpdate = true;
+}
+
+// v1.14: the tail (logo) light. Lamps on top of the horizontal stabiliser shine up on both sides of the vertical
+// stabiliser: brightest at the fin root, slightly dimmer at the tip (65 %), edges and tip included. On in every phase whenever it is dark, sunrise and
+// dusk included (FIN_LIGHT by time-of-day preset). Patched into the player's aircraft materials by position in the
+// body frame (uBodyInv = world → body), so it finds the fin on every model, whatever its materials are called, the
+// rudder included: surfaces above the fuselage top (fading in from fusR to fusR + 0.5 m), aft of the CG, within
+// ~1.1 m of the centreline, facing at least partly sideways.
+export const FIN_LIGHT = { dawn: 1, sunrise: 1, daybreak: 1, night: 1 };
+export function finFlood(m, U, frame) {
+  if (m.userData.finFlood || !m.emissive) return; // lit materials only (they have an emissive term to add to)
+  m.userData.finFlood = true;
+  const fr = frame.fusR, y0 = fr + 0.25, y1 = Math.max(y0 + 2, frame.finTipLE ? frame.finTipLE[1] : y0 + 6);
+  const prev = m.onBeforeCompile, key = m.customProgramCacheKey;
+  m.onBeforeCompile = function (sh, r) {
+    prev.call(this, sh, r);
+    sh.uniforms.uFinL = U.k; sh.uniforms.uBodyInv = U.inv;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 uBodyInv; varying vec3 vFinP; varying vec3 vFinN;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFinP = (uBodyInv * modelMatrix * vec4(transformed, 1.0)).xyz; vFinN = mat3(uBodyInv) * mat3(modelMatrix) * objectNormal;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uFinL; varying vec3 vFinP; varying vec3 vFinN;')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      if (uFinL > 0.0) {
+        // soft borders: fades in over 0.5 m above the fuselage top (the fin root and its fillet are lit, no hard line)
+        float fin = smoothstep(${fr.toFixed(2)}, ${(fr + 0.5).toFixed(2)}, vFinP.y) * smoothstep(-1.0, 1.0, vFinP.z) * (1.0 - smoothstep(0.9, 1.3, abs(vFinP.x)));
+        // wide lamps: the leading and trailing edges and the tip, which face partly forward / back / up, are lit too
+        float side = smoothstep(0.05, 0.45, abs(normalize(vFinN).x));
+        float up = 1.0 - 0.35 * smoothstep(${y0.toFixed(2)}, ${y1.toFixed(2)}, vFinP.y); // gently dimmer toward the tip
+        totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.95, 0.85) * uFinL * fin * side * up;
+      }`);
+  };
+  m.customProgramCacheKey = function () { return key.call(this) + '-fin'; };
   m.needsUpdate = true;
 }

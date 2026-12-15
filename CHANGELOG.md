@@ -46,7 +46,7 @@ v1.0–v1.3 were written up after the fact from the project's own docs (`OPTIMIZ
 - **Overdraw** is high in the layer (7×) and beside a cell (8×), but the puffs are opaque cut-outs drawn front to back, not blended, and above 1,500 ft the world pass is drawn at 0.25–0.6× resolution, so it costs little here.
 
 **Verified**
-- Screenshots in `preview/v1.13/weather/`: CGK gate (morning: fair, cloudy, cumulonimbus; sunrise: cloudy), 2,000 ft below the cloudy base, 3,000 ft (fair, in the cloudy layer, cumulonimbus morning and afternoon), 3,500 ft in the cloudy layer (aircraft in view), 1,500 ft under a cell, 7,000 ft above the cloudy layer (morning; night before and after the depth fix), 2,500 ft at night over CGK (lights still lit after the fix), FL350 (fair, cloudy, cumulonimbus morning and daybreak), and the menu row.
+- Screenshots in `preview/v1.14/weather/`: CGK gate (morning: fair, cloudy, cumulonimbus; sunrise: cloudy), 2,000 ft below the cloudy base, 3,000 ft (fair, in the cloudy layer, cumulonimbus morning and afternoon), 3,500 ft in the cloudy layer (aircraft in view), 1,500 ft under a cell, 7,000 ft above the cloudy layer (morning; night before and after the depth fix), 2,500 ft at night over CGK (lights still lit after the fix), FL350 (fair, cloudy, cumulonimbus morning and daybreak), and the menu row.
 - The menu row selects and remembers the weather; Scenario Mode stages start with it. Pilot Mode uses the same stage path (`placeForStage` → `applyWeather` with the route's two airports) and was not flown here (no career was created in the shared preview browser).
 - `node build.mjs` succeeds; `node tools/test-ground-routing.mjs`: 92,948 passed, 0 failed.
 
@@ -56,6 +56,72 @@ v1.0–v1.3 were written up after the fact from the project's own docs (`OPTIMIZ
 - The cloudy layer's sheets and its puffs come from different noise, so the gaps in the two do not match exactly.
 - Weather is fixed for the flight (no change en route) and the cells do not move.
 - The frame times were taken on a tile-based GPU (Apple), which hides overdraw well; on an immediate-mode GPU the 8× case beside a cell will cost more. Not measured with SwiftShader (Playwright is not installed here); `tools/perf/weather-ab.mjs` runs that comparison where it is.
+
+### v1.14 (second round) — aircraft lights, tail light, clouds 25 % more transparent, waypoint boxes through cloud
+
+**Asked for**
+1. Aircraft lights 50 % less bright; then another 50 % less; then another 75 % less; then another 50 % less.
+2. On the ground, the taxi lights aimed lower, lighting the ground out to 100 m; then the pool ending at about 60 m.
+3. A light on the vertical stabiliser: lamps on the horizontal stabiliser lighting the sides of the fin, on in every phase (taxi, take-off, climb, cruise, descent, landing) whenever it is dark, sunrise and dusk included. Then: no unlit triangle at the lower fin and a smooth border from lit to dark; the upper fin's edges lit too (not a narrow beam).
+4. Clouds 25 % more transparent.
+5. Waypoint boxes visible through cloud.
+
+**Done**
+- **Beams (`src/aircraft-lights.js` LandingBeams, `BEAM_K`, `TAXI_BEAM_RANGE`):** the nose and wing-root beams are at 1/32 of their v1.12 intensity (`BEAM_K = 0.03125`: taxi 4.7e3 / 3.1e3, airborne 9.4e3 / 5.6e3; halved, halved again, lowered by another 75 %, then halved once more). On the ground they are aimed at the pavement 60 m ahead (`TAXI_BEAM_AIM`; the ground height under the aircraft, from `World.ground`, is passed in) and end at 63 m (`TAXI_BEAM_RANGE`, `SpotLight.distance`; it was 900 m), so the pool ends about 60 m ahead (first set to 100 m, then shortened). In the air nothing changes but the brightness.
+- **Tail light (`finFlood`, `FIN_LIGHT`):** a warm white light on both sides of the fin, brightest at the root just above the stabiliser and down to 65 % at the tip (first 30 %), on from Dawn through Sunrise and from Daybreak through Night, in every phase. It is patched into the player aircraft's lit materials and finds the fin by position (fading in over the 0.5 m above the fuselage top, so the root and its fillet are lit with no hard line; aft of the CG; within ~1.1 m of the centreline; facing at least partly sideways, so the leading and trailing edges and the tip are lit too; rudder included). The first version started 0.25 m above the fuselage top with a hard step and needed a mostly sideways-facing surface, which left a dark triangle at the fin root and the upper edges dark, so it works on every model. On the 737-800 the old fin floodlight never showed (its fin could not be found by material). The old fin terms (`glb-aircraft.js`, `aircraft-model.js`) are removed; the fuselage logo floodlights are unchanged.
+- **Clouds (`src/weather.js` `CLOUD_ALPHA = 0.75`):** fair-weather cumulus (opacity 0.92 → 0.69 by day, 0.55 → 0.41 at night), the v1.7 night deck, the cloudy layer's puffs (dither coverage × 0.75) and sheets (now blended at 75 %), and the cumulonimbus puffs. Puffs still write depth, so airport lights stay hidden under a deck.
+- **Waypoint boxes through cloud (`src/main.js` buildBoxMeshes / updateBoxes, `weather.js` `cloudStencil` / `boxProxyMaterial`):** each box has an invisible, depth-tested copy drawn into the world pass before the clouds; it marks the stencil, and every cloud material skips marked pixels. A box behind terrain stays hidden; a box behind or inside cloud is drawn whole. The copy is fattened with distance (the bar plus 1.5 world-pass pixels each side), so it covers the full-resolution bars when the world is drawn at reduced resolution. The canvas and the low-resolution target now carry a stencil buffer (`stencil: true`; `DepthStencilFormat` depth texture).
+
+**Verified**
+- Preview: night taxi at the CGK gate before / after (`night-taxi-lights-before`, `-after`): the pool is dimmer and ends about 100 m ahead, after the second change about 60 m ahead at a quarter of the old brightness (`night-taxi-lights-60m-quarter`), at 1/16 (`night-taxi-lights-60m-sixteenth`) and at 1/32 (`night-taxi-lights-60m-1-32`); the fin lit from root to tip, edges included, on both sides (`night-tail-light-fin-right-v2`, `-left-v2`); the fin lit on both sides (`night-tail-light-fin`); the KNO landing stage in Cloudy with a camera inside the layer 6 km from the first box: the box shows through solid cloud at full resolution and at 0.42× (`box-through-cloud-full-res`, `-reduced-res`); Cumulonimbus at the gate at 75 % (`cgk-gate-morning-cb-75pct`).
+- `node build.mjs` succeeds; `node tools/test-ground-routing.mjs`: 92,948 passed, 0 failed.
+
+**Known limits**
+- Above 1,500 ft a box seen through cloud has a thin light rim (the stencil band is up to 1.5 world-pass pixels wider than the bars, and the cloud is cut there).
+- The performance table above was measured before the clouds were made more transparent. With fewer cloud pixels drawn it should cost the same or slightly less; it was not re-measured.
+- The tail light was checked on the 737-800 only; on other models it depends on the fin standing within 1.2 m of the centreline (true of the airliner types in the game).
+
+### v1.14 (third round) — fin-top camera on the A350, 787 and A320neo; the 737-900ER drawn from a supplied GLB model
+
+**Asked for**
+1. The fin-top camera sat behind the vertical stabiliser's tip on the A350-900, 787-8 and A320neo, so the fin's vertices showed as glitches at the bottom of the view.
+2. The 737-900ER redrawn from a supplied GLB (`B739ER.glb`, 7.6 MB) with the file's own livery; the file may be optimised; the rudder, the flaps through their three notches and the air brake animated; its GPU cost assessed against the other types.
+
+**Done**
+- **Fin-top camera (`src/glb-aircraft.js` `finLE`, `src/main.js` updateMountedCamera):** the tip's leading edge is now measured on the fin itself (the foremost centreline vertex in the top 12 % of the fin) and the camera sits 0.35 m above it and 0.3 m ahead of it. It used to sit 0.6 m behind a point taken 85 % of the way back along the fin's bounding box; with a dorsal fillet or the aft fuselage inside that box the point lay behind the real tip (A350 0.4 m, 787 1.3 m, A320neo 1.1 m), so the 1 m near plane cut the tip open in view. The old point is kept for the rear view's aim and the tail light. Checked on all eight GLB types: no part of the fin shows on any of them.
+- **737-900ER model (`data/models/B739.glb`, `MODELS.b739`):** "Boeing 737-900ER (Lion Air)" by prajaandromeda (Sketchfab), CC-BY-NC-4.0, in its own Lion Air livery (PK-LGO; titles and tail logo are modelled as geometry). The menu card shows the credit ("own livery, the livery picker does not apply").
+  - **Slimmed 7.6 MB → 2.7 MB** with `tools/slim-glb.mjs`, which gained three options: `--drop-lines` (the 83k SketchUp edge lines; the game draws triangles only), `--split=<boxes.json>` (the file is grouped by colour across the whole aircraft, so the gear is moved out into meshes of its own by boxes and `gearSel` finds it; each piece gets compact vertex arrays), `--drop-mat=<regex>` (SketchUp's default back-face colour, `material_0`: 28k triangles, all facing inward). 16-bit indices where they fit. The textures were already small (6 images, 86 KB) and are left as they are: the cost is geometry.
+  - **Back faces:** every skin face comes twice, back to back (white outside, black inside), and the two are often triangulated differently (the titles are cut into the outside). The A320neo's `frontOnly` pairing then failed and flipped the black faces outward over the skin; `frontOnly: 'strict'` draws front faces only and adds no flipped copies.
+  - **Moving parts** (measured on the model's panel lines; `surf.hinge` / `surf.spoilerFront` let a model give its hinge and spoiler lines directly): inboard flap from the fuselage to 5.0 m with a ground spoiler ahead of it, outboard flap to the aileron at 10.35 m under five spoilers; rudder hinged at 30 % of the fin chord (the model has no rudder line; the red trailing-edge stripe is paint). The flaps follow `flapPos` through notches 1, 2 and 3, the spoilers rise 48° with the air brake, the rudder follows the pedals, and the model's own gear retracts (the main wheels stay uncovered, as on the real 737).
+  - **Type data (`src/config.js`):** wheelbase 17.52 m, CG height 3.36 m and nose-to-CG 20.56 m, as measured on the model (were 17.2 / 3.0 / 19.2), so its wheels stand on the runway (lowest point 5 mm below the pavement at the gate).
+  - A `push(...array)` spread in the cutter (`region`) overflowed the stack on this model's pieces; it is now a loop.
+
+**GPU cost** (in-app pane, Apple M1 Pro, 960 × 720, noon at the CGK gate, chase camera; aircraft = frame with the player's aircraft minus frame without; median of 60 synced frames, two passes):
+
+| Type | Triangles (drawn) | Vertices | Draw calls | Aircraft, ms | Prepare at boot, ms |
+|---|---|---|---|---|---|
+| 737-900ER (new) | 174,326 | 523k | 67 | 0.7–1.3 | 560–640 |
+| 737-800 | 120,009 | 360k | 53 | 0.5–0.6 | 395 |
+| 787-8 | 107,389 | 320k | 74 | 0.7–0.8 | 275 |
+| A350-900 | 22,014 | 66k | 109 | 0.7 | 55 |
+| 737 MAX 8 | 15,472 | 46k | 52 | 0.4 | 29 |
+| A320neo | 15,445 | 45k | 43 | 0.2 | 50 |
+| 757-300 | 7,050 | 19k | 54 | 0.4 | 19 |
+| 777-200 | 5,672 | 14k | 68 | 0.3 | 14 |
+
+The 737-900ER is the heaviest type: 1.45× the 737-800's triangles. Its frame cost is about the 787's on a warm frame and up to twice the 737-800's on a cold one. Its vertex buffers take about 17 MB of GPU memory (737-800 about 12 MB). A whole frame at the gate stays at 2.4–3.1 ms (budget 33 ms). Parked traffic uses every type, the 900ER included. At the CGK gate 8 parked aircraft are drawn, for 0.2 ms in all. Dropping the back-face colour took the model from 208k to 174k triangles. The build grows from 28.3 MB to 31.8 MB.
+
+**Verified** (screenshots in `preview/v1.14/b739/`):
+- Fin-top camera before and after on the A350, 787 and A320neo (`fin-cam-*-before`, `-after`), and on the 900ER (`fin-cam-b739`); the 737-800, MAX 8, 777 and 757 checked unchanged.
+- 900ER at the gate (`b739-side-gate`; the old parametric model: `b739-old-parametric`); flaps 0–3 from behind the left wing (`b739-flaps-0` … `-3`); spoilers up and down in profile (`b739-spoilers-up`, `-down`); rudder both ways (`b739-rudder-left`, `-right`); gear down, half and up (`b739-gear-*`).
+- No shader or loader errors in the console. `node build.mjs` succeeds; `node tools/test-ground-routing.mjs`: 92,948 passed, 0 failed.
+
+**Known limits**
+- The model is CC-BY-NC-4.0 (non-commercial), like the 787's.
+- The ailerons and the leading-edge slats do not move (the game animates neither on any type).
+- With the spoilers raised, the cavity under them is open (the inward back faces that showed black there were dropped); it is seen only from close above the wing.
+- The flap and spoiler lines were read off the model's panel lines from a top view with a 0.5 m grid (about ±5 cm).
+- Not flown through a full Pilot Mode flight; the surfaces were posed directly at the gate.
 
 ---
 

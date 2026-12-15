@@ -104,8 +104,11 @@ export const AIRCRAFT = {
     mass: 72000, mtow: 85139, wingArea: 124.6, span: 35.8, length: 42.1, height: 12.5,
     engineName: 'CFM56-7B26', thrustMax: 2 * 121400, cl0Flaps: 1.06,
     v1: 150, vr: 155, v2: 162, vref: 150, vfe: 180,
-    maxPitchRate: 4.3, maxRollRate: 15, tailstrikePitch: 9, wheelbase: 17.2, noseToCg: 19.2, minRunway: 2100,
+    maxPitchRate: 4.3, maxRollRate: 15, tailstrikePitch: 9, minRunway: 2100,
+    wheelbase: 17.52, cgHeight: 3.36, noseToCg: 20.56, // v1.14: as measured on the GLB model (its wheels touch the runway; was 17.2 / 3.0 / 19.2)
     geo: { doors: [6.6] },
+    // v1.14: drawn from the supplied GLB model (its own Lion Air livery, PK-LGO)
+    glb: 'b739', modelCredit: '"Boeing 737-900ER (Lion Air)" by prajaandromeda (Sketchfab), CC-BY-NC-4.0',
     operator: 'Lion Air (all-economy)',
     cabin: [{ cls: 'Y', name: 'Economy', layout: 'ABC DEF', rows: [1, 39], skip: [13, 14], pitch: 28, exits: [20, 21, 32], partial: { 1: 'BC', 30: 'ABCDE', 31: 'BCDE' } }],
   }),

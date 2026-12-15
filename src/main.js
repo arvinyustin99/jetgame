@@ -7,8 +7,9 @@ import { Records, fmtClock, rankFor, mileageMultiplier, careerDate, isWeekend, f
 import { K, setInvertNames } from './keys.js';
 import { Airport } from './airport.js';
 import { TerrainField } from './field.js';
-import { World, toWorldLayer } from './world.js';
-import { lightModeFor, LOGO_LIGHT, LandingBeams, unlitByOwnBeams } from './aircraft-lights.js';
+import { World, toWorldLayer, WORLD_LAYER } from './world.js';
+import { boxProxyMaterial } from './weather.js';
+import { lightModeFor, LOGO_LIGHT, FIN_LIGHT, LandingBeams, unlitByOwnBeams, finFlood } from './aircraft-lights.js';
 import { buildAircraftModel, shadowTexture, shadowSize, aircraftFrame, cockpitAhead } from './aircraft-model.js';
 import { preloadGlbModels, glbInfo, LOAD_MS } from './glb-aircraft.js';
 import { Boarding } from './boarding.js';
@@ -65,12 +66,14 @@ function measureWingTips(model) {
   return { half, z: n ? z / n : 0 };
 }
 
+const BOX_PROXY_MAT = boxProxyMaterial(); // v1.14: waypoint boxes seen through cloud
+
 class Game {
   constructor() {
     for (const el of document.querySelectorAll('[data-ver]')) el.textContent = 'v' + VERSION;
     this.canvas = $('#gl');
     // Lightweight settings: no MSAA, render capped at 720p (see resize) and 30 fps (see frame).
-    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: false, logarithmicDepthBuffer: true, powerPreference: 'high-performance' });
+    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: false, logarithmicDepthBuffer: true, stencil: true, powerPreference: 'high-performance' }); // v1.14: stencil for the boxes seen through cloud
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(55, 1, 1.0, 40000);
@@ -349,6 +352,9 @@ class Game {
     }
     this.model = buildAircraftModel(this.spec, liv); this.wingTips = null; // re-measured for the chase lens
     this.model.root.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (!m.isSpriteMaterial) unlitByOwnBeams(m); });
+    // v1.14: the tail light on the vertical stabiliser (aircraft-lights.js finFlood)
+    this.finU = this.finU || { k: { value: 0 }, inv: { value: new THREE.Matrix4() } };
+    this.model.root.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (!m.isSpriteMaterial) finFlood(m, this.finU, this.model.frame); });
     this.model.setNight(this.night ? 1 : 0);
     this.scene.add(this.model.root);
     this.syncModel(0);
@@ -446,7 +452,7 @@ class Game {
     const size = r.getDrawingBufferSize(this._sz || (this._sz = new THREE.Vector2()));
     const w = Math.max(64, Math.floor(size.x * k)), h = Math.max(64, Math.floor(size.y * k));
     if (!this.lowRT) {
-      this.lowRT = new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true, depthTexture: new THREE.DepthTexture(w, h) });
+      this.lowRT = new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true, stencilBuffer: true, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedInt248Type, undefined, undefined, undefined, undefined, undefined, undefined, THREE.DepthStencilFormat) }); // v1.14: + stencil (boxes seen through cloud)
       const mat = new THREE.ShaderMaterial({
         uniforms: { tColor: { value: this.lowRT.texture }, tDepth: { value: this.lowRT.depthTexture }, uBias: { value: 0 } },
         vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
@@ -693,11 +699,21 @@ class Game {
         [new THREE.BoxGeometry(t, b.h, t), b.w / 2, 0], [new THREE.BoxGeometry(t, b.h, t), -b.w / 2, 0],
       ];
       for (const [geo, x, y] of bars) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, 0); g.add(m); }
+      // v1.14: seen through cloud. An invisible copy of the bars, drawn into the world pass before the clouds, marks
+      // the stencil; every cloud skips marked pixels (weather.js cloudStencil). It is depth-tested, so terrain in front
+      // still hides a box, and it is fattened with distance (updateBoxes) to cover the full-resolution bars when the
+      // world pass is drawn at reduced resolution.
+      const proxy = [];
+      bars.forEach(([geo, x, y], k) => {
+        const p = new THREE.Mesh(geo, BOX_PROXY_MAT);
+        p.position.set(x, y, 0); p.layers.set(WORLD_LAYER); p.renderOrder = 0.5; p.userData.vert = k >= 2;
+        g.add(p); proxy.push(p);
+      });
       // waypoint = just the box; its code and distance are drawn by the HUD above the next box
       g.position.set(b.x, b.y, b.z);
       g.rotation.y = Math.atan2(-b.rz, b.rx);
       this.scene.add(g);
-      this.boxMeshes.push({ group: g, mat, box: b, base: new THREE.Color(col) });
+      this.boxMeshes.push({ group: g, mat, box: b, base: new THREE.Color(col), proxy, t });
     }
   }
 
@@ -1060,8 +1076,13 @@ class Game {
     const tod = this.world && (this.world.todTo || this.world.tod);
     ac.logoLight = (tod && LOGO_LIGHT[tod.id]) || 0;
     this.model.update(ac, t);
+    if (this.finU) { // v1.14: tail light, from dusk to sunrise in every phase
+      this.finU.k.value = 0.8 * ((tod && FIN_LIGHT[tod.id]) || 0);
+      this.model.body.updateWorldMatrix(true, false);
+      this.finU.inv.value.copy(this.model.body.matrixWorld).invert();
+    }
     if (!this.beams) this.beams = new LandingBeams(this.scene);
-    this.beams.update(this.state === 'menu' ? null : this.model, ac);
+    this.beams.update(this.state === 'menu' ? null : this.model, ac, ac.onGround && this.world ? this.world.ground(ac.x, ac.z).h : undefined);
   }
 
   // v1.6 cameras: chase (behind), nose (mounted in the radome: horizon, terrain, sky + HUD) and
@@ -1085,7 +1106,9 @@ class Game {
     else if (mode === 'belly') { off = new THREE.Vector3(0, -F.fusR - 0.45, 0.42 * F.zN); tilt = -5 * DEG; }
     // v1.12 (second round): fin-top camera lower, just clear of the tip (0.35 m above it, was 0.9 m; any lower and it
     // sits inside the fin) and tilted less (-5°, was -9°) so the view lies back towards the horizon; wider lens below
-    else { off = new THREE.Vector3(0, F.finTipLE[1] + 0.35, F.finTipLE[2] + 0.6); tilt = -5 * DEG; }
+    // v1.14: mounted 0.3 m ahead of the tip's measured leading edge (finLE), so no part of the fin comes inside the
+    // near plane (it was 0.6 m behind a point that lay behind the tip on the A350, 787 and A320neo: cut-open fin)
+    else { const T = F.finLE || F.finTipLE; off = new THREE.Vector3(0, T[1] + 0.35, T[2] - (F.finLE ? 0.3 : -0.6)); tilt = -5 * DEG; }
     off.applyQuaternion(q);
     cam.position.set(ac.x + off.x, ac.y + off.y, ac.z + off.z);
     cam.quaternion.copy(q).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), tilt));
@@ -1216,6 +1239,11 @@ class Game {
       bm.mat.color.copy(bm.base);
       if (next) bm.mat.color.lerp(new THREE.Color(0xffffff), 0.25 * pulse);
       bm.mat.opacity = (next ? 0.95 : 0.4) * (bm.box.kind === 'approach' ? 0.75 : 1); // v1.12 (second round): final boxes 25% more transparent
+      // v1.14: stencil proxy at least the bar plus 1.5 world-pass pixels each side
+      const d = this.camera.position.distanceTo(bm.group.position);
+      const px = (d * 2 * Math.tan(this.camera.fov * Math.PI / 360)) / (Math.max(64, this.renderer.domElement.height) * (this.lastScale || 1));
+      const f = (bm.t + 3 * px) / bm.t;
+      for (const p of bm.proxy) p.scale.set(p.userData.vert ? f : 1, p.userData.vert ? 1 : f, f);
     });
   }
 
