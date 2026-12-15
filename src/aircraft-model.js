@@ -527,14 +527,15 @@ export function shadowSize(spec) { return Math.ceil(Math.max(spec.length, spec.s
 // Top-view silhouette texture for the ground shadow (covers shadowSize(spec) metres)
 export function shadowTexture(spec) {
   const F = aircraftFrame(spec);
-  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  // v1.14: 512 px with a 1 px blur (was 256 px, 2 px): a crisper outline, so the shadow shows the height on short final
+  const N = 512, c = document.createElement('canvas'); c.width = N; c.height = N;
   const x = c.getContext('2d');
-  const S = 256 / shadowSize(spec); // metres -> px, centred
-  const P = (xx, zz) => [128 + xx * S, 128 + zz * S];
+  const S = N / shadowSize(spec); // metres -> px, centred
+  const P = (xx, zz) => [N / 2 + xx * S, N / 2 + zz * S];
   x.fillStyle = 'rgba(0,0,0,1)';
-  x.filter = 'blur(2px)';
+  x.filter = 'blur(1px)';
   x.beginPath();
-  x.ellipse(128, 128 + ((F.zN + F.zT) / 2) * S, F.fusR * S, (F.L / 2) * S, 0, 0, Math.PI * 2); x.fill();
+  x.ellipse(N / 2, N / 2 + ((F.zN + F.zT) / 2) * S, F.fusR * S, (F.L / 2) * S, 0, 0, Math.PI * 2); x.fill();
   const W = F.W;
   const le = W.map((s) => F.wing(s.p[0], s.p[1], s.p[2]));
   const te = W.map((s) => F.wing(s.p[0], s.p[1], s.p[2] + s.c)).reverse();
@@ -545,5 +546,6 @@ export function shadowTexture(spec) {
     x.beginPath(); st.forEach((p, i) => { const q = P(sg * p[0], p[2]); i ? x.lineTo(...q) : x.moveTo(...q); }); x.fill();
   }
   const t = new THREE.CanvasTexture(c);
+  t.anisotropy = 4; // seen at a grazing angle from the chase camera
   return t;
 }

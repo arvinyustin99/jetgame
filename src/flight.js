@@ -145,6 +145,10 @@ export class FlightModel {
     this.brake = clamp(inp.brake || 0, 0, 1);
     const yawIn = clamp(inp.yaw || 0, -1, 1);
     this.rudderPos = approach(this.rudderPos || 0, yawIn, dt * 2.5); // visual rudder deflection (-1 left … 1 right)
+    // v1.14: visual elevator (+1 trailing edge up, nose-up stick) and aileron (+1 right roll: right aileron up,
+    // left down) deflections, eased like the rudder
+    this.elevPos = approach(this.elevPos || 0, clamp(inp.pitch || 0, -1, 1), dt * 3);
+    this.ailPos = approach(this.ailPos || 0, clamp(inp.roll || 0, -1, 1), dt * 3);
     this.beta = approach(this.beta, (this.onGround ? 0 : yawIn * 6 * DEG), dt * 0.25);
     const tc = this.throttle > this.n1 ? s.spoolUp : s.spoolDown;
     this.n1 += (this.throttle - this.n1) * (1 - Math.exp(-dt / tc));

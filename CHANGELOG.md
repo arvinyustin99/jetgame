@@ -123,6 +123,83 @@ The 737-900ER is the heaviest type: 1.45× the 737-800's triangles. Its frame co
 - The flap and spoiler lines were read off the model's panel lines from a top view with a 0.5 m grid (about ±5 cm).
 - Not flown through a full Pilot Mode flight; the surfaces were posed directly at the gate.
 
+### v1.14 (fourth round) — elevators and ailerons on every type, elevator roll mixing past 20° of bank, metal trim on the control surfaces, a clearer shadow on short final, lighter runway asphalt
+
+**Asked for**
+1. A clearer shadow in the moments before touchdown, to show how close the aircraft is to the runway; lighter asphalt.
+2. Moving elevators on the horizontal stabiliser of every type: both up with nose-up stick, both down with nose-down stick.
+3. Moving ailerons on the wing next to the flaps: rolling left raises the left aileron and lowers the right one. Past 20° of bank the elevators also act as ailerons.
+4. Previews of a light and a heavy turn each way, pitch up, pitch down, a descending right turn, and a take-off with an immediate left turn.
+5. (asked during the work) Edge shading and thin outline lines on the moving surfaces, so they look like separate 3D metal parts.
+
+**Done**
+- **Ailerons and elevators (`src/glb-aircraft.js`, new block after the static pieces):** cut out of the static geometry of all eight GLB models, so no per-model measuring was needed. The wing or tailplane is sliced across at a span station and its leading and trailing edges are read off. The hinge runs at 27 % (aileron) or 30 % (elevator) of the local chord ahead of the trailing edge, at mid-thickness, straight from the inner end to the outer end (it follows the dihedral).
+  - Ailerons run from 0.15 m outboard of the last flap to 93 % of the semi-span (short of the winglet).
+  - Elevators run from where the tailplane slice no longer meets the fuselage (its leading edge lies on the line through two outboard stations: 2.0 m on the 737s, A320neo and 757; 3 m on the 787 and A350; 4 m on the 777) to 0.2 m short of the tip.
+  - A model can set its own stations (`ctl.ail`, `ctl.elev`, `ctl.ailFrac`, `ctl.elevFrac`); none needs to yet.
+- **Animation (`src/flight.js`, `update()` in `src/glb-aircraft.js`):** the flight model now keeps `elevPos` and `ailPos`, the pitch and roll inputs eased at 3 per second, like the rudder.
+  - Ailerons deflect ±20° at full stick: rolling left raises the left aileron and lowers the right one.
+  - Elevators deflect ±20° with the pitch input: trailing edges up for nose up.
+  - Past 20° of bank the roll input is added to each elevator as on the ailerons (±20°, blended in from 20° to 25° so nothing jumps), with the total held to ±25°.
+  - The autopilot's inputs move the surfaces too. Parked aircraft keep them neutral.
+- **Metal trim on every moving surface** (ailerons, elevators, rudder, flaps, spoilers; `edgeTrim`, `metalOf`):
+  - A thin dark outline runs along each panel's cut edges and trailing edge.
+  - An 8 cm shaded band just inside the outline fades from 60 % black to clear.
+  - Each surface uses a shinier copy of its own material (specular 0x6a7078, shininess at least 70).
+  - Only open edges on the panel's own outline are traced (within 5 cm of its convex hull, seen along its thinnest axis); open edges inside the source models' skins are left alone.
+  - Parked aircraft carry no trim. Their surfaces never move, and the trim's four-channel colours broke the parked-traffic merge ("offset is out of bounds" at boot; fixed before anything was shipped).
+- **Shadow (`src/main.js` updateShadowAndBeacon, `src/aircraft-model.js` shadowTexture):** opacity rises from the old 0.42 × (1 − height / 300 m) to 0.75 over the last 60 m (smoothstep, full by 5 m), still dimmed by the live sunlight. The silhouette texture is now 512 px with a 1 px blur (was 256 px, 2 px), with anisotropic filtering for the low chase angle.
+- **Asphalt (`src/airport-mesh.js`):** runway base colour #4a4d51 at graph aerodromes (was #222427) and #5c5f63 at chart airports (was #3b3d40), with the grain lightened to match. Chart-airport taxiways #6a6d71 (was #55585c). Tyre marks are unchanged, so they stand out more.
+
+**Verified** (screenshots in `preview/v1.14/controls/` and `preview/v1.14/touchdown/`):
+- Every type has a left and a right aileron and elevator (737-800: 1,289 / 339 triangles each side; 757: 28 / 9).
+- Deflection directions checked by measuring the trailing edges (737-800): full left roll raises the left aileron 0.22 m and drops the right one 0.22 m; nose-up raises both elevators; at 30° of bank the elevators split the same way as the ailerons.
+- Each preview is a four-panel composite (chase view, elevators from behind, left aileron, right aileron), captioned with the bank, pitch, stick inputs and the resulting deflections, one type per manoeuvre:
+  - 1: light turn left (737-800)
+  - 2: light turn right (A320neo)
+  - 3: heavy turn left (787-8)
+  - 4: heavy turn right (A350-900)
+  - 5: pitch up (737-900ER)
+  - 6: pitch down (777-200)
+  - 7: descending right turn (757-300)
+  - 8: take-off with an immediate left turn (737 MAX 8)
+- Trim close-ups: `trim-elevator-b738`, `trim-flaps-spoilers-b738`.
+- Touchdown at 8 m before and after, plus 30 m and 2 m after (`preview/v1.14/touchdown/`).
+- `node build.mjs` succeeds (31.8 MB). `node tools/test-ground-routing.mjs`: 92,948 passed, 0 failed. No new console errors.
+- **Cost:** the trim adds two draw calls per moving surface (38 on the 737-800) and 0.4–0.6 ms per frame at the gate (frame 3.6 → 4.0–4.3 ms, in-app pane, M1 Pro). Model preparation at boot is unchanged within noise.
+
+**Known limits**
+- Only the in-game sun angle moves the shadow sideways, so at noon it lies almost straight under the aircraft and its size, not its offset, shows the height.
+- The hinge lines are measured, not taken from the models' panel lines, so an aileron or elevator may not match a painted panel line exactly (on the 737 MAX the painted aileron is shorter than the moving one).
+- The close-ups pose the aircraft directly (attitude and stick values set); not flown through a full Pilot Mode flight.
+- The preview captions give the deflections the model applies; an up-going aileron is hard to see from above on the 737 MAX's coarse wing mesh.
+
+### v1.14 (fifth round) — extended flaps: no glare, plain gap filler, flap track fairings ride on the flaps
+
+**Asked for:** fix the shading of the extended flaps and the texture and lines extrapolated from the source model, and remove the unnecessary leftovers.
+
+**Done** (`src/glb-aircraft.js`)
+- **Shading:** the fourth round's metal finish (specular 0x6a7078, shininess 70) glared white on the extended flaps' upper surfaces. It is toned down to specular 0x3e4349, shininess at least 55, on every moving surface: still a little brighter than the fixed skin, no glare.
+- **Gap filler:** the strip that closes the slot between the wing and a lowered flap took its texture from the skin along the hinge line and stretched it across the gap, so any panel line or paint there became streaks. Every model now fills the slot in one plain texel of its skin (the median sample along the hinge, as the A320neo already did). A model can still ask for the old behaviour with `surf.fillerFlat: false`; none does.
+- **Leftovers:** with the flaps down, the flap track fairings (canoes) stayed fixed in the slot and poked up through the lowered flaps on five types. Found by marking the triangles the flap cut leaves behind (magenta in `b738-leftover-fairings-magenta`, `b753-leftover-fairings-magenta`); their aft parts now ride on the flap, tilting down with it, as the A320neo's and 757's outboard ones already did. Fairing stations (m from the centreline):
+  - 737-800: 3.8, 6.42, 8.97
+  - 737-900ER: 4.03, 6.35, 8.89
+  - 777: 8.4, 13.88, 19.36
+  - A350: 7.85, 12.69, 17.03
+  - 757: 3.75 and 5.85 (inboard of the engine; added to the existing 9.2 and 12.5)
+
+  Entries may now give their own half-width (`[station, half width]`).
+- What stays fixed on purpose: the engine pylons' aft fairings (A320neo at 5.75 m, A350 between its flaps) and the belly fairing, as on the real aircraft.
+
+**Verified** (screenshots in `preview/v1.14/flaps/`):
+- Flaps 3 from above and behind on all eight types, and from below on the 737-800, 757 and A320neo.
+- Before and after against the committed v1.14 build: `b738-flap3-v1.14-commit` / `-after`, `b753-flap3-v1.14-commit` / `-after`, and the glare from the fourth round (`b738-flap3-glare-before-fix`).
+- No console errors. `node build.mjs` succeeds; `node tools/test-ground-routing.mjs`: 92,948 passed, 0 failed.
+
+**Known limits**
+- The 757's lowered flaps show small dark marks: they are in the model's own flap texture (the committed build shows them too).
+- The fourth round's manoeuvre previews (`preview/v1.14/controls/`) were taken with the brighter metal finish; they were not re-taken.
+
 ---
 
 ## v1.13 — Bandung (BDO / WICC) airport, procedures and CGK ⇄ BDO routes, Bandung terrain, chase camera lens and roll, PDG and BDO airport scenarios (2026-12-14)

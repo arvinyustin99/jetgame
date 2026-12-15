@@ -34,10 +34,12 @@ function paintRunway(rw, dark) {
   const cw = 128, ch = 4096;
   const c = canvas(cw, ch), x = c.getContext('2d');
   const sx = cw / W, sy = ch / L;
-  x.fillStyle = dark ? '#222427' : '#3b3d40'; // graph aerodromes: runway asphalt much darker than the taxiways
+  // graph aerodromes: runway asphalt darker than the taxiways. v1.14: both lighter (were #222427 / #3b3d40), so the
+  // aircraft's shadow and the tyre marks read on it
+  x.fillStyle = dark ? '#4a4d51' : '#5c5f63';
   x.fillRect(0, 0, cw, ch);
   for (let i = 0; i < 3500; i++) {
-    const v = (dark ? 28 : 50) + Math.random() * 18;
+    const v = (dark ? 66 : 84) + Math.random() * 18;
     x.fillStyle = `rgba(${v},${v},${v + 3},0.35)`;
     x.fillRect(Math.random() * cw, Math.random() * ch, 1 + Math.random() * 2, 2 + Math.random() * 6);
   }
@@ -241,7 +243,7 @@ export function buildAirportMesh(ap) {
   // concrete-grey shoulder so the taxiway reads against the grass (chart airports keep the old colours)
   if (ap.aero && ap.taxiOutline) for (const o of ap.taxiOutline.shoulders) twShoulder.push(jFlat(o, y + 0.05));
   if (twShoulder.length) add(merge(twShoulder), groundMat(ap.aero ? 0x6c6e70 : 0x7a7b72, 0, ap.aero ? 0x15161a : 0));
-  if (tw.length) add(merge(tw), groundMat(ap.aero ? 0x8a8c8c : 0x55585c, 1, 0x0b0d12));
+  if (tw.length) add(merge(tw), groundMat(ap.aero ? 0x8a8c8c : 0x6a6d71, 1, 0x0b0d12)); // v1.14: chart taxiways lighter (were 0x55585c)
   if (apr.length) add(merge(apr), groundMat(ap.aero ? 0x9c9d99 : 0x8d9093, 0, 0x3a3022));
   // chart airports: one quad textured with the rasterised paved mask (aprons + taxiways from the chart)
   if (ap.mask) {

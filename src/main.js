@@ -266,6 +266,10 @@ class Game {
       const m = buildAircraftModel(spec, liv);
       m.spec = spec;
       m.update({ flapPos: 0, airbrake: 0, gearPos: 1 }, 0);
+      // v1.14: no control-surface edge trim on parked aircraft (their surfaces never move; the trim's lines and
+      // four-channel colours do not merge)
+      const trim = []; m.root.traverse((o) => { if (o.userData.trim) trim.push(o); });
+      for (const o of trim) o.parent.remove(o);
       m.root.updateMatrixWorld(true);
       mergeStatic(m.root);
       m.root.traverse((o) => { if (o.isMesh) { o.matrixAutoUpdate = false; o.updateMatrix(); } });
@@ -1269,7 +1273,11 @@ class Game {
       const gh = this.world.ground(sx, sz).h;
       this.shadow.position.set(sx, gh + 0.35, sz);
       this.shadow.rotation.set(0, -ac.psi, 0);
-      this.shadow.material.opacity = 0.42 * (1 - agl / 300) * Math.min(1, this.world.sun.intensity / 2) /* v1.14: the live light (weather dims it) */;
+      // v1.14: darker in the last 60 m above the ground (0.42 -> 0.75 at 5 m), so on short final and in the flare the
+      // shadow shows how close the wheels are to the runway; the live light dims it (weather)
+      const near = 1 - Math.min(1, Math.max(0, (agl - 5) / 55));
+      const base = 0.42 * (1 - agl / 300);
+      this.shadow.material.opacity = (base + (0.75 - base) * near * near * (3 - 2 * near)) * Math.min(1, this.world.sun.intensity / 2);
     }
     // v1.12 (second round): no pool of light on the ground after dark (night, dusk, evening); the lights show as
     // bright dots on the aircraft (src/aircraft-lights.js)
