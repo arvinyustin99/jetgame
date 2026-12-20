@@ -26,6 +26,10 @@ export const ENGINE_SOUNDS = {
   // quiet) and the A320neo's LEAP-1A (CFM: like the LEAP-1B, a touch higher fan tone, a little more whoosh)
   'Trent XWB': { family: 'Rolls-Royce', blades: 22, shaft: 42, buzzOn: 0.86, buzz: 0.02, fan: 0.8, roarF0: 115, roarF1: 1150, roar: 0.52, hiss: 0.045, core0: 6200, core1: 2400, howl: 0.014, howl0: 1100, howl1: 1250, growl: 0.012, growlHz: 5 },
   'LEAP-1A': { family: 'CFM', blades: 18, shaft: 84, buzzOn: 0.82, buzz: 0.03, fan: 0.85, roarF0: 165, roarF1: 1350, roar: 0.5, hiss: 0.05, core0: 8400, core1: 2800, howl: 0.005, howl0: 1000, howl1: 1650, growl: 0 },
+  // v1.14: the TriStar's RB211-524 (RR: big three-shaft fan, its howl and growl lower than the 757's -535) and the
+  // 777-300ER's GE90 (GE: very large, slow fan, the deep buzz-saw at take-off power)
+  'RB211-524': { family: 'Rolls-Royce', blades: 33, shaft: 61, buzzOn: 0.68, buzz: 0.065, fan: 0.95, roarF0: 130, roarF1: 1250, roar: 0.66, hiss: 0.032, core0: 5900, core1: 2500, howl: 0.014, howl0: 1000, howl1: 1400, growl: 0.03, growlHz: 6 },
+  GE90: { family: 'General Electric', blades: 22, shaft: 39, buzzOn: 0.66, buzz: 0.075, fan: 0.85, roarF0: 105, roarF1: 1050, roar: 0.64, hiss: 0.036, core0: 5400, core1: 2200, howl: 0, growl: 0.03, growlHz: 8 },
   'RB211-535': { family: 'Rolls-Royce', blades: 22, shaft: 75, buzzOn: 0.7, buzz: 0.06, fan: 1, roarF0: 150, roarF1: 1400, roar: 0.62, hiss: 0.035, core0: 6500, core1: 2800, howl: 0.012, howl0: 1200, howl1: 1600, growl: 0.02, growlHz: 7 },
 };
 export function engineSound(spec) {

@@ -98,9 +98,19 @@ export function loadV2Airports() {
     const v1Spec = fs.existsSync(path.join(dir, 'aerodrome.json')) ? JSON.parse(fs.readFileSync(path.join(dir, 'aerodrome.json'), 'utf8')) : null;
     const v1Graph = v1Spec && fs.existsSync(path.join(dir, v1Spec.graph || 'graph.json')) ? JSON.parse(fs.readFileSync(path.join(dir, v1Spec.graph || 'graph.json'), 'utf8')) : null;
     const ap = AP.find((a) => a.icao === icao);
-    const thr = ap ? Object.fromEntries(Object.entries(runwayThresholds(ap)).map(([k, v]) => [k, [v.lat, v.lon]])) : null;
     const sf = path.join(ROOT_V2, `${icao}.structures.json`); // v1.12 (second round): hand-drawn buildings (WSSS)
     const structures = fs.existsSync(sf) ? JSON.parse(fs.readFileSync(sf, 'utf8')) : null;
+    let thr = ap ? Object.fromEntries(Object.entries(runwayThresholds(ap)).map(([k, v]) => [k, [v.lat, v.lon]])) : null;
+    // v1.14: "refThresholds": "v1" (WIMM): the chart is fitted to the v1 graph's own thresholds, so the runway the game
+    // flew stays where it was (data/airports.json puts the WIMM runway 1.6 km off it)
+    if (structures && structures.refThresholds === 'v1' && v1Graph) {
+      const A = v1Graph.metadata.arp, D = Math.PI / 180;
+      thr = {};
+      for (const r of v1Graph.runways) for (const h of r.halves) {
+        const n = v1Graph.nodes.find((q) => q.id === h.thrNodeId), e = n.distanceM * Math.sin(n.bearingDeg * D), no = n.distanceM * Math.cos(n.bearingDeg * D);
+        thr[h.designator.replace(/^RWY?/, '')] = [A.latitude + no / 111320, A.longitude + e / (111320 * Math.cos(A.latitude * D))];
+      }
+    }
     const r = importV2(v2, { v1Spec, v1Graph, refThresholds: thr, styles, structures, iata: ap && ap.iata });
     const wpFile = path.join(dir, (v1Spec && v1Spec.waypoints) || 'waypoints.csv');
     out.push({ ...r, file: f, waypoints: fs.existsSync(wpFile) ? readWaypoints(wpFile) : [] });
@@ -127,10 +137,10 @@ function coarsenLandcover(lc, target) {
 
 // v1.12: satellite land-cover canvases (tools/landcover.mjs, data/airports/landcover/<ICAO>.landcover.json) for any
 // airport, embedded at each file's embedM (default 20 m) in src/gen/landcover.js, keyed by IATA; world.landcover.json
-// (the whole map at 400 m) under WORLD
+// (the west sheet of the map at 400 m) under WORLD, east.landcover.json (v1.14, the east sheet at 800 m) under EAST
 export function writeLandcoverModule() {
   const dir = path.join('data', 'airports', 'landcover'), out = {};
-  if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir).filter((f) => /^([A-Z]{4}|world)\.landcover\.json$/.test(f)).sort()) {
+  if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir).filter((f) => /^([A-Z]{4}|world|east)\.landcover\.json$/.test(f)).sort()) {
     const lc = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
     out[lc.iata] = coarsenLandcover(lc, lc.embedM || 20);
   }
@@ -142,7 +152,7 @@ export function writeLandcoverModule() {
 // v1.12: measured terrain heights (tools/dem.mjs, data/terrain/<ICAO>.dem.json) embedded in src/gen/dem.js, keyed by IATA
 export function writeDemModule() {
   const dir = path.join('data', 'terrain'), out = {};
-  if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir).filter((f) => /^([A-Z]{4}(-[a-z]+)?|world)\.dem\.json$/.test(f)).sort()) {
+  if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir).filter((f) => /^([A-Z]{4}(-[a-z]+)?|world|east(-[a-z]+)?)\.dem\.json$/.test(f)).sort()) {
     const d = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
     out[d.iata] = d;
   }

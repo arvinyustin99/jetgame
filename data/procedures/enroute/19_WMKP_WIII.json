@@ -1,0 +1,340 @@
+{
+    "note": "PEN to CGK (v1.14). Route 01: the Flight Plan Database routing WMKP ANSOM R325 VJB G579 SJ B469 BIKAL WIII (26 of 50 plans, FL350, 802 NM; plan 9212089). Route 02: plan 1421266 (818 NM): VIH, A464 by DAKUS, VBA, VKL and the Johor fixes to SJ (Sinjon NDB, Singapore), then B469 as route 01. Both leave on a WMKP RWY 22 departure: route 01 by KABOT 1B (KABOT, then ANSOM), route 02 by BOGUK 1B (BOGUK, then VIH).",
+    "route": {
+        "01": {
+            "WMKP": {
+                "next": [
+                    "KABOT"
+                ]
+            },
+            "KABOT": {
+                "next": [
+                    "ANSOM"
+                ]
+            },
+            "ANSOM": {
+                "next": [
+                    "LATUK"
+                ]
+            },
+            "LATUK": {
+                "next": [
+                    "REDUK"
+                ]
+            },
+            "REDUK": {
+                "next": [
+                    "VJB"
+                ]
+            },
+            "VJB": {
+                "next": [
+                    "JB"
+                ]
+            },
+            "JB": {
+                "next": [
+                    "LAPOL"
+                ]
+            },
+            "LAPOL": {
+                "next": [
+                    "LEGOL"
+                ]
+            },
+            "LEGOL": {
+                "next": [
+                    "SJ"
+                ]
+            },
+            "SJ": {
+                "next": [
+                    "BAVAL"
+                ]
+            },
+            "BAVAL": {
+                "next": [
+                    "FIR07"
+                ]
+            },
+            "FIR07": {
+                "next": [
+                    "NE"
+                ]
+            },
+            "NE": {
+                "next": [
+                    "TODAK"
+                ]
+            },
+            "TODAK": {
+                "next": [
+                    "BIDAK"
+                ]
+            },
+            "BIDAK": {
+                "next": [
+                    "BIKAL"
+                ]
+            },
+            "BIKAL": {
+                "next": [
+                    "WIII"
+                ]
+            },
+            "WIII": {
+                "next": []
+            }
+        },
+        "02": {
+            "WMKP": {
+                "next": [
+                    "BOGUK"
+                ]
+            },
+            "BOGUK": {
+                "next": [
+                    "VIH"
+                ]
+            },
+            "VIH": {
+                "next": [
+                    "DAKUS"
+                ]
+            },
+            "DAKUS": {
+                "next": [
+                    "VBA"
+                ]
+            },
+            "VBA": {
+                "next": [
+                    "VKL"
+                ]
+            },
+            "VKL": {
+                "next": [
+                    "DUMOK"
+                ]
+            },
+            "DUMOK": {
+                "next": [
+                    "BATAR"
+                ]
+            },
+            "BATAR": {
+                "next": [
+                    "OGAKO"
+                ]
+            },
+            "OGAKO": {
+                "next": [
+                    "TOPOR"
+                ]
+            },
+            "TOPOR": {
+                "next": [
+                    "ARAMA"
+                ]
+            },
+            "ARAMA": {
+                "next": [
+                    "SJ35"
+                ]
+            },
+            "SJ35": {
+                "next": [
+                    "LELIB"
+                ]
+            },
+            "LELIB": {
+                "next": [
+                    "MASNI"
+                ]
+            },
+            "MASNI": {
+                "next": [
+                    "SJ"
+                ]
+            },
+            "SJ": {
+                "next": [
+                    "BAVAL"
+                ]
+            },
+            "BAVAL": {
+                "next": [
+                    "FIR07"
+                ]
+            },
+            "FIR07": {
+                "next": [
+                    "NE"
+                ]
+            },
+            "NE": {
+                "next": [
+                    "TODAK"
+                ]
+            },
+            "TODAK": {
+                "next": [
+                    "BIDAK"
+                ]
+            },
+            "BIDAK": {
+                "next": [
+                    "BIKAL"
+                ]
+            },
+            "BIKAL": {
+                "next": [
+                    "WIII"
+                ]
+            },
+            "WIII": {
+                "next": []
+            }
+        }
+    },
+    "waypoints": [
+        {
+            "name": "ANSOM",
+            "latitude": "N04 04.40",
+            "longitude": "E101 32.34",
+            "source": "flightplandatabase.com plan 3142552"
+        },
+        {
+            "name": "LATUK",
+            "latitude": "N02 55.27",
+            "longitude": "E102 33.78",
+            "source": "flightplandatabase.com plan 3142552"
+        },
+        {
+            "name": "REDUK",
+            "latitude": "N02 19.95",
+            "longitude": "E103 04.98",
+            "source": "flightplandatabase.com plan 2355948"
+        },
+        {
+            "name": "VJB",
+            "latitude": "N01 39.84",
+            "longitude": "E103 39.66",
+            "source": "flightplandatabase.com plan 3142552"
+        },
+        {
+            "name": "JB",
+            "latitude": "N01 30.00",
+            "longitude": "E103 42.72",
+            "source": "flightplandatabase.com plan 3142552"
+        },
+        {
+            "name": "LAPOL",
+            "latitude": "N01 26.37",
+            "longitude": "E103 44.58",
+            "source": "flightplandatabase.com plan 2355948"
+        },
+        {
+            "name": "LEGOL",
+            "latitude": "N01 20.88",
+            "longitude": "E103 47.40",
+            "source": "flightplandatabase.com plan 2355948"
+        },
+        {
+            "name": "SJ",
+            "latitude": "N01 13.36",
+            "longitude": "E103 51.24",
+            "source": "flightplandatabase.com plan 1421266"
+        },
+        {
+            "name": "BAVAL",
+            "latitude": "N00 45.30",
+            "longitude": "E104 02.70",
+            "source": "flightplandatabase.com plan 1421266"
+        },
+        {
+            "name": "FIR07",
+            "latitude": "S00 12.50",
+            "longitude": "E104 24.42",
+            "source": "flightplandatabase.com plan 1421266"
+        },
+        {
+            "name": "NE",
+            "latitude": "S00 28.98",
+            "longitude": "E104 34.56",
+            "source": "flightplandatabase.com plan 1421266"
+        },
+        {
+            "name": "TODAK",
+            "latitude": "S02 31.31",
+            "longitude": "E105 23.28",
+            "source": "flightplandatabase.com plan 1421266"
+        },
+        {
+            "name": "BIKAL",
+            "latitude": "S04 52.73",
+            "longitude": "E106 28.08",
+            "source": "flightplandatabase.com plan 1421266"
+        },
+        {
+            "name": "VIH",
+            "latitude": "N04 34.38",
+            "longitude": "E101 05.64",
+            "source": "flightplandatabase.com plan 1421266"
+        },
+        {
+            "name": "DAKUS",
+            "latitude": "N03 48.23",
+            "longitude": "E101 19.02",
+            "source": "flightplandatabase.com plan 1421266"
+        },
+        {
+            "name": "VBA",
+            "latitude": "N03 19.49",
+            "longitude": "E101 27.42",
+            "source": "flightplandatabase.com plan 1421266"
+        },
+        {
+            "name": "VKL",
+            "latitude": "N02 43.47",
+            "longitude": "E101 44.28",
+            "source": "flightplandatabase.com plan 1138861"
+        },
+        {
+            "name": "DUMOK",
+            "latitude": "N02 17.95",
+            "longitude": "E102 00.24",
+            "source": "flightplandatabase.com plan 1421266"
+        },
+        {
+            "name": "BATAR",
+            "latitude": "N02 10.00",
+            "longitude": "E102 05.22",
+            "source": "flightplandatabase.com plan 1421266"
+        },
+        {
+            "name": "OGAKO",
+            "latitude": "N01 58.83",
+            "longitude": "E102 26.16",
+            "source": "flightplandatabase.com plan 1421266"
+        },
+        {
+            "name": "TOPOR",
+            "latitude": "N01 44.20",
+            "longitude": "E102 53.52",
+            "source": "flightplandatabase.com plan 1421266"
+        },
+        {
+            "name": "SJ35",
+            "latitude": "N01 29.90",
+            "longitude": "E103 20.28",
+            "source": "flightplandatabase.com plan 1421266"
+        },
+        {
+            "name": "MASNI",
+            "latitude": "N01 20.62",
+            "longitude": "E103 37.74",
+            "source": "flightplandatabase.com plan 1421266"
+        }
+    ]
+}

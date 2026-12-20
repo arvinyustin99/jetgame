@@ -7,6 +7,9 @@
 //
 // Overpass query used (split in tiles to keep the server load down):
 //   [out:json];way["natural"="coastline"](0.8,98.0,4.3,104.6);out geom;
+// v1.14: --add keeps the lines already in data/coast-detail.json and appends the ways of the given files that do not
+// touch DETAIL_BBOX (those are in the file). Added this way, for the airports to come (one query per box):
+//   Penang, Kedah, Langkawi (4.3,99.4,6.9,100.9) · Makassar (-5.75,119.2,-4.4,119.9) · Jayapura (-3.0,140.0,-2.2,141.3)
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -43,7 +46,8 @@ function simplify(pts, tol) {
   return pts.filter((_, i) => keep[i]);
 }
 
-const args = process.argv.slice(2);
+const ADD = process.argv.includes('--add');
+const args = process.argv.slice(2).filter((a) => a !== '--add');
 if (!args.length) { console.error('usage: node tools/extract-coast-detail.mjs DIR|FILE ...'); process.exit(1); }
 const ways = new Map();
 for (const f of files(args)) {
@@ -51,17 +55,30 @@ for (const f of files(args)) {
   for (const el of j.elements || []) if (el.type === 'way' && el.geometry && !ways.has(el.id)) ways.set(el.id, el.geometry.map((g) => [g.lon, g.lat]));
 }
 let nIn = 0, nOut = 0;
-const lines = [];
+const file = new URL('../data/coast-detail.json', import.meta.url);
+const lines = ADD ? JSON.parse(fs.readFileSync(file, 'utf8')).lines : [];
+const seen = new Set(lines.map((l) => l.join()));
+const B = DETAIL_BBOX, inBox = ([lon, lat]) => lon >= B.w && lon <= B.e && lat >= B.s && lat <= B.n;
 for (const g of ways.values()) {
+  if (ADD && g.some(inBox)) continue;
   nIn += g.length;
   const s = simplify(g, TOL_M);
   if (s.length < 2) continue;
   nOut += s.length;
   const enc = []; let px = 0, py = 0;
   for (const [lon, lat] of s) { const x = Math.round(lon * Q), y = Math.round(lat * Q); enc.push(x - px, y - py); px = x; py = y; }
-  lines.push(enc);
+  if (!seen.has(enc.join())) lines.push(enc);
 }
-const out = { source: 'OpenStreetMap coastline (natural=coastline), © OpenStreetMap contributors, ODbL', bbox: DETAIL_BBOX, q: Q, tolM: TOL_M, lines };
-const file = new URL('../data/coast-detail.json', import.meta.url);
+// v1.14: where the added coast stops at the edge of its box (an end no other way carries on from). The terrain skips the
+// detailed tiles round these points: with half a shore in them the land behind would fill as sea.
+const ends = new Map();
+for (const e of lines) {
+  let x = 0, y = 0, old = false; const p = [];
+  for (let k = 0; k < e.length; k += 2) { x += e[k]; y += e[k + 1]; old ||= inBox([x / Q, y / Q]); p.push(x + ',' + y); }
+  if (p[0] === p[p.length - 1]) continue;
+  for (const [key, d] of [[p[0], 1], [p[p.length - 1], -1]]) { const v = ends.get(key) || { n: 0, old: false }; v.n += d; v.old ||= old; ends.set(key, v); }
+}
+const open = [...ends].filter(([, v]) => v.n && !v.old).map(([k]) => k.split(',').map(Number));
+const out = { source: 'OpenStreetMap coastline (natural=coastline), © OpenStreetMap contributors, ODbL', bbox: DETAIL_BBOX, q: Q, tolM: TOL_M, open, lines };
 fs.writeFileSync(file, JSON.stringify(out));
 console.log(`data/coast-detail.json: ${ways.size} ways, ${nIn} → ${nOut} points, ${(fs.statSync(file).size / 1e6).toFixed(2)} MB`);

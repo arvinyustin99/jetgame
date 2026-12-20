@@ -4,10 +4,10 @@
         "01": {
             "WIII": {
                 "next": [
-                    "ADJIS"
+                    "PUSPA"
                 ]
             },
-            "ADJIS": {
+            "PUSPA": {
                 "next": [
                     "LUTKI"
                 ]

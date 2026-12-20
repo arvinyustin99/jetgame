@@ -121,7 +121,16 @@ export function importV2(v2, o = {}) {
   // extra edges and one-way use from the structures file (WICC: stands left forward onto Primary Taxiway 2)
   const SX = o.structures || {};
   if (SX.edges || SX.edgeUse) v2 = { ...v2, edges: [...v2.edges.map((e) => (SX.edgeUse && SX.edgeUse[e.id] ? { ...e, use: SX.edgeUse[e.id] } : e)), ...(SX.edges || []).map((e) => ({ id: e.id, origin_node: e.from, destination_node: e.to, type: e.type, use: e.use }))] };
-  const lat0 = v2.arp_reference.latitude, lon0 = v2.arp_reference.longitude;
+  // v1.14: nodes moved off their chart position by the structures file ("nodes": { id: { en: [east, north] } } in chart
+  // metres; BDO gates), so the chart file stays a verbatim copy. Their own lat/lon no longer applies
+  if (SX.nodes) v2 = { ...v2, nodes: v2.nodes.map((n) => (SX.nodes[n.id] ? { ...n, moved: true, delta_from_arp_m: { east_m: SX.nodes[n.id].en[0], north_m: SX.nodes[n.id].en[1] } } : n)) };
+  // v1.14: buildings drawn in the chart as outlines of nodes joined by edges (WIMM: T_BLD_* terminal, CRG_BLD_*
+  // cargo warehouse, "nodeBuildings": [{ match, name, style, height, roof }]). They are left out of the taxi graph
+  // and become hand-drawn buildings (an open chain is closed)
+  const bldOf = new Map();
+  for (const B of SX.nodeBuildings || []) for (const n of v2.nodes) if (n.id.includes(B.match)) bldOf.set(n.id, B);
+  const bldEdge = (e) => bldOf.has(e.origin_node) && bldOf.has(e.destination_node);
+  let lat0 = v2.arp_reference.latitude, lon0 = v2.arp_reference.longitude;
   const { mE, mN } = wgsScale(lat0);
   const byId = new Map(v2.nodes.map((n) => [n.id, n]));
 
@@ -130,6 +139,7 @@ export function importV2(v2, o = {}) {
   const cart = new Map(v2.nodes.map((n) => [n.id, [n.delta_from_arp_m.east_m, n.delta_from_arp_m.north_m]]));
   const kx = [], ky = [];
   for (const n of v2.nodes) {
+    if (n.moved) continue;
     const dx = n.canvas_normalized.x - ca.x, dy = n.canvas_normalized.y - ca.y;
     if (Math.abs(dx) > 0.05) kx.push(n.delta_from_arp_m.east_m / dx);
     if (Math.abs(dy) > 0.05) ky.push(-n.delta_from_arp_m.north_m / dy);
@@ -158,14 +168,28 @@ export function importV2(v2, o = {}) {
     M = [[a, -b], [b, a]];
     const m0 = apply(M, V[0]); T = [W[0][0] - m0[0], W[0][1] - m0[1]];
   }
+  // v1.14: "fit": "similarity" (WAAA): a chart that is true to scale is mapped by one least-squares similarity
+  // (scale, rotation and a shift) onto all its thresholds, not stretched about the ARP
+  const fitS = fit && SX.fit === 'similarity';
+  if (fitS) {
+    // "fitThresholds": the thresholds the fit uses (WAAA: the main runway 03/21; the other runway follows the chart)
+    const use = used.map((id, i) => i).filter((i) => !SX.fitThresholds || SX.fitThresholds.includes(used[i]));
+    const k = use.length, mv = [0, 0], mw = [0, 0];
+    for (const i of use) for (const j of [0, 1]) { mv[j] += V[i][j] / k; mw[j] += W[i][j] / k; }
+    let sa = 0, sb = 0, sq = 0;
+    for (const i of use) { const x = V[i][0] - mv[0], y = V[i][1] - mv[1], u = W[i][0] - mw[0], v = W[i][1] - mw[1]; sa += x * u + y * v; sb += x * v - y * u; sq += x * x + y * y; }
+    const a = sa / sq, b = sb / sq;
+    M = [[a, -b], [b, a]];
+    const m0 = apply(M, mv); T = [mw[0] - m0[0], mw[1] - m0[1]];
+  }
   const applyT = (v) => { const r = apply(M, v); return [r[0] + T[0], r[1] + T[1]]; };
   const residual = (k) => Math.hypot(...applyT(V[k]).map((v, i) => v - W[k][i]));
   const rawErr = (k) => Math.hypot(V[k][0] - W[k][0], V[k][1] - W[k][1]);
   const report = {
     icao, iata, chart: v2.chart_reference, scale: v2.cartographic_scale, canvas: canvasM,
-    method: fit ? 'method 2 (canvas cartesian from the ARP) + linear fit to the real thresholds, anchored at the ARP'
+    method: fitS ? 'method 2 (canvas cartesian from the ARP) + least-squares similarity onto the real thresholds (scale, rotation, shift)' : fit ? 'method 2 (canvas cartesian from the ARP) + linear fit to the real thresholds, anchored at the ARP'
       : fit2 ? 'method 2 (canvas cartesian from the ARP) + similarity onto the two real thresholds (scale, rotation, shift)' : 'method 2 (canvas cartesian from the ARP)',
-    fit: fit || fit2 ? { ...decompose(M), ...(fit2 ? { shiftEastM: r1(T[0]), shiftNorthM: r1(T[1]), chartRunwayM: r1(Math.hypot(V[1][0] - V[0][0], V[1][1] - V[0][1])) } : {}) } : null,
+    fit: fit || fit2 ? { ...decompose(M), ...(fit2 || fitS ? { shiftEastM: r1(T[0]), shiftNorthM: r1(T[1]), chartRunwayM: r1(Math.hypot(V[1][0] - V[0][0], V[1][1] - V[0][1])) } : {}) } : null,
     thresholds: used.map((id, k) => ({ ident: id, errorBeforeM: r1(rawErr(k)), errorAfterM: r1(residual(k)) })),
     fileLatLonVsMethod2MaxM: 0,
   };
@@ -180,9 +204,20 @@ export function importV2(v2, o = {}) {
     const ge = (lon - lon0) * GAME_M * Math.cos(lat0 * DEG), gn = (lat - lat0) * GAME_M;
     pos.set(n.id, { lat, lon, ge, gn });
     const [e0, n0] = cart.get(n.id);
-    fileErr = Math.max(fileErr, Math.hypot((n.longitude - lon0) * mE - e0, (n.latitude - lat0) * mN - n0));
+    if (!n.moved) fileErr = Math.max(fileErr, Math.hypot((n.longitude - lon0) * mE - e0, (n.latitude - lat0) * mN - n0));
   }
   report.fileLatLonVsMethod2MaxM = r1(fileErr);
+  // v1.14: "arp": "chart" (WIMM): the chart ARP, where the fit puts it, is the graph's origin. The file's ARP
+  // latitude / longitude is the airport's reference position (data/airports.json), not where the chart ARP lands
+  // once the chart is fitted to the runway thresholds (1.6 km apart at WIMM)
+  let toG = applyT;
+  if (SX.arp === 'chart') {
+    const [E0, N0] = applyT([0, 0]), fl = lat0, fo = lon0, la = fl + N0 / mN, lo = fo + E0 / mE;
+    for (const p of pos.values()) { p.ge = (p.lon - lo) * GAME_M * Math.cos(la * DEG); p.gn = (p.lat - la) * GAME_M; }
+    toG = (v) => { const [E, N] = applyT(v), lat = fl + N / mN, lon = fo + E / mE; return [(lon - lo) * GAME_M * Math.cos(la * DEG), (lat - la) * GAME_M]; };
+    report.arp = { chartArp: [+la.toFixed(7), +lo.toFixed(7)], fileArp: [lat0, lon0] };
+    lat0 = la; lon0 = lo;
+  }
   const polar = (id) => { const p = pos.get(id); return { bearingDeg: +(((Math.atan2(p.ge, p.gn) / DEG) + 360) % 360).toFixed(3), distanceM: +Math.hypot(p.ge, p.gn).toFixed(2) }; };
   const polarXY = ([e, n]) => ({ bearingDeg: +(((Math.atan2(e, n) / DEG) + 360) % 360).toFixed(3), distanceM: +Math.hypot(e, n).toFixed(2) });
   const XY = (id) => { const p = pos.get(id); return [p.ge, p.gn]; };
@@ -190,7 +225,10 @@ export function importV2(v2, o = {}) {
   // ---- 4. runways ----
   const runwayOfId = (id) => {
     const m = /^RWY?(\d{2}[LCR]?)_(\d{2}[LCR]?)_/.exec(id);
-    return m ? `RWY ${m[1]}/${m[2]}` : null;
+    if (m) return `RWY ${m[1]}/${m[2]}`;
+    // v1.14: runway nodes named after one end only (WAAA "RWY21_N1"): "runwayNodes": { "RWY21_": "RWY 03/21" }
+    for (const [pre, nm] of Object.entries(SX.runwayNodes || {})) if (id.startsWith(pre) && byId.get(id)?.type === 'runway') return nm;
+    return null;
   };
   const rwNames = new Map(); // name → [ident0, ident1]
   for (const n of v2.nodes) { const nm = runwayOfId(n.id); if (nm) rwNames.set(nm, nm.slice(4).split('/')); }
@@ -210,7 +248,8 @@ export function importV2(v2, o = {}) {
   }
   const adj = new Map(v2.nodes.map((n) => [n.id, []]));
   for (const e of v2.edges) { adj.get(e.origin_node)?.push({ to: e.destination_node, t: e.type }); adj.get(e.destination_node)?.push({ to: e.origin_node, t: e.type }); }
-  const v1W = new Map(((o.v1Graph && o.v1Graph.runways) || []).map((r) => [r.name, r.widthM]));
+  // the v1 runway of the same idents, in either order (WIMM: "RWY 23/05" in v1, RWY05_23_* in v2)
+  const v1R = (name) => ((o.v1Graph && o.v1Graph.runways) || []).find((r) => r.name === name || r.name.slice(4).split('/').sort().join() === name.slice(4).split('/').sort().join());
   const runways = [];
   for (const [name, [i0, i1]] of rwNames) {
     const t0 = thrOf(i0), t1 = thrOf(i1);
@@ -222,7 +261,7 @@ export function importV2(v2, o = {}) {
     const linked = v2.nodes.filter((n) => nodeRunway.get(n.id) === name && n.type === 'runway' && adj.get(n.id).some((a) => a.t !== 'rwy_rwy'));
     const entries = (t) => { const [tx, ty] = XY(t.id); return linked.map((n) => ({ id: n.id, d: Math.hypot(XY(n.id)[0] - tx, XY(n.id)[1] - ty) })).filter((q) => q.d < 0.4 * Lg).sort((p, q) => p.d - q.d).slice(0, 2).map((q) => q.id); };
     runways.push({
-      name, lengthM: Math.round(Lr), widthM: v1W.get(name) || 60, surface: 'CONCRETE',
+      name, lengthM: Math.round(Lr), widthM: (SX.runwayWidthM && (SX.runwayWidthM[name] || SX.runwayWidthM.all)) || v1R(name)?.widthM || 60, // v1.14: "runwayWidthM" (WAAA 45 m) surface: (SX.refThresholds === 'v1' && v1R(name)?.surface) || 'CONCRETE',
       halves: [
         { designator: `RWY${i0}`, bearingDeg: +brg.toFixed(2), thrNodeId: t0.id, entryNodeIds: (SX.entries && SX.entries[`RWY${i0}`]) || entries(t0) },
         { designator: `RWY${i1}`, bearingDeg: +((brg + 180) % 360).toFixed(2), thrNodeId: t1.id, entryNodeIds: (SX.entries && SX.entries[`RWY${i1}`]) || entries(t1) },
@@ -231,7 +270,7 @@ export function importV2(v2, o = {}) {
   }
 
   // ---- 5. nodes ----
-  const deg = new Map(); for (const e of v2.edges) for (const k of [e.origin_node, e.destination_node]) deg.set(k, (deg.get(k) || 0) + 1);
+  const deg = new Map(); for (const e of v2.edges) if (!bldEdge(e)) for (const k of [e.origin_node, e.destination_node]) deg.set(k, (deg.get(k) || 0) + 1);
   const gateInfo = (n) => {
     const s = n.label || n.id;
     if (SX.stands && SX.stands[n.id]) return SX.stands[n.id]; // v1.12 (second round): named in the structures file (WICC)
@@ -242,7 +281,7 @@ export function importV2(v2, o = {}) {
   };
   const nodes = [], dropped = [];
   for (const n of v2.nodes) {
-    if (n.type === 'ARP') continue;
+    if (n.type === 'ARP' || bldOf.has(n.id)) continue;
     if (!deg.get(n.id)) { dropped.push(n.id); continue; }
     const p = pos.get(n.id), base = { id: n.id, ...polar(n.id), latitude: +p.lat.toFixed(7), longitude: +p.lon.toFixed(7) };
     if (n.type === 'thr' || n.type === 'runway') nodes.push({ ...base, type: 'runway', subtype: n.type === 'thr' ? 'threshold' : 'runway_node', runway: nodeRunway.get(n.id) });
@@ -260,6 +299,7 @@ export function importV2(v2, o = {}) {
   };
   const edges = [];
   for (const e of v2.edges) {
+    if (bldEdge(e)) continue;
     const m = EDGE_MAP[e.type];
     if (!m) { warnings.push(`${icao}: edge ${e.id} has unknown type ${e.type}`); continue; }
     if (!kept.has(e.origin_node) || !kept.has(e.destination_node)) { warnings.push(`${icao}: edge ${e.id} references a missing node`); continue; }
@@ -310,7 +350,7 @@ export function importV2(v2, o = {}) {
   const pip = (x, y, R) => { let c = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) { const [xi, yi] = R[i], [xj, yj] = R[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
   const samples = [];
   for (const e of v2.edges) {
-    if (e.type === 'sec_twy' || !kept.has(e.origin_node) || !kept.has(e.destination_node)) continue;
+    if (e.type === 'sec_twy' || bldEdge(e) || !kept.has(e.origin_node) || !kept.has(e.destination_node)) continue;
     const A = XY(e.origin_node), B = XY(e.destination_node), L = Math.hypot(B[0] - A[0], B[1] - A[1]);
     for (let t = 0; t <= L; t += 10) samples.push([A[0] + ((B[0] - A[0]) * t) / L, A[1] + ((B[1] - A[1]) * t) / L]);
   }
@@ -363,7 +403,7 @@ export function importV2(v2, o = {}) {
     }
     cands.sort((p, q) => p.blocked - q.blocked || q.side - p.side);
     const { ring, toB, kind, blocked } = cands[0];
-    if (blocked && !(SX.buildings)) warnings.push(`${icao}: ${name} concourse overlaps ${blocked} taxiway/runway sample point(s)`);
+    if (blocked && !(SX.buildings || SX.nodeBuildings)) warnings.push(`${icao}: ${name} concourse overlaps ${blocked} taxiway/runway sample point(s)`);
     for (const s of C) { s.n = toB(s.p); s.u = [-s.n[1], s.n[0]]; s.g.noseBearingDeg = +(((Math.atan2(s.n[0], s.n[1]) / DEG) + 360) % 360).toFixed(1); }
     let ax = 0, ay = 0; for (const p of ring) { ax += p[0] / ring.length; ay += p[1] / ring.length; }
     buildings.push({ name, points: ring.map(polarXY), labelAnchor: polarXY([ax, ay]), derived: `${kind} through ${C.length} stand(s)`, _ring: ring, _kind: kind, _C: C });
@@ -398,7 +438,9 @@ export function importV2(v2, o = {}) {
   for (const b of buildings) { delete b._ring; delete b._kind; delete b._C; }
   // cargo warehouse behind the cargo stands (away from the taxilanes); remote stands get no building
   const cargo = S.filter((s) => s.g.terminal === 'CARGO');
-  if (cargo.length) {
+  // v1.14: "cargoVillage": false (WMKP): the chart draws its own cargo buildings (CRG_BLD, BLK_A, BLK_B), no derived warehouse
+  if (cargo.length && SX.cargoVillage === false) for (const s of cargo) { s.n = norm([s.p[0] - s.l[0], s.p[1] - s.l[1]]); s.u = [-s.n[1], s.n[0]]; s.g.noseBearingDeg = +(((Math.atan2(s.n[0], s.n[1]) / DEG) + 360) % 360).toFixed(1); }
+  if (cargo.length && SX.cargoVillage !== false) {
     let cx = 0, cy = 0, lx = 0, ly = 0; for (const s of cargo) { cx += s.p[0] / cargo.length; cy += s.p[1] / cargo.length; lx += s.l[0] / cargo.length; ly += s.l[1] / cargo.length; }
     let [nx, ny] = norm([cx - lx, cy - ly]);
     if (cargo.length >= 2) { const [ux, uy] = norm([cargo[1].p[0] - cargo[0].p[0], cargo[1].p[1] - cargo[0].p[1]]); const s0 = nx * -uy + ny * ux; nx = -uy * Math.sign(s0 || 1); ny = ux * Math.sign(s0 || 1); }
@@ -411,13 +453,29 @@ export function importV2(v2, o = {}) {
   // v1.12 (second round): hand-drawn buildings (data/airports/v2/<ICAO>.structures.json, WSSS) replace the derived
   // terminals (the cargo warehouse stays); each passenger stand then faces the nearest facade of its terminal, or
   // with noseAlongLead along its lead-in edge
-  const SO = o.structures;
+  let SO = o.structures;
+  if (SX.nodeBuildings) { // v1.14: the node outlines, in chart metres (the same "en" as a hand-drawn building)
+    const extra = [];
+    for (const B of SX.nodeBuildings) {
+      const ids = [...bldOf].filter(([, b]) => b === B).map(([id]) => id), nb = new Map(ids.map((id) => [id, []]));
+      for (const e of v2.edges) if (bldEdge(e) && nb.has(e.origin_node) && nb.has(e.destination_node)) { nb.get(e.origin_node).push(e.destination_node); nb.get(e.destination_node).push(e.origin_node); }
+      let cur = ids.find((id) => nb.get(id).length === 1) || ids[0], prev = null;
+      const ring = [];
+      while (cur && !ring.includes(cur)) { ring.push(cur); const nx = nb.get(cur).find((q) => q !== prev && !ring.includes(q)); prev = cur; cur = nx; }
+      if (ring.length !== ids.length) warnings.push(`${icao}: ${B.name} outline is not one ring or chain (${ring.length} of ${ids.length} nodes)`);
+      // v1.14: "doorNodes": [id, id] (WAAA hangars): the outline edge between them is the door face (roof.door = its index)
+      let roof = B.roof;
+      if (B.doorNodes) { const k = ring.findIndex((id, j) => B.doorNodes.includes(id) && B.doorNodes.includes(ring[(j + 1) % ring.length])); if (k >= 0) roof = { ...(roof || {}), door: k }; else warnings.push(`${icao}: ${B.name} door nodes are not one outline edge`); }
+      extra.push({ name: B.name, style: B.style, height: B.height, roof, en: ring.map((id) => cart.get(id)), nodes: ring });
+    }
+    SO = { ...SO, buildings: [...(SO.buildings || []), ...extra] };
+  }
   if (SO && SO.buildings) {
     const th = (SO.axisDeg || 0) * DEG, uvXY = ([u, v]) => [u * Math.sin(th) + v * Math.cos(th), u * Math.cos(th) - v * Math.sin(th)];
     for (let i = buildings.length - 1; i >= 0; i--) if (buildings[i].style !== 'warehouse') buildings.splice(i, 1);
     const rings = [];
     for (const b of SO.buildings) {
-      const ring = b.en ? b.en.map(applyT) : b.uv.map(uvXY); rings.push({ name: b.name, ring });
+      const ring = b.en ? b.en.map(toG) : b.uv.map(uvXY); rings.push({ name: b.name, ring });
       let ax = 0, ay = 0; for (const p of ring) { ax += p[0] / ring.length; ay += p[1] / ring.length; }
       buildings.push({ name: b.name, style: b.style, roof: { heightM: b.height, pier: !!b.pier, ...(b.roof || {}) }, points: ring.map(polarXY), labelAnchor: polarXY([ax, ay]), derived: 'hand-drawn (structures file)' });
     }
@@ -459,6 +517,12 @@ export function importV2(v2, o = {}) {
     let cx = 0, cy = 0; for (const p of pts) { cx += p[0] / pts.length; cy += p[1] / pts.length; }
     aprons.push({ name: `APRON ${k}`, points: poly.map(polarXY), labelAnchor: polarXY([cx, cy]) });
   }
+  // v1.14: extra paved areas drawn in the structures file ("aprons": [{ name, en: [[east, north], …] }] in chart metres;
+  // WMKP: the helicopter apron in front of the tower)
+  for (const A of SX.aprons || []) {
+    const ring = A.en.map(toG); let cx = 0, cy = 0; for (const p of ring) { cx += p[0] / ring.length; cy += p[1] / ring.length; }
+    aprons.push({ name: A.name, points: ring.map(polarXY), labelAnchor: polarXY([cx, cy]) });
+  }
   // perimeter: hull of every node, 350 m out
   const perim = buffer(hull(nodes.map((n) => XY(n.id))), 350, 2);
 
@@ -467,7 +531,11 @@ export function importV2(v2, o = {}) {
     source: { format: 'v2', chart: v2.chart_reference, scale: v2.cartographic_scale, description: v2.verbal_description },
     metadata: { id: icao, airportTitle: (v2.aerodrome || '').split('—').pop().trim(), icao, iata, arp: { latitude: lat0, longitude: lon0, elevationFt: o.v1Graph?.metadata?.arp?.elevationFt }, positions: report.method },
     runways, nodes, edges,
-    structures: { perimeter: perim.map(polarXY), aprons, buildings, jetbridges: [], ...structExtras(SO, applyT) },
+    structures: { perimeter: perim.map(polarXY), aprons, buildings, jetbridges: [], ...structExtras(SO, toG),
+      // v1.14: helicopter stands ("helipads": [{ en, radiusM }]; WMKP), painted as a circle with an H
+      ...(SX.helipads ? { helipads: SX.helipads.map((h) => ({ position: polarXY(toG(h.en)), radiusM: h.radiusM || 12, headingDeg: h.headingDeg || 0 })) } : {}),
+      // v1.14: roads off the airfield (WIMM: the highway behind the terminal), centre lines in the ARP-polar frame
+      ...(SX.roads ? { roads: SX.roads.map((r) => ({ name: r.name, widthM: r.widthM, lanes: r.lanes, points: r.en.map((p) => polarXY(toG(p))) })) } : {}) },
   };
   const v1 = o.v1Spec || {};
   const spec = {
@@ -477,6 +545,20 @@ export function importV2(v2, o = {}) {
     edgeStyles: o.styles || null,
   };
   if (SO && SO.jetbridges) spec.jetbridges = { ...(spec.jetbridges || {}), ...SO.jetbridges };
+  // v1.14: approach-light system per landing runway ("approachLights": { "04": { lengthM, type } }; WMKP: CAT I 900 m on
+  // 04, a simple 300 m system on 22); runway ends not named keep the default lights
+  if (SX.approachLights) spec.approachLights = SX.approachLights;
+  // v1.14: PAPI from the chart's "papi" nodes (id RWYxx): metres past the threshold and to the left of the centre line,
+  // measured after the fit (WMKP); runway ends without one keep the default (aim point, 15 m off the edge)
+  const papi = {};
+  for (const n of v2.nodes.filter((q) => q.type === 'papi')) {
+    const id = n.id.replace(/^RWY?_?/, ''), rw = runways.find((r) => r.halves.some((h) => h.designator === `RWY${id}`));
+    if (!rw) { warnings.push(`${icao}: PAPI ${n.id} matches no runway end`); continue; }
+    const h = rw.halves.find((q) => q.designator === `RWY${id}`), t = XY(h.thrNodeId), p = XY(n.id), b = h.bearingDeg * DEG;
+    const ua = Math.sin(b), ub = Math.cos(b), da = p[0] - t[0], db = p[1] - t[1];
+    papi[id] = { alongM: r1(da * ua + db * ub), leftM: r1(-da * ub + db * ua) };
+  }
+  if (Object.keys(papi).length) spec.papi = papi;
   if (SO && SO.edgeStyles && spec.edgeStyles) { // per-airport light overrides (WSSS: runway links lit red)
     spec.edgeStyles = { ...spec.edgeStyles };
     for (const [k, v] of Object.entries(SO.edgeStyles)) if (k !== 'note' && spec.edgeStyles[k]) spec.edgeStyles[k] = { ...spec.edgeStyles[k], ...v, lights: { ...spec.edgeStyles[k].lights, ...(v.lights || {}) } };

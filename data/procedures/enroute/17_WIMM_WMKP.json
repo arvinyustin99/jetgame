@@ -1,0 +1,38 @@
+{
+    "note": "KNO to PEN (v1.14). Every Flight Plan Database plan (50 of 50, 131 NM, FL140; plan 9247827) is WIMM GUNIP WMKP: north-east across the Strait of Malacca. MADUM, a WMKP terminal fix, lies on that line 31 NM before Penang (GUNIP to MADUM 043 degrees, MADUM to PEN 043 degrees) and is the MADUM 1E arrival to RWY 04. GOTLA (WIMM.csv, the FIR boundary 17 NM before GUNIP on the same line) is where the WIMM RWY 05 departure ends toward the north-east, so the route starts there; one route only (the plans have no alternative).",
+    "route": {
+        "01": {
+            "WIMM": {
+                "next": [
+                    "GOTLA"
+                ]
+            },
+            "GOTLA": {
+                "next": [
+                    "GUNIP"
+                ]
+            },
+            "GUNIP": {
+                "next": [
+                    "MADUM"
+                ]
+            },
+            "MADUM": {
+                "next": [
+                    "WMKP"
+                ]
+            },
+            "WMKP": {
+                "next": []
+            }
+        }
+    },
+    "waypoints": [
+        {
+            "name": "GUNIP",
+            "latitude": "N04 29.88",
+            "longitude": "E099 31.83",
+            "source": "flightplandatabase.com plan 1127013"
+        }
+    ]
+}

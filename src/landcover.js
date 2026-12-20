@@ -1,10 +1,11 @@
 // v1.12 satellite ground canvases: land-cover classes from real satellite imagery (tools/landcover.mjs,
 // Sentinel-2 cloudless 2024 by EOX, CC BY-NC-SA 4.0) on lat/lon grids.
-//  - the whole playable region at 400 m (key WORLD), painted into every terrain material (detail tiles and the far
-//    terrain) as one colour texture, so the land reads true from cruise altitude;
+//  - the west sheet of the map at 400 m (key WORLD) and, v1.14, the east sheet at 800 m (key EAST), painted
+//    into every terrain material (detail tiles and the far terrain) as one colour texture each, so the land reads true from cruise altitude;
 //  - a finer grid around each airport (CGK and KNO 20 m, the others 40 m, about 20 km around the airport) painted
 //    into canvases. Four shader slots take the airports nearest the camera (LandcoverSlots, painted a slice at a time);
-//    the airfield class is left transparent so the airport's own grass and pavement show there, and the last 800 m to
+//    the airfield class is painted as mown grass cells (v1.14; was transparent, which showed the blurred terrain colour)
+//    under the airport's pavement and buildings, and the last 800 m to
 //    a grid's edge dissolve into the world layer.
 //  - TerrainField colours its vertices from the classes and places trees and houses by them (finest grid first).
 import * as THREE from 'three';
@@ -39,6 +40,13 @@ export class Landcover {
     this.list = Object.keys(LANDCOVER).filter((k) => k !== 'WORLD' && byId.has(k)).map((k) => ({ ap: byId.get(k), ...decodeLandcover(LANDCOVER[k]) })).sort((a, b) => a.cellM - b.cellM);
     this.world = LANDCOVER.WORLD ? decodeLandcover(LANDCOVER.WORLD) : null;
     this.any = this.list.length > 0 || !!this.world;
+    this.east = null; // v1.14: the east sheet (key EAST, 800 m), unpacked by enableEast
+  }
+  enableEast() { if (!this.east && LANDCOVER.EAST) this.east = decodeLandcover(LANDCOVER.EAST); }
+  // class id on the sheets (0 outside); the west sheet decides where both cover the point
+  classAt(x, z) {
+    for (const L of [this.world, this.east]) if (L && x >= L.x0 && x <= L.x1 && z >= L.z0 && z <= L.z1) return cellOf(L, x, z);
+    return 0;
   }
   // { c: class id, e: 0–1 weight, world } or null (outside every grid, or world sea / no data)
   at(x, z) {
@@ -60,19 +68,22 @@ export class Landcover {
       if (x < L.x0 || x > L.x1 || z < L.z0 || z > L.z1) continue;
       return L.cls[clamp(Math.floor(((z - L.z0) / (L.z1 - L.z0)) * L.h), 0, L.h - 1) * L.w + clamp(Math.floor(((x - L.x0) / (L.x1 - L.x0)) * L.w), 0, L.w - 1)] === LC.WATER;
     }
-    const W = this.world;
-    if (!W || x < W.x0 || x > W.x1 || z < W.z0 || z > W.z1) return false;
-    return W.cls[clamp(Math.floor(((z - W.z0) / (W.z1 - W.z0)) * W.h), 0, W.h - 1) * W.w + clamp(Math.floor(((x - W.x0) / (W.x1 - W.x0)) * W.w), 0, W.w - 1)] === LC.WATER;
+    return this.classAt(x, z) === LC.WATER;
   }
   worldAt(x, z) {
-    const L = this.world;
-    if (x < L.x0 || x > L.x1 || z < L.z0 || z > L.z1) return null;
-    const fi = ((x - L.x0) / (L.x1 - L.x0)) * L.w, fj = ((z - L.z0) / (L.z1 - L.z0)) * L.h;
-    const c = L.cls[clamp(Math.floor(fj), 0, L.h - 1) * L.w + clamp(Math.floor(fi), 0, L.w - 1)];
-    if (!c || c === LC.WATER || c === LC.AIRFIELD) return null; // the game's own sea, lakes and airports
-    return { c, e: clamp((Math.min(fi, L.w - fi, fj, L.h - fj) * L.cellM) / WORLD_FADE_M, 0, 1), world: true };
+    for (const L of [this.world, this.east]) {
+      if (!L || x < L.x0 || x > L.x1 || z < L.z0 || z > L.z1) continue;
+      const e = clamp((Math.min(((x - L.x0) / (L.x1 - L.x0)) * L.w, ((L.x1 - x) / (L.x1 - L.x0)) * L.w, ((z - L.z0) / (L.z1 - L.z0)) * L.h, ((L.z1 - z) / (L.z1 - L.z0)) * L.h) * L.cellM) / WORLD_FADE_M, 0, 1);
+      const both = L === this.world && this.east && x > this.east.x0; // the two sheets dissolve into each other at the seam
+      if (both && e < 1 && hash2(Math.floor(x / 40), Math.floor(z / 40), 29) >= e) continue;
+      const c = cellOf(L, x, z);
+      if (!c || c === LC.WATER || c === LC.AIRFIELD) return null; // the game's own sea, lakes and airports
+      return { c, e: both ? 1 : e, world: true };
+    }
+    return null;
   }
 }
+const cellOf = (L, x, z) => L.cls[clamp(Math.floor(((z - L.z0) / (L.z1 - L.z0)) * L.h), 0, L.h - 1) * L.w + clamp(Math.floor(((x - L.x0) / (L.x1 - L.x0)) * L.w), 0, L.w - 1)];
 
 // an airport canvas: up to 3 pixels per class cell (≤ 3000 px), class edges jittered so cells read as organic patches,
 // patterned per class. A generator: each step paints a band of rows (LandcoverSlots spreads it over frames).
@@ -86,12 +97,13 @@ function* paintCanvas(L) {
       const i = clamp(Math.floor((x + 0.5) / S + (hash2(x, y, 11) - 0.5) * 0.9), 0, L.w - 1), j = clamp(Math.floor((y + 0.5) / S + (hash2(x, y, 13) - 0.5) * 0.9), 0, L.h - 1);
       const c = L.cls[j * L.w + i], o = (y * W + x) * 4;
       const edge = Math.min(i, L.w - 1 - i, j, L.h - 1 - j) * L.cellM;
-      const h = hash2(x, y, 7), a = c !== LC.AIRFIELD && c !== 0 ? clamp(edge / FADE_M, 0, 1) : 0;
+      const h = hash2(x, y, 7), a = c !== 0 ? clamp(edge / FADE_M, 0, 1) : 0; // v1.14: the airfield is painted too (mown grass cells)
       let col = LC_SRGB[c] || LC_SRGB[LC.GREEN], k = 0.92 + h * 0.16;
       if (c === LC.ROOFS) col = h > 0.35 ? roofs[Math.floor(hash2(x, y, 3) * 4)] : LC_SRGB[LC.TREES]; // roofs between garden trees
       else if (c === LC.TREES) k = h > 0.55 ? 0.78 : 1.05; // canopy crowns and shade
       else if (c === LC.BUILT) k = 0.8 + h * 0.4;
       else if (c === LC.GREEN) { const f = hash2(Math.floor(x / 14), Math.floor(y / 11), 5); k = 0.88 + f * 0.24 + h * 0.06; } // field patches
+      else if (c === LC.AIRFIELD) { const f = hash2(Math.floor(x / (2 * S)), Math.floor(y / (2 * S)), 23); k = 0.9 + f * 0.14 + h * 0.05; } // v1.14: mown grass in two-cell blocks, the same grid as around it
       d[o] = Math.min(255, col[0] * k * 255); d[o + 1] = Math.min(255, col[1] * k * 255); d[o + 2] = Math.min(255, col[2] * k * 255);
       d[o + 3] = a * 255;
     }
@@ -103,15 +115,16 @@ function* paintCanvas(L) {
   return t;
 }
 
-// the world layer as one colour texture (a pixel per 400 m cell, mipmapped); alpha 0 on sea, lakes and airfields
-function worldTexture(L) {
+// a sheet of the map as one colour texture (a pixel per cell, mipmapped); alpha 0 on sea, lakes and airfields. A
+// generator (a band of rows per step) that returns the texture
+function* worldTexture(L) {
   const d = new Uint8Array(L.w * L.h * 4), row = L.w * 4;
-  for (let j = 0; j < L.h; j++) for (let i = 0; i < L.w; i++) {
+  for (let j = 0; j < L.h; j++) { if (j % 128 === 127) yield; for (let i = 0; i < L.w; i++) {
     const c = L.cls[j * L.w + i], col = LC_SRGB[c];
     if (!col || c === LC.WATER || c === LC.AIRFIELD) continue;
     const o = j * row + i * 4; // a DataTexture is not flipped: row 0 (north) is v = 0, as the shader's u.y
     d[o] = col[0] * 255; d[o + 1] = col[1] * 255; d[o + 2] = col[2] * 255; d[o + 3] = 255;
-  }
+  } }
   const t = new THREE.DataTexture(d, L.w, L.h, THREE.RGBAFormat, THREE.UnsignedByteType);
   t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
   t.generateMipmaps = true; t.anisotropy = 8; t.unpackAlignment = 1; t.needsUpdate = true;
@@ -126,17 +139,20 @@ export class LandcoverSlots {
     this.lc = landcover;
     this.uni = {};
     for (let k = 0; k < SLOTS; k++) { this.uni['uLcMap' + k] = { value: null }; this.uni['uLcBox' + k] = { value: new THREE.Vector4(0, 0, 0, 0) }; }
-    this.uni.uLcWorld = { value: null }; this.uni.uLcWorldBox = { value: new THREE.Vector4(0, 0, 0, 0) };
+    for (const k of ['uLcWorld', 'uLcEast']) { this.uni[k] = { value: null }; this.uni[k + 'Box'] = { value: new THREE.Vector4(0, 0, 0, 0) }; }
     this.tex = new Map(); this.job = null; this.blank = null;
     if (typeof document === 'undefined') return;
     for (let k = 0; k < SLOTS; k++) this.uni['uLcMap' + k].value = this.blankTex;
-    this.uni.uLcWorld.value = this.blankTex;
-    if (landcover.world) {
-      const W = landcover.world;
-      this.uni.uLcWorld.value = worldTexture(W);
-      this.uni.uLcWorldBox.value.set(W.x0, W.z0, W.x1 - W.x0, W.z1 - W.z0);
-    }
+    this.uni.uLcWorld.value = this.uni.uLcEast.value = this.blankTex;
+    if (landcover.world) for (const _ of this.sheet('uLcWorld', landcover.world)) ;
   }
+  *sheet(key, W) {
+    const g = worldTexture(W); let r;
+    while (!(r = g.next()).done) yield;
+    this.uni[key].value = r.value;
+    this.uni[key + 'Box'].value.set(W.x0, W.z0, W.x1 - W.x0, W.z1 - W.z0);
+  }
+  *eastSteps() { if (typeof document !== 'undefined' && this.lc.east) yield* this.sheet('uLcEast', this.lc.east); } // v1.14
   get blankTex() { if (!this.blank) { this.blank = new THREE.DataTexture(new Uint8Array(4), 1, 1); this.blank.needsUpdate = true; } return this.blank; }
   update(x, z, force = false, budgetMs = 4) {
     if (typeof document === 'undefined') return;
@@ -173,16 +189,17 @@ export class LandcoverSlots {
 export function applyLandcover(material, slots) {
   if (!slots || (!slots.lc.list.length && !slots.lc.world)) return;
   const K = [...Array(SLOTS).keys()];
-  const decl = K.map((k) => `uniform sampler2D uLcMap${k}; uniform vec4 uLcBox${k};`).join('\n') + '\nuniform sampler2D uLcWorld; uniform vec4 uLcWorldBox;\nvarying vec2 vLcW;\nfloat lcHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }';
+  const decl = K.map((k) => `uniform sampler2D uLcMap${k}; uniform vec4 uLcBox${k};`).join('\n') + '\nuniform sampler2D uLcWorld; uniform vec4 uLcWorldBox; uniform sampler2D uLcEast; uniform vec4 uLcEastBox;\nvarying vec2 vLcW;\nfloat lcHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }';
   const inBox = (b) => `vec2 u = (vLcW - ${b}.xy) / max(${b}.zw, vec2(1.0)); if (u.x > 0.0 && u.x < 1.0 && u.y > 0.0 && u.y < 1.0)`;
   const edge = (b, m) => `clamp(min(min(u.x, 1.0 - u.x) * ${b}.z, min(u.y, 1.0 - u.y) * ${b}.w) / ${m.toFixed(1)}, 0.0, 1.0)`;
   const cover = K.map((k) => `{ ${inBox('uLcBox' + k)} lcCov = max(lcCov, ${edge('uLcBox' + k, FADE_M)}); }`).join('\n');
-  const world = `{ ${inBox('uLcWorldBox')} { if (lcCov < 1.0) {
-      vec4 wc = texture2D(uLcWorld, vec2(u.x, u.y));
+  // v1.14: the east sheet first, the west one over it (it fades out over its last 5 km, where they overlap)
+  const world = ['uLcEast', 'uLcWorld'].map((m) => `{ ${inBox(m + 'Box')} { if (lcCov < 1.0) {
+      vec4 wc = texture2D(${m}, vec2(u.x, u.y));
       float n = lcHash(floor(vLcW / 45.0)), f = lcHash(floor(vLcW / vec2(150.0, 115.0)) + 7.0);
       vec3 col = wc.rgb * (0.9 + 0.2 * f) * (0.94 + 0.12 * n);
-      diffuseColor.rgb = mix(diffuseColor.rgb, col, wc.a * 0.88 * ${edge('uLcWorldBox', WORLD_FADE_M)} * (1.0 - lcCov));
-    } } }`;
+      diffuseColor.rgb = mix(diffuseColor.rgb, col, wc.a * 0.88 * ${edge(m + 'Box', WORLD_FADE_M)} * (1.0 - lcCov));
+    } } }`).join('\n');
   const slotsBody = K.map((k) => `{ ${inBox('uLcBox' + k)} { vec4 lc = texture2D(uLcMap${k}, vec2(u.x, 1.0 - u.y)); diffuseColor.rgb = mix(diffuseColor.rgb, lc.rgb, lc.a); } }`).join('\n');
   const prev = material.onBeforeCompile;
   material.onBeforeCompile = (sh, r) => {

@@ -43,6 +43,19 @@ function connected(res) {
   }
   return true;
 }
+// v1.14: a runway that is only crossed is crossed straight over, never taxied along; at WSSS only where that makes
+// the route shorter than the one that crosses straight
+const strict = R.config.crossRollIfShorter ? createGroundRouter(graph, { crossRollIfShorter: false }) : null;
+function crossOk(res, own, kind, q) {
+  const roll = crossedRoll(res, own);
+  if (!strict) return roll === 0;
+  const s = strict[kind](q);
+  if (!s.ok) return true;
+  return roll === 0 ? res.distanceM <= s.distanceM + 1e-6 : res.distanceM < s.distanceM;
+}
+function crossedRoll(res, own) {
+  return res.edges.filter((id) => { const e = edgeById.get(id); return e.type === 'runway' && e.runway !== own; }).reduce((s, id) => s + R.edges.get(id).lengthM, 0);
+}
 function heading(a, b) {
   const A = R.nodes.get(a), B = R.nodes.get(b);
   return ((Math.atan2(B.east - A.east, B.north - A.north) * 180 / Math.PI) + 360) % 360;
@@ -79,6 +92,7 @@ for (const gate of gates) {
     const tag = `departure ${gate}->${rw}`;
     check(res.nodes[0] === gate, `${tag}: does not start at gate`);
     check(connected(res), `${tag}: not connected through real edges`);
+    check(crossOk(res, halfBy.get(rw).runway, 'departure', { gateId: gate, runway: rw }), `${tag}: taxies along a crossed runway`);
     check(R.levelOf(res.edges[0]) === 'secondary', `${tag}: first edge not a secondary / gate lead-in`);
     // hierarchy: after any normal/runway edge, never secondary and never primary (no via)
     let sawNormal = false, sawPrimary = false, okH = true;
@@ -124,8 +138,9 @@ console.log(`zero-backtrack departures: ${btStats.filter((b) => b === 0).length}
 
 // ---------------- arrivals ----------------
 console.log('\n=== ARRIVALS (every runway half) ===');
-function checkArrival(res, tag, half, startNodeId, exitNodeId) {
+function checkArrival(res, tag, half, startNodeId, exitNodeId, gateId) {
   check(connected(res), `${tag}: not connected`);
+  check(crossOk(res, half.runway, 'arrival', { runway: half.designator, startNodeId, gateId, exitNodeId }), `${tag}: taxies along a crossed runway`);
   check(res.nodes[0] === startNodeId, `${tag}: wrong start`);
   // rollout forward: leading runway edges on the landing runway within 60° of bearing; no runway use of the landing runway after vacating
   let i = 0;
@@ -165,7 +180,7 @@ for (const rw of halfDesigs) {
       const tag = `arrival ${rw} ${start}->${gate} exit=${ex || 'auto'}`;
       if (!res.ok) { arrUnreach.push(`${tag}: ${res.reason}`); continue; }
       arrOk++;
-      checkArrival(res, tag, half, start, ex);
+      checkArrival(res, tag, half, start, ex, gate);
       if (!ex) rows.push(`${gate.padEnd(12)} ${res.turnDeg.toFixed(0).padStart(4)}° ${res.distanceM.toFixed(0).padStart(6)} m  vacate ${res.nodes[res.edges.findIndex((id) => edgeById.get(id).type !== 'runway')]}`);
     }
   }

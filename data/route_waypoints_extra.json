@@ -1,6 +1,470 @@
 {
- "note": "routes not in the read-only main waypoint file (tools/real-routes.mjs)",
+ "note": "routes not in the read-only main waypoint file, and routes rebuilt since (they replace those; tools/real-routes.mjs)",
  "routes": [
+  {
+   "route_id": "CGK-YIA",
+   "corridor": "Jakarta - Central Java",
+   "origin": {
+    "iata": "CGK",
+    "icao": "WIII",
+    "airport": "Soekarno-Hatta International Airport",
+    "city": "Jakarta / Tangerang"
+   },
+   "destination": {
+    "iata": "YIA",
+    "icao": "WAHI",
+    "airport": "Yogyakarta International Airport",
+    "city": "Kulon Progo / Yogyakarta"
+   },
+   "distance_nm": 229,
+   "path_nm": 293,
+   "est_flight_duration_min": 62,
+   "daily_flights_avg": 22,
+   "ats_airway": "direct",
+   "departure_runway": "07R",
+   "arrival_runway": "29",
+   "cruise_level": "FL270",
+   "route_string": "WIII/07R LUTKI DAGUM CLP AGUSA AGABE ABDEG GUDEG BOTAX DEHEN HK502 WAHI/29",
+   "approach_fixes": [
+    {
+     "box": 4,
+     "code": "HK501",
+     "nm": 4,
+     "lat": -7.933354,
+     "lon": 110.134225
+    }
+   ],
+   "source": {
+    "type": "extrapolated",
+    "reference": "data/procedures/enroute/09_WIII_WAHI.json",
+    "note": "PUSPA, LUTKI and DAGUM as Jakarta–Bandung, Cilacap VOR, then the CLP 1A arrival over the sea to RWY 29; Removed hairpin: PUSPA (140° turn next to CGK)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIII",
+     "description": "Soekarno-Hatta International Airport (Departure, runway 07R)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": -6.13646,
+      "longitude": 106.659
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "CGK07RD",
+     "description": "Departure fix, runway 07R heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -6.0794,
+      "longitude": 106.79819
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "LUTKI",
+     "description": "Enroute fix LUTKI",
+     "phase": "Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": -6.6295,
+      "longitude": 107.20639
+     },
+     "altitude_ft": 14400,
+     "flight_level": "FL144",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 4,
+     "code": "DAGUM",
+     "description": "Enroute fix DAGUM",
+     "phase": "Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": -6.79767,
+      "longitude": 107.27563
+     },
+     "altitude_ft": 16800,
+     "flight_level": "FL168",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 5,
+     "code": "CLP",
+     "description": "Cilacap VOR/DME",
+     "phase": "Cruise",
+     "airway": "direct",
+     "position": {
+      "latitude": -7.64467,
+      "longitude": 109.036
+     },
+     "altitude_ft": 27000,
+     "flight_level": "FL270",
+     "recommended_airspeed_kts": 466,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "OurAirports navaids / Flight Plan Database"
+    },
+    {
+     "sequence": 6,
+     "code": "AGUSA",
+     "description": "Procedure fix AGUSA (position estimated) (arrival procedure)",
+     "phase": "STAR / Descent",
+     "airway": "STAR",
+     "position": {
+      "latitude": -7.76133,
+      "longitude": 109.97711
+     },
+     "altitude_ft": 19100,
+     "flight_level": "FL191",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "name from the published procedure; position estimated (AIP coordinates not public)"
+    },
+    {
+     "sequence": 7,
+     "code": "AGABE",
+     "description": "Enroute fix AGABE (arrival procedure)",
+     "phase": "STAR / Descent",
+     "airway": "STAR",
+     "position": {
+      "latitude": -8.02517,
+      "longitude": 109.90675
+     },
+     "altitude_ft": 13800,
+     "flight_level": "FL138",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 8,
+     "code": "ABDEG",
+     "description": "Enroute fix ABDEG (arrival procedure)",
+     "phase": "STAR / Descent",
+     "airway": "STAR",
+     "position": {
+      "latitude": -8.17681,
+      "longitude": 109.86672
+     },
+     "altitude_ft": 10800,
+     "flight_level": "10800 FT",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 9,
+     "code": "GUDEG",
+     "description": "Enroute fix GUDEG (arrival procedure)",
+     "phase": "STAR / Descent",
+     "airway": "STAR",
+     "position": {
+      "latitude": -8.20389,
+      "longitude": 109.98981
+     },
+     "altitude_ft": 8400,
+     "flight_level": "8400 FT",
+     "recommended_airspeed_kts": 250,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 10,
+     "code": "BOTAX",
+     "description": "Enroute fix BOTAX (arrival procedure)",
+     "phase": "STAR / Descent",
+     "airway": "STAR",
+     "position": {
+      "latitude": -8.12214,
+      "longitude": 110.00792
+     },
+     "altitude_ft": 6800,
+     "flight_level": "6800 FT",
+     "recommended_airspeed_kts": 250,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 11,
+     "code": "DEHEN",
+     "description": "Enroute fix DEHEN (arrival procedure)",
+     "phase": "STAR / Descent",
+     "airway": "STAR",
+     "position": {
+      "latitude": -8.01972,
+      "longitude": 110.13464
+     },
+     "altitude_ft": 3700,
+     "flight_level": "3700 FT",
+     "recommended_airspeed_kts": 250,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 12,
+     "code": "HK502",
+     "description": "Procedure fix HK502 (position estimated) (arrival procedure), joins the final runway 29",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -7.94376,
+      "longitude": 110.16279
+     },
+     "altitude_ft": 2200,
+     "flight_level": "2200 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "name from the published procedure; position estimated (AIP coordinates not public)"
+    },
+    {
+     "sequence": 13,
+     "code": "WAHI",
+     "description": "Yogyakarta International Airport (Arrival, runway 29)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": -7.90531,
+      "longitude": 110.05725
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "YIA-CGK",
+   "corridor": "Jakarta - Central Java",
+   "origin": {
+    "iata": "YIA",
+    "icao": "WAHI",
+    "airport": "Yogyakarta International Airport",
+    "city": "Kulon Progo / Yogyakarta"
+   },
+   "destination": {
+    "iata": "CGK",
+    "icao": "WIII",
+    "airport": "Soekarno-Hatta International Airport",
+    "city": "Jakarta / Tangerang"
+   },
+   "distance_nm": 229,
+   "path_nm": 260,
+   "est_flight_duration_min": 62,
+   "daily_flights_avg": 22,
+   "ats_airway": "direct",
+   "departure_runway": "29",
+   "arrival_runway": "25L",
+   "cruise_level": "FL280",
+   "route_string": "WAHI/29 PAWON SERMO BRAMA CLP DAGUM ADJIS WIII/25L",
+   "source": {
+    "type": "extrapolated",
+    "reference": "data/procedures/enroute/09_WAHI_WIII.json",
+    "note": "RWY 29 departure CLP 2A (PAWON SERMO BRAMA) to Cilacap VOR, then DAGUM, ADJIS and the Soekarno-Hatta arrival to RWY 25R"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WAHI",
+     "description": "Yogyakarta International Airport (Departure, runway 29)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": -7.90531,
+      "longitude": 110.05725
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "PAWON",
+     "description": "Enroute fix PAWON (departure procedure)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID",
+     "position": {
+      "latitude": -7.98356,
+      "longitude": 109.84583
+     },
+     "altitude_ft": 4500,
+     "flight_level": "4500 FT",
+     "recommended_airspeed_kts": 250,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 3,
+     "code": "SERMO",
+     "description": "Enroute fix SERMO (departure procedure)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID",
+     "position": {
+      "latitude": -8.04533,
+      "longitude": 109.78278
+     },
+     "altitude_ft": 6200,
+     "flight_level": "6200 FT",
+     "recommended_airspeed_kts": 250,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 4,
+     "code": "BRAMA",
+     "description": "Enroute fix BRAMA (departure procedure)",
+     "phase": "Climb",
+     "airway": "SID",
+     "position": {
+      "latitude": -8.12389,
+      "longitude": 109.58722
+     },
+     "altitude_ft": 10200,
+     "flight_level": "10200 FT",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 5,
+     "code": "CLP",
+     "description": "Cilacap VOR/DME",
+     "phase": "Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": -7.64467,
+      "longitude": 109.036
+     },
+     "altitude_ft": 19800,
+     "flight_level": "FL198",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports navaids / Flight Plan Database"
+    },
+    {
+     "sequence": 6,
+     "code": "DAGUM",
+     "description": "Enroute fix DAGUM",
+     "phase": "STAR / Descent",
+     "airway": "direct",
+     "position": {
+      "latitude": -6.79767,
+      "longitude": 107.27563
+     },
+     "altitude_ft": 21400,
+     "flight_level": "FL214",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 7,
+     "code": "ADJIS",
+     "description": "Enroute fix ADJIS",
+     "phase": "STAR / Descent",
+     "airway": "direct",
+     "position": {
+      "latitude": -6.40998,
+      "longitude": 106.95333
+     },
+     "altitude_ft": 11800,
+     "flight_level": "FL118",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 8,
+     "code": "CGK25LJ2",
+     "description": "Arrival join point, 30° intercept to the runway 25L final (extrapolated)",
+     "phase": "STAR / Descent",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -6.065,
+      "longitude": 106.94313
+     },
+     "altitude_ft": 5100,
+     "flight_level": "5100 FT",
+     "recommended_airspeed_kts": 220,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 9,
+     "code": "CGK25L",
+     "description": "Initial approach fix, 12 NM final runway 25L (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -6.05399,
+      "longitude": 106.86012
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 10,
+     "code": "WIII",
+     "description": "Soekarno-Hatta International Airport (Arrival, runway 25L)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": -6.13646,
+      "longitude": 106.659
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
   {
    "route_id": "KNO-PKU",
    "corridor": "Sumatra - Sumatra",
@@ -1049,6 +1513,3404 @@
      },
      "altitude_ft": 0,
      "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "CGK-UPG",
+   "corridor": "Jakarta - Sulawesi",
+   "origin": {
+    "iata": "CGK",
+    "icao": "WIII",
+    "airport": "Soekarno-Hatta International Airport",
+    "city": "Jakarta / Tangerang"
+   },
+   "destination": {
+    "iata": "UPG",
+    "icao": "WAAA",
+    "airport": "Sultan Hasanuddin International Airport",
+    "city": "Makassar / Maros"
+   },
+   "distance_nm": 773,
+   "path_nm": 797,
+   "est_flight_duration_min": 125,
+   "daily_flights_avg": 18,
+   "ats_airway": "G461 / W52",
+   "departure_runway": "07R",
+   "arrival_runway": "03",
+   "cruise_level": "FL370",
+   "route_string": "WIII/07R KASAL CA PIALA ANY LASEM SIPUT SOLOM GUANO OVINA NAZUL EMYRE BADOK WAAA/03",
+   "source": {
+    "type": "airway route (generated)",
+    "reference": "data/procedures/enroute/12_WIII_WAAA.json",
+    "note": "G461 to Semarang VOR, W52 along the Java Sea, then the OVINA 1C arrival NAZUL EMYRE BADOK to RWY 03 (flightplandatabase.com plan 4262508)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIII",
+     "description": "Soekarno-Hatta International Airport (Departure, runway 07R)",
+     "phase": "SID / Initial Climb",
+     "airway": "G461 / W52",
+     "position": {
+      "latitude": -6.13646,
+      "longitude": 106.659
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "CGK07RD",
+     "description": "Departure fix, runway 07R heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -6.0794,
+      "longitude": 106.79819
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "KASAL",
+     "description": "Enroute fix KASAL",
+     "phase": "Climb",
+     "airway": "G461 / W52",
+     "position": {
+      "latitude": -6.54399,
+      "longitude": 107.94058
+     },
+     "altitude_ft": 21500,
+     "flight_level": "FL215",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 4,
+     "code": "CA",
+     "description": "Cirebon NDB",
+     "phase": "Climb",
+     "airway": "G461 / W52",
+     "position": {
+      "latitude": -6.69798,
+      "longitude": 108.55976
+     },
+     "altitude_ft": 28100,
+     "flight_level": "FL281",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports navaids / Flight Plan Database"
+    },
+    {
+     "sequence": 5,
+     "code": "PIALA",
+     "description": "Enroute fix PIALA",
+     "phase": "Climb",
+     "airway": "G461 / W52",
+     "position": {
+      "latitude": -6.79036,
+      "longitude": 109.13682
+     },
+     "altitude_ft": 33000,
+     "flight_level": "FL330",
+     "recommended_airspeed_kts": 260,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 6,
+     "code": "ANY",
+     "description": "Semarang VOR/DME",
+     "phase": "Cruise",
+     "airway": "G461 / W52",
+     "position": {
+      "latitude": -6.97469,
+      "longitude": 110.38
+     },
+     "altitude_ft": 37000,
+     "flight_level": "FL370",
+     "recommended_airspeed_kts": 447,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "OurAirports navaids / Flight Plan Database"
+    },
+    {
+     "sequence": 7,
+     "code": "LASEM",
+     "description": "Enroute fix LASEM",
+     "phase": "Cruise",
+     "airway": "G461 / W52",
+     "position": {
+      "latitude": -6.61833,
+      "longitude": 111.615
+     },
+     "altitude_ft": 37000,
+     "flight_level": "FL370",
+     "recommended_airspeed_kts": 447,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 8,
+     "code": "SIPUT",
+     "description": "Enroute fix SIPUT",
+     "phase": "Cruise",
+     "airway": "G461 / W52",
+     "position": {
+      "latitude": -6.28333,
+      "longitude": 112.583
+     },
+     "altitude_ft": 37000,
+     "flight_level": "FL370",
+     "recommended_airspeed_kts": 447,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 9,
+     "code": "SOLOM",
+     "description": "Enroute fix SOLOM",
+     "phase": "Cruise",
+     "airway": "G461 / W52",
+     "position": {
+      "latitude": -5.84,
+      "longitude": 115.063
+     },
+     "altitude_ft": 37000,
+     "flight_level": "FL370",
+     "recommended_airspeed_kts": 447,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 10,
+     "code": "GUANO",
+     "description": "Enroute fix GUANO",
+     "phase": "Cruise",
+     "airway": "G461 / W52",
+     "position": {
+      "latitude": -5.63014,
+      "longitude": 116.543
+     },
+     "altitude_ft": 37000,
+     "flight_level": "FL370",
+     "recommended_airspeed_kts": 447,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 11,
+     "code": "OVINA",
+     "description": "Enroute fix OVINA (arrival procedure)",
+     "phase": "Cruise",
+     "airway": "STAR",
+     "position": {
+      "latitude": -5.52599,
+      "longitude": 117.06788
+     },
+     "altitude_ft": 37000,
+     "flight_level": "FL370",
+     "recommended_airspeed_kts": 447,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 12,
+     "code": "NAZUL",
+     "description": "Enroute fix NAZUL (arrival procedure)",
+     "phase": "STAR / Descent",
+     "airway": "STAR",
+     "position": {
+      "latitude": -5.39731,
+      "longitude": 118.094
+     },
+     "altitude_ft": 29200,
+     "flight_level": "FL292",
+     "recommended_airspeed_kts": 285,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 13,
+     "code": "EMYRE",
+     "description": "Enroute fix EMYRE (arrival procedure)",
+     "phase": "STAR / Descent",
+     "airway": "STAR",
+     "position": {
+      "latitude": -5.295,
+      "longitude": 118.90908
+     },
+     "altitude_ft": 13500,
+     "flight_level": "FL135",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 14,
+     "code": "BADOK",
+     "description": "Enroute fix BADOK (arrival procedure), joins the final runway 03",
+     "phase": "Final Approach",
+     "airway": "STAR / approach",
+     "position": {
+      "latitude": -5.29294,
+      "longitude": 119.42833
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 15,
+     "code": "WAAA",
+     "description": "Sultan Hasanuddin International Airport (Arrival, runway 03)",
+     "phase": "Final Approach",
+     "airway": "G461 / W52",
+     "position": {
+      "latitude": -5.08016,
+      "longitude": 119.551
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "UPG-CGK",
+   "corridor": "Jakarta - Sulawesi",
+   "origin": {
+    "iata": "UPG",
+    "icao": "WAAA",
+    "airport": "Sultan Hasanuddin International Airport",
+    "city": "Makassar / Maros"
+   },
+   "destination": {
+    "iata": "CGK",
+    "icao": "WIII",
+    "airport": "Soekarno-Hatta International Airport",
+    "city": "Jakarta / Tangerang"
+   },
+   "distance_nm": 773,
+   "path_nm": 798,
+   "est_flight_duration_min": 125,
+   "daily_flights_avg": 18,
+   "ats_airway": "W52 / W13 / M766",
+   "departure_runway": "03",
+   "arrival_runway": "25L",
+   "cruise_level": "FL360",
+   "route_string": "WAAA/03 AULIA LUHAK PONGE TABIS GUANO SOLOM SIPUT CUCUT MADIN KIDET IMU GETES WIII/25L",
+   "source": {
+    "type": "airway route (generated)",
+    "reference": "data/procedures/enroute/12_WAAA_WIII.json",
+    "note": "RWY 03 departure TABIS 1A (AULIA LUHAK PONGE TABIS), W52 to SIPUT, W13 / M766 to Indramayu VOR, then the Soekarno-Hatta arrival to RWY 25L (flightplandatabase.com plan 4294499)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WAAA",
+     "description": "Sultan Hasanuddin International Airport (Departure, runway 03)",
+     "phase": "SID / Initial Climb",
+     "airway": "W52 / W13 / M766",
+     "position": {
+      "latitude": -5.08016,
+      "longitude": 119.551
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "AULIA",
+     "description": "Enroute fix AULIA (departure procedure)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID",
+     "position": {
+      "latitude": -4.95819,
+      "longitude": 119.55869
+     },
+     "altitude_ft": 2500,
+     "flight_level": "2500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 3,
+     "code": "LUHAK",
+     "description": "Enroute fix LUHAK (departure procedure)",
+     "phase": "Climb",
+     "airway": "SID",
+     "position": {
+      "latitude": -4.93769,
+      "longitude": 118.74319
+     },
+     "altitude_ft": 15700,
+     "flight_level": "FL157",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 4,
+     "code": "PONGE",
+     "description": "Enroute fix PONGE (departure procedure)",
+     "phase": "Climb",
+     "airway": "SID",
+     "position": {
+      "latitude": -5.137,
+      "longitude": 117.8625
+     },
+     "altitude_ft": 26700,
+     "flight_level": "FL267",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 5,
+     "code": "TABIS",
+     "description": "Enroute fix TABIS (departure procedure)",
+     "phase": "Climb",
+     "airway": "SID",
+     "position": {
+      "latitude": -5.19374,
+      "longitude": 117.02558
+     },
+     "altitude_ft": 33700,
+     "flight_level": "FL337",
+     "recommended_airspeed_kts": 260,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 6,
+     "code": "GUANO",
+     "description": "Enroute fix GUANO",
+     "phase": "Cruise",
+     "airway": "W52 / W13 / M766",
+     "position": {
+      "latitude": -5.63014,
+      "longitude": 116.543
+     },
+     "altitude_ft": 36000,
+     "flight_level": "FL360",
+     "recommended_airspeed_kts": 448,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 7,
+     "code": "SOLOM",
+     "description": "Enroute fix SOLOM",
+     "phase": "Cruise",
+     "airway": "W52 / W13 / M766",
+     "position": {
+      "latitude": -5.84,
+      "longitude": 115.063
+     },
+     "altitude_ft": 36000,
+     "flight_level": "FL360",
+     "recommended_airspeed_kts": 448,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 8,
+     "code": "SIPUT",
+     "description": "Enroute fix SIPUT",
+     "phase": "Cruise",
+     "airway": "W52 / W13 / M766",
+     "position": {
+      "latitude": -6.28333,
+      "longitude": 112.583
+     },
+     "altitude_ft": 36000,
+     "flight_level": "FL360",
+     "recommended_airspeed_kts": 448,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 9,
+     "code": "CUCUT",
+     "description": "Enroute fix CUCUT",
+     "phase": "Cruise",
+     "airway": "W52 / W13 / M766",
+     "position": {
+      "latitude": -6.295,
+      "longitude": 111.1
+     },
+     "altitude_ft": 36000,
+     "flight_level": "FL360",
+     "recommended_airspeed_kts": 448,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 10,
+     "code": "MADIN",
+     "description": "Enroute fix MADIN",
+     "phase": "Cruise",
+     "airway": "W52 / W13 / M766",
+     "position": {
+      "latitude": -6.29833,
+      "longitude": 110.383
+     },
+     "altitude_ft": 36000,
+     "flight_level": "FL360",
+     "recommended_airspeed_kts": 448,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 11,
+     "code": "KIDET",
+     "description": "Enroute fix KIDET",
+     "phase": "Cruise",
+     "airway": "W52 / W13 / M766",
+     "position": {
+      "latitude": -6.30083,
+      "longitude": 109.327
+     },
+     "altitude_ft": 36000,
+     "flight_level": "FL360",
+     "recommended_airspeed_kts": 448,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 12,
+     "code": "IMU",
+     "description": "Indramayu VOR/DME",
+     "phase": "STAR / Descent",
+     "airway": "W52 / W13 / M766",
+     "position": {
+      "latitude": -6.3042,
+      "longitude": 108.339
+     },
+     "altitude_ft": 33200,
+     "flight_level": "FL332",
+     "recommended_airspeed_kts": 260,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports navaids / Flight Plan Database"
+    },
+    {
+     "sequence": 13,
+     "code": "GETES",
+     "description": "Enroute fix GETES",
+     "phase": "STAR / Descent",
+     "airway": "W52 / W13 / M766",
+     "position": {
+      "latitude": -6.12444,
+      "longitude": 108.15278
+     },
+     "altitude_ft": 28300,
+     "flight_level": "FL283",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 14,
+     "code": "CGK25L",
+     "description": "Initial approach fix, 12 NM final runway 25L (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -6.05399,
+      "longitude": 106.86012
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 15,
+     "code": "WIII",
+     "description": "Soekarno-Hatta International Airport (Arrival, runway 25L)",
+     "phase": "Final Approach",
+     "airway": "W52 / W13 / M766",
+     "position": {
+      "latitude": -6.13646,
+      "longitude": 106.659
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "SIN-UPG",
+   "corridor": "Singapore - Sulawesi",
+   "origin": {
+    "iata": "SIN",
+    "icao": "WSSS",
+    "airport": "Singapore Changi Airport",
+    "city": "Singapore"
+   },
+   "destination": {
+    "iata": "UPG",
+    "icao": "WAAA",
+    "airport": "Sultan Hasanuddin International Airport",
+    "city": "Makassar / Maros"
+   },
+   "distance_nm": 1010,
+   "path_nm": 1053,
+   "est_flight_duration_min": 165,
+   "daily_flights_avg": 1,
+   "ats_airway": "M774 / L504 / W35",
+   "departure_runway": "20C",
+   "arrival_runway": "03",
+   "cruise_level": "FL370",
+   "route_string": "WSSS/20C TPG OBDOS BAVUS PNK TEPEV ENPIN BDM GURNI EMYRE BADOK WAAA/03",
+   "source": {
+    "type": "airway route (generated)",
+    "reference": "data/procedures/enroute/16_WSSS_WAAA.json",
+    "note": "ANITO departure to Tanjung Pinang, M774, L504 over Pontianak, W35 over Banjarmasin, then the GURNI 1C arrival to RWY 03 (flightplandatabase.com plan 9248062)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WSSS",
+     "description": "Singapore Changi Airport (Departure, runway 20C)",
+     "phase": "SID / Initial Climb",
+     "airway": "M774 / L504 / W35",
+     "position": {
+      "latitude": 1.34546,
+      "longitude": 103.992
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "SIN20CD",
+     "description": "Departure fix, runway 20C heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 1.20605,
+      "longitude": 103.93338
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "TPG",
+     "description": "Tanjung Pinang VOR/DME",
+     "phase": "Climb",
+     "airway": "M774 / L504 / W35",
+     "position": {
+      "latitude": 0.90354,
+      "longitude": 104.515
+     },
+     "altitude_ft": 14000,
+     "flight_level": "FL140",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports navaids / Flight Plan Database"
+    },
+    {
+     "sequence": 4,
+     "code": "OBDOS",
+     "description": "Enroute fix OBDOS",
+     "phase": "Cruise",
+     "airway": "M774 / L504 / W35",
+     "position": {
+      "latitude": 0.4175,
+      "longitude": 106.93083
+     },
+     "altitude_ft": 37000,
+     "flight_level": "FL370",
+     "recommended_airspeed_kts": 447,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 5,
+     "code": "BAVUS",
+     "description": "Enroute fix BAVUS",
+     "phase": "Cruise",
+     "airway": "M774 / L504 / W35",
+     "position": {
+      "latitude": 0,
+      "longitude": 109
+     },
+     "altitude_ft": 37000,
+     "flight_level": "FL370",
+     "recommended_airspeed_kts": 447,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 6,
+     "code": "PNK",
+     "description": "Pontianak VOR/DME",
+     "phase": "Cruise",
+     "airway": "M774 / L504 / W35",
+     "position": {
+      "latitude": -0.07916,
+      "longitude": 109.375
+     },
+     "altitude_ft": 37000,
+     "flight_level": "FL370",
+     "recommended_airspeed_kts": 447,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "OurAirports navaids / Flight Plan Database"
+    },
+    {
+     "sequence": 7,
+     "code": "TEPEV",
+     "description": "Enroute fix TEPEV",
+     "phase": "Cruise",
+     "airway": "M774 / L504 / W35",
+     "position": {
+      "latitude": -0.90833,
+      "longitude": 110.70333
+     },
+     "altitude_ft": 37000,
+     "flight_level": "FL370",
+     "recommended_airspeed_kts": 447,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 8,
+     "code": "ENPIN",
+     "description": "Enroute fix ENPIN",
+     "phase": "Cruise",
+     "airway": "M774 / L504 / W35",
+     "position": {
+      "latitude": -1.46793,
+      "longitude": 111.59033
+     },
+     "altitude_ft": 37000,
+     "flight_level": "FL370",
+     "recommended_airspeed_kts": 447,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 9,
+     "code": "BDM",
+     "description": "Banjarmasin VOR/DME",
+     "phase": "Cruise",
+     "airway": "M774 / L504 / W35",
+     "position": {
+      "latitude": -3.4368,
+      "longitude": 114.731
+     },
+     "altitude_ft": 37000,
+     "flight_level": "FL370",
+     "recommended_airspeed_kts": 447,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "OurAirports navaids / Flight Plan Database"
+    },
+    {
+     "sequence": 10,
+     "code": "GURNI",
+     "description": "Enroute fix GURNI (arrival procedure)",
+     "phase": "Cruise",
+     "airway": "STAR",
+     "position": {
+      "latitude": -3.98001,
+      "longitude": 117.25226
+     },
+     "altitude_ft": 37000,
+     "flight_level": "FL370",
+     "recommended_airspeed_kts": 447,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 11,
+     "code": "EMYRE",
+     "description": "Enroute fix EMYRE (arrival procedure)",
+     "phase": "STAR / Descent",
+     "airway": "STAR",
+     "position": {
+      "latitude": -5.295,
+      "longitude": 118.90908
+     },
+     "altitude_ft": 13500,
+     "flight_level": "FL135",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 12,
+     "code": "BADOK",
+     "description": "Enroute fix BADOK (arrival procedure), joins the final runway 03",
+     "phase": "Final Approach",
+     "airway": "STAR / approach",
+     "position": {
+      "latitude": -5.29294,
+      "longitude": 119.42833
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 13,
+     "code": "WAAA",
+     "description": "Sultan Hasanuddin International Airport (Arrival, runway 03)",
+     "phase": "Final Approach",
+     "airway": "M774 / L504 / W35",
+     "position": {
+      "latitude": -5.08016,
+      "longitude": 119.551
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "UPG-SIN",
+   "corridor": "Singapore - Sulawesi",
+   "origin": {
+    "iata": "UPG",
+    "icao": "WAAA",
+    "airport": "Sultan Hasanuddin International Airport",
+    "city": "Makassar / Maros"
+   },
+   "destination": {
+    "iata": "SIN",
+    "icao": "WSSS",
+    "airport": "Singapore Changi Airport",
+    "city": "Singapore"
+   },
+   "distance_nm": 1010,
+   "path_nm": 1085,
+   "est_flight_duration_min": 165,
+   "daily_flights_avg": 1,
+   "ats_airway": "W35 / L504 / M774",
+   "departure_runway": "03",
+   "arrival_runway": "02C",
+   "cruise_level": "FL360",
+   "route_string": "WAAA/03 AULIA GURNI BDM ENPIN TEPEV PNK BAVUS OBDOS IKAGO REPOV REMES SAMKO WSSS/02C",
+   "source": {
+    "type": "airway route (generated)",
+    "reference": "data/procedures/enroute/16_WAAA_WSSS.json",
+    "note": "RWY 03 departure GURNI 1A, W35 over Banjarmasin and Pontianak, L504 to OBDOS, then the REPOV arrival (flightplandatabase.com plans 9230944, 7323086)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WAAA",
+     "description": "Sultan Hasanuddin International Airport (Departure, runway 03)",
+     "phase": "SID / Initial Climb",
+     "airway": "W35 / L504 / M774",
+     "position": {
+      "latitude": -5.08016,
+      "longitude": 119.551
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "AULIA",
+     "description": "Enroute fix AULIA (departure procedure)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID",
+     "position": {
+      "latitude": -4.95819,
+      "longitude": 119.55869
+     },
+     "altitude_ft": 2500,
+     "flight_level": "2500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 3,
+     "code": "GURNI",
+     "description": "Enroute fix GURNI (departure procedure)",
+     "phase": "Climb",
+     "airway": "SID",
+     "position": {
+      "latitude": -3.98001,
+      "longitude": 117.25226
+     },
+     "altitude_ft": 33300,
+     "flight_level": "FL333",
+     "recommended_airspeed_kts": 260,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 4,
+     "code": "BDM",
+     "description": "Banjarmasin VOR/DME",
+     "phase": "Cruise",
+     "airway": "W35 / L504 / M774",
+     "position": {
+      "latitude": -3.4368,
+      "longitude": 114.731
+     },
+     "altitude_ft": 36000,
+     "flight_level": "FL360",
+     "recommended_airspeed_kts": 448,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "OurAirports navaids / Flight Plan Database"
+    },
+    {
+     "sequence": 5,
+     "code": "ENPIN",
+     "description": "Enroute fix ENPIN",
+     "phase": "Cruise",
+     "airway": "W35 / L504 / M774",
+     "position": {
+      "latitude": -1.46793,
+      "longitude": 111.59033
+     },
+     "altitude_ft": 36000,
+     "flight_level": "FL360",
+     "recommended_airspeed_kts": 448,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 6,
+     "code": "TEPEV",
+     "description": "Enroute fix TEPEV",
+     "phase": "Cruise",
+     "airway": "W35 / L504 / M774",
+     "position": {
+      "latitude": -0.90833,
+      "longitude": 110.70333
+     },
+     "altitude_ft": 36000,
+     "flight_level": "FL360",
+     "recommended_airspeed_kts": 448,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 7,
+     "code": "PNK",
+     "description": "Pontianak VOR/DME",
+     "phase": "Cruise",
+     "airway": "W35 / L504 / M774",
+     "position": {
+      "latitude": -0.07916,
+      "longitude": 109.375
+     },
+     "altitude_ft": 36000,
+     "flight_level": "FL360",
+     "recommended_airspeed_kts": 448,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "OurAirports navaids / Flight Plan Database"
+    },
+    {
+     "sequence": 8,
+     "code": "BAVUS",
+     "description": "Enroute fix BAVUS",
+     "phase": "Cruise",
+     "airway": "W35 / L504 / M774",
+     "position": {
+      "latitude": 0,
+      "longitude": 109
+     },
+     "altitude_ft": 36000,
+     "flight_level": "FL360",
+     "recommended_airspeed_kts": 448,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 9,
+     "code": "OBDOS",
+     "description": "Enroute fix OBDOS",
+     "phase": "Cruise",
+     "airway": "W35 / L504 / M774",
+     "position": {
+      "latitude": 0.4175,
+      "longitude": 106.93083
+     },
+     "altitude_ft": 36000,
+     "flight_level": "FL360",
+     "recommended_airspeed_kts": 448,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 10,
+     "code": "IKAGO",
+     "description": "Enroute fix IKAGO",
+     "phase": "Cruise",
+     "airway": "W35 / L504 / M774",
+     "position": {
+      "latitude": 0.63778,
+      "longitude": 105.49194
+     },
+     "altitude_ft": 36000,
+     "flight_level": "FL360",
+     "recommended_airspeed_kts": 448,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 11,
+     "code": "REPOV",
+     "description": "Enroute fix REPOV (arrival procedure)",
+     "phase": "STAR / Descent",
+     "airway": "STAR",
+     "position": {
+      "latitude": 0.27306,
+      "longitude": 104.05
+     },
+     "altitude_ft": 19600,
+     "flight_level": "FL196",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 12,
+     "code": "REMES",
+     "description": "Enroute fix REMES (arrival procedure)",
+     "phase": "STAR / Descent",
+     "airway": "STAR",
+     "position": {
+      "latitude": 0.72833,
+      "longitude": 103.96
+     },
+     "altitude_ft": 10700,
+     "flight_level": "10700 FT",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 13,
+     "code": "SAMKO",
+     "description": "Enroute fix SAMKO (arrival procedure), joins the final runway 02C",
+     "phase": "Final Approach",
+     "airway": "STAR / approach",
+     "position": {
+      "latitude": 1.09153,
+      "longitude": 103.882
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 14,
+     "code": "WSSS",
+     "description": "Singapore Changi Airport (Arrival, runway 02C)",
+     "phase": "Final Approach",
+     "airway": "W35 / L504 / M774",
+     "position": {
+      "latitude": 1.34546,
+      "longitude": 103.992
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "KNO-YIA",
+   "corridor": "Sumatra - Central Java",
+   "origin": {
+    "iata": "KNO",
+    "icao": "WIMM",
+    "airport": "Kualanamu International Airport",
+    "city": "Medan / Deli Serdang"
+   },
+   "destination": {
+    "iata": "YIA",
+    "icao": "WAHI",
+    "airport": "Yogyakarta International Airport",
+    "city": "Kulon Progo / Yogyakarta"
+   },
+   "distance_nm": 964,
+   "path_nm": 1049,
+   "est_flight_duration_min": 160,
+   "daily_flights_avg": 1,
+   "ats_airway": "A585 / G579 / W17",
+   "departure_runway": "23",
+   "arrival_runway": "29",
+   "cruise_level": "FL370",
+   "route_string": "WIMM/23 MEDIA PKU JATAM PLB DOMIL DOLTA LUTKI DAGUM CLP AGUSA AGABE ABDEG GUDEG BOTAX DEHEN HK502 WAHI/29",
+   "approach_fixes": [
+    {
+     "box": 4,
+     "code": "HK501",
+     "nm": 4,
+     "lat": -7.933354,
+     "lon": 110.134225
+    }
+   ],
+   "source": {
+    "type": "airway route (generated)",
+    "reference": "data/procedures/enroute/13_WIMM_WAHI.json",
+    "note": "A585 / G579 as Medan–Jakarta, west of the Jakarta terminal area to Cilacap VOR, then the CLP 1A arrival to RWY 29 (flightplandatabase.com plan 9228897)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIMM",
+     "description": "Kualanamu International Airport (Departure, runway 23)",
+     "phase": "SID / Initial Climb",
+     "airway": "A585 / G579 / W17",
+     "position": {
+      "latitude": 3.63787,
+      "longitude": 98.87053
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "KNO23D",
+     "description": "Departure fix, runway 23 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 3.53136,
+      "longitude": 98.76456
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "MEDIA",
+     "description": "Enroute fix MEDIA",
+     "phase": "Climb",
+     "airway": "A585 / G579 / W17",
+     "position": {
+      "latitude": 1.94494,
+      "longitude": 100.046
+     },
+     "altitude_ft": 29600,
+     "flight_level": "FL296",
+     "recommended_airspeed_kts": 285,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 4,
+     "code": "PKU",
+     "description": "Pekanbaru VOR/DME",
+     "phase": "Cruise",
+     "airway": "A585 / G579 / W17",
+     "position": {
+      "latitude": 0.42558,
+      "longitude": 101.442
+     },
+     "altitude_ft": 37000,
+     "flight_level": "FL370",
+     "recommended_airspeed_kts": 447,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "OurAirports navaids / Flight Plan Database"
+    },
+    {
+     "sequence": 5,
+     "code": "JATAM",
+     "description": "Enroute fix JATAM",
+     "phase": "Cruise",
+     "airway": "A585 / G579 / W17",
+     "position": {
+      "latitude": -1.07232,
+      "longitude": 102.894
+     },
+     "altitude_ft": 37000,
+     "flight_level": "FL370",
+     "recommended_airspeed_kts": 447,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 6,
+     "code": "PLB",
+     "description": "Palembang VOR/DME",
+     "phase": "Cruise",
+     "airway": "A585 / G579 / W17",
+     "position": {
+      "latitude": -2.87859,
+      "longitude": 104.653
+     },
+     "altitude_ft": 37000,
+     "flight_level": "FL370",
+     "recommended_airspeed_kts": 447,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "OurAirports navaids / Flight Plan Database"
+    },
+    {
+     "sequence": 7,
+     "code": "DOMIL",
+     "description": "Enroute fix DOMIL",
+     "phase": "Cruise",
+     "airway": "A585 / G579 / W17",
+     "position": {
+      "latitude": -3.91892,
+      "longitude": 105.238
+     },
+     "altitude_ft": 37000,
+     "flight_level": "FL370",
+     "recommended_airspeed_kts": 447,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 8,
+     "code": "DOLTA",
+     "description": "Enroute fix DOLTA",
+     "phase": "Cruise",
+     "airway": "A585 / G579 / W17",
+     "position": {
+      "latitude": -5.12614,
+      "longitude": 105.925
+     },
+     "altitude_ft": 37000,
+     "flight_level": "FL370",
+     "recommended_airspeed_kts": 447,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 9,
+     "code": "LUTKI",
+     "description": "Enroute fix LUTKI",
+     "phase": "Cruise",
+     "airway": "A585 / G579 / W17",
+     "position": {
+      "latitude": -6.6295,
+      "longitude": 107.20639
+     },
+     "altitude_ft": 37000,
+     "flight_level": "FL370",
+     "recommended_airspeed_kts": 447,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 10,
+     "code": "DAGUM",
+     "description": "Enroute fix DAGUM",
+     "phase": "Cruise",
+     "airway": "A585 / G579 / W17",
+     "position": {
+      "latitude": -6.79767,
+      "longitude": 107.27563
+     },
+     "altitude_ft": 37000,
+     "flight_level": "FL370",
+     "recommended_airspeed_kts": 447,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 11,
+     "code": "CLP",
+     "description": "Cilacap VOR/DME",
+     "phase": "Cruise",
+     "airway": "A585 / G579 / W17",
+     "position": {
+      "latitude": -7.64467,
+      "longitude": 109.036
+     },
+     "altitude_ft": 37000,
+     "flight_level": "FL370",
+     "recommended_airspeed_kts": 447,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "OurAirports navaids / Flight Plan Database"
+    },
+    {
+     "sequence": 12,
+     "code": "AGUSA",
+     "description": "Procedure fix AGUSA (position estimated) (arrival procedure)",
+     "phase": "STAR / Descent",
+     "airway": "STAR",
+     "position": {
+      "latitude": -7.76133,
+      "longitude": 109.97711
+     },
+     "altitude_ft": 19100,
+     "flight_level": "FL191",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "name from the published procedure; position estimated (AIP coordinates not public)"
+    },
+    {
+     "sequence": 13,
+     "code": "AGABE",
+     "description": "Enroute fix AGABE (arrival procedure)",
+     "phase": "STAR / Descent",
+     "airway": "STAR",
+     "position": {
+      "latitude": -8.02517,
+      "longitude": 109.90675
+     },
+     "altitude_ft": 13800,
+     "flight_level": "FL138",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 14,
+     "code": "ABDEG",
+     "description": "Enroute fix ABDEG (arrival procedure)",
+     "phase": "STAR / Descent",
+     "airway": "STAR",
+     "position": {
+      "latitude": -8.17681,
+      "longitude": 109.86672
+     },
+     "altitude_ft": 10800,
+     "flight_level": "10800 FT",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 15,
+     "code": "GUDEG",
+     "description": "Enroute fix GUDEG (arrival procedure)",
+     "phase": "STAR / Descent",
+     "airway": "STAR",
+     "position": {
+      "latitude": -8.20389,
+      "longitude": 109.98981
+     },
+     "altitude_ft": 8400,
+     "flight_level": "8400 FT",
+     "recommended_airspeed_kts": 250,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 16,
+     "code": "BOTAX",
+     "description": "Enroute fix BOTAX (arrival procedure)",
+     "phase": "STAR / Descent",
+     "airway": "STAR",
+     "position": {
+      "latitude": -8.12214,
+      "longitude": 110.00792
+     },
+     "altitude_ft": 6800,
+     "flight_level": "6800 FT",
+     "recommended_airspeed_kts": 250,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 17,
+     "code": "DEHEN",
+     "description": "Enroute fix DEHEN (arrival procedure)",
+     "phase": "STAR / Descent",
+     "airway": "STAR",
+     "position": {
+      "latitude": -8.01972,
+      "longitude": 110.13464
+     },
+     "altitude_ft": 3700,
+     "flight_level": "3700 FT",
+     "recommended_airspeed_kts": 250,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 18,
+     "code": "HK502",
+     "description": "Procedure fix HK502 (position estimated) (arrival procedure), joins the final runway 29",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -7.94376,
+      "longitude": 110.16279
+     },
+     "altitude_ft": 2200,
+     "flight_level": "2200 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "name from the published procedure; position estimated (AIP coordinates not public)"
+    },
+    {
+     "sequence": 19,
+     "code": "WAHI",
+     "description": "Yogyakarta International Airport (Arrival, runway 29)",
+     "phase": "Final Approach",
+     "airway": "A585 / G579 / W17",
+     "position": {
+      "latitude": -7.90531,
+      "longitude": 110.05725
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "YIA-KNO",
+   "corridor": "Sumatra - Central Java",
+   "origin": {
+    "iata": "YIA",
+    "icao": "WAHI",
+    "airport": "Yogyakarta International Airport",
+    "city": "Kulon Progo / Yogyakarta"
+   },
+   "destination": {
+    "iata": "KNO",
+    "icao": "WIMM",
+    "airport": "Kualanamu International Airport",
+    "city": "Medan / Deli Serdang"
+   },
+   "distance_nm": 964,
+   "path_nm": 1013,
+   "est_flight_duration_min": 160,
+   "daily_flights_avg": 1,
+   "ats_airway": "W17 / G579 / A585",
+   "departure_runway": "29",
+   "arrival_runway": "05",
+   "cruise_level": "FL360",
+   "route_string": "WAHI/29 PAWON SERMO BRAMA CLP DAGUM ADJIS DOLTA DOMIL PLB JATAM PKU MEDIA WIMM/05",
+   "source": {
+    "type": "airway route (generated)",
+    "reference": "data/procedures/enroute/13_WAHI_WIMM.json",
+    "note": "RWY 29 departure CLP 2A (PAWON SERMO BRAMA) to Cilacap VOR, west of Jakarta to DOLTA, then G579 / A585 to Medan (flightplandatabase.com plan 9271342)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WAHI",
+     "description": "Yogyakarta International Airport (Departure, runway 29)",
+     "phase": "SID / Initial Climb",
+     "airway": "W17 / G579 / A585",
+     "position": {
+      "latitude": -7.90531,
+      "longitude": 110.05725
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "PAWON",
+     "description": "Enroute fix PAWON (departure procedure)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID",
+     "position": {
+      "latitude": -7.98356,
+      "longitude": 109.84583
+     },
+     "altitude_ft": 4500,
+     "flight_level": "4500 FT",
+     "recommended_airspeed_kts": 250,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 3,
+     "code": "SERMO",
+     "description": "Enroute fix SERMO (departure procedure)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID",
+     "position": {
+      "latitude": -8.04533,
+      "longitude": 109.78278
+     },
+     "altitude_ft": 6200,
+     "flight_level": "6200 FT",
+     "recommended_airspeed_kts": 250,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 4,
+     "code": "BRAMA",
+     "description": "Enroute fix BRAMA (departure procedure)",
+     "phase": "Climb",
+     "airway": "SID",
+     "position": {
+      "latitude": -8.12389,
+      "longitude": 109.58722
+     },
+     "altitude_ft": 10200,
+     "flight_level": "10200 FT",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 5,
+     "code": "CLP",
+     "description": "Cilacap VOR/DME",
+     "phase": "Climb",
+     "airway": "W17 / G579 / A585",
+     "position": {
+      "latitude": -7.64467,
+      "longitude": 109.036
+     },
+     "altitude_ft": 19800,
+     "flight_level": "FL198",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports navaids / Flight Plan Database"
+    },
+    {
+     "sequence": 6,
+     "code": "DAGUM",
+     "description": "Enroute fix DAGUM",
+     "phase": "Cruise",
+     "airway": "W17 / G579 / A585",
+     "position": {
+      "latitude": -6.79767,
+      "longitude": 107.27563
+     },
+     "altitude_ft": 36000,
+     "flight_level": "FL360",
+     "recommended_airspeed_kts": 448,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 7,
+     "code": "ADJIS",
+     "description": "Enroute fix ADJIS",
+     "phase": "Cruise",
+     "airway": "W17 / G579 / A585",
+     "position": {
+      "latitude": -6.40998,
+      "longitude": 106.95333
+     },
+     "altitude_ft": 36000,
+     "flight_level": "FL360",
+     "recommended_airspeed_kts": 448,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 8,
+     "code": "DOLTA",
+     "description": "Enroute fix DOLTA",
+     "phase": "Cruise",
+     "airway": "W17 / G579 / A585",
+     "position": {
+      "latitude": -5.12614,
+      "longitude": 105.925
+     },
+     "altitude_ft": 36000,
+     "flight_level": "FL360",
+     "recommended_airspeed_kts": 448,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 9,
+     "code": "DOMIL",
+     "description": "Enroute fix DOMIL",
+     "phase": "Cruise",
+     "airway": "W17 / G579 / A585",
+     "position": {
+      "latitude": -3.91892,
+      "longitude": 105.238
+     },
+     "altitude_ft": 36000,
+     "flight_level": "FL360",
+     "recommended_airspeed_kts": 448,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 10,
+     "code": "PLB",
+     "description": "Palembang VOR/DME",
+     "phase": "Cruise",
+     "airway": "W17 / G579 / A585",
+     "position": {
+      "latitude": -2.87859,
+      "longitude": 104.653
+     },
+     "altitude_ft": 36000,
+     "flight_level": "FL360",
+     "recommended_airspeed_kts": 448,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "OurAirports navaids / Flight Plan Database"
+    },
+    {
+     "sequence": 11,
+     "code": "JATAM",
+     "description": "Enroute fix JATAM",
+     "phase": "Cruise",
+     "airway": "W17 / G579 / A585",
+     "position": {
+      "latitude": -1.07232,
+      "longitude": 102.894
+     },
+     "altitude_ft": 36000,
+     "flight_level": "FL360",
+     "recommended_airspeed_kts": 448,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 12,
+     "code": "PKU",
+     "description": "Pekanbaru VOR/DME",
+     "phase": "Cruise",
+     "airway": "W17 / G579 / A585",
+     "position": {
+      "latitude": 0.42558,
+      "longitude": 101.442
+     },
+     "altitude_ft": 36000,
+     "flight_level": "FL360",
+     "recommended_airspeed_kts": 448,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "OurAirports navaids / Flight Plan Database"
+    },
+    {
+     "sequence": 13,
+     "code": "MEDIA",
+     "description": "Enroute fix MEDIA",
+     "phase": "Cruise",
+     "airway": "W17 / G579 / A585",
+     "position": {
+      "latitude": 1.94494,
+      "longitude": 100.046
+     },
+     "altitude_ft": 36000,
+     "flight_level": "FL360",
+     "recommended_airspeed_kts": 448,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 14,
+     "code": "KNO05J",
+     "description": "Arrival join point, 30° intercept to the runway 05 final (extrapolated)",
+     "phase": "STAR / Descent",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 3.40357,
+      "longitude": 98.69622
+     },
+     "altitude_ft": 5100,
+     "flight_level": "5100 FT",
+     "recommended_airspeed_kts": 220,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 15,
+     "code": "KNO05",
+     "description": "Initial approach fix, 12 NM final runway 05 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 3.48408,
+      "longitude": 98.71753
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 16,
+     "code": "WIMM",
+     "description": "Kualanamu International Airport (Arrival, runway 05)",
+     "phase": "Final Approach",
+     "airway": "W17 / G579 / A585",
+     "position": {
+      "latitude": 3.63787,
+      "longitude": 98.87053
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "CGK-PEN",
+   "corridor": "Jakarta - Penang",
+   "origin": {
+    "iata": "CGK",
+    "icao": "WIII",
+    "airport": "Soekarno-Hatta International Airport",
+    "city": "Jakarta / Tangerang"
+   },
+   "destination": {
+    "iata": "PEN",
+    "icao": "WMKP",
+    "airport": "Penang International Airport",
+    "city": "Penang / Bayan Lepas"
+   },
+   "distance_nm": 807,
+   "path_nm": 831,
+   "est_flight_duration_min": 125,
+   "daily_flights_avg": 2,
+   "ats_airway": "G579 / R325",
+   "departure_runway": "25L",
+   "arrival_runway": "04",
+   "cruise_level": "FL360",
+   "route_string": "WIII/25L DOLTA DOMIL PLB PARDI FIR11 REPOV REMES SJ VJB REDUK LATUK ANSOM WMKP/04",
+   "source": {
+    "type": "airway route (generated)",
+    "reference": "data/procedures/enroute/19_WIII_WMKP.json",
+    "note": "G579 by Palembang and Singapore, R325 up the Malay Peninsula to ANSOM, then straight in (flightplandatabase.com plan 9253511)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIII",
+     "description": "Soekarno-Hatta International Airport (Departure, runway 25L)",
+     "phase": "SID / Initial Climb",
+     "airway": "G579 / R325",
+     "position": {
+      "latitude": -6.13646,
+      "longitude": 106.659
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "CGK25LD",
+     "description": "Departure fix, runway 25L heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -6.19349,
+      "longitude": 106.51978
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "DOLTA",
+     "description": "Enroute fix DOLTA",
+     "phase": "Climb",
+     "airway": "G579 / R325",
+     "position": {
+      "latitude": -5.12614,
+      "longitude": 105.925
+     },
+     "altitude_ft": 21500,
+     "flight_level": "FL215",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 4,
+     "code": "DOMIL",
+     "description": "Enroute fix DOMIL",
+     "phase": "Climb",
+     "airway": "G579 / R325",
+     "position": {
+      "latitude": -3.91892,
+      "longitude": 105.238
+     },
+     "altitude_ft": 34400,
+     "flight_level": "FL344",
+     "recommended_airspeed_kts": 255,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 5,
+     "code": "PLB",
+     "description": "Palembang VOR/DME",
+     "phase": "Cruise",
+     "airway": "G579 / R325",
+     "position": {
+      "latitude": -2.87859,
+      "longitude": 104.653
+     },
+     "altitude_ft": 36000,
+     "flight_level": "FL360",
+     "recommended_airspeed_kts": 448,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "OurAirports navaids / Flight Plan Database"
+    },
+    {
+     "sequence": 6,
+     "code": "PARDI",
+     "description": "Enroute fix PARDI",
+     "phase": "Cruise",
+     "airway": "G579 / R325",
+     "position": {
+      "latitude": -0.56667,
+      "longitude": 104.217
+     },
+     "altitude_ft": 36000,
+     "flight_level": "FL360",
+     "recommended_airspeed_kts": 448,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 7,
+     "code": "FIR11",
+     "description": "Enroute fix FIR11",
+     "phase": "Cruise",
+     "airway": "G579 / R325",
+     "position": {
+      "latitude": -0.26833,
+      "longitude": 104.155
+     },
+     "altitude_ft": 36000,
+     "flight_level": "FL360",
+     "recommended_airspeed_kts": 448,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 8,
+     "code": "REPOV",
+     "description": "Enroute fix REPOV",
+     "phase": "Cruise",
+     "airway": "G579 / R325",
+     "position": {
+      "latitude": 0.27306,
+      "longitude": 104.05
+     },
+     "altitude_ft": 36000,
+     "flight_level": "FL360",
+     "recommended_airspeed_kts": 448,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 9,
+     "code": "REMES",
+     "description": "Enroute fix REMES",
+     "phase": "Cruise",
+     "airway": "G579 / R325",
+     "position": {
+      "latitude": 0.72833,
+      "longitude": 103.96
+     },
+     "altitude_ft": 36000,
+     "flight_level": "FL360",
+     "recommended_airspeed_kts": 448,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 10,
+     "code": "SJ",
+     "description": "Sinjon NDB",
+     "phase": "Cruise",
+     "airway": "G579 / R325",
+     "position": {
+      "latitude": 1.22267,
+      "longitude": 103.854
+     },
+     "altitude_ft": 36000,
+     "flight_level": "FL360",
+     "recommended_airspeed_kts": 448,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "OurAirports navaids / Flight Plan Database"
+    },
+    {
+     "sequence": 11,
+     "code": "VJB",
+     "description": "Johor Bahru VOR/DME",
+     "phase": "Cruise",
+     "airway": "G579 / R325",
+     "position": {
+      "latitude": 1.66383,
+      "longitude": 103.66083
+     },
+     "altitude_ft": 36000,
+     "flight_level": "FL360",
+     "recommended_airspeed_kts": 448,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "OurAirports navaids / Flight Plan Database"
+    },
+    {
+     "sequence": 12,
+     "code": "REDUK",
+     "description": "Enroute fix REDUK",
+     "phase": "Cruise",
+     "airway": "G579 / R325",
+     "position": {
+      "latitude": 2.3325,
+      "longitude": 103.083
+     },
+     "altitude_ft": 36000,
+     "flight_level": "FL360",
+     "recommended_airspeed_kts": 448,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 13,
+     "code": "LATUK",
+     "description": "Enroute fix LATUK",
+     "phase": "Cruise",
+     "airway": "G579 / R325",
+     "position": {
+      "latitude": 2.92117,
+      "longitude": 102.563
+     },
+     "altitude_ft": 36000,
+     "flight_level": "FL360",
+     "recommended_airspeed_kts": 448,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 14,
+     "code": "ANSOM",
+     "description": "Enroute fix ANSOM",
+     "phase": "Cruise",
+     "airway": "G579 / R325",
+     "position": {
+      "latitude": 4.07333,
+      "longitude": 101.539
+     },
+     "altitude_ft": 36000,
+     "flight_level": "FL360",
+     "recommended_airspeed_kts": 448,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 15,
+     "code": "PEN04J",
+     "description": "Arrival join point, 30° intercept to the runway 04 final (extrapolated)",
+     "phase": "STAR / Descent",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 5.05453,
+      "longitude": 100.11733
+     },
+     "altitude_ft": 5100,
+     "flight_level": "5100 FT",
+     "recommended_airspeed_kts": 220,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 16,
+     "code": "PEN04",
+     "description": "Initial approach fix, 12 NM final runway 04 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 5.13614,
+      "longitude": 100.134
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 17,
+     "code": "WMKP",
+     "description": "Penang International Airport (Arrival, runway 04)",
+     "phase": "Final Approach",
+     "airway": "G579 / R325",
+     "position": {
+      "latitude": 5.29714,
+      "longitude": 100.277
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "PEN-CGK",
+   "corridor": "Jakarta - Penang",
+   "origin": {
+    "iata": "PEN",
+    "icao": "WMKP",
+    "airport": "Penang International Airport",
+    "city": "Penang / Bayan Lepas"
+   },
+   "destination": {
+    "iata": "CGK",
+    "icao": "WIII",
+    "airport": "Soekarno-Hatta International Airport",
+    "city": "Jakarta / Tangerang"
+   },
+   "distance_nm": 802,
+   "path_nm": 811,
+   "est_flight_duration_min": 125,
+   "daily_flights_avg": 2,
+   "ats_airway": "R325 / G579 / B469",
+   "departure_runway": "22",
+   "arrival_runway": "25L",
+   "cruise_level": "FL370",
+   "route_string": "WMKP/22 ANSOM LATUK REDUK VJB SJ BAVAL FIR07 NE TODAK BIDAK BIKAL WIII/25L",
+   "source": {
+    "type": "airway route (generated)",
+    "reference": "data/procedures/enroute/19_WMKP_WIII.json",
+    "note": "R325 south to Johor, B469 by Tanjung Pinang and Bangka, then the Soekarno-Hatta arrival from BIKAL (flightplandatabase.com plan 9212089)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WMKP",
+     "description": "Penang International Airport (Departure, runway 22)",
+     "phase": "SID / Initial Climb",
+     "airway": "R325 / G579 / B469",
+     "position": {
+      "latitude": 5.29714,
+      "longitude": 100.277
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "PEN22D",
+     "description": "Departure fix, runway 22 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 5.18605,
+      "longitude": 100.17832
+     },
+     "altitude_ft": 2900,
+     "flight_level": "2900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "ANSOM",
+     "description": "Enroute fix ANSOM",
+     "phase": "Climb",
+     "airway": "R325 / G579 / B469",
+     "position": {
+      "latitude": 4.07333,
+      "longitude": 101.539
+     },
+     "altitude_ft": 27200,
+     "flight_level": "FL272",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 4,
+     "code": "LATUK",
+     "description": "Enroute fix LATUK",
+     "phase": "Cruise",
+     "airway": "R325 / G579 / B469",
+     "position": {
+      "latitude": 2.92117,
+      "longitude": 102.563
+     },
+     "altitude_ft": 37000,
+     "flight_level": "FL370",
+     "recommended_airspeed_kts": 447,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 5,
+     "code": "REDUK",
+     "description": "Enroute fix REDUK",
+     "phase": "Cruise",
+     "airway": "R325 / G579 / B469",
+     "position": {
+      "latitude": 2.3325,
+      "longitude": 103.083
+     },
+     "altitude_ft": 37000,
+     "flight_level": "FL370",
+     "recommended_airspeed_kts": 447,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 6,
+     "code": "VJB",
+     "description": "Johor Bahru VOR/DME",
+     "phase": "Cruise",
+     "airway": "R325 / G579 / B469",
+     "position": {
+      "latitude": 1.66383,
+      "longitude": 103.66083
+     },
+     "altitude_ft": 37000,
+     "flight_level": "FL370",
+     "recommended_airspeed_kts": 447,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "OurAirports navaids / Flight Plan Database"
+    },
+    {
+     "sequence": 7,
+     "code": "SJ",
+     "description": "Sinjon NDB",
+     "phase": "Cruise",
+     "airway": "R325 / G579 / B469",
+     "position": {
+      "latitude": 1.22267,
+      "longitude": 103.854
+     },
+     "altitude_ft": 37000,
+     "flight_level": "FL370",
+     "recommended_airspeed_kts": 447,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "OurAirports navaids / Flight Plan Database"
+    },
+    {
+     "sequence": 8,
+     "code": "BAVAL",
+     "description": "Enroute fix BAVAL",
+     "phase": "Cruise",
+     "airway": "R325 / G579 / B469",
+     "position": {
+      "latitude": 0.755,
+      "longitude": 104.045
+     },
+     "altitude_ft": 37000,
+     "flight_level": "FL370",
+     "recommended_airspeed_kts": 447,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 9,
+     "code": "FIR07",
+     "description": "Enroute fix FIR07",
+     "phase": "Cruise",
+     "airway": "R325 / G579 / B469",
+     "position": {
+      "latitude": -0.20833,
+      "longitude": 104.407
+     },
+     "altitude_ft": 37000,
+     "flight_level": "FL370",
+     "recommended_airspeed_kts": 447,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 10,
+     "code": "NE",
+     "description": "NE NDB",
+     "phase": "Cruise",
+     "airway": "R325 / G579 / B469",
+     "position": {
+      "latitude": -0.483,
+      "longitude": 104.576
+     },
+     "altitude_ft": 37000,
+     "flight_level": "FL370",
+     "recommended_airspeed_kts": 447,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "OurAirports navaids / Flight Plan Database"
+    },
+    {
+     "sequence": 11,
+     "code": "TODAK",
+     "description": "Enroute fix TODAK",
+     "phase": "Cruise",
+     "airway": "R325 / G579 / B469",
+     "position": {
+      "latitude": -2.52186,
+      "longitude": 105.388
+     },
+     "altitude_ft": 37000,
+     "flight_level": "FL370",
+     "recommended_airspeed_kts": 447,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 12,
+     "code": "BIDAK",
+     "description": "Enroute fix BIDAK",
+     "phase": "STAR / Descent",
+     "airway": "R325 / G579 / B469",
+     "position": {
+      "latitude": -4.04127,
+      "longitude": 106.032
+     },
+     "altitude_ft": 21700,
+     "flight_level": "FL217",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 13,
+     "code": "BIKAL",
+     "description": "Enroute fix BIKAL (arrival procedure), joins the final runway 25L",
+     "phase": "Final Approach",
+     "airway": "STAR / approach",
+     "position": {
+      "latitude": -4.87884,
+      "longitude": 106.468
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 14,
+     "code": "WIII",
+     "description": "Soekarno-Hatta International Airport (Arrival, runway 25L)",
+     "phase": "Final Approach",
+     "airway": "R325 / G579 / B469",
+     "position": {
+      "latitude": -6.13646,
+      "longitude": 106.659
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "SIN-PEN",
+   "corridor": "Singapore - Penang",
+   "origin": {
+    "iata": "SIN",
+    "icao": "WSSS",
+    "airport": "Singapore Changi Airport",
+    "city": "Singapore"
+   },
+   "destination": {
+    "iata": "PEN",
+    "icao": "WMKP",
+    "airport": "Penang International Airport",
+    "city": "Penang / Bayan Lepas"
+   },
+   "distance_nm": 325,
+   "path_nm": 349,
+   "est_flight_duration_min": 65,
+   "daily_flights_avg": 6,
+   "ats_airway": "R325",
+   "departure_runway": "02C",
+   "arrival_runway": "04",
+   "cruise_level": "FL320",
+   "route_string": "WSSS/02C MASBO LATUK ANSOM WMKP/04",
+   "source": {
+    "type": "airway route (generated)",
+    "reference": "data/procedures/enroute/20_WSSS_WMKP.json",
+    "note": "MASBO 3A departure (RWY 02C), R325 from LATUK to ANSOM, then straight in (flightplandatabase.com plan 9196813)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WSSS",
+     "description": "Singapore Changi Airport (Departure, runway 02C)",
+     "phase": "SID / Initial Climb",
+     "airway": "R325",
+     "position": {
+      "latitude": 1.34546,
+      "longitude": 103.992
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "MASBO",
+     "description": "Enroute fix MASBO (departure procedure)",
+     "phase": "Climb",
+     "airway": "SID",
+     "position": {
+      "latitude": 2.04667,
+      "longitude": 102.88083
+     },
+     "altitude_ft": 20700,
+     "flight_level": "FL207",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 3,
+     "code": "LATUK",
+     "description": "Enroute fix LATUK",
+     "phase": "Climb",
+     "airway": "R325",
+     "position": {
+      "latitude": 2.92117,
+      "longitude": 102.563
+     },
+     "altitude_ft": 30100,
+     "flight_level": "FL301",
+     "recommended_airspeed_kts": 280,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 4,
+     "code": "ANSOM",
+     "description": "Enroute fix ANSOM",
+     "phase": "Cruise",
+     "airway": "R325",
+     "position": {
+      "latitude": 4.07333,
+      "longitude": 101.539
+     },
+     "altitude_ft": 32000,
+     "flight_level": "FL320",
+     "recommended_airspeed_kts": 456,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 5,
+     "code": "PEN04J",
+     "description": "Arrival join point, 30° intercept to the runway 04 final (extrapolated)",
+     "phase": "STAR / Descent",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 5.05453,
+      "longitude": 100.11733
+     },
+     "altitude_ft": 5100,
+     "flight_level": "5100 FT",
+     "recommended_airspeed_kts": 220,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 6,
+     "code": "PEN04",
+     "description": "Initial approach fix, 12 NM final runway 04 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 5.13614,
+      "longitude": 100.134
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 7,
+     "code": "WMKP",
+     "description": "Penang International Airport (Arrival, runway 04)",
+     "phase": "Final Approach",
+     "airway": "R325",
+     "position": {
+      "latitude": 5.29714,
+      "longitude": 100.277
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "PEN-SIN",
+   "corridor": "Singapore - Penang",
+   "origin": {
+    "iata": "PEN",
+    "icao": "WMKP",
+    "airport": "Penang International Airport",
+    "city": "Penang / Bayan Lepas"
+   },
+   "destination": {
+    "iata": "SIN",
+    "icao": "WSSS",
+    "airport": "Singapore Changi Airport",
+    "city": "Singapore"
+   },
+   "distance_nm": 325,
+   "path_nm": 362,
+   "est_flight_duration_min": 65,
+   "daily_flights_avg": 6,
+   "ats_airway": "R325",
+   "departure_runway": "22",
+   "arrival_runway": "02C",
+   "cruise_level": "FL310",
+   "route_string": "WMKP/22 ANSOM LATUK REDUK VJB LELIB WSSS/02C",
+   "source": {
+    "type": "airway route (generated)",
+    "reference": "data/procedures/enroute/20_WMKP_WSSS.json",
+    "note": "R325 to Johor Bahru VOR, then the LELIB / TEBUN arrival (flightplandatabase.com plan 9250566)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WMKP",
+     "description": "Penang International Airport (Departure, runway 22)",
+     "phase": "SID / Initial Climb",
+     "airway": "R325",
+     "position": {
+      "latitude": 5.29714,
+      "longitude": 100.277
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "PEN22D",
+     "description": "Departure fix, runway 22 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 5.18605,
+      "longitude": 100.17832
+     },
+     "altitude_ft": 2900,
+     "flight_level": "2900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "ANSOM",
+     "description": "Enroute fix ANSOM",
+     "phase": "Climb",
+     "airway": "R325",
+     "position": {
+      "latitude": 4.07333,
+      "longitude": 101.539
+     },
+     "altitude_ft": 27200,
+     "flight_level": "FL272",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 4,
+     "code": "LATUK",
+     "description": "Enroute fix LATUK",
+     "phase": "Cruise",
+     "airway": "R325",
+     "position": {
+      "latitude": 2.92117,
+      "longitude": 102.563
+     },
+     "altitude_ft": 31000,
+     "flight_level": "FL310",
+     "recommended_airspeed_kts": 458,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 5,
+     "code": "REDUK",
+     "description": "Enroute fix REDUK",
+     "phase": "STAR / Descent",
+     "airway": "R325",
+     "position": {
+      "latitude": 2.3325,
+      "longitude": 103.083
+     },
+     "altitude_ft": 26700,
+     "flight_level": "FL267",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 6,
+     "code": "VJB",
+     "description": "Johor Bahru VOR/DME",
+     "phase": "STAR / Descent",
+     "airway": "R325",
+     "position": {
+      "latitude": 1.66383,
+      "longitude": 103.66083
+     },
+     "altitude_ft": 9700,
+     "flight_level": "9700 FT",
+     "recommended_airspeed_kts": 250,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports navaids / Flight Plan Database"
+    },
+    {
+     "sequence": 7,
+     "code": "LELIB",
+     "description": "Enroute fix LELIB (arrival procedure), joins the final runway 02C",
+     "phase": "Final Approach",
+     "airway": "STAR / approach",
+     "position": {
+      "latitude": 1.45806,
+      "longitude": 103.41389
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 8,
+     "code": "WSSS",
+     "description": "Singapore Changi Airport (Arrival, runway 02C)",
+     "phase": "Final Approach",
+     "airway": "R325",
+     "position": {
+      "latitude": 1.34546,
+      "longitude": 103.992
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "KNO-PEN",
+   "corridor": "Medan - Penang",
+   "origin": {
+    "iata": "KNO",
+    "icao": "WIMM",
+    "airport": "Kualanamu International Airport",
+    "city": "Medan / Deli Serdang"
+   },
+   "destination": {
+    "iata": "PEN",
+    "icao": "WMKP",
+    "airport": "Penang International Airport",
+    "city": "Penang / Bayan Lepas"
+   },
+   "distance_nm": 131,
+   "path_nm": 131,
+   "est_flight_duration_min": 45,
+   "daily_flights_avg": 3,
+   "ats_airway": "direct",
+   "departure_runway": "05",
+   "arrival_runway": "04",
+   "cruise_level": "FL180",
+   "route_string": "WIMM/05 GOTLA GUNIP MADUM WMKP/04",
+   "source": {
+    "type": "airway route (generated)",
+    "reference": "data/procedures/enroute/17_WIMM_WMKP.json",
+    "note": "RWY 05 departure to GOTLA, direct GUNIP and MADUM across the Strait of Malacca (flightplandatabase.com plan 9247827)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIMM",
+     "description": "Kualanamu International Airport (Departure, runway 05)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 3.63787,
+      "longitude": 98.87053
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "GOTLA",
+     "description": "Enroute fix GOTLA (departure procedure)",
+     "phase": "Climb",
+     "airway": "SID",
+     "position": {
+      "latitude": 4.29139,
+      "longitude": 99.33222
+     },
+     "altitude_ft": 13900,
+     "flight_level": "FL139",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 3,
+     "code": "GUNIP",
+     "description": "Enroute fix GUNIP",
+     "phase": "Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 4.498,
+      "longitude": 99.5305
+     },
+     "altitude_ft": 17700,
+     "flight_level": "FL177",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 4,
+     "code": "MADUM",
+     "description": "Enroute fix MADUM",
+     "phase": "STAR / Descent",
+     "airway": "direct",
+     "position": {
+      "latitude": 4.9692,
+      "longitude": 99.9706
+     },
+     "altitude_ft": 8000,
+     "flight_level": "8000 FT",
+     "recommended_airspeed_kts": 250,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 5,
+     "code": "PEN04",
+     "description": "Initial approach fix, 12 NM final runway 04 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 5.13614,
+      "longitude": 100.134
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 6,
+     "code": "WMKP",
+     "description": "Penang International Airport (Arrival, runway 04)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": 5.29714,
+      "longitude": 100.277
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "PEN-KNO",
+   "corridor": "Medan - Penang",
+   "origin": {
+    "iata": "PEN",
+    "icao": "WMKP",
+    "airport": "Penang International Airport",
+    "city": "Penang / Bayan Lepas"
+   },
+   "destination": {
+    "iata": "KNO",
+    "icao": "WIMM",
+    "airport": "Kualanamu International Airport",
+    "city": "Medan / Deli Serdang"
+   },
+   "distance_nm": 131,
+   "path_nm": 131,
+   "est_flight_duration_min": 45,
+   "daily_flights_avg": 3,
+   "ats_airway": "direct",
+   "departure_runway": "22",
+   "arrival_runway": "23",
+   "cruise_level": "FL140",
+   "route_string": "WMKP/22 MADUM GUNIP GOTLA WIMM/23",
+   "source": {
+    "type": "airway route (generated)",
+    "reference": "data/procedures/enroute/17_WMKP_WIMM.json",
+    "note": "MADUM and GUNIP, then the Kualanamu arrival from GOTLA (flightplandatabase.com plan 9204733)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WMKP",
+     "description": "Penang International Airport (Departure, runway 22)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 5.29714,
+      "longitude": 100.277
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "PEN22D",
+     "description": "Departure fix, runway 22 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 5.18605,
+      "longitude": 100.17832
+     },
+     "altitude_ft": 2900,
+     "flight_level": "2900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "MADUM",
+     "description": "Enroute fix MADUM",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 4.9692,
+      "longitude": 99.9706
+     },
+     "altitude_ft": 8900,
+     "flight_level": "8900 FT",
+     "recommended_airspeed_kts": 250,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 4,
+     "code": "GUNIP",
+     "description": "Enroute fix GUNIP",
+     "phase": "STAR / Descent",
+     "airway": "direct",
+     "position": {
+      "latitude": 4.498,
+      "longitude": 99.5305
+     },
+     "altitude_ft": 9000,
+     "flight_level": "9000 FT",
+     "recommended_airspeed_kts": 250,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 5,
+     "code": "GOTLA",
+     "description": "Enroute fix GOTLA (arrival procedure), joins the final runway 23",
+     "phase": "Final Approach",
+     "airway": "STAR / approach",
+     "position": {
+      "latitude": 4.29139,
+      "longitude": 99.33222
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 6,
+     "code": "WIMM",
+     "description": "Kualanamu International Airport (Arrival, runway 23)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": 3.63787,
+      "longitude": 98.87053
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "PKU-PEN",
+   "corridor": "Pekanbaru - Penang",
+   "origin": {
+    "iata": "PKU",
+    "icao": "WIBB",
+    "airport": "Sultan Syarif Kasim II International Airport",
+    "city": "Pekanbaru"
+   },
+   "destination": {
+    "iata": "PEN",
+    "icao": "WMKP",
+    "airport": "Penang International Airport",
+    "city": "Penang / Bayan Lepas"
+   },
+   "distance_nm": 319,
+   "path_nm": 329,
+   "est_flight_duration_min": 65,
+   "daily_flights_avg": 1,
+   "ats_airway": "N633 / A457",
+   "departure_runway": "36",
+   "arrival_runway": "04",
+   "cruise_level": "FL320",
+   "route_string": "WIBB/36 SALAX RUMID VKL AGOSA BILIK SUKAT TEPUS WMKP/04",
+   "source": {
+    "type": "airway route (generated)",
+    "reference": "data/procedures/enroute/18_WIBB_WMKP.json",
+    "note": "SALAX departure, N633 to Kuala Lumpur VOR, A457 to TEPUS, then straight in (flightplandatabase.com plan 9008873)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIBB",
+     "description": "Sultan Syarif Kasim II International Airport (Departure, runway 36)",
+     "phase": "SID / Initial Climb",
+     "airway": "N633 / A457",
+     "position": {
+      "latitude": 0.46079,
+      "longitude": 101.4445
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "PKU36D",
+     "description": "Departure fix, runway 36 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 0.60555,
+      "longitude": 101.45158
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "SALAX",
+     "description": "Enroute fix SALAX",
+     "phase": "Climb",
+     "airway": "N633 / A457",
+     "position": {
+      "latitude": 2.20667,
+      "longitude": 101.56167
+     },
+     "altitude_ft": 26000,
+     "flight_level": "FL260",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 4,
+     "code": "RUMID",
+     "description": "Enroute fix RUMID",
+     "phase": "Climb",
+     "airway": "N633 / A457",
+     "position": {
+      "latitude": 2.33833,
+      "longitude": 101.607
+     },
+     "altitude_ft": 27100,
+     "flight_level": "FL271",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 5,
+     "code": "VKL",
+     "description": "Kuala Lumpur VOR/DME",
+     "phase": "Climb",
+     "airway": "N633 / A457",
+     "position": {
+      "latitude": 2.7245,
+      "longitude": 101.738
+     },
+     "altitude_ft": 30600,
+     "flight_level": "FL306",
+     "recommended_airspeed_kts": 275,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports navaids / Flight Plan Database"
+    },
+    {
+     "sequence": 6,
+     "code": "AGOSA",
+     "description": "Enroute fix AGOSA",
+     "phase": "Cruise",
+     "airway": "N633 / A457",
+     "position": {
+      "latitude": 3.14467,
+      "longitude": 101.22033
+     },
+     "altitude_ft": 32000,
+     "flight_level": "FL320",
+     "recommended_airspeed_kts": 456,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 7,
+     "code": "BILIK",
+     "description": "Enroute fix BILIK",
+     "phase": "Cruise",
+     "airway": "N633 / A457",
+     "position": {
+      "latitude": 3.34533,
+      "longitude": 101.1275
+     },
+     "altitude_ft": 32000,
+     "flight_level": "FL320",
+     "recommended_airspeed_kts": 456,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 8,
+     "code": "SUKAT",
+     "description": "Enroute fix SUKAT",
+     "phase": "Cruise",
+     "airway": "N633 / A457",
+     "position": {
+      "latitude": 3.59033,
+      "longitude": 101.02
+     },
+     "altitude_ft": 32000,
+     "flight_level": "FL320",
+     "recommended_airspeed_kts": 456,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 9,
+     "code": "TEPUS",
+     "description": "Enroute fix TEPUS",
+     "phase": "STAR / Descent",
+     "airway": "N633 / A457",
+     "position": {
+      "latitude": 4.17033,
+      "longitude": 100.75917
+     },
+     "altitude_ft": 26100,
+     "flight_level": "FL261",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 10,
+     "code": "PEN04J",
+     "description": "Arrival join point, 30° intercept to the runway 04 final (extrapolated)",
+     "phase": "STAR / Descent",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 5.05453,
+      "longitude": 100.11733
+     },
+     "altitude_ft": 5100,
+     "flight_level": "5100 FT",
+     "recommended_airspeed_kts": 220,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 11,
+     "code": "PEN04",
+     "description": "Initial approach fix, 12 NM final runway 04 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 5.13614,
+      "longitude": 100.134
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 12,
+     "code": "WMKP",
+     "description": "Penang International Airport (Arrival, runway 04)",
+     "phase": "Final Approach",
+     "airway": "N633 / A457",
+     "position": {
+      "latitude": 5.29714,
+      "longitude": 100.277
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "PEN-PKU",
+   "corridor": "Pekanbaru - Penang",
+   "origin": {
+    "iata": "PEN",
+    "icao": "WMKP",
+    "airport": "Penang International Airport",
+    "city": "Penang / Bayan Lepas"
+   },
+   "destination": {
+    "iata": "PKU",
+    "icao": "WIBB",
+    "airport": "Sultan Syarif Kasim II International Airport",
+    "city": "Pekanbaru"
+   },
+   "distance_nm": 319,
+   "path_nm": 324,
+   "est_flight_duration_min": 65,
+   "daily_flights_avg": 1,
+   "ats_airway": "A457 / B335",
+   "departure_runway": "22",
+   "arrival_runway": "18",
+   "cruise_level": "FL310",
+   "route_string": "WMKP/22 TEPUS SUKAT BILIK AGOSA VKL RUMID SALAX WIBB/18",
+   "source": {
+    "type": "airway route (generated)",
+    "reference": "data/procedures/enroute/18_WMKP_WIBB.json",
+    "note": "A457 to Kuala Lumpur VOR, B335 to SALAX, then the Pekanbaru arrival (flightplandatabase.com plan 1200051)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WMKP",
+     "description": "Penang International Airport (Departure, runway 22)",
+     "phase": "SID / Initial Climb",
+     "airway": "A457 / B335",
+     "position": {
+      "latitude": 5.29714,
+      "longitude": 100.277
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "PEN22D",
+     "description": "Departure fix, runway 22 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 5.18605,
+      "longitude": 100.17832
+     },
+     "altitude_ft": 2900,
+     "flight_level": "2900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "TEPUS",
+     "description": "Enroute fix TEPUS",
+     "phase": "Climb",
+     "airway": "A457 / B335",
+     "position": {
+      "latitude": 4.17033,
+      "longitude": 100.75917
+     },
+     "altitude_ft": 20700,
+     "flight_level": "FL207",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 4,
+     "code": "SUKAT",
+     "description": "Enroute fix SUKAT",
+     "phase": "Climb",
+     "airway": "A457 / B335",
+     "position": {
+      "latitude": 3.59033,
+      "longitude": 101.02
+     },
+     "altitude_ft": 27600,
+     "flight_level": "FL276",
+     "recommended_airspeed_kts": 290,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 5,
+     "code": "BILIK",
+     "description": "Enroute fix BILIK",
+     "phase": "Climb",
+     "airway": "A457 / B335",
+     "position": {
+      "latitude": 3.34533,
+      "longitude": 101.1275
+     },
+     "altitude_ft": 29900,
+     "flight_level": "FL299",
+     "recommended_airspeed_kts": 280,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 6,
+     "code": "AGOSA",
+     "description": "Enroute fix AGOSA",
+     "phase": "Cruise",
+     "airway": "A457 / B335",
+     "position": {
+      "latitude": 3.14467,
+      "longitude": 101.22033
+     },
+     "altitude_ft": 31000,
+     "flight_level": "FL310",
+     "recommended_airspeed_kts": 458,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 7,
+     "code": "VKL",
+     "description": "Kuala Lumpur VOR/DME",
+     "phase": "Cruise",
+     "airway": "A457 / B335",
+     "position": {
+      "latitude": 2.7245,
+      "longitude": 101.738
+     },
+     "altitude_ft": 31000,
+     "flight_level": "FL310",
+     "recommended_airspeed_kts": 458,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "OurAirports navaids / Flight Plan Database"
+    },
+    {
+     "sequence": 8,
+     "code": "RUMID",
+     "description": "Enroute fix RUMID",
+     "phase": "Cruise",
+     "airway": "A457 / B335",
+     "position": {
+      "latitude": 2.33833,
+      "longitude": 101.607
+     },
+     "altitude_ft": 31000,
+     "flight_level": "FL310",
+     "recommended_airspeed_kts": 458,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 9,
+     "code": "SALAX",
+     "description": "Enroute fix SALAX",
+     "phase": "Cruise",
+     "airway": "A457 / B335",
+     "position": {
+      "latitude": 2.20667,
+      "longitude": 101.56167
+     },
+     "altitude_ft": 31000,
+     "flight_level": "FL310",
+     "recommended_airspeed_kts": 458,
+     "airspeed_type": "TAS",
+     "verified": true,
+     "source": "Flight Plan Database navdata"
+    },
+    {
+     "sequence": 10,
+     "code": "PKU18",
+     "description": "Initial approach fix, 12 NM final runway 18 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 0.67209,
+      "longitude": 101.45484
+     },
+     "altitude_ft": 3600,
+     "flight_level": "3600 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 11,
+     "code": "WIBB",
+     "description": "Sultan Syarif Kasim II International Airport (Arrival, runway 18)",
+     "phase": "Final Approach",
+     "airway": "A457 / B335",
+     "position": {
+      "latitude": 0.46079,
+      "longitude": 101.4445
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
      "recommended_airspeed_kts": 145,
      "airspeed_type": "IAS",
      "verified": true,

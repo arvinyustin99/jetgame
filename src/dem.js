@@ -1,16 +1,20 @@
-// v1.12 measured terrain heights (tools/dem.mjs → data/terrain/*.dem.json → src/gen/dem.js): the whole playable
-// region at 400 m (key WORLD). Inside a grid the measured height replaces the generated relief, blended in over the
+// v1.12 measured terrain heights (tools/dem.mjs → data/terrain/*.dem.json → src/gen/dem.js): the west sheet of the
+// map at 400 m (key WORLD), v1.14: the east sheet at 800 m (key EAST). Inside a grid the measured height replaces the generated relief, blended in over the
 // last fadeM metres to its edge. The game projection is equirectangular, so the lat/lon grid is a plain x/z grid.
 import { inflateSync } from 'three/examples/jsm/libs/fflate.module.js';
 import { project } from './geo.js';
 import { b64bytes } from './landcover.js';
 import { DEMS } from './gen/dem.js';
 
-function heights(d) {
+function* heights(d) { // a generator: the undoing of the deltas yields every few rows
   const u = b64bytes(d.data);
   if (d.enc !== 'delta-deflate') return new Int16Array(u.buffer.slice(u.byteOffset, u.byteOffset + d.w * d.h * 2));
   const raw = inflateSync(u), dl = new Int16Array(raw.buffer, raw.byteOffset, d.w * d.h), h = new Int16Array(d.w * d.h);
-  for (let j = 0; j < d.h; j++) for (let i = 0; i < d.w; i++) { const k = j * d.w + i; h[k] = dl[k] + (i ? h[k - 1] : j ? h[k - d.w] : 0); }
+  yield;
+  for (let j = 0; j < d.h; j++) {
+    for (let i = 0; i < d.w; i++) { const k = j * d.w + i; h[k] = dl[k] + (i ? h[k - 1] : j ? h[k - d.w] : 0); }
+    if (j % 128 === 127) yield;
+  }
   return h;
 }
 
@@ -26,15 +30,28 @@ const KEEP_RELIEF = new Set(['BDO', 'BDO-wide']);
 export class Dem {
   constructor() {
     // finest grids first (an airport box before the world grid)
-    this.list = Object.values(DEMS).sort((p, q) => p.cellM - q.cellM).map((d) => {
+    this.list = [];
+    this.east = false;
+    for (const _ of this.decode((k) => !/^EAST/.test(k))) ;
+  }
+  // v1.14: the east sheet (key EAST, 800 m) and its finer boxes (EAST-…) are unpacked only when needed (src/field.js
+  // loadEast; the route planner for a route that goes there)
+  *eastSteps() { if (!this.east) { yield* this.decode((k) => /^EAST/.test(k)); this.east = true; } }
+  enableEast() { for (const _ of this.eastSteps()) ; }
+  *decode(want) {
+    const out = [];
+    for (const d of Object.entries(DEMS).filter(([k]) => want(k)).map(([, e]) => e)) {
       const a = project(d.bounds.north, d.bounds.west), c = project(d.bounds.south, d.bounds.east);
       // the source stores the sea surface as 0 m: sea cells become a 30 m deep floor (deep enough not to show through
       // the water as a flat shallow shelf), so the coastline (the zero
       // crossing between a land cell and a sea cell) lies under the game's water
-      const data = heights(d);
+      const data = yield* heights(d);
+      yield;
       for (let k = 0; k < data.length; k++) if (data[k] <= 0) data[k] = -30;
-      return { ...d, data, x0: a.x, z0: a.z, x1: c.x, z1: c.z, keep: KEEP_RELIEF.has(d.iata) ? 1 : 0 };
-    });
+      out.push({ ...d, data, x0: a.x, z0: a.z, x1: c.x, z1: c.z, keep: KEEP_RELIEF.has(d.iata) ? 1 : 0 });
+    }
+    // a finer grid first; stable for equal cells
+    this.list = [...this.list.filter((q) => !out.some((o) => o.iata === q.iata)), ...out].sort((p, q) => p.cellM - q.cellM);
   }
   // { h: metres, w: 0–1 blend weight } or null outside every grid
   // v1.12 (second round): a finer airport grid (WIEE, 100 m) sits inside the world grid; at its edge it fades into

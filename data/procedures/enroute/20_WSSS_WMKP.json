@@ -1,0 +1,91 @@
+{
+    "note": "SIN to PEN (v1.14). Route 01: the Flight Plan Database routing WSSS REDUK R325 ANSOM WMKP (48 of 50 plans, FL350, 325 NM; plan 9196813), started at MASBO, where the MASBO 3A departure (RWY 02C) ends, and joining R325 at LATUK (MASBO to REDUK would turn back 99 degrees; MASBO to LATUK turns 30). Route 02: plan 8118037 (341 NM): inland by BILIK and TEPUS to GORVU (a WMKP terminal fix), also from MASBO. Both end at GORVU and the GORVU 1E arrival to RWY 04.",
+    "route": {
+        "01": {
+            "WSSS": {
+                "next": [
+                    "MASBO"
+                ]
+            },
+            "MASBO": {
+                "next": [
+                    "LATUK"
+                ]
+            },
+            "LATUK": {
+                "next": [
+                    "ANSOM"
+                ]
+            },
+            "ANSOM": {
+                "next": [
+                    "GORVU"
+                ]
+            },
+            "GORVU": {
+                "next": [
+                    "WMKP"
+                ]
+            },
+            "WMKP": {
+                "next": []
+            }
+        },
+        "02": {
+            "WSSS": {
+                "next": [
+                    "MASBO"
+                ]
+            },
+            "MASBO": {
+                "next": [
+                    "BILIK"
+                ]
+            },
+            "BILIK": {
+                "next": [
+                    "TEPUS"
+                ]
+            },
+            "TEPUS": {
+                "next": [
+                    "GORVU"
+                ]
+            },
+            "GORVU": {
+                "next": [
+                    "WMKP"
+                ]
+            },
+            "WMKP": {
+                "next": []
+            }
+        }
+    },
+    "waypoints": [
+        {
+            "name": "LATUK",
+            "latitude": "N02 55.27",
+            "longitude": "E102 33.78",
+            "source": "flightplandatabase.com plan 3142552"
+        },
+        {
+            "name": "ANSOM",
+            "latitude": "N04 04.40",
+            "longitude": "E101 32.34",
+            "source": "flightplandatabase.com plan 3142552"
+        },
+        {
+            "name": "BILIK",
+            "latitude": "N03 20.72",
+            "longitude": "E101 07.65",
+            "source": "flightplandatabase.com plan 1138861"
+        },
+        {
+            "name": "TEPUS",
+            "latitude": "N04 10.22",
+            "longitude": "E100 45.55",
+            "source": "flightplandatabase.com plan 1138861"
+        }
+    ]
+}

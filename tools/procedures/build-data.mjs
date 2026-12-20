@@ -88,14 +88,15 @@ export function buildProcedureData(dir = path.join(ROOT, 'data', 'procedures')) 
     D.airports[icao] = { procs, runways: byIcao[icao] ? runwayThresholds(byIcao[icao]) : {} };
   }
   const wanted = new Set();
-  for (const a of Object.values(D.airports)) for (const nodes of Object.values(a.procs)) for (const k of Object.keys(nodes)) wanted.add(k);
+  // v1.14: a chart fix named only in a next list counts too (WIMM DEPT RWY05 ends at TOGAR, WIRAN, DUAMO with no node of their own)
+  for (const a of Object.values(D.airports)) for (const nodes of Object.values(a.procs)) for (const [k, n] of Object.entries(nodes)) { wanted.add(k); for (const x of (n && n.next) || []) wanted.add(x); }
   const enrouteWp = {};
   // v1.11: files are named XX_<ORIG>_<DEST>.json, XX = the city pair's flight identifier (the same both ways);
   // the older <ORIG>_<DEST>.json is still read
   for (const f of ls('enroute').filter((f) => /^(\d+_)?[A-Z]{4}_[A-Z]{4}\.json$/.test(f))) {
     const m = /^(?:(\d+)_)?([A-Z]{4})_([A-Z]{4})\.json$/.exec(f), key = `${m[2]}_${m[3]}`, o = m[2], d = m[3];
     const j = JSON.parse(fs.readFileSync(path.join(dir, 'enroute', f), 'utf8'));
-    D.enroute[key] = { routes: j.route, pairId: m[1] || null, file: f, speedKt: Array.isArray(j.speed_kt) ? j.speed_kt.map(Number) : null, stepMaxFt: Number.isFinite(j.step_max_ft) ? j.step_max_ft : null, skipFixes: Array.isArray(j.skip_fixes) ? j.skip_fixes : null, stepName: typeof j.step_name === 'string' ? j.step_name : null }; // v1.12 (second round): route-wide speed band
+    D.enroute[key] = { routes: j.route, pairId: m[1] || null, file: f, speedKt: Array.isArray(j.speed_kt) ? j.speed_kt.map(Number) : null, stepMaxFt: Number.isFinite(j.step_max_ft) ? j.step_max_ft : null, skipFixes: Array.isArray(j.skip_fixes) ? j.skip_fixes : null, stepName: typeof j.step_name === 'string' ? j.step_name : null, ...(j.base_leg === true ? { baseLeg: true } : {}) }; // v1.12 (second round): route-wide speed band
     // v1.12 (second round): fixes named only in a next list count too (WIII_WIMM 02: GOBAS → MDN, MDN has no node)
     for (const r of Object.values(j.route)) for (const [k, n] of Object.entries(r)) { wanted.add(k); for (const x of n.next || []) wanted.add(x); }
     for (const w of j.waypoints || []) {
@@ -104,6 +105,10 @@ export function buildProcedureData(dir = path.join(ROOT, 'data', 'procedures')) 
     }
     void o; void d;
   }
+  // v1.14: an airport an enroute file names but with no airchart (WMKP until its SIDs / STARs arrive) still has its
+  // runway thresholds, so the planner and the report know its runways (no procedures: straight out, straight in)
+  for (const e of Object.values(D.enroute)) for (const icao of e.file.replace(/\.json$/, '').split('_').slice(-2))
+    if (!D.airports[icao] && byIcao[icao]) D.airports[icao] = { procs: {}, runways: runwayThresholds(byIcao[icao]) };
   // one fix table: airnav (any airport's file) first, then the enroute files' waypoints
   for (const name of [...wanted].sort()) {
     if (/^RWY?\d{2}[LCR]?$/.test(name) || /^[A-Z]{4}$/.test(name) && D.airports[name]) continue;

@@ -1,0 +1,151 @@
+{
+    "note": "KNO to BDO (v1.14). Route 01: the Flight Plan Database routing WIMM MDN A585 PLB G461 BIDAK B469 BIKAL W12E DKI WICC (all 20 plans on page 1, FL350, 849 NM): MEDIA, PKU, JATAM, PLB, BORAS, BIDAK, BIKAL, Jakarta VOR (DKI), then the CC500 arrival into the Bandung basin. Route 02: B469 down the east side of Sumatra (GOBAS DUMOK TOPOR BONSU BAVAL FIR07 NE TODAK BIDAK BIKAL), KIMON, then the MASET arrival from the east. DKI and KIMON from Flight Plan Database. Route 02 joins B469 from PUGER, where the RWY 05 departure (KURDE GOVDO PUGER) ends.",
+    "route": {
+        "01": {
+            "WIMM": {
+                "next": [
+                    "MEDIA"
+                ]
+            },
+            "MEDIA": {
+                "next": [
+                    "PKU"
+                ]
+            },
+            "PKU": {
+                "next": [
+                    "JATAM"
+                ]
+            },
+            "JATAM": {
+                "next": [
+                    "PLB"
+                ]
+            },
+            "PLB": {
+                "next": [
+                    "BORAS"
+                ]
+            },
+            "BORAS": {
+                "next": [
+                    "BIDAK"
+                ]
+            },
+            "BIDAK": {
+                "next": [
+                    "BIKAL"
+                ]
+            },
+            "BIKAL": {
+                "next": [
+                    "DKI"
+                ]
+            },
+            "DKI": {
+                "next": [
+                    "CC500"
+                ]
+            },
+            "CC500": {
+                "next": [
+                    "WICC"
+                ]
+            },
+            "WICC": {
+                "next": [
+                    "RWY29"
+                ]
+            }
+        },
+        "02": {
+            "WIMM": {
+                "next": [
+                    "PUGER"
+                ]
+            },
+            "PUGER": {
+                "next": [
+                    "GOBAS"
+                ]
+            },
+            "GOBAS": {
+                "next": [
+                    "DUMOK"
+                ]
+            },
+            "DUMOK": {
+                "next": [
+                    "TOPOR"
+                ]
+            },
+            "TOPOR": {
+                "next": [
+                    "BONSU"
+                ]
+            },
+            "BONSU": {
+                "next": [
+                    "BAVAL"
+                ]
+            },
+            "BAVAL": {
+                "next": [
+                    "FIR07"
+                ]
+            },
+            "FIR07": {
+                "next": [
+                    "NE"
+                ]
+            },
+            "NE": {
+                "next": [
+                    "TODAK"
+                ]
+            },
+            "TODAK": {
+                "next": [
+                    "BIDAK"
+                ]
+            },
+            "BIDAK": {
+                "next": [
+                    "BIKAL"
+                ]
+            },
+            "BIKAL": {
+                "next": [
+                    "KIMON"
+                ]
+            },
+            "KIMON": {
+                "next": [
+                    "MASET"
+                ]
+            },
+            "MASET": {
+                "next": [
+                    "WICC"
+                ]
+            },
+            "WICC": {
+                "next": [
+                    "RWY29"
+                ]
+            }
+        }
+    },
+    "waypoints": [
+        {
+            "name": "DKI",
+            "latitude": "S05 57.67",
+            "longitude": "E107 02.16"
+        },
+        {
+            "name": "KIMON",
+            "latitude": "S06 12.76",
+            "longitude": "E107 58.38"
+        }
+    ]
+}

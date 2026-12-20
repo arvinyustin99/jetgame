@@ -600,6 +600,63 @@
     }
    ],
    "source_v17": "SkyVector WICA: 14 S6\u00b038.22' E108\u00b09.41', 32 S6\u00b039.47' E108\u00b010.46', 3,000 x 60 m; chart KJT.png (schematic)"
+  },
+  "UPG": {
+   "iata": "UPG",
+   "ourairports_ident": "WAAA",
+   "gps_code": "WAAA",
+   "name": "Sultan Hasanuddin International Airport",
+   "lat": -5.075539,
+   "lon": 119.553702,
+   "elevation_ft": 47,
+   "runways": [
+    {
+     "le": "03",
+     "he": "21",
+     "length_ft": 10171.0,
+     "width_ft": 148.0,
+     "le_lat": -5.092289924621582,
+     "le_lon": 119.54399871826172,
+     "he_lat": -5.068029880523682,
+     "he_lon": 119.55799865722656,
+     "surface": "ASPH"
+    },
+    {
+     "le": "13",
+     "he": "31",
+     "length_ft": 8202.0,
+     "width_ft": 148.0,
+     "le_lat": -5.054289817810059,
+     "le_lon": 119.54499816894531,
+     "he_lat": -5.068970203399658,
+     "he_lon": 119.56300354003906,
+     "surface": "ASP"
+    }
+   ],
+   "source_v114": "OurAirports airports.csv / runways.csv (fetched 2026-12-19): WAAA 03/21 10,171 x 148 ft, 13/31 8,202 x 148 ft"
+  },
+  "PEN": {
+   "iata": "PEN",
+   "ourairports_ident": "WMKP",
+   "gps_code": "WMKP",
+   "name": "Penang International Airport",
+   "lat": 5.296303,
+   "lon": 100.276185,
+   "elevation_ft": 11,
+   "runways": [
+    {
+     "le": "04",
+     "he": "22",
+     "length_ft": 10997.0,
+     "width_ft": 150.0,
+     "le_lat": 5.285900115966797,
+     "le_lon": 100.26699829101562,
+     "he_lat": 5.308380126953125,
+     "he_lon": 100.28700256347656,
+     "surface": "ASP"
+    }
+   ],
+   "source_v114": "OurAirports airports.csv / runways.csv (fetched 2026-12-20): WMKP 04/22 10,997 x 150 ft; THR 04 agrees with the RWY 04 point of the WMKP waypoint table within 33 m"
   }
  }
 }

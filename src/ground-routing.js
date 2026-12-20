@@ -32,9 +32,12 @@
 //    heading is within opts.depConeDeg of (takeoff bearing + 180), i.e. toward the THR. It is never crossed.
 //  - Landing runway: rollout only along runway edges within opts.rolloutConeDeg of the landing bearing;
 //    vacate onto a normal taxiway edge (at exitNodeId if given); never re-entered.
-//  - Other runways: crossing = enter at runway node R from a taxiway, run <= opts.maxCrossM along the runway
-//    (monotonically away from R), leave on a normal taxiway edge at a node != R, on the opposite side of the
-//    runway axis. Each crossing adds opts.crossPenaltyDeg to the turn objective.
+//  - Other runways: crossing = enter at runway node R from a taxiway and leave on a normal taxiway edge on the
+//    opposite side of the runway axis. v1.14: straight over at R itself where a taxiway continues there (it was
+//    forbidden: CGK 06 → T3-H went on at N4, 450 m along 07L and off at N3). Rolling along the crossed runway to
+//    another node (<= opts.maxCrossM, monotonically away from R) costs opts.crossRollDegPerM per metre, so it is
+//    used only when no straight crossing leads to the goal. With opts.crossRollIfShorter (WSSS) the route under
+//    the earlier rule is also computed and taken when it is shorter. Each crossing adds opts.crossPenaltyDeg.
 //  - Departure goal / threshold rule: candidate endings are evaluated inside the search through a virtual
 //    goal vertex, each including the final alignment turn (last heading -> takeoff bearing):
 //      (a) at the THR, if the final edge into the THR is >= opts.thrOmitM;
@@ -48,6 +51,10 @@
 
 export const CROSS_PENALTY_DEG = 45;
 export const MAX_CROSS_M = 450;
+export const CROSS_ROLL_DEG_PER_M = 20; // a crossed runway is left as soon as possible: 1 m along it = 133 m of taxiway
+// v1.14: aerodromes where a straight crossing is not worth a detour: when the route that rolls along the crossed
+// runway (the rule before v1.14: off at another node than on, no cost per metre) is shorter, it is taken instead
+export const CROSS_ROLL_IF_SHORTER = ['WSSS'];
 export const THR_OMIT_M = 250;
 export const SHARP_DEG = 45;
 export const DIST_DEG_PER_M = 0.15;
@@ -79,6 +86,8 @@ export function createGroundRouter(graphJson, opts = {}) {
   const cfg = {
     crossPenaltyDeg: opts.crossPenaltyDeg ?? CROSS_PENALTY_DEG,
     maxCrossM: opts.maxCrossM ?? MAX_CROSS_M,
+    crossRollDegPerM: opts.crossRollDegPerM ?? CROSS_ROLL_DEG_PER_M,
+    crossRollIfShorter: opts.crossRollIfShorter ?? CROSS_ROLL_IF_SHORTER.includes(graphJson.metadata?.icao),
     thrOmitM: opts.thrOmitM ?? THR_OMIT_M,
     rolloutConeDeg: opts.rolloutConeDeg ?? 60,
     depConeDeg: opts.depConeDeg ?? 60,
@@ -292,12 +301,22 @@ export function createGroundRouter(graphJson, opts = {}) {
       if (dTo > cfg.maxCrossM || dTo <= dCur) return -1;
       out.cross = curCross; return crossPhase;
     }
-    if (eLv[k] !== LV_NORMAL || cur === entry || nRwy[to] !== -1) return -1;
+    if (eLv[k] !== LV_NORMAL || (rollCross && cur === entry) || nRwy[to] !== -1) return -1;
     if (sideOf(ri, to) === side) return -1;
     out.cross = -1; return exitPhase;
   }
 
   const out = { cross: -1 };
+  let rollCross = false; // true while searching under the earlier crossing rule (see crossRollIfShorter)
+  const shorter = (search) => (q) => {
+    const res = search(q);
+    if (!cfg.crossRollIfShorter) return res;
+    rollCross = true;
+    try {
+      const prev = search(q);
+      return prev.ok && (!res.ok || (prev.distanceM < res.distanceM - 1e-6 && prev.runwayBacktrackM <= res.runwayBacktrackM)) ? prev : res;
+    } finally { rollCross = false; }
+  };
 
   // ---------------- departure ----------------
   function departure({ gateId, runway, via } = {}) {
@@ -354,6 +373,7 @@ export function createGroundRouter(graphJson, opts = {}) {
             break;
           case D_CROSS:
             np = crossStep(stCross[s], cur, k, to, D_CROSS, D_NORMAL, out); cross = out.cross;
+            if (lv === LV_RUNWAY && !rollCross) pen = eLen[k] * cfg.crossRollDegPerM;
             break;
           case D_DEPRWY:
             if (lv === LV_RUNWAY && eRwy[k] === depRwy && turnBetween(adjHead[p], towardThr) <= cfg.depConeDeg) np = D_DEPRWY;
@@ -447,6 +467,7 @@ export function createGroundRouter(graphJson, opts = {}) {
             break;
           case A_CROSS:
             np = crossStep(stCross[s], cur, k, to, A_CROSS, A_NORMAL, out); cross = out.cross;
+            if (lv === LV_RUNWAY && !rollCross) pen = eLen[k] * cfg.crossRollDegPerM;
             break;
         }
         if (np < 0) continue;
@@ -473,6 +494,6 @@ export function createGroundRouter(graphJson, opts = {}) {
     nodes, adj, config: cfg,
     edges: new Map(rawEdges.map((e, k) => [e.id, { ...e, lengthM: eLen[k], headingDeg: eHead[k] }])),
     halves: new Map([...halves].map(([d, v]) => [d, { designator: d, bearingDeg: v.bearing, thrNodeId: nodeIds[v.thr], entryNodeIds: [...v.entries].map((i) => nodeIds[i]) }])),
-    departure, arrival, levelOf,
+    departure: shorter(departure), arrival: shorter(arrival), levelOf,
   };
 }

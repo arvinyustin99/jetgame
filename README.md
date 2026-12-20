@@ -147,7 +147,7 @@ Each `v1.X` tag marks a released version, so `git checkout v1.11` gets you back 
    Warnings about the data (a missing fix, a bad graph edge) are printed here.
 2. **Bundles** `src/main.js` and everything it imports (three.js, the generated data and the embedded `.glb`
    aircraft models) with esbuild into one minified script.
-3. **Inlines** that script into `template.html` and writes `dist/index.html` (about 24 MB: the compressed terrain heights and ground grids, and the embedded aircraft models, the 737-800 alone 4 MB).
+3. **Inlines** that script into `template.html` and writes `dist/index.html` (about 41 MB: the compressed terrain heights and ground grids, and the embedded aircraft models, the 737-800 alone 4 MB).
 4. **Copies** everything in `assets/` to `dist/assets/` (music, menu photos, click sound) and writes a `README.txt` there.
 5. **Creates** `dist/saves/` with a `README.txt`. Existing save files are left alone.
 
@@ -155,11 +155,11 @@ A successful build ends like this (the counts change as data is added):
 
 ```
 aerodromes: YIA, PKU, CGK, KNO
-landcover: JOG 1000×1000 @ 40 m, YIA 1000×1000 @ 40 m, … (24 airports: CGK and KNO 300×300 @ 40 m, the others 1000×1000 @ 40 m), WORLD 4815×4160 @ 400 m
-terrain heights: WORLD 4815×4160 @ 400 m
+landcover: JOG 1000×1000 @ 40 m, YIA 1000×1000 @ 40 m, … (24 airports: CGK and KNO 300×300 @ 40 m, the others 1000×1000 @ 40 m), EAST 4251×2646 @ 800 m, WORLD 4815×4560 @ 400 m
+terrain heights: BDO-wide …, BDO …, PDG …, EAST-jayapura 835×608 @ 200 m, EAST-makassar 668×719 @ 200 m, EAST 4251×2646 @ 800 m, WORLD 4815×4560 @ 400 m
 procedures: 10 enroute pairs, 4 airports, 196 fixes
 route map: 10 routes (68 without an enroute file left out), 24 airports, 0 reused fix codes
-dist/index.html 25395 KB
+dist/index.html 40353 KB
 ```
 
 ### Build options
@@ -286,10 +286,29 @@ node tools/landcover.mjs WICC --size=40000 --zoom=14 --cell=20 --embed=40
 
 4. Run `node build.mjs` and `node tools/test-ground-routing.mjs`.
 
+### Rebuilding the map's ground (v1.14: two sheets)
+
+West of 111.9°E the map has 400 m cells (`WORLD`), east of it 800 m (`EAST`, loaded when a flight comes near). The bounds are `WEST` and `EAST` in `src/geo.js`.
+Heights first, then the ground colour and the lakes, then `node build.mjs`. Downloads are cached in `tools/out/`.
+
+```bash
+node tools/dem.mjs --east
+```
+
+```bash
+node tools/landcover.mjs --east
+```
+
+```bash
+node tools/lakes-east.mjs
+```
+
+Use `--world` in place of `--east` for the western sheet. A finer height box inside the east: `--east --name=… --bounds=N,S,W,E --cell=200`.
+
 ## Sources and credits
 
 Data sources (routes, fixes, charts, OurAirports, Natural Earth, Flight Plan Database) and the aircraft-model credits
-(737 MAX 8 and 787-8 GLB models, CC-BY-4.0) are listed in `PROMPT.md` and in the CHANGELOG entries that introduced
+(GLB models: some CC-BY-4.0, some non-commercial only: CC-BY-NC-4.0, and CC-BY-NC-SA-4.0 for the A350-1000; each type's licence is on its aircraft sheet) are listed in `PROMPT.md` and in the CHANGELOG entries that introduced
 them. Airlines, liveries and music are original or fictional unless stated there.
 
 The v1.12 ground canvases (the whole map and every airport) are derived from "Sentinel-2 cloudless 2024" by EOX IT Services GmbH (https://s2maps.eu),

@@ -1,0 +1,52 @@
+{
+    "note": "PKU to SIN (v1.14). Route 01: the Flight Plan Database routing WIBB TAROS R469 ASUNA WSSS (18 of 20 plans, 162 NM) to the ASUNA arrival (2A to 02L, 2B to 20C). Route 02: TAROS, then the TEBUN 1B arrival to 20R (TEBUN lies 15 NM north of ASUNA; the second plan, 8933423, flies SIYAK BOKIP ERVOT straight in north of R469). TAROS from Flight Plan Database.",
+    "route": {
+        "01": {
+            "WIBB": {
+                "next": [
+                    "TAROS"
+                ]
+            },
+            "TAROS": {
+                "next": [
+                    "ASUNA"
+                ]
+            },
+            "ASUNA": {
+                "next": [
+                    "WSSS"
+                ]
+            },
+            "WSSS": {
+                "next": []
+            }
+        },
+        "02": {
+            "WIBB": {
+                "next": [
+                    "TAROS"
+                ]
+            },
+            "TAROS": {
+                "next": [
+                    "TEBUN"
+                ]
+            },
+            "TEBUN": {
+                "next": [
+                    "WSSS"
+                ]
+            },
+            "WSSS": {
+                "next": []
+            }
+        }
+    },
+    "waypoints": [
+        {
+            "name": "TAROS",
+            "latitude": "N00 42.00",
+            "longitude": "E102 16.20"
+        }
+    ]
+}

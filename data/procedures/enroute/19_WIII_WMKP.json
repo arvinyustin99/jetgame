@@ -1,0 +1,299 @@
+{
+    "note": "CGK to PEN (v1.14). Route 01: the Flight Plan Database routing WIII DOLTA G579 SJ G579 VJB R325 ANSOM WMKP (35 of 50 plans, FL350, 807 NM; plan 9253511), from DOLTA, where every CGK SID ends. Route 02: plan 2355948 (837 NM): G579 to SJ (Sinjon NDB, Singapore), LAPOL, DABMO, VJR, AROSO, REDUK, then inland on A457 by VBA, SUKAT and TEPUS, arriving from the south-east. Both end at GORVU, the entry of the GORVU 1E arrival (WMKP_airchart.json) to RWY 04. Fixes not in the airnav files: coordinates from the plans (waypoints).",
+    "route": {
+        "01": {
+            "WIII": {
+                "next": [
+                    "DOLTA"
+                ]
+            },
+            "DOLTA": {
+                "next": [
+                    "DOMIL"
+                ]
+            },
+            "DOMIL": {
+                "next": [
+                    "PLB"
+                ]
+            },
+            "PLB": {
+                "next": [
+                    "PARDI"
+                ]
+            },
+            "PARDI": {
+                "next": [
+                    "FIR11"
+                ]
+            },
+            "FIR11": {
+                "next": [
+                    "REPOV"
+                ]
+            },
+            "REPOV": {
+                "next": [
+                    "REMES"
+                ]
+            },
+            "REMES": {
+                "next": [
+                    "SJ"
+                ]
+            },
+            "SJ": {
+                "next": [
+                    "LEGOL"
+                ]
+            },
+            "LEGOL": {
+                "next": [
+                    "LAPOL"
+                ]
+            },
+            "LAPOL": {
+                "next": [
+                    "JB"
+                ]
+            },
+            "JB": {
+                "next": [
+                    "VJB"
+                ]
+            },
+            "VJB": {
+                "next": [
+                    "REDUK"
+                ]
+            },
+            "REDUK": {
+                "next": [
+                    "LATUK"
+                ]
+            },
+            "LATUK": {
+                "next": [
+                    "ANSOM"
+                ]
+            },
+            "ANSOM": {
+                "next": [
+                    "GORVU"
+                ]
+            },
+            "GORVU": {
+                "next": [
+                    "WMKP"
+                ]
+            },
+            "WMKP": {
+                "next": []
+            }
+        },
+        "02": {
+            "WIII": {
+                "next": [
+                    "DOLTA"
+                ]
+            },
+            "DOLTA": {
+                "next": [
+                    "DOMIL"
+                ]
+            },
+            "DOMIL": {
+                "next": [
+                    "PLB"
+                ]
+            },
+            "PLB": {
+                "next": [
+                    "PARDI"
+                ]
+            },
+            "PARDI": {
+                "next": [
+                    "FIR11"
+                ]
+            },
+            "FIR11": {
+                "next": [
+                    "REPOV"
+                ]
+            },
+            "REPOV": {
+                "next": [
+                    "REMES"
+                ]
+            },
+            "REMES": {
+                "next": [
+                    "SJ"
+                ]
+            },
+            "SJ": {
+                "next": [
+                    "LEGOL"
+                ]
+            },
+            "LEGOL": {
+                "next": [
+                    "LAPOL"
+                ]
+            },
+            "LAPOL": {
+                "next": [
+                    "DABMO"
+                ]
+            },
+            "DABMO": {
+                "next": [
+                    "VJR"
+                ]
+            },
+            "VJR": {
+                "next": [
+                    "AROSO"
+                ]
+            },
+            "AROSO": {
+                "next": [
+                    "REDUK"
+                ]
+            },
+            "REDUK": {
+                "next": [
+                    "VBA"
+                ]
+            },
+            "VBA": {
+                "next": [
+                    "SUKAT"
+                ]
+            },
+            "SUKAT": {
+                "next": [
+                    "TEPUS"
+                ]
+            },
+            "TEPUS": {
+                "next": [
+                    "GORVU"
+                ]
+            },
+            "GORVU": {
+                "next": [
+                    "WMKP"
+                ]
+            },
+            "WMKP": {
+                "next": []
+            }
+        }
+    },
+    "waypoints": [
+        {
+            "name": "DOMIL",
+            "latitude": "S03 55.14",
+            "longitude": "E105 14.28",
+            "source": "flightplandatabase.com plan 2355948"
+        },
+        {
+            "name": "PLB",
+            "latitude": "S02 52.72",
+            "longitude": "E104 39.18",
+            "source": "flightplandatabase.com plan 2355948"
+        },
+        {
+            "name": "PARDI",
+            "latitude": "S00 34.00",
+            "longitude": "E104 13.02",
+            "source": "flightplandatabase.com plan 2355948"
+        },
+        {
+            "name": "FIR11",
+            "latitude": "S00 16.10",
+            "longitude": "E104 09.30",
+            "source": "flightplandatabase.com plan 2355948"
+        },
+        {
+            "name": "SJ",
+            "latitude": "N01 13.36",
+            "longitude": "E103 51.24",
+            "source": "flightplandatabase.com plan 1421266"
+        },
+        {
+            "name": "LEGOL",
+            "latitude": "N01 20.88",
+            "longitude": "E103 47.40",
+            "source": "flightplandatabase.com plan 2355948"
+        },
+        {
+            "name": "LAPOL",
+            "latitude": "N01 26.37",
+            "longitude": "E103 44.58",
+            "source": "flightplandatabase.com plan 2355948"
+        },
+        {
+            "name": "JB",
+            "latitude": "N01 30.00",
+            "longitude": "E103 42.72",
+            "source": "flightplandatabase.com plan 3142552"
+        },
+        {
+            "name": "VJB",
+            "latitude": "N01 39.84",
+            "longitude": "E103 39.66",
+            "source": "flightplandatabase.com plan 3142552"
+        },
+        {
+            "name": "REDUK",
+            "latitude": "N02 19.95",
+            "longitude": "E103 04.98",
+            "source": "flightplandatabase.com plan 2355948"
+        },
+        {
+            "name": "LATUK",
+            "latitude": "N02 55.27",
+            "longitude": "E102 33.78",
+            "source": "flightplandatabase.com plan 3142552"
+        },
+        {
+            "name": "ANSOM",
+            "latitude": "N04 04.40",
+            "longitude": "E101 32.34",
+            "source": "flightplandatabase.com plan 3142552"
+        },
+        {
+            "name": "DABMO",
+            "latitude": "N01 31.72",
+            "longitude": "E103 42.60",
+            "source": "flightplandatabase.com plan 2355948"
+        },
+        {
+            "name": "VJR",
+            "latitude": "N01 43.79",
+            "longitude": "E103 37.32",
+            "source": "flightplandatabase.com plan 2355948"
+        },
+        {
+            "name": "VBA",
+            "latitude": "N03 19.49",
+            "longitude": "E101 27.42",
+            "source": "flightplandatabase.com plan 1421266"
+        },
+        {
+            "name": "SUKAT",
+            "latitude": "N03 35.42",
+            "longitude": "E101 01.20",
+            "source": "flightplandatabase.com plan 1138861"
+        },
+        {
+            "name": "TEPUS",
+            "latitude": "N04 10.22",
+            "longitude": "E100 45.55",
+            "source": "flightplandatabase.com plan 1138861"
+        }
+    ]
+}

@@ -2,8 +2,8 @@ import { createNoise2D } from './noise.js';
 import { clamp, lerp, smoothstep, hash2, srgbToLinear } from './util.js';
 import { Landcover, LandcoverSlots, LC, LC_LIN } from './landcover.js';
 import { sharedDem } from './dem.js';
-import { project, REGION, decodeRing, LAT0, LON0, M_PER_DEG_LAT, M_PER_DEG_LON } from './geo.js';
-import { SPINES, PEAKS, PLATEAUS, LAKES, CITIES, SETTLED } from './region.js';
+import { project, WEST, EAST, decodeRing, LAT0, LON0, M_PER_DEG_LAT, M_PER_DEG_LON } from './geo.js';
+import { SPINES, PEAKS, PLATEAUS, LAKES, CITIES, CITIES_NORTH, CITIES_EAST, SETTLED } from './region.js';
 
 const lin = (r, g, b) => [srgbToLinear(r), srgbToLinear(g), srgbToLinear(b)];
 const C = {
@@ -36,85 +36,18 @@ const C = {
   tambak: lin(0.30, 0.40, 0.37), // fish ponds
   blackSand: lin(0.32, 0.31, 0.29),
 };
-const CELL = 1000; // relief grid: 1 km
+const CELL = 1000; // relief grid: 1 km (west sheet)
+const EAST_CELL = 2000; // v1.14: the east sheet, 2 km (its relief is all measured heights, so the grid only carries the coast distance and the towns)
+// v1.14: the line between the two sheets (111.9°E)
+export const SEAM_X = WEST.x1;
 const FINE_CELL = 100, FINE_TILE = 64, FINE_PAD = 16; // v1.10 detailed coast: 100 m cells, 6.4 km tiles, 1.6 km margin
 
-// Terrain of the real region. A 1 km grid (land mask + coast distance from the Natural Earth
-// coastline, relief rebuilt from the ranges/volcanoes/plateaus in region.js, lakes, cities) is
-// sampled bilinearly and finished with noise detail. Shared by rendering, physics and the minimap.
-export class TerrainField {
-  constructor(seed, airports, route, coast) {
-    this.nA = createNoise2D(seed * 7 + 1);
-    this.nB = createNoise2D(seed * 7 + 2);
-    this.nC = createNoise2D(seed * 7 + 3);
-    this.nD = createNoise2D(seed * 7 + 4);
-    this.nE = createNoise2D(seed * 7 + 5);
-    this.nF = createNoise2D(seed * 7 + 6);
-    this.airports = airports;
-    this.landcover = new Landcover(airports); // v1.12: satellite land cover (whole map at 400 m, airports 20–40 m)
-    this.lcSlots = new LandcoverSlots(this.landcover); // the shader side (world texture, nearest airport canvases)
-    this.dem = sharedDem(); // v1.12: measured terrain heights (whole map 400 m, WIEE 100 m)
-    this.apQuick = airports.map((ap) => ({ ap, x: ap.x, z: ap.z, r2: (Math.max(ap.L2, ap.flatR) + 31500) ** 2, f2: (ap.flatR + 300) ** 2 }));
-    this.initRoutes(route);
-    this.urban = coast && coast.urban ? coast.urban : null;
-    this.X0 = REGION.x0; this.Z0 = REGION.z0;
-    this.W = Math.ceil((REGION.x1 - REGION.x0) / CELL) + 1;
-    this.H = Math.ceil((REGION.z1 - REGION.z0) / CELL) + 1;
-    const t0 = (typeof performance !== 'undefined' ? performance : Date).now();
-    this.buildMask(coast);
-    this.buildDistance();
-    this.buildDetail(coast && coast.detail);
-    this.buildLakes();
-    this.buildRelief();
-    this.buildCities();
-    this.land = null; // only needed while building
-    this.buildMs = Math.round((typeof performance !== 'undefined' ? performance : Date).now() - t0);
-    this.S = { b: 0, d: 0, lk: 0, lv: 0, c: 0, s: 0, f: 0 };
-  }
-
-  // ---------------------------------------------------------------- route corridors
-  // Planned route profiles keep the terrain below them (only the low parts matter: the highest
-  // summit is 3,805 m, so segments that stay above 4,500 m are skipped).
-  initRoutes(route) {
-    const lines = Array.isArray(route[0]) ? route : [route];
-    this.segs = [];
-    for (const L of lines) for (let i = 0; i < L.length - 1; i++) if (Math.min(L[i].alt, L[i + 1].alt) < 4500) this.segs.push([L[i], L[i + 1]]);
-    this.cell = 6000; this.reach = 12000;
-    this.grid = new Map();
-    for (const sg of this.segs) {
-      const [a, b] = sg;
-      const x0 = Math.floor((Math.min(a.x, b.x) - this.reach) / this.cell), x1 = Math.floor((Math.max(a.x, b.x) + this.reach) / this.cell);
-      const z0 = Math.floor((Math.min(a.z, b.z) - this.reach) / this.cell), z1 = Math.floor((Math.max(a.z, b.z) + this.reach) / this.cell);
-      for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) {
-        // skip cells far from the segment itself
-        const cx = (i + 0.5) * this.cell, cz = (j + 0.5) * this.cell;
-        if (segDist(cx, cz, a, b) > this.reach + this.cell) continue;
-        const k = i * 65536 + j;
-        let l = this.grid.get(k); if (!l) this.grid.set(k, (l = []));
-        l.push(sg);
-      }
-    }
-  }
-
-  routeInfo(x, z) {
-    let best = 1e18, alt = 9000;
-    const list = this.grid.get(Math.floor(x / this.cell) * 65536 + Math.floor(z / this.cell));
-    if (!list) return null;
-    for (const [a, b] of list) {
-      const dx = b.x - a.x, dz = b.z - a.z;
-      const L2 = dx * dx + dz * dz || 1;
-      let t = ((x - a.x) * dx + (z - a.z) * dz) / L2;
-      t = t < 0 ? 0 : t > 1 ? 1 : t;
-      const px = a.x + dx * t - x, pz = a.z + dz * t - z;
-      const d2 = px * px + pz * pz;
-      if (d2 < best) { best = d2; alt = a.alt + (b.alt - a.alt) * t; }
-    }
-    return { d: Math.min(this.reach, Math.sqrt(best)), alt };
-  }
-
+// v1.14: the grid work shared by the two sheets of the map: rasterising the coast, the signed coast distance, the detailed
+// coast tiles, town weights and the bilinear sampling. this.C = cell size in metres.
+class MapGrid {
   // ---------------------------------------------------------------- grids
-  gx(x) { return (x - this.X0) / CELL; }
-  gz(z) { return (z - this.Z0) / CELL; }
+  gx(x) { return (x - this.X0) / this.C; }
+  gz(z) { return (z - this.Z0) / this.C; }
 
   // even-odd scanline fill of polygons given in [lat, lon] into a grid (value v)
   fillPolys(rings, grid, v) {
@@ -152,28 +85,29 @@ export class TerrainField {
   }
 
   // signed distance to the coast in km (+ land, − sea), two-pass chamfer transform
-  buildDistance() {
-    const W = this.W, H = this.H, N = W * H, INF = 1e9;
+  buildDistance() { for (const _ of this.distanceSteps()) ; }
+  *distanceSteps() { // yields every few rows, so the east sheet can build over several frames
+    const W = this.W, H = this.H, N = W * H, INF = 1e9, km = this.C / 1000;
     const dl = new Float32Array(N), ds = new Float32Array(N);
     for (let k = 0; k < N; k++) { const l = this.land[k]; dl[k] = l ? INF : 0; ds[k] = l ? 0 : INF; }
     const D = Math.SQRT2;
     for (const d of [dl, ds]) {
-      for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      for (let j = 0; j < H; j++) { if (j % 64 === 63) yield; for (let i = 0; i < W; i++) {
         const k = j * W + i; let v = d[k]; if (v === 0) continue;
         if (i > 0) v = Math.min(v, d[k - 1] + 1);
         if (j > 0) { v = Math.min(v, d[k - W] + 1); if (i > 0) v = Math.min(v, d[k - W - 1] + D); if (i < W - 1) v = Math.min(v, d[k - W + 1] + D); }
         d[k] = v;
-      }
-      for (let j = H - 1; j >= 0; j--) for (let i = W - 1; i >= 0; i--) {
+      } }
+      for (let j = H - 1; j >= 0; j--) { if (j % 64 === 0) yield; for (let i = W - 1; i >= 0; i--) {
         const k = j * W + i; let v = d[k]; if (v === 0) continue;
         if (i < W - 1) v = Math.min(v, d[k + 1] + 1);
         if (j < H - 1) { v = Math.min(v, d[k + W] + 1); if (i < W - 1) v = Math.min(v, d[k + W + 1] + D); if (i > 0) v = Math.min(v, d[k + W - 1] + D); }
         d[k] = v;
-      }
+      } }
     }
     // stored in 0.1 km steps (Int16) to keep the grids small (~25 MB for the whole region)
     const out = new Int16Array(N);
-    for (let k = 0; k < N; k++) out[k] = Math.round(10 * (this.land[k] ? Math.min(dl[k], 2000) - 0.5 : -(Math.min(ds[k], 2000) - 0.5)));
+    for (let k = 0; k < N; k++) out[k] = Math.round(10 * km * (this.land[k] ? Math.min(dl[k], 2000 / km) - 0.5 : -(Math.min(ds[k], 2000 / km) - 0.5)));
     this.dist = out;
   }
 
@@ -187,7 +121,7 @@ export class TerrainField {
     this.fine = null;
     if (!det || !det.lines || !det.lines.length) return;
     const FC = FINE_CELL, T = FINE_TILE, P = FINE_PAD, TW = T + 2 * P;
-    const NTX = Math.ceil((this.W * CELL) / (FC * T)), NTZ = Math.ceil((this.H * CELL) / (FC * T));
+    const NTX = Math.ceil((this.W * this.C) / (FC * T)), NTZ = Math.ceil((this.H * this.C) / (FC * T));
     const segs = new Map(); // tile → [ax, az, bx, bz, …] in fine cells
     const fx = (x) => (x - this.X0) / FC, fz = (z) => (z - this.Z0) / FC;
     for (const enc of det.lines) {
@@ -201,6 +135,11 @@ export class TerrainField {
           l.push(ax, az, bx, bz);
         }
       }
+    }
+    // v1.14: no detailed tile where the added coast just stops (the edge of its box): the 1 km coastline serves there
+    for (const [x, y] of det.open || []) {
+      const p = project(y / det.q, x / det.q), ex = fx(p.x), ez = fz(p.z);
+      for (let tz = Math.floor((ez - P) / T); tz <= Math.floor((ez + P) / T); tz++) for (let tx = Math.floor((ex - P) / T); tx <= Math.floor((ex + P) / T); tx++) if (tx >= 0 && tx < NTX) segs.delete(tz * NTX + tx);
     }
     const N = TW * TW, shore = new Uint8Array(N), lv = new Int16Array(N), sv = new Int16Array(N), comp = new Int32Array(N);
     const isLand = new Uint8Array(N), dl = new Float32Array(N), ds = new Float32Array(N), stack = new Int32Array(N), compLand = new Uint8Array(N);
@@ -239,7 +178,7 @@ export class TerrainField {
         let land;
         if (votesL !== votesS) land = votesL > votesS;
         else { // no vote: the 1 km mask at the group's middle
-          const gi = Math.round(((ox + sumI / n) * FC) / CELL), gj = Math.round(((oz + sumJ / n) * FC) / CELL);
+          const gi = Math.round(((ox + sumI / n) * FC) / this.C), gj = Math.round(((oz + sumJ / n) * FC) / this.C);
           land = gi >= 0 && gj >= 0 && gi < this.W && gj < this.H ? !!this.land[gj * this.W + gi] : false;
         }
         compLand[nComp++] = land ? 1 : 0;
@@ -288,6 +227,162 @@ export class TerrainField {
     }
     const at = (ii, jj) => { const a = F.tiles.get(Math.floor(jj / T) * F.NTX + Math.floor(ii / T)); return a ? a[(jj - Math.floor(jj / T) * T) * T + (ii - Math.floor(ii / T) * T)] : t[Math.min(T - 1, Math.max(0, lj)) * T + Math.min(T - 1, Math.max(0, li))]; };
     return ((at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v) * 0.025;
+  }
+
+  // list: the towns of this sheet; built(x, z), optional: the satellite saw a built-up area there (east sheet)
+  buildCities(list) { for (const _ of this.citySteps(list)) ; }
+  *citySteps(list, built = null) {
+    const W = this.W, H = this.H;
+    this.cityG = new Uint8Array(W * H); // city weight × 255
+    this.cities = list.map(([lat, lon, r, name]) => { const p = project(lat, lon); return { x: p.x, z: p.z, r: r * 1000, name }; });
+    for (const c of this.cities) {
+      yield;
+      const cx = this.gx(c.x), cy = this.gz(c.z), R = c.r / this.C;
+      for (let j = Math.max(0, Math.floor(cy - R)); j <= Math.min(H - 1, Math.ceil(cy + R)); j++) {
+        for (let i = Math.max(0, Math.floor(cx - R)); i <= Math.min(W - 1, Math.ceil(cx + R)); i++) {
+          const d = Math.hypot(i - cx, j - cy) / R;
+          const w = Math.round(255 * (1 - smoothstep(0.3, 1, d)));
+          const k = j * W + i;
+          if (w > this.cityG[k] && this.land[k] && (!built || d < 0.35 || built(this.X0 + i * this.C, this.Z0 + j * this.C))) this.cityG[k] = w;
+        }
+      }
+    }
+    // v1.10: settled lowland belts (SETTLED, kampung villages) on the same 1 km grid
+    this.settleG = new Uint8Array(W * H);
+    yield;
+    for (const [la1, lo1, la2, lo2, wkm] of SETTLED) {
+      const a = project(la1, lo1), b = project(la2, lo2), Rw = (wkm * 1000) / this.C;
+      const ax = this.gx(a.x), az = this.gz(a.z), bx = this.gx(b.x), bz = this.gz(b.z), L2 = (bx - ax) ** 2 + (bz - az) ** 2 || 1;
+      for (let j = Math.max(0, Math.floor(Math.min(az, bz) - Rw)); j <= Math.min(H - 1, Math.ceil(Math.max(az, bz) + Rw)); j++) {
+        for (let i = Math.max(0, Math.floor(Math.min(ax, bx) - Rw)); i <= Math.min(W - 1, Math.ceil(Math.max(ax, bx) + Rw)); i++) {
+          const t = clamp(((i - ax) * (bx - ax) + (j - az) * (bz - az)) / L2, 0, 1);
+          const d = Math.hypot(i - (ax + t * (bx - ax)), j - (az + t * (bz - az))) / Rw;
+          const w = Math.round(255 * (1 - smoothstep(0.55, 1, d)));
+          const k = j * W + i;
+          if (w > this.settleG[k] && this.land[k]) this.settleG[k] = w;
+        }
+      }
+    }
+    // v1.7: the built-up areas of the real map (Natural Earth urban areas) on top of the town circles
+    if (this.urban) {
+      const tmp = new Uint8Array(W * H);
+      const rings = this.urban.rings.map((a) => decodeRing(a, this.urban.q).map(([lon, lat]) => [lat, lon]));
+      this.fillPolys(rings, tmp, 1);
+      for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) {
+        const k = j * W + i;
+        if (!this.land[k]) continue;
+        const n = tmp[k - 1] + tmp[k + 1] + tmp[k - W] + tmp[k + W];
+        const w = tmp[k] ? (n === 4 ? 215 : 170) : n ? 70 : 0; // soft edge one cell wide
+        if (w > this.cityG[k]) this.cityG[k] = w;
+      }
+    }
+  }
+
+  // bilinear sample of the grids into this.S
+  macro(x, z) {
+    const S = this.S, W = this.W;
+    let fx = (x - this.X0) / this.C, fz = (z - this.Z0) / this.C;
+    if (fx < 0) fx = 0; else if (fx > W - 1.001) fx = W - 1.001;
+    if (fz < 0) fz = 0; else if (fz > this.H - 1.001) fz = this.H - 1.001;
+    const i = fx | 0, j = fz | 0, u = fx - i, v = fz - j;
+    const k = j * W + i;
+    const w00 = (1 - u) * (1 - v), w10 = u * (1 - v), w01 = (1 - u) * v, w11 = u * v;
+    const B = this.base, D = this.dist, L = this.lakeI, CG = this.cityG, LV = this.lakeLv;
+    S.b = B[k] * w00 + B[k + 1] * w10 + B[k + W] * w01 + B[k + W + 1] * w11;
+    S.d = (D[k] * w00 + D[k + 1] * w10 + D[k + W] * w01 + D[k + W + 1] * w11) * 0.1;
+    S.lk = L[k] * w00 + L[k + 1] * w10 + L[k + W] * w01 + L[k + W + 1] * w11;
+    S.lv = Math.max(LV[k], LV[k + 1], LV[k + W], LV[k + W + 1]);
+    S.c = (CG[k] * w00 + CG[k + 1] * w10 + CG[k + W] * w01 + CG[k + W + 1] * w11) / 255;
+    // v1.10: the detailed shore wins near the coast; further out it keeps its side and the 1 km distance
+    S.f = 0;
+    if (this.fine) {
+      const fd = this.fineD(x, z);
+      if (fd !== null) {
+        S.f = 1;
+        const a = Math.abs(fd);
+        if (a < 1.4) S.d = fd;
+        else { const far = Math.sign(fd) === Math.sign(S.d) ? Math.max(Math.abs(S.d), 1.4) : 1.4; S.d = Math.sign(fd) * lerp(a, far, smoothstep(1.4, 2.4, a)); }
+      }
+    }
+    const SG = this.settleG;
+    S.s = SG ? (SG[k] * w00 + SG[k + 1] * w10 + SG[k + W] * w01 + SG[k + W + 1] * w11) / 255 : 0;
+    return S;
+  }
+}
+
+// Terrain of the real region. A 1 km grid (land mask + coast distance from the Natural Earth
+// coastline, relief rebuilt from the ranges/volcanoes/plateaus in region.js, lakes, cities) is
+// sampled bilinearly and finished with noise detail. Shared by rendering, physics and the minimap.
+export class TerrainField extends MapGrid {
+  constructor(seed, airports, route, coast) {
+    super();
+    this.nA = createNoise2D(seed * 7 + 1);
+    this.nB = createNoise2D(seed * 7 + 2);
+    this.nC = createNoise2D(seed * 7 + 3);
+    this.nD = createNoise2D(seed * 7 + 4);
+    this.nE = createNoise2D(seed * 7 + 5);
+    this.nF = createNoise2D(seed * 7 + 6);
+    this.airports = airports;
+    this.landcover = new Landcover(airports); // v1.12: satellite land cover (whole map at 400 m, airports 20–40 m)
+    this.lcSlots = new LandcoverSlots(this.landcover); // the shader side (world texture, nearest airport canvases)
+    this.dem = sharedDem(); // v1.12: measured terrain heights (whole map 400 m, WIEE 100 m)
+    this.apQuick = airports.map((ap) => ({ ap, x: ap.x, z: ap.z, r2: (Math.max(ap.L2, ap.flatR) + 31500) ** 2, f2: (ap.flatR + 300) ** 2 }));
+    this.initRoutes(route);
+    this.urban = coast && coast.urban ? coast.urban : null;
+    this.C = CELL; this.X0 = WEST.x0; this.Z0 = WEST.z0;
+    this.W = Math.ceil((WEST.x1 - WEST.x0) / CELL) + 1 + 20; // v1.14: 20 km past the seam, so a coast just east of it counts
+    this.H = Math.ceil((WEST.z1 - WEST.z0) / CELL) + 1;
+    this.coast = coast; this.east = null; // v1.14: the east sheet (loadEast)
+    const t0 = (typeof performance !== 'undefined' ? performance : Date).now();
+    this.buildMask(coast);
+    this.buildDistance();
+    this.buildDetail(coast && coast.detail);
+    this.buildLakes();
+    this.buildRelief();
+    this.buildCities([...CITIES, ...CITIES_NORTH]);
+    this.land = null; // only needed while building
+    this.buildMs = Math.round((typeof performance !== 'undefined' ? performance : Date).now() - t0);
+    this.S = { b: 0, d: 0, lk: 0, lv: 0, c: 0, s: 0, f: 0 };
+  }
+
+  // ---------------------------------------------------------------- route corridors
+  // Planned route profiles keep the terrain below them (only the low parts matter: the highest
+  // summit is 3,805 m, so segments that stay above 4,500 m are skipped; v1.14: not on the east sheet, Papua reaches 4,884 m).
+  initRoutes(route) {
+    const lines = Array.isArray(route[0]) ? route : [route];
+    this.segs = [];
+    for (const L of lines) for (let i = 0; i < L.length - 1; i++) if ((Math.min(L[i].alt, L[i + 1].alt) < 4500 || Math.max(L[i].x, L[i + 1].x) > SEAM_X)) this.segs.push([L[i], L[i + 1]]);
+    this.cell = 6000; this.reach = 12000;
+    this.grid = new Map();
+    for (const sg of this.segs) {
+      const [a, b] = sg;
+      const x0 = Math.floor((Math.min(a.x, b.x) - this.reach) / this.cell), x1 = Math.floor((Math.max(a.x, b.x) + this.reach) / this.cell);
+      const z0 = Math.floor((Math.min(a.z, b.z) - this.reach) / this.cell), z1 = Math.floor((Math.max(a.z, b.z) + this.reach) / this.cell);
+      for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) {
+        // skip cells far from the segment itself
+        const cx = (i + 0.5) * this.cell, cz = (j + 0.5) * this.cell;
+        if (segDist(cx, cz, a, b) > this.reach + this.cell) continue;
+        const k = i * 65536 + j;
+        let l = this.grid.get(k); if (!l) this.grid.set(k, (l = []));
+        l.push(sg);
+      }
+    }
+  }
+
+  routeInfo(x, z) {
+    let best = 1e18, alt = 9000;
+    const list = this.grid.get(Math.floor(x / this.cell) * 65536 + Math.floor(z / this.cell));
+    if (!list) return null;
+    for (const [a, b] of list) {
+      const dx = b.x - a.x, dz = b.z - a.z;
+      const L2 = dx * dx + dz * dz || 1;
+      let t = ((x - a.x) * dx + (z - a.z) * dz) / L2;
+      t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const px = a.x + dx * t - x, pz = a.z + dz * t - z;
+      const d2 = px * px + pz * pz;
+      if (d2 < best) { best = d2; alt = a.alt + (b.alt - a.alt) * t; }
+    }
+    return { d: Math.min(this.reach, Math.sqrt(best)), alt };
   }
 
   buildLakes() {
@@ -390,81 +485,23 @@ export class TerrainField {
     this.base = base;
   }
 
-  buildCities() {
-    const W = this.W, H = this.H;
-    this.cityG = new Uint8Array(W * H); // city weight × 255
-    this.cities = CITIES.map(([lat, lon, r, name]) => { const p = project(lat, lon); return { x: p.x, z: p.z, r: r * 1000, name }; });
-    for (const c of this.cities) {
-      const cx = this.gx(c.x), cy = this.gz(c.z), R = c.r / CELL;
-      for (let j = Math.max(0, Math.floor(cy - R)); j <= Math.min(H - 1, Math.ceil(cy + R)); j++) {
-        for (let i = Math.max(0, Math.floor(cx - R)); i <= Math.min(W - 1, Math.ceil(cx + R)); i++) {
-          const d = Math.hypot(i - cx, j - cy) / R;
-          const w = Math.round(255 * (1 - smoothstep(0.3, 1, d)));
-          const k = j * W + i;
-          if (w > this.cityG[k] && this.land[k]) this.cityG[k] = w;
-        }
-      }
-    }
-    // v1.10: settled lowland belts (SETTLED, kampung villages) on the same 1 km grid
-    this.settleG = new Uint8Array(W * H);
-    for (const [la1, lo1, la2, lo2, wkm] of SETTLED) {
-      const a = project(la1, lo1), b = project(la2, lo2), Rw = (wkm * 1000) / CELL;
-      const ax = this.gx(a.x), az = this.gz(a.z), bx = this.gx(b.x), bz = this.gz(b.z), L2 = (bx - ax) ** 2 + (bz - az) ** 2 || 1;
-      for (let j = Math.max(0, Math.floor(Math.min(az, bz) - Rw)); j <= Math.min(H - 1, Math.ceil(Math.max(az, bz) + Rw)); j++) {
-        for (let i = Math.max(0, Math.floor(Math.min(ax, bx) - Rw)); i <= Math.min(W - 1, Math.ceil(Math.max(ax, bx) + Rw)); i++) {
-          const t = clamp(((i - ax) * (bx - ax) + (j - az) * (bz - az)) / L2, 0, 1);
-          const d = Math.hypot(i - (ax + t * (bx - ax)), j - (az + t * (bz - az))) / Rw;
-          const w = Math.round(255 * (1 - smoothstep(0.55, 1, d)));
-          const k = j * W + i;
-          if (w > this.settleG[k] && this.land[k]) this.settleG[k] = w;
-        }
-      }
-    }
-    // v1.7: the built-up areas of the real map (Natural Earth urban areas) on top of the town circles
-    if (this.urban) {
-      const tmp = new Uint8Array(W * H);
-      const rings = this.urban.rings.map((a) => decodeRing(a, this.urban.q).map(([lon, lat]) => [lat, lon]));
-      this.fillPolys(rings, tmp, 1);
-      for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) {
-        const k = j * W + i;
-        if (!this.land[k]) continue;
-        const n = tmp[k - 1] + tmp[k + 1] + tmp[k - W] + tmp[k + W];
-        const w = tmp[k] ? (n === 4 ? 215 : 170) : n ? 70 : 0; // soft edge one cell wide
-        if (w > this.cityG[k]) this.cityG[k] = w;
-      }
-    }
-  }
+  macro(x, z) { return x > SEAM_X && this.east ? this.east.macro(x, z) : super.macro(x, z); }
 
-  // bilinear sample of the grids into this.S
-  macro(x, z) {
-    const S = this.S, W = this.W;
-    let fx = (x - this.X0) / CELL, fz = (z - this.Z0) / CELL;
-    if (fx < 0) fx = 0; else if (fx > W - 1.001) fx = W - 1.001;
-    if (fz < 0) fz = 0; else if (fz > this.H - 1.001) fz = this.H - 1.001;
-    const i = fx | 0, j = fz | 0, u = fx - i, v = fz - j;
-    const k = j * W + i;
-    const w00 = (1 - u) * (1 - v), w10 = u * (1 - v), w01 = (1 - u) * v, w11 = u * v;
-    const B = this.base, D = this.dist, L = this.lakeI, CG = this.cityG, LV = this.lakeLv;
-    S.b = B[k] * w00 + B[k + 1] * w10 + B[k + W] * w01 + B[k + W + 1] * w11;
-    S.d = (D[k] * w00 + D[k + 1] * w10 + D[k + W] * w01 + D[k + W + 1] * w11) * 0.1;
-    S.lk = L[k] * w00 + L[k + 1] * w10 + L[k + W] * w01 + L[k + W + 1] * w11;
-    S.lv = Math.max(LV[k], LV[k + 1], LV[k + W], LV[k + W + 1]);
-    S.c = (CG[k] * w00 + CG[k + 1] * w10 + CG[k + W] * w01 + CG[k + W + 1] * w11) / 255;
-    // v1.10: the detailed shore wins near the coast; further out it keeps its side and the 1 km distance
-    S.f = 0;
-    if (this.fine) {
-      const fd = this.fineD(x, z);
-      if (fd !== null) {
-        S.f = 1;
-        const a = Math.abs(fd);
-        if (a < 1.4) S.d = fd;
-        else { const far = Math.sign(fd) === Math.sign(S.d) ? Math.max(Math.abs(S.d), 1.4) : 1.4; S.d = Math.sign(fd) * lerp(a, far, smoothstep(1.4, 2.4, a)); }
-      }
-    }
-    const SG = this.settleG;
-    S.s = SG ? (SG[k] * w00 + SG[k + 1] * w10 + SG[k + W] * w01 + SG[k + W + 1] * w11) / 255 : 0;
-    return S;
+  // v1.14: the east sheet (Borneo, Sulawesi, Maluku, Papua): its measured heights, satellite ground and 2 km grid. Nothing
+  // of it exists until world.js asks for it (the camera within 250 km, World.stepEast), so the start-up and the flights
+  // over the west sheet do not pay for it. A generator: each step is a few milliseconds, but for the two unpackings.
+  *loadEast() {
+    if (this.east) return;
+    yield* this.dem.eastSteps();
+    this.landcover.enableEast(); yield;
+    yield* this.lcSlots.eastSteps(); yield;
+    const G = new EastGrid(this);
+    yield* G.build(this.coast, this.dem, this.landcover);
+    if (this.east) return; // ensureEast() finished it meanwhile
+    this.east = G;
+    this.lakes.push(...G.lakes); this.cities.push(...G.cities);
   }
+  ensureEast() { for (const _ of this.loadEast()) ; return this.east; } // all at once
 
   fbm(n, x, z, oct) {
     let a = 1, f = 1, s = 0, norm = 0;
@@ -576,7 +613,7 @@ export class TerrainField {
   // v1.7: Java (east of the Sunda Strait, south of 5.9°S): densely settled, villages every kilometre or two
   javaWeight(x, z) {
     const lat = LAT0 - z / M_PER_DEG_LAT, lon = LON0 + x / M_PER_DEG_LON;
-    return smoothstep(-5.88, -6.05, lat) * smoothstep(105.1, 105.3, lon);
+    return smoothstep(-5.88, -6.05, lat) * smoothstep(105.1, 105.3, lon) * (1 - smoothstep(115.75, 115.95, lon)); // v1.14: Java and Bali, not the islands east of them
   }
   // v1.10: kampung belts outside Java (0–1), North Sumatra's coast, the Peninsula's west coast, Johor, Batam
   settledWeight(x, z) { return this.macro(x, z).s; }
@@ -641,7 +678,7 @@ export class TerrainField {
   // rice paddies: Java's north coast, Lampung, the Medan plain; oil palm elsewhere in the lowlands
   riceWeight(x, z) {
     const lat = LAT0 - z / M_PER_DEG_LAT, lon = LON0 + x / M_PER_DEG_LON;
-    const java = smoothstep(-5.55, -5.95, lat);
+    const java = smoothstep(-5.55, -5.95, lat) * (1 - smoothstep(116.6, 117.2, lon));
     const medan = (1 - smoothstep(0.35, 0.75, Math.hypot(lat - 3.45, (lon - 98.95) * 0.8)));
     const malaya = smoothstep(2.4, 3.2, lat) * smoothstep(100.6, 100.9, lon) * (1 - smoothstep(101.3, 101.6, lon)) * 0.6;
     return Math.max(java, medan, malaya);
@@ -793,6 +830,58 @@ export class TerrainField {
     out[0] = r; out[1] = g; out[2] = b;
     return out;
   }
+}
+
+// v1.14: the east sheet's grid, 2 km. Land = the coastline polygons or a measured height above the sea (so the many small
+// islands of Maluku count). Lakes are outlines traced from the satellite water (coast.lakes, tools/lakes-east.mjs), tested
+// exactly at the point instead of on the grid: Lake Sentani lies beside Jayapura's airport.
+class EastGrid extends MapGrid {
+  constructor(field) {
+    super();
+    this.C = EAST_CELL; this.X0 = EAST.x0; this.Z0 = EAST.z0;
+    this.W = Math.ceil((EAST.x1 - EAST.x0) / EAST_CELL) + 1; this.H = Math.ceil((EAST.z1 - EAST.z0) / EAST_CELL) + 1;
+    this.S = field.S; // one sample object for both sheets
+    this.urban = null;
+  }
+  *build(coast, dem, landcover) {
+    const W = this.W, H = this.H, N = W * H, C = this.C;
+    this.buildMask(coast); yield;
+    const base = new Float32Array(N), hp = new Int16Array(N);
+    for (let j = 0; j < H; j++) {
+      for (let i = 0; i < W; i++) {
+        const d = dem.at(this.X0 + i * C, this.Z0 + j * C), k = j * W + i;
+        hp[k] = d ? d.h : -30; if (hp[k] >= 1) this.land[k] = 1;
+      }
+      if (j % 16 === 15) yield;
+    }
+    yield* this.distanceSteps();
+    this.buildDetail(coast.detail); yield;
+    for (let k = 0; k < N; k++) { const d = this.dist[k] / 10; base[k] = d > 0 ? Math.max(2, hp[k]) : -(6 + Math.min(110, -d * 2.2)); }
+    this.base = base;
+    this.lakeI = new Uint8Array(N); this.lakeLv = this.lakeI;
+    const ll = (la, lo) => project(la, lo);
+    this.lakes = (coast.lakes || []).map((L) => {
+      const poly = L.poly.map(([la, lo]) => ll(la, lo)), xs = poly.map((p) => p.x), zs = poly.map((p) => p.z);
+      return { name: L.name, level: L.level, poly, holes: (L.holes || []).map((h) => h.map(([la, lo]) => ll(la, lo))), x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs), shore: 150 };
+    });
+    const built = (x, z) => { const c = landcover.classAt(x, z); return c === LC.BUILT || c === LC.ROOFS; };
+    yield;
+    yield* this.citySteps(CITIES_EAST, built);
+    this.land = null;
+  }
+  macro(x, z) {
+    const S = super.macro(x, z);
+    for (const L of this.lakes) {
+      if (x < L.x0 || x > L.x1 || z < L.z0 || z > L.z1 || !inside(L.poly, x, z) || L.holes.some((h) => inside(h, x, z))) continue;
+      S.lk = 1; S.lv = L.level; break;
+    }
+    return S;
+  }
+}
+function inside(P, x, z) {
+  let c = false;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) if (P[i].z > z !== P[j].z > z && x < ((P[j].x - P[i].x) * (z - P[i].z)) / (P[j].z - P[i].z) + P[i].x) c = !c;
+  return c;
 }
 
 function segDist(x, z, a, b) {

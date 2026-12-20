@@ -177,8 +177,31 @@
     },
     "ESALA": {
       "altitude": "FL110",
+      "airspeed": "220kt",
+      "next": [
+        "TEGAR"
+      ]
+    },
+    "TEGAR": {
+      "altitude": "7000",
+      "airspeed": "220kt",
+      "next": [
+        "LEFTA"
+      ]
+    },
+    "LEFTA": {
+      "altitude": "3000",
       "airspeed": null,
-      "next": []
+      "next": [
+        "LOMBA"
+      ]
+    },
+    "LOMBA": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "RW25R"
+      ]
     },
     "SPADA": {
       "altitude": "FL140",
@@ -364,28 +387,28 @@
     },
     "PUSPA": {
       "altitude": "500",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": [
         "TATIK"
       ]
     },
     "PUTRI": {
       "altitude": "4000",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": [
         "ADELA"
       ]
     },
     "ADELA": {
       "altitude": "8000",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": [
         "SIKAD"
       ]
     },
     "SIKAD": {
       "altitude": "FL140",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": [
         "DOLTA",
         "TULIP"
@@ -393,17 +416,17 @@
     },
     "DOLTA": {
       "altitude": "FL210",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": []
     },
     "TULIP": {
       "altitude": "FL140",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": []
     },
     "TATIK": {
       "altitude": "5000",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": [
         "UTARI",
         "MUTIA"
@@ -411,17 +434,17 @@
     },
     "UTARI": {
       "altitude": "FL100",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": []
     },
     "MUTIA": {
       "altitude": "FL230",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": []
     },
     "ESTIA": {
       "altitude": "8000",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": [
         "ANDIS",
         "RATNA"
@@ -429,33 +452,33 @@
     },
     "ANDIS": {
       "altitude": "FL110",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": [
         "TOMBO"
       ]
     },
     "TOMBO": {
       "altitude": "FL110",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": [
         "ABASA"
       ]
     },
     "ABASA": {
       "altitude": "FL250",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": []
     },
     "RATNA": {
       "altitude": "FL170",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": [
         "LEPAS"
       ]
     },
     "LEPAS": {
       "altitude": "FL230",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": [
         "TIKHA",
         "FRIDA",
@@ -464,38 +487,38 @@
     },
     "TIKHA": {
       "altitude": "FL290",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": [
         "AMBOY"
       ]
     },
     "AMBOY": {
       "altitude": null,
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": []
     },
     "FRIDA": {
       "altitude": "FL290",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": [
         "ALAMO"
       ]
     },
     "ALAMO": {
       "altitude": null,
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": []
     },
     "NADIN": {
       "altitude": "FL290",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": [
         "ABILO"
       ]
     },
     "ABILO": {
       "altitude": null,
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": []
     }
   },
@@ -511,7 +534,7 @@
     },
     "ISYAK": {
       "altitude": "3000",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": [
         "HASAN",
         "SIKAD"
@@ -519,57 +542,57 @@
     },
     "HASAN": {
       "altitude": "FL150",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": [
         "TULIP"
       ]
     },
     "TULIP": {
       "altitude": "FL230",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": []
     },
     "SIKAD": {
       "altitude": "FL110",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": [
         "DOLTA"
       ]
     },
     "DOLTA": {
       "altitude": "FL110",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": []
     },
     "NUREN": {
       "altitude": "FL110",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": [
         "CORIL"
       ]
     },
     "CORIL": {
       "altitude": "FL260",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": []
     },
     "BUNGA": {
       "altitude": "9000",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": [
         "RATIH"
       ]
     },
     "RATIH": {
       "altitude": "FL110",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": [
         "LARAS"
       ]
     },
     "LARAS": {
       "altitude": "FL160",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": [
         "TOMBO",
         "LEPAS"
@@ -577,19 +600,19 @@
     },
     "TOMBO": {
       "altitude": "FL190",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": [
         "ABASA"
       ]
     },
     "ABASA": {
       "altitude": "FL230",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": []
     },
     "LEPAS": {
       "altitude": "FL190",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": [
         "TIKHA",
         "FRIDA",
@@ -598,38 +621,38 @@
     },
     "TIKHA": {
       "altitude": "FL240",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": [
         "AMBOY"
       ]
     },
     "AMBOY": {
       "altitude": null,
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": []
     },
     "FRIDA": {
       "altitude": "FL240",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": [
         "ALAMO"
       ]
     },
     "ALAMO": {
       "altitude": null,
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": []
     },
     "NADIN": {
       "altitude": "FL240",
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": [
         "ABILO"
       ]
     },
     "ABILO": {
       "altitude": null,
-      "airspeed": null,
+      "airspeed": "250kt",
       "next": []
     }
   }

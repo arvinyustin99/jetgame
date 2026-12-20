@@ -217,6 +217,64 @@ export const AIRCRAFT = {
     operator: 'Citilink (all-economy)',
     cabin: [{ cls: 'Y', name: 'Economy', layout: 'ABC DEF', rows: [1, 30], pitch: 28, exits: [11, 12] }],
   }),
+  // v1.14: three types from supplied GLB models. cruise: typical Mach number; ceiling: maximum operating altitude (ft).
+  // L-1011-500 (TriStar 500), three engines, the third in the tail. FAA TCDS A23WE (L-1011-385-3): MTOW 510,000 lb,
+  // VMO 350 kt at sea level (375 kt from 10,000 ft) / M 0.90, 43,000 ft, flap limits 250 kt (4°) to 210 kt (33°), gear
+  // down 300 kt. tristar500.net: 50.05 × 50.09 × 16.87 m, wing 328.96 m², wheelbase 18.79 m, track 10.97 m, 3 × RB211-524B (222.4 kN).
+  // Speeds and cl0Flaps / cd0 for the game weight, as the other types.
+  l101: type({
+    id: 'l101', maker: 'Lockheed', name: 'L-1011-500 TriStar', category: 'Wide-body trijet',
+    mass: 160000, mtow: 231332, wingArea: 329, span: 50.09, length: 50.05, height: 16.87, oswald: 0.8,
+    engines: 3, engineName: 'RB211-524B', engineMaker: 'Rolls-Royce', engineFamily: 'rr', thrustMax: 3 * 222400, thrustTune: 0.9, // thrust / weight 0.38, as the other wide-bodies
+    spoolUp: 3.4, spoolDown: 2.4, cd0: 0.0195, cl0Flaps: 0.98, cl0Clean: 0.28,
+    vmo: 350, vfe: 210, vle: 300, v1: 139, vr: 146, v2: 155, vref: 138, flapsUpSpeed: 195,
+    maxPitchRate: 3.7, maxRollRate: 13, tailstrikePitch: 12, wheelbase: 18.79, cgHeight: 4.8, maxSteer: 65, noseToCg: 26.5,
+    gearTime: 10, flapTime: 12, minRunway: 2600, cruise: 0.83, ceiling: 43000,
+    winglet: 'none', wingletName: 'None (extended tips)',
+    geo: { fusR: 2.99, sweep: 1.22, engX: 10.5, fan: 2.15, track: 5.49, axles: 2, wheelR: 0.64, stab: 21.8, flex: 0, nacelle: 'round', doors: [-12.5, 7.0], owExits: false, winPitch: 0.51, winW: 0.24, winH: 0.35 },
+    glb: 'l101', modelCredit: '"L1011" by manilov.ap (Sketchfab), CC-BY-4.0',
+    operator: 'Air Transat (all-economy, representative)',
+    cabin: [{ cls: 'Y', name: 'Economy', layout: 'ABC DEFG HJK', rows: [1, 32], skip: [13], pitch: 30, exits: [10, 22], partial: { 32: 'ABC HJK' } }],
+  }),
+  // A350-1000. Airbus: 73.79 × 64.75 × 17.08 m, wheelbase 32.48 m, track 10.73 m, MTOW 319,000 kg (322,000 kg since
+  // 2024), 2 × Trent XWB-97 (431.5 kN); wing 464 m². Six-wheel bogies. Seat counts as published by Cathay Pacific (46 / 32 / 256).
+  a35k: type({
+    id: 'a35k', maker: 'Airbus', name: 'A350-1000', category: 'Wide-body twinjet, stretched',
+    mass: 230000, mtow: 319000, wingArea: 464.3, span: 64.75, length: 73.79, height: 17.08, oswald: 0.83,
+    engineName: 'Trent XWB-97', engineMaker: 'Rolls-Royce', engineFamily: 'rr', thrustMax: 2 * 431500,
+    spoolUp: 3.6, spoolDown: 2.6, cd0: 0.0175, cl0Flaps: 0.9, cl0Clean: 0.28,
+    vmo: 340, vfe: 185, vle: 250, v1: 147, vr: 152, v2: 160, vref: 142, flapsUpSpeed: 200,
+    maxPitchRate: 3.4, maxRollRate: 12, tailstrikePitch: 9.9, wheelbase: 32.48, cgHeight: 5.45, maxSteer: 72, noseToCg: 34.97,
+    gearTime: 10, flapTime: 12, minRunway: 2800, cruise: 0.85, ceiling: 41450,
+    winglet: 'blended', wingletName: 'Curved blended wingtips',
+    geo: { fusR: 2.98, sweep: 1.3, engX: 10.4, fan: 3.0, track: 5.37, axles: 3, wheelR: 0.68, stab: 19.2, flex: 1.4, nacelle: 'round', chevron: false, doors: [-17.5, 9.0], owExits: false, winPitch: 0.61, winW: 0.28, winH: 0.42 },
+    glb: 'a35k', modelCredit: '"Airbus A350-1000" by OUTPISTON (Sketchfab), CC-BY-NC-SA-4.0',
+    operator: 'Cathay Pacific (3-class)',
+    cabin: [
+      { cls: 'J', name: 'Business', layout: 'A DG K', rows: [11, 23], skip: [13], pitch: 45, partial: { 23: 'DG' } },
+      { cls: 'W', name: 'Premium Economy', layout: 'AC DEFG HK', rows: [30, 33], pitch: 40 },
+      { cls: 'Y', name: 'Economy', layout: 'ABC DEF HJK', rows: [39, 67], pitch: 32, exits: [52], partial: { 67: 'AC HK' } },
+    ],
+  }),
+  // 777-300ER. Boeing: 73.86 × 64.8 × 18.5 m, wing 436.8 m², MTOW 351,535 kg, 2 × GE90-115B (513.9 kN), wheelbase 31.2 m,
+  // track 11.0 m. Seat counts of Qatar Airways' Qsuite version (42 / 312).
+  b77w: type({
+    id: 'b77w', name: '777-300ER', category: 'Wide-body twinjet, stretched',
+    mass: 245000, mtow: 351535, wingArea: 436.8, span: 64.8, length: 73.86, height: 18.5, oswald: 0.82,
+    engineName: 'GE90-115B', engineMaker: 'General Electric', engineFamily: 'ge', thrustMax: 2 * 513900, thrustTune: 0.9, // thrust / weight 0.38, as the other wide-bodies
+    spoolUp: 3.8, spoolDown: 2.7, cd0: 0.0185, cl0Flaps: 0.96, cl0Clean: 0.27,
+    vmo: 330, vfe: 180, vle: 270, v1: 152, vr: 158, v2: 165, vref: 146, flapsUpSpeed: 205,
+    maxPitchRate: 3.2, maxRollRate: 11.5, tailstrikePitch: 9, wheelbase: 31.15, cgHeight: 5.68, maxSteer: 70, noseToCg: 36.17, // gear as measured on the model
+    gearTime: 10, flapTime: 12, minRunway: 2900, cruise: 0.84, ceiling: 43100,
+    winglet: 'raked', wingletName: 'Raked wingtips (no winglet)',
+    geo: { fusR: 3.1, sweep: 1.22, engX: 9.7, fan: 3.25, track: 5.43, axles: 3, wheelR: 0.67, stab: 21.5, flex: 0.8, nacelle: 'round', doors: [-19.0, 8.0], owExits: false, winPitch: 0.533, winW: 0.26, winH: 0.38 },
+    glb: 'b77w', modelCredit: '"777-300ER Qatar Airways F1 2025 Livery" by prometheus (Sketchfab), CC-BY-4.0',
+    operator: 'Qatar Airways (2-class)',
+    cabin: [
+      { cls: 'J', name: 'Business', layout: 'A EF K', rows: [1, 11], pitch: 50, partial: { 11: 'EF' } },
+      { cls: 'Y', name: 'Economy', layout: 'ABC DEFG HJK', rows: [16, 47], pitch: 31, exits: [29], partial: { 16: 'DEFG', 47: 'ABC EF HJK' } },
+    ],
+  }),
 };
 // saves and careers from before v1.8 may name the retired 737 MAX 9: they fly the MAX 8 (not listed twice)
 Object.defineProperty(AIRCRAFT, 'b39m', { value: AIRCRAFT.b38m, enumerable: false });
@@ -304,9 +362,10 @@ export const TOD = Object.fromEntries(TIMES_OF_DAY.map((t) => [t.id, t]));
 // a / b: the menu button's gradient.
 export const WEATHERS = [
   { id: 'fair', name: 'Fair', desc: 'Scattered fair-weather cumulus', a: '#cfe0ee', b: '#3d78c4' },
-  { id: 'cloudy', name: 'Cloudy', desc: 'Broken to overcast layer, 2,600–5,500 ft; dull light and haze below it', a: '#b9bec4', b: '#6f7780' },
-  { id: 'cb', name: 'Cumulonimbus', desc: 'Towering storm cells, bases 2,500 ft, anvils to FL390, rain below; dark under them', a: '#8d939c', b: '#2f3540' },
+  { id: 'cloudy', name: 'Cloudy', desc: 'Scattered to broken cumulus, thicker over mountains, a few cumulonimbus, stratus at 15,000 ft, thin high cloud at 36,000 ft', a: '#b9bec4', b: '#5d6670' },
 ];
+// a stored choice → a current one (the separate cumulonimbus option is now part of Cloudy)
+export const weatherId = (id) => (id === 'cb' || id === 'cumulonimbus' ? 'cloudy' : WEATHERS.some((w) => w.id === id) ? id : 'fair');
 
 // Final approach boxes, distance from threshold on a 3 deg glide path.
 // Fixed daily departures on top of the popularity-weighted slot schedule (v1.6): Jakarta ⇄ Singapore at
@@ -324,6 +383,12 @@ export const APPROACH_BOXES = [
   { nm: 1.5, spd: [138, 158] },
   { nm: 0.8, spd: [135, 155] },
 ];
+
+// v1.14: airports whose apron takes narrow-body types only: the flight schedule, the parked traffic and the aircraft
+// picker of the Airport scenario leave the wide-bodies out there
+export const NARROW_BODY_ONLY = new Set(['BDO']);
+export const isWideBody = (a) => a.geo.fusR >= 2.5;
+export const aircraftAllowed = (a, ...airportIds) => !isWideBody(a) || !airportIds.some((id) => NARROW_BODY_ONLY.has(id));
 
 export const BOX_WIDTH_FT = 1000;
 export const BOX_HEIGHT_FT = 600;
@@ -390,12 +455,12 @@ export const STAGES = [
     minutes: '6–8',
   },
   {
-    // v1.11: built from the form under the list (routes.js buildCustomStage): WIII, WIBB, WIMM, WIEE or WICC (v1.12 second round), taxi / take-off /
+    // v1.11: built from the form under the list (routes.js buildCustomStage): WIII, WIBB, WIMM, WIEE or WICC (v1.12 second round), WAHI and WAAA (v1.14), taxi / take-off /
     // landing, runway, SID / STAR and gate, each of them may be random
     id: 'custom', custom: true, placeholder: true,
     name: 'Airport scenario',
-    subtitle: 'CGK · PKU · KNO · PDG · BDO — pick the mode, runway, SID / STAR and gate (or random)',
-    desc: 'Taxi from a gate to the runway, take off and fly a SID, or fly a STAR, land and taxi to a gate, at Soekarno-Hatta, Pekanbaru, Kualanamu, Minangkabau (Padang) or Husein Sastranegara (Bandung). Taxi routes come from the airport\'s node-and-edge graph.',
+    subtitle: 'CGK · PKU · KNO · PDG · BDO · YIA · UPG · PEN — pick the mode, runway, SID / STAR and gate (or random)',
+    desc: 'Taxi from a gate to the runway, take off and fly a SID, or fly a STAR, land and taxi to a gate, at Soekarno-Hatta, Pekanbaru, Kualanamu, Minangkabau (Padang), Husein Sastranegara (Bandung), Yogyakarta (Kulon Progo) or Sultan Hasanuddin (Makassar). Taxi routes come from the airport\'s node-and-edge graph.',
     from: 'CGK', to: 'CGK', start: { type: 'none' }, route: [], approach: false, minutes: '3–10',
   },
 ];

@@ -1,0 +1,156 @@
+{
+    "note": "PEN to PKU (v1.14). Both leave on WMKP RWY 22 departures (01 KABOT 1B, 02 BOGUK 1B). Route 01: the Flight Plan Database routing WMKP TEPUS A457 VKL B335 SALAX WIBB (plan 1200051; 319 NM, FL350). Route 02: WMKP VIH A464 VKL N633 SALAX WIBB (plans 5577581, 4964658; 321 NM).",
+    "route": {
+        "01": {
+            "WMKP": {
+                "next": [
+                    "KABOT"
+                ]
+            },
+            "KABOT": {
+                "next": [
+                    "TEPUS"
+                ]
+            },
+            "TEPUS": {
+                "next": [
+                    "SUKAT"
+                ]
+            },
+            "SUKAT": {
+                "next": [
+                    "BILIK"
+                ]
+            },
+            "BILIK": {
+                "next": [
+                    "AGOSA"
+                ]
+            },
+            "AGOSA": {
+                "next": [
+                    "VKL"
+                ]
+            },
+            "VKL": {
+                "next": [
+                    "RUMID"
+                ]
+            },
+            "RUMID": {
+                "next": [
+                    "SALAX"
+                ]
+            },
+            "SALAX": {
+                "next": [
+                    "WIBB"
+                ]
+            },
+            "WIBB": {
+                "next": []
+            }
+        },
+        "02": {
+            "WMKP": {
+                "next": [
+                    "BOGUK"
+                ]
+            },
+            "BOGUK": {
+                "next": [
+                    "VIH"
+                ]
+            },
+            "VIH": {
+                "next": [
+                    "DAKUS"
+                ]
+            },
+            "DAKUS": {
+                "next": [
+                    "VBA"
+                ]
+            },
+            "VBA": {
+                "next": [
+                    "VKL"
+                ]
+            },
+            "VKL": {
+                "next": [
+                    "RUMID"
+                ]
+            },
+            "RUMID": {
+                "next": [
+                    "SALAX"
+                ]
+            },
+            "SALAX": {
+                "next": [
+                    "WIBB"
+                ]
+            },
+            "WIBB": {
+                "next": []
+            }
+        }
+    },
+    "waypoints": [
+        {
+            "name": "TEPUS",
+            "latitude": "N04 10.22",
+            "longitude": "E100 45.55",
+            "source": "flightplandatabase.com plan 1138861"
+        },
+        {
+            "name": "SUKAT",
+            "latitude": "N03 35.42",
+            "longitude": "E101 01.20",
+            "source": "flightplandatabase.com plan 1138861"
+        },
+        {
+            "name": "BILIK",
+            "latitude": "N03 20.72",
+            "longitude": "E101 07.65",
+            "source": "flightplandatabase.com plan 1138861"
+        },
+        {
+            "name": "AGOSA",
+            "latitude": "N03 08.68",
+            "longitude": "E101 13.22",
+            "source": "flightplandatabase.com plan 1138861"
+        },
+        {
+            "name": "VKL",
+            "latitude": "N02 43.47",
+            "longitude": "E101 44.28",
+            "source": "flightplandatabase.com plan 1138861"
+        },
+        {
+            "name": "RUMID",
+            "latitude": "N02 20.30",
+            "longitude": "E101 36.42",
+            "source": "flightplandatabase.com plan 1138861"
+        },
+        {
+            "name": "VIH",
+            "latitude": "N04 34.38",
+            "longitude": "E101 05.64",
+            "source": "flightplandatabase.com plan 1421266"
+        },
+        {
+            "name": "DAKUS",
+            "latitude": "N03 48.23",
+            "longitude": "E101 19.02",
+            "source": "flightplandatabase.com plan 1421266"
+        },
+        {
+            "name": "VBA",
+            "latitude": "N03 19.49",
+            "longitude": "E101 27.42",
+            "source": "flightplandatabase.com plan 1421266"
+        }
+    ]
+}

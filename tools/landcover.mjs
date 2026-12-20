@@ -4,7 +4,8 @@
 // area matches from any distance.
 //
 //   node tools/landcover.mjs <ICAO> [--size=12000] [--cell=10] [--zoom=15] [--embed=20] [--offline]
-//   node tools/landcover.mjs --world [--zoom=10] [--offline]   the whole playable region on the grid of data/terrain/world.dem.json (400 m)
+//   node tools/landcover.mjs --world [--zoom=10] [--offline]   the west sheet of the map on the grid of data/terrain/world.dem.json (400 m)
+//   node tools/landcover.mjs --east [--offline]                v1.14: the east sheet, data/terrain/east.dem.json (800 m, 6×6 sub-samples)
 //
 // Airport: a v2 graph (data/airports/v2), else a v1 graph (data/airports/v1/<ICAO>), else data/airports.json (ARP =
 // its position; airfield = the runway strip). Settings used (keep them when re-running):
@@ -30,8 +31,8 @@ import { loadV2Airports } from './aerodromes.mjs';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const a = args.find((s) => s.startsWith(`--${k}=`)); return a ? +a.split('=')[1] : d; };
-const WORLD = args.includes('--world');
-const ICAO = WORLD ? 'WORLD' : args.find((a) => /^[A-Z]{4}$/.test(a)) || 'WIII';
+const ISEAST = args.includes('--east'), WORLD = args.includes('--world') || ISEAST; // --east: the same pass for the east sheet
+const ICAO = ISEAST ? 'EAST' : WORLD ? 'WORLD' : args.find((a) => /^[A-Z]{4}$/.test(a)) || 'WIII';
 const SIZE = opt('size', 12000), CELL = opt('cell', 10), Z = opt('zoom', WORLD ? 10 : 15), EMBED = opt('embed', 20);
 const LAYER = 's2cloudless-2024_3857';
 const CREDIT = 'Sentinel-2 cloudless 2024 by EOX IT Services GmbH (s2maps.eu), contains modified Copernicus Sentinel data 2024, CC BY-NC-SA 4.0';
@@ -111,7 +112,7 @@ function classify(r, g, b, treesV = 78) {
 // what to draw in the previews
 function resolveAirport(icao) {
   const v2 = loadV2Airports().find((a) => a.spec.icao === icao);
-  if (v2) { const G = v2.graph; return { iata: v2.spec.iata, graph: G, lat0: G.metadata.arp.latitude, lon0: G.metadata.arp.longitude, maskPts: G.nodes.map(polarXY), styles: v2.spec.edgeStyles, source: 'v2 graph hull + 120 m' }; }
+  if (v2) { const G = v2.graph; return { iata: v2.spec.iata, graph: G, lat0: G.metadata.arp.latitude, lon0: G.metadata.arp.longitude, maskPts: [...G.nodes, ...(G.structures.buildings || []).flatMap((b) => b.points)].map(polarXY), styles: v2.spec.edgeStyles, source: 'v2 graph hull (nodes, buildings) + 120 m' }; }
   const dir = path.join('data', 'airports', 'v1', icao);
   if (fs.existsSync(path.join(dir, 'graph.json'))) {
     const spec = JSON.parse(fs.readFileSync(path.join(dir, 'aerodrome.json'), 'utf8')), G = JSON.parse(fs.readFileSync(path.join(dir, spec.graph || 'graph.json'), 'utf8'));
@@ -146,7 +147,7 @@ function classifyWorld(r, g, b) {
 
 // ---------- the whole playable region (--world): 400 m classes on the world height grid ----------
 async function worldMain() {
-  const D = readDem(path.join('data', 'terrain', 'world.dem.json')), W = D.w, H = D.h, dh = D.heights, b = D.bounds, SUB = 4;
+  const D = readDem(path.join('data', 'terrain', ISEAST ? 'east.dem.json' : 'world.dem.json')), W = D.w, H = D.h, dh = D.heights, b = D.bounds, SUB = ISEAST ? 6 : 4;
   const latAt = (j) => b.north - (j / H) * (b.north - b.south), lonAt = (i) => b.west + (i / W) * (b.east - b.west);
   const wet = new Uint8Array(W * H); // open sea: the cell and its eight neighbours at or below 0 m
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
@@ -206,12 +207,15 @@ async function worldMain() {
       if (ro + bu >= needT && cls[q] !== 5 && cls[q] !== 6) cls[q] = bu > ro ? 5 : 6;
     }
   }
+  // v1.14, east sheet: cloud left in the imagery over the high mountains of Papua reads as grey (built-up) or blue
+  // (water): above 1,800 m those cells are bare ground and forest
+  if (ISEAST) for (let q = 0; q < cls.length; q++) if (dh[q] > 1800) { if (cls[q] === 5 || cls[q] === 6) cls[q] = dh[q] > 3000 ? 4 : 3; else if (cls[q] === 1) cls[q] = 2; }
   const count = new Array(8).fill(0); let landN = 0; for (let q = 0; q < cls.length; q++) if (!wet[q]) { count[cls[q]]++; landN++; }
   const stats = Object.fromEntries(CLASSES.slice(1).map((c) => [c.name, +((count[c.id] / landN) * 100).toFixed(1)]));
   console.log('classes % of land:', stats);
-  const out = { icao: 'WORLD', iata: 'WORLD', credit: CREDIT, imagery: { layer: LAYER, zoom: Z, tiles: need.length }, method: `true-colour rules, ${SUB}×${SUB} vote per cell, two 3×3 majority passes, towns where a 3×3 neighbourhood had ≥ 25 % roof/built-up sub-samples; open sea from data/terrain/world.dem.json`,
+  const out = { icao: ICAO, iata: ICAO, credit: CREDIT, imagery: { layer: LAYER, zoom: Z, tiles: need.length }, method: `true-colour rules, ${SUB}×${SUB} vote per cell, two 3×3 majority passes, towns where a 3×3 neighbourhood had ≥ 25 % roof/built-up sub-samples; open sea from data/terrain/${ISEAST ? 'east' : 'world'}.dem.json`,
     bounds: b, w: W, h: H, cellM: D.cellM, embedM: D.cellM, classes: CLASSES.map(({ id, name, color }) => ({ id, name, color })), stats, enc: 'deflate', data: zlib.deflateRawSync(Buffer.from(cls), { level: 9 }).toString('base64') };
-  const outFile = path.join('data', 'airports', 'landcover', 'world.landcover.json');
+  const outFile = path.join('data', 'airports', 'landcover', ISEAST ? 'east.landcover.json' : 'world.landcover.json');
   fs.writeFileSync(outFile, JSON.stringify(out));
   console.log(`${outFile}: ${(fs.statSync(outFile).size / 1024).toFixed(0)} KB`);
   // previews at a quarter of the resolution (1.6 km/px)
@@ -219,8 +223,8 @@ async function worldMain() {
   const im1 = new Uint8Array(PW * PH * 3), im2 = new Uint8Array(PW * PH * 3);
   for (let j = 0; j < PH; j++) for (let i = 0; i < PW; i++) { const q = j * S * W + i * S, o = (j * PW + i) * 3; for (let c = 0; c < 3; c++) { im1[o + c] = rgb[q * 3 + c]; im2[o + c] = pal[cls[q]][c]; } }
   const ver = /VERSION = '([\d.]+)'/.exec(fs.readFileSync('src/version.js', 'utf8'))[1], dir = path.join('preview', `v${ver}`);
-  fs.writeFileSync(path.join(dir, 'world-satellite.png'), png(PW, PH, im1)); fs.writeFileSync(path.join(dir, 'world-ground-canvas.png'), png(PW, PH, im2));
-  console.log(`previews: ${dir}/world-satellite.png, ${dir}/world-ground-canvas.png`);
+  fs.writeFileSync(path.join(dir, `${ISEAST ? 'east' : 'world'}-satellite.png`), png(PW, PH, im1)); fs.writeFileSync(path.join(dir, `${ISEAST ? 'east' : 'world'}-ground-canvas.png`), png(PW, PH, im2));
+  console.log(`previews: ${dir}/${ISEAST ? 'east' : 'world'}-satellite.png, -ground-canvas.png`);
 }
 
 const polarXY = (p) => { const t = (p.bearingDeg * Math.PI) / 180; return [p.distanceM * Math.sin(t), p.distanceM * Math.cos(t)]; };
@@ -348,6 +352,7 @@ async function main() {
     for (const e of G.edges) if (e.type === 'runway') line(im, N.get(e.from), N.get(e.to), 0, [240, 240, 236]);
     for (const b of G.structures.buildings || []) fillPoly(im, b.points.map((p) => toPx(XY(p))), b.style === 'warehouse' ? [190, 196, 202] : /3$/.test(b.name) ? [235, 238, 240] : [96, 62, 44]);
     for (const nd of G.nodes) if (nd.type === 'gate') line(im, N.get(nd.id), N.get(nd.id), 1, [255, 210, 31]);
+    for (const r of G.structures.roads || []) for (let k = 0; k + 1 < r.points.length; k++) line(im, toPx(XY(r.points[k])), toPx(XY(r.points[k + 1])), 1, [255, 120, 0]); // v1.14: roads (WIMM highway)
   };
   const ver = /VERSION = '([\d.]+)'/.exec(fs.readFileSync('src/version.js', 'utf8'))[1]; // the current version's preview folder
   const dir = path.join('preview', `v${ver}`); fs.mkdirSync(dir, { recursive: true });

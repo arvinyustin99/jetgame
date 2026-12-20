@@ -1,15 +1,15 @@
 import * as THREE from 'three';
-import { AIRCRAFT, LIVERIES, AIRPORTS, STAGES, WORLD_SEED, GAME_TITLE, GAME_SUBTITLE, TIMES_OF_DAY, TOD, WEATHERS, seatCount } from './config.js';
+import { AIRCRAFT, LIVERIES, AIRPORTS, STAGES, WORLD_SEED, GAME_TITLE, GAME_SUBTITLE, TIMES_OF_DAY, TOD, WEATHERS, weatherId, seatCount, aircraftAllowed } from './config.js';
 import { buildRoutes, prepareStages, scenarioProfiles, buildCustomStage, customOptions, CUSTOM_AIRPORTS } from './routes.js';
 import { ROUTEMAP } from './gen/routemap-data.js';
-import { REGION } from './geo.js';
+import { WEST } from './geo.js';
 import { Records, fmtClock, rankFor, mileageMultiplier, careerDate, isWeekend, fmtDate, loadFactor } from './career.js';
 import { K, setInvertNames } from './keys.js';
-import { Airport } from './airport.js';
+import { Airport, TAXI_WIDEN } from './airport.js';
 import { TerrainField } from './field.js';
 import { World, toWorldLayer, WORLD_LAYER } from './world.js';
 import { boxProxyMaterial } from './weather.js';
-import { lightModeFor, LOGO_LIGHT, FIN_LIGHT, LandingBeams, unlitByOwnBeams, finFlood } from './aircraft-lights.js';
+import { lightModeFor, LOGO_LIGHT, LandingBeams, unlitByOwnBeams, finFlood, finLightK } from './aircraft-lights.js';
 import { buildAircraftModel, shadowTexture, shadowSize, aircraftFrame, cockpitAhead } from './aircraft-model.js';
 import { preloadGlbModels, glbInfo, LOAD_MS } from './glb-aircraft.js';
 import { Boarding } from './boarding.js';
@@ -87,8 +87,7 @@ class Game {
     this.records = new Records(this.routes);
     this.options = Store.get('options', { invert: true, assist: true, quality: 'high' });
     this.scenarioTod = 'morning';
-    this.weather = Store.get('weather', 'fair'); // v1.14: 'fair' | 'cloudy' | 'cb', for Scenario Mode and Pilot Mode alike
-    if (!WEATHERS.some((w) => w.id === this.weather)) this.weather = 'fair';
+    this.weather = weatherId(Store.get('weather', 'fair')); // v1.14: 'fair' | 'cloudy', for Scenario Mode and Pilot Mode alike
     this.menuMode = 'scenario';
     this.world = new World(this.scene, this.field, this.airports);
     this.spec = AIRCRAFT[Store.get('scenarioAircraft', 'b738')] || AIRCRAFT.b738;
@@ -101,7 +100,7 @@ class Game {
     this.parked = [];
     this.hud = new Hud($('#hud'), $('#hz'));
     this.minimap = new Minimap($('#map'), this);
-    this.minimap.bounds = { x0: REGION.x0, x1: REGION.x1, z0: REGION.z0, z1: REGION.z1 };
+    this.minimap.bounds = { x0: WEST.x0, x1: WEST.x1, z0: WEST.z0, z1: WEST.z1 }; // the start-up overview; the rest of the map comes in tiles (v1.14)
     this.input = new Input();
     this.audio = new AudioFX();
     this.boarding = new Boarding($('#boarding'), { seat: (i) => this.audio.seatClick(i), doors: () => this.audio.doorsChime() });
@@ -235,6 +234,7 @@ class Game {
     const ids = new Set([stage.from, stage.to, stage.pilot && stage.pilot.from, stage.pilot && stage.pilot.to].filter(Boolean));
     const ams = this.world.airportMeshes.filter((am) => ids.has(am.ap.id));
     if (!ams.length) return;
+    this.world.prepareEast(ams.map((am) => am.ap)); // v1.14: the map's east sheet, when the flight comes near it
     const rt = this._warmRT || (this._warmRT = new THREE.WebGLRenderTarget(16, 16));
     const cam = this._warmCam || (this._warmCam = new THREE.PerspectiveCamera(170, 1, 10, 60000));
     cam.layers.enableAll();
@@ -281,7 +281,7 @@ class Game {
       const n = Math.min(10, Math.round(ap.stands.length * (share[ap.id] || 0.25)));
       const pick = ap.stands.map((st, i) => ({ i, h: hash01(ap.id.charCodeAt(0) * 131 + ap.id.charCodeAt(2) * 7 + i * 17) })).sort((p, q) => p.h - q.h).slice(0, n);
       const hub = ap.id === 'CGK' || ap.id === 'SIN';
-      const pool = this.parkedTpl.filter((t) => (hub || t.spec.geo.fusR < 2.5) && ap.length >= t.spec.minRunway);
+      const pool = this.parkedTpl.filter((t) => (hub || t.spec.geo.fusR < 2.5) && ap.length >= t.spec.minRunway && aircraftAllowed(t.spec, ap.id));
       for (const { i } of pick) {
         const tpl = pool[(k++ * 3 + 1) % pool.length];
         const root = tpl.root.clone();
@@ -310,20 +310,29 @@ class Game {
     }
   }
 
+  // v1.14: the type a scenario flies: the picked one, or the 737-800 where the airport takes narrow-bodies only (the
+  // pick is kept for the other airports)
+  scenarioType(stage = this.stage) {
+    const a = AIRCRAFT[this.scenarioAircraft] || AIRCRAFT.b738;
+    return !stage || aircraftAllowed(a, stage.from, stage.to) ? a.id : 'b738';
+  }
+
   // v1.6: aircraft picker (Scenario Mode) with each type's data sheet
   renderAircraft() {
-    const a = AIRCRAFT[this.scenarioAircraft] || AIRCRAFT.b738;
+    const a = AIRCRAFT[this.scenarioType()], S = this.stage, fits = (t) => !S || aircraftAllowed(t, S.from, S.to);
+    const limited = !Object.values(AIRCRAFT).every(fits);
     const seats = seatCount(a);
     const cab = a.cabin.map((c) => `${c.name} ${c.layout.split(' ').map((g) => g.length).join('-')}`).join(' · ');
-    $('#aircraft').innerHTML = `<div class="acpick">${Object.values(AIRCRAFT).map((t) => `<button data-ac="${t.id}" class="${t.id === a.id ? 'sel' : ''}">${t.maker} ${t.name}</button>`).join('')}</div>
+    $('#aircraft').innerHTML = `<div class="acpick">${Object.values(AIRCRAFT).map((t) => `<button data-ac="${t.id}" class="${t.id === a.id ? 'sel' : ''}"${fits(t) ? '' : ` disabled style="opacity:.35;cursor:not-allowed" title="${S.from} takes narrow-body aircraft only"`}>${t.maker} ${t.name}</button>`).join('')}</div>${limited ? `<small class="credit">${S.from} takes narrow-body aircraft only.</small>` : ''}
       <div class="actype sel"><b>${a.maker} ${a.name}</b><small>${a.category} · ${a.operator} seat map</small>
       <table><tr><td>Length</td><td>${a.length} m</td><td>Span</td><td>${a.span} m</td></tr>
       <tr><td>Height</td><td>${a.height} m</td><td>Wing area</td><td>${a.wingArea} m²</td></tr>
       <tr><td>Weight</td><td>${(a.mass / 1000).toFixed(0)} t (MTOW ${(a.mtow / 1000).toFixed(0)} t)</td><td>Winglet</td><td>${a.wingletName}</td></tr>
       <tr><td>Engines</td><td>${a.engines}× ${a.engineName}</td><td>Maker</td><td>${a.engineMaker}</td></tr>
-      <tr><td>Thrust</td><td>${(a.thrustMax / 2000).toFixed(0)} kN each</td><td>Min runway</td><td>${a.minRunway} m</td></tr>
+      <tr><td>Thrust</td><td>${(a.thrustMax / a.engines / 1000).toFixed(0)} kN each</td><td>Min runway</td><td>${a.minRunway} m</td></tr>
       <tr><td>V<sub>1</sub> / V<sub>R</sub> / V<sub>2</sub></td><td>${a.v1} / ${a.vr} / ${a.v2} kt</td><td>V<sub>REF</sub></td><td>${a.vref} kt</td></tr>
       <tr><td>Flap limit</td><td>${a.vfe} kt</td><td>Gear limit</td><td>${a.vle} kt</td></tr>
+      ${a.cruise ? `<tr><td>Cruise</td><td>Mach ${a.cruise.toFixed(2)}</td><td>Ceiling</td><td>${a.ceiling.toLocaleString('en-US')} ft</td></tr>` : ''}
       <tr><td>Seats</td><td>${seats}</td><td>Cabin</td><td>${cab}</td></tr></table>${a.modelCredit ? `<small class="credit">3D model: ${a.modelCredit} — ${a.glbLivery ? 'painted in your livery' : 'own livery, the livery picker does not apply'}</small>` : ''}</div>`;
   }
 
@@ -357,8 +366,8 @@ class Game {
     this.model = buildAircraftModel(this.spec, liv); this.wingTips = null; // re-measured for the chase lens
     this.model.root.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (!m.isSpriteMaterial) unlitByOwnBeams(m); });
     // v1.14: the tail light on the vertical stabiliser (aircraft-lights.js finFlood)
-    this.finU = this.finU || { k: { value: 0 }, inv: { value: new THREE.Matrix4() } };
-    this.model.root.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (!m.isSpriteMaterial) finFlood(m, this.finU, this.model.frame); });
+    this.finK = this.finK || { value: 0 };
+    finFlood(this.model, this.finK);
     this.model.setNight(this.night ? 1 : 0);
     this.scene.add(this.model.root);
     this.syncModel(0);
@@ -404,7 +413,7 @@ class Game {
     this.applyNightFlags();
   }
 
-  // v1.14: the weather picked in the menu; cumulonimbus cells are placed round the stage's airports
+  // v1.14: the weather picked in the menu; a cumulonimbus is placed near each of the stage's airports
   applyWeather(stage) {
     const anchors = [...new Set([stage.from, stage.to].filter(Boolean))].map((id) => this.airport(id)).filter(Boolean).map((a) => ({ x: a.x, z: a.z, heading: a.heading }));
     stage.weather = this.weather;
@@ -515,6 +524,10 @@ class Game {
 
   placeForStage(stage) {
     this.stage = stage;
+    if (!stage.pilot && this.model) { // v1.14: a narrow-body-only airport changes the type and what the picker offers
+      if (this.scenarioType() !== this.spec.id) this.setAircraft(this.scenarioType());
+      if ($('#aircraft').firstChild) this.renderAircraft();
+    }
     // keep the player's departure and arrival stands free of parked traffic
     this.reserved = new Set();
     if (stage.start && stage.start.type === 'gate') this.reserved.add(`${stage.from}:${stage.start.gate}`);
@@ -535,7 +548,7 @@ class Game {
     if (stage.custom) stage = this.customStage(); // v1.11 Airport scenario: built from the form
     else if (!stage.pilot) stage = { ...STAGES.find((q) => q.id === stage.id), tod: this.scenarioTod };
     // pilot flights fly the type assigned on the departure board; scenarios fly the picked type
-    this.setAircraft(stage.pilot ? stage.pilot.aircraft || 'b738' : this.scenarioAircraft);
+    this.setAircraft(stage.pilot ? stage.pilot.aircraft || 'b738' : this.scenarioType(stage));
     if (stage !== this.stage || this.state === 'results' || this.state === 'crashed' || this.state === 'playing' || this.state === 'paused') {
       const needLoad = stage.id !== this.stage.id || stage.tod !== this.stage.tod;
       this.placeForStage(stage);
@@ -682,7 +695,7 @@ class Game {
     if (this.taxiMesh) { this.scene.remove(this.taxiMesh); this.taxiMesh = null; }
     const ap = this.mission.taxi.ap, spec = this.spec;
     if (!this.taxiSigns) this.taxiSigns = new TaxiSigns(this.scene);
-    const halfW = ap.aero ? (ap.aero.pavement?.taxiwayWidthM ?? 23) / 2 : 11.5;
+    const halfW = (TAXI_WIDEN * (ap.aero?.pavement?.taxiwayWidthM ?? 23)) / 2;
     // a placard goes when half the aircraft has passed it: the aircraft position is its CG, so offset by
     // the distance from the CG to the middle of the body
     const half = Math.max(0, spec.length / 2 - (spec.noseToCg ?? spec.length / 2));
@@ -1080,11 +1093,10 @@ class Game {
     const tod = this.world && (this.world.todTo || this.world.tod);
     ac.logoLight = (tod && LOGO_LIGHT[tod.id]) || 0;
     this.model.update(ac, t);
-    if (this.finU) { // v1.14: tail light, from dusk to sunrise in every phase
-      this.finU.k.value = 0.8 * ((tod && FIN_LIGHT[tod.id]) || 0);
-      this.model.body.updateWorldMatrix(true, false);
-      this.finU.inv.value.copy(this.model.body.matrixWorld).invert();
-    }
+    if (this.finK) this.finK.value = 0.8 * finLightK(this.world); // v1.14: tail light, from dusk to sunrise in every phase
+    // the whole model's world matrices now, for the beams below: updateWorldMatrix() on the body alone leaves it a
+    // frame behind (three r187 skips a child whose own matrix did not change)
+    r.updateMatrixWorld();
     if (!this.beams) this.beams = new LandingBeams(this.scene);
     this.beams.update(this.state === 'menu' ? null : this.model, ac, ac.onGround && this.world ? this.world.ground(ac.x, ac.z).h : undefined);
   }
@@ -1499,7 +1511,7 @@ class Game {
       if (!b) return;
       this.scenarioAircraft = b.dataset.ac;
       Store.set('scenarioAircraft', this.scenarioAircraft);
-      if (this.state === 'menu') this.setAircraft(this.scenarioAircraft);
+      if (this.state === 'menu') this.setAircraft(this.scenarioType());
       this.renderAircraft();
     });
     this.renderAircraft();

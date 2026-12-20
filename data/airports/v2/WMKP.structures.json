@@ -1,0 +1,478 @@
+{
+ "note": "v1.14: Penang International (WMKP) from the supplied v2 chart WMKP_Aerodrome.json (1:9,185) and its verbal description, in chart metres east/north of the chart ARP (\"en\"). The chart's THR04-THR22 (3,356 m) is mapped by a similarity onto the OurAirports thresholds of data/airports.json (04/22, 3,352 m x 45 m), which the procedures fly to: the chart runway sat about 450 m east of the real one relative to its ARP. Terminal (T_BLD outline): two-floor building in grey aluminium and dark glass, with a 200 m three-floor centre span whose rounded roof comes down to the apron facade; contact stands G-T-1 ... G-T-7 with ~30 m apron-drive bridges. Car park (T_BLD_1_ outline) behind it in the same style; between them the departure and arrival kerb roads under green-roofed canopies. First cargo building CRG_BLD (two floors, no bridges) west of the terminal with the G-TR stands; the second cargo apron south of the runway (taxiway J, CRG stands) with the BLK_A / BLK_B blocks east of it. Tower at CTRL_TWR with the helicopter apron in front of it. PAPI at the charted papi nodes; CAT I approach lights 900 m on RWY 04, a simple 300 m system on RWY 22.",
+ "arp": "chart",
+ "noseAlongLead": true,
+ "cargoVillage": false,
+ "stands": {
+  "G-T-1": {
+   "terminal": "TERMINAL",
+   "apron": "MAIN"
+  },
+  "G-T-2": {
+   "terminal": "TERMINAL",
+   "apron": "MAIN"
+  },
+  "G-T-3": {
+   "terminal": "TERMINAL",
+   "apron": "MAIN"
+  },
+  "G-T-4": {
+   "terminal": "TERMINAL",
+   "apron": "MAIN"
+  },
+  "G-T-5": {
+   "terminal": "TERMINAL",
+   "apron": "MAIN"
+  },
+  "G-T-6": {
+   "terminal": "TERMINAL",
+   "apron": "MAIN"
+  },
+  "G-T-7": {
+   "terminal": "TERMINAL",
+   "apron": "MAIN"
+  },
+  "G-TR-1": {
+   "terminal": "REMOTE",
+   "apron": "MAIN"
+  },
+  "G-TR-2": {
+   "terminal": "REMOTE",
+   "apron": "MAIN"
+  }
+ },
+ "apronNodes": {
+  "MAIN": [
+   "K_T1",
+   "K_T3",
+   "K_T4",
+   "K_T5",
+   "K_T6",
+   "K_T7",
+   "K_T9",
+   "K_G_1",
+   "K_G_2",
+   "K_F_1",
+   "K_F_2",
+   "K_E_1",
+   "K_E_2",
+   "K_H_3"
+  ],
+  "CARGO": [
+   "J_6",
+   "J_7",
+   "J_8",
+   "J_9"
+  ]
+ },
+ "nodeBuildings": [
+  {
+   "match": "T_BLD",
+   "name": "TERMINAL",
+   "style": "pen-terminal",
+   "height": 13,
+   "roof": {
+    "spanM": 200,
+    "spanHeightM": 20
+   }
+  },
+  {
+   "match": "T_BLD_1_",
+   "name": "CAR PARK",
+   "style": "pen-carpark",
+   "height": 16
+  },
+  {
+   "match": "CRG_BLD",
+   "name": "CARGO TERMINAL",
+   "style": "pen-block",
+   "height": 12
+  },
+  {
+   "match": "BLK_A",
+   "name": "CARGO BLOCK A",
+   "style": "pen-block",
+   "height": 11
+  },
+  {
+   "match": "BLK_B",
+   "name": "CARGO BLOCK B",
+   "style": "pen-block",
+   "height": 11
+  }
+ ],
+ "buildings": [
+  {
+   "name": "KERB CANOPY D1",
+   "style": "pen-canopy",
+   "height": 9,
+   "en": [
+    [
+     -834,
+     -483
+    ],
+    [
+     -816.9,
+     -463.4
+    ],
+    [
+     -836.4,
+     -446.3
+    ],
+    [
+     -853.5,
+     -465.9
+    ]
+   ]
+  },
+  {
+   "name": "KERB CANOPY A1",
+   "style": "pen-canopy",
+   "height": 9,
+   "en": [
+    [
+     -855.1,
+     -464.6
+    ],
+    [
+     -837.9,
+     -445
+    ],
+    [
+     -857.5,
+     -427.9
+    ],
+    [
+     -874.6,
+     -447.4
+    ]
+   ]
+  },
+  {
+   "name": "KERB CANOPY D2",
+   "style": "pen-canopy",
+   "height": 9,
+   "en": [
+    [
+     -811.6,
+     -457.4
+    ],
+    [
+     -794.5,
+     -437.8
+    ],
+    [
+     -814,
+     -420.7
+    ],
+    [
+     -831.2,
+     -440.3
+    ]
+   ]
+  },
+  {
+   "name": "KERB CANOPY A2",
+   "style": "pen-canopy",
+   "height": 9,
+   "en": [
+    [
+     -832.7,
+     -439
+    ],
+    [
+     -815.6,
+     -419.4
+    ],
+    [
+     -835.1,
+     -402.3
+    ],
+    [
+     -852.2,
+     -421.9
+    ]
+   ]
+  },
+  {
+   "name": "KERB CANOPY D3",
+   "style": "pen-canopy",
+   "height": 9,
+   "en": [
+    [
+     -789.2,
+     -431.8
+    ],
+    [
+     -772.1,
+     -412.2
+    ],
+    [
+     -791.7,
+     -395.1
+    ],
+    [
+     -808.8,
+     -414.7
+    ]
+   ]
+  },
+  {
+   "name": "KERB CANOPY A3",
+   "style": "pen-canopy",
+   "height": 9,
+   "en": [
+    [
+     -810.3,
+     -413.4
+    ],
+    [
+     -793.2,
+     -393.8
+    ],
+    [
+     -812.7,
+     -376.7
+    ],
+    [
+     -829.9,
+     -396.3
+    ]
+   ]
+  },
+  {
+   "name": "KERB CANOPY D4",
+   "style": "pen-canopy",
+   "height": 9,
+   "en": [
+    [
+     -766.8,
+     -406.2
+    ],
+    [
+     -749.7,
+     -386.7
+    ],
+    [
+     -769.3,
+     -369.5
+    ],
+    [
+     -786.4,
+     -389.1
+    ]
+   ]
+  },
+  {
+   "name": "KERB CANOPY A4",
+   "style": "pen-canopy",
+   "height": 9,
+   "en": [
+    [
+     -787.9,
+     -387.8
+    ],
+    [
+     -770.8,
+     -368.2
+    ],
+    [
+     -790.4,
+     -351.1
+    ],
+    [
+     -807.5,
+     -370.7
+    ]
+   ]
+  },
+  {
+   "name": "KERB CANOPY D5",
+   "style": "pen-canopy",
+   "height": 9,
+   "en": [
+    [
+     -744.4,
+     -380.6
+    ],
+    [
+     -727.3,
+     -361.1
+    ],
+    [
+     -746.9,
+     -343.9
+    ],
+    [
+     -764,
+     -363.5
+    ]
+   ]
+  },
+  {
+   "name": "KERB CANOPY A5",
+   "style": "pen-canopy",
+   "height": 9,
+   "en": [
+    [
+     -765.5,
+     -362.2
+    ],
+    [
+     -748.4,
+     -342.6
+    ],
+    [
+     -768,
+     -325.5
+    ],
+    [
+     -785.1,
+     -345.1
+    ]
+   ]
+  },
+  {
+   "name": "KERB CANOPY D6",
+   "style": "pen-canopy",
+   "height": 9,
+   "en": [
+    [
+     -722.1,
+     -355
+    ],
+    [
+     -704.9,
+     -335.5
+    ],
+    [
+     -724.5,
+     -318.3
+    ],
+    [
+     -741.6,
+     -337.9
+    ]
+   ]
+  },
+  {
+   "name": "KERB CANOPY A6",
+   "style": "pen-canopy",
+   "height": 9,
+   "en": [
+    [
+     -743.1,
+     -336.6
+    ],
+    [
+     -726,
+     -317
+    ],
+    [
+     -745.6,
+     -299.9
+    ],
+    [
+     -762.7,
+     -319.5
+    ]
+   ]
+  }
+ ],
+ "roads": [
+  {
+   "name": "DEPARTURE KERB",
+   "widthM": 12,
+   "lanes": 2,
+   "en": [
+    [
+     -942.5,
+     -587.3
+    ],
+    [
+     -612.4,
+     -209.9
+    ]
+   ]
+  },
+  {
+   "name": "ARRIVAL KERB",
+   "widthM": 12,
+   "lanes": 2,
+   "en": [
+    [
+     -963.6,
+     -568.9
+    ],
+    [
+     -633.5,
+     -191.5
+    ]
+   ]
+  }
+ ],
+ "tower": {
+  "en": [
+   -445.2,
+   -173.3
+  ],
+  "heightM": 42
+ },
+ "aprons": [
+  {
+   "name": "HELICOPTER APRON",
+   "en": [
+    [
+     -379.6,
+     -260
+    ],
+    [
+     -444.4,
+     -206.4
+    ],
+    [
+     -413.8,
+     -169.4
+    ],
+    [
+     -349,
+     -223
+    ]
+   ]
+  }
+ ],
+ "helipads": [
+  {
+   "en": [
+    -380,
+    -225.9
+   ],
+   "radiusM": 10,
+   "headingDeg": 40
+  },
+  {
+   "en": [
+    -410.8,
+    -200.4
+   ],
+   "radiusM": 10,
+   "headingDeg": 40
+  }
+ ],
+ "jetbridges": {
+  "rootLat": 27
+ },
+ "approachLights": {
+  "22": {
+   "lengthM": 300,
+   "type": "simple"
+  },
+  "04": {
+   "lengthM": 900,
+   "type": "cat1"
+  }
+ },
+ "runwayWidthM": {
+  "all": 45
+ }
+}

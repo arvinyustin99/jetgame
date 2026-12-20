@@ -282,7 +282,7 @@ export function planProcedures(D, orig, dst, wantRoute = null) {
     const best = c.find((x) => x.ok) || null;
     return { rw, candidates: c, best, status: best ? 'ok' : c.length ? 'turn too sharp' : 'no STAR to this runway' };
   });
-  return { orig, dst, routeId, routeIds: ids, chain, routeNodes: route, speedKt: er.speedKt || null, stepMaxFt: er.stepMaxFt || null, skipFixes: er.skipFixes || null, stepName: er.stepName || null, D: dWp, A: aWp, dep, arr, issues, noPos, fix, Ro, Rd, Po, Pd, force };
+  return { orig, dst, routeId, routeIds: ids, chain, routeNodes: route, speedKt: er.speedKt || null, stepMaxFt: er.stepMaxFt || null, skipFixes: er.skipFixes || null, stepName: er.stepName || null, baseLeg: !!er.baseLeg, D: dWp, A: aWp, dep, arr, issues, noPos, fix, Ro, Rd, Po, Pd, force };
 }
 
 // A2 / A3: keep the wanted runway if it has a procedure, otherwise one of the runways that do, picked with

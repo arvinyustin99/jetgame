@@ -1,0 +1,23 @@
+{
+ "note": "v1.14: Kualanamu (WIMM) from the v2 chart WIMM_Aerodrome_Graph_1_12680.json and its verbal description, in chart metres east/north of the chart ARP (\"en\"). The chart is mapped onto the real runway thresholds of data/airports.json, the ones the approaches and departures fly to (chart THR05-THR23 3,754 m onto the 3,750 m runway); the satellite imagery confirms the runway, the terminal and the toll road there. The previous (v1) graph sat 1.5 km north-east of them. The terminal and the cargo warehouse are drawn in the chart as T_BLD / CRG_BLD node outlines joined by twy_twy edges: they become buildings, not taxiways (nodeBuildings). Terminal: modern glass walls with thin mullions and columns under five aluminium roof units along its length, each two roof sides curving down to the north-east and the south-west. Every terminal gate has a 5 m wide permanent jetbridge out of the facade, extended by a movable apron-drive bridge (W1, W2; V1 and Y1 are too far from the facade and have none). Control tower at the ARP. Behind (south-west of) the terminal a 4-lane highway runs 5 km south-west, with a kerbside road along the back of the terminal. Runway entries as before: RWY 23 at taxiway C, RWY 05 at taxiway H (full length).",
+ "arp": "chart",
+ "noseAlongLead": true,
+ "stands": {
+  "G-V-1": { "terminal": "TERMINAL", "apron": "MAIN" },
+  "G-W-1": { "terminal": "TERMINAL", "apron": "MAIN" },
+  "G-W-2": { "terminal": "TERMINAL", "apron": "MAIN" },
+  "G-Y-1": { "terminal": "TERMINAL", "apron": "MAIN" }
+ },
+ "apronNodes": { "MAIN": ["V_2", "V_1", "W_V", "W_1", "W_2", "W_Y", "Y_1", "Y_2", "T_BLD_1", "T_BLD_2", "T_BLD_MID", "T_BLD_3", "T_BLD_4"] },
+ "nodeBuildings": [
+  { "match": "T_BLD", "name": "TERMINAL", "style": "kno-terminal", "height": 16, "roof": { "units": 5, "riseM": 14 } },
+  { "match": "CRG_BLD", "name": "CARGO TERMINAL", "style": "warehouse", "height": 14 }
+ ],
+ "entries": { "RWY23": ["RWY05_23_N1"], "RWY05": ["RWY05_23_S1"] },
+ "tower": { "en": [0, 0], "heightM": 40 },
+ "jetbridges": { "fixedLinkM": 14, "fixedWidthM": 5 },
+ "roads": [
+  { "name": "HIGHWAY", "widthM": 24, "lanes": 4, "en": [[-897.0, -939.5], [-4351.2, -4554.6]] },
+  { "name": "KERBSIDE", "widthM": 14, "lanes": 2, "en": [[-751.3, -1062.2], [-1026.1, -799.6]] }
+ ]
+}

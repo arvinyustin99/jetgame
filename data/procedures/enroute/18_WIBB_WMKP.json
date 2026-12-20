@@ -1,0 +1,156 @@
+{
+    "note": "PKU to PEN (v1.14). Route 01: the Flight Plan Database routing WIBB SALAX N633 VKL A457 TEPUS WMKP (3 of 4 plans, FL330-350, 319 NM; plan 9008873; plan 1138861 flies B335 over the same fixes). Route 02: A464 the other way round, as plan 5577581 flies it southbound: SALAX, RUMID, VKL, VBA, DAKUS, VIH. Both end at GORVU and the GORVU 1E arrival to RWY 04.",
+    "route": {
+        "01": {
+            "WIBB": {
+                "next": [
+                    "SALAX"
+                ]
+            },
+            "SALAX": {
+                "next": [
+                    "RUMID"
+                ]
+            },
+            "RUMID": {
+                "next": [
+                    "VKL"
+                ]
+            },
+            "VKL": {
+                "next": [
+                    "AGOSA"
+                ]
+            },
+            "AGOSA": {
+                "next": [
+                    "BILIK"
+                ]
+            },
+            "BILIK": {
+                "next": [
+                    "SUKAT"
+                ]
+            },
+            "SUKAT": {
+                "next": [
+                    "TEPUS"
+                ]
+            },
+            "TEPUS": {
+                "next": [
+                    "GORVU"
+                ]
+            },
+            "GORVU": {
+                "next": [
+                    "WMKP"
+                ]
+            },
+            "WMKP": {
+                "next": []
+            }
+        },
+        "02": {
+            "WIBB": {
+                "next": [
+                    "SALAX"
+                ]
+            },
+            "SALAX": {
+                "next": [
+                    "RUMID"
+                ]
+            },
+            "RUMID": {
+                "next": [
+                    "VKL"
+                ]
+            },
+            "VKL": {
+                "next": [
+                    "VBA"
+                ]
+            },
+            "VBA": {
+                "next": [
+                    "DAKUS"
+                ]
+            },
+            "DAKUS": {
+                "next": [
+                    "VIH"
+                ]
+            },
+            "VIH": {
+                "next": [
+                    "GORVU"
+                ]
+            },
+            "GORVU": {
+                "next": [
+                    "WMKP"
+                ]
+            },
+            "WMKP": {
+                "next": []
+            }
+        }
+    },
+    "waypoints": [
+        {
+            "name": "RUMID",
+            "latitude": "N02 20.30",
+            "longitude": "E101 36.42",
+            "source": "flightplandatabase.com plan 1138861"
+        },
+        {
+            "name": "VKL",
+            "latitude": "N02 43.47",
+            "longitude": "E101 44.28",
+            "source": "flightplandatabase.com plan 1138861"
+        },
+        {
+            "name": "AGOSA",
+            "latitude": "N03 08.68",
+            "longitude": "E101 13.22",
+            "source": "flightplandatabase.com plan 1138861"
+        },
+        {
+            "name": "BILIK",
+            "latitude": "N03 20.72",
+            "longitude": "E101 07.65",
+            "source": "flightplandatabase.com plan 1138861"
+        },
+        {
+            "name": "SUKAT",
+            "latitude": "N03 35.42",
+            "longitude": "E101 01.20",
+            "source": "flightplandatabase.com plan 1138861"
+        },
+        {
+            "name": "TEPUS",
+            "latitude": "N04 10.22",
+            "longitude": "E100 45.55",
+            "source": "flightplandatabase.com plan 1138861"
+        },
+        {
+            "name": "VBA",
+            "latitude": "N03 19.49",
+            "longitude": "E101 27.42",
+            "source": "flightplandatabase.com plan 1421266"
+        },
+        {
+            "name": "DAKUS",
+            "latitude": "N03 48.23",
+            "longitude": "E101 19.02",
+            "source": "flightplandatabase.com plan 1421266"
+        },
+        {
+            "name": "VIH",
+            "latitude": "N04 34.38",
+            "longitude": "E101 05.64",
+            "source": "flightplandatabase.com plan 1421266"
+        }
+    ]
+}

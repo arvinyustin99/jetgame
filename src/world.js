@@ -4,14 +4,16 @@ import { TerrainChunks } from './chunks.js';
 import { buildAirportMesh } from './airport-mesh.js';
 import { mulberry32, hash2, clamp, smoothstep, lerp, DEG } from './util.js';
 import { TOD } from './config.js';
-import { SKYLINES, BRIDGES } from './region.js';
-import { project } from './geo.js';
-import { WX, CloudyLayer, CbField, CLOUDY_BASE, CLOUDY_TOP, CLOUD_ALPHA, cloudStencil } from './weather.js';
+import { SKYLINES, SKYLINES_EAST, BRIDGES, CITIES } from './region.js';
+import { SEAM_X } from './field.js';
+import { project, WEST } from './geo.js';
+import { WX, CloudyLayer, CLOUD_ALPHA, cloudStencil } from './weather.js';
 
 // Layer 1 = "world" (terrain, sky, water, clouds, airports, city lights): may be rendered at
 // reduced resolution when flying high. Layer 0 = player aircraft, boxes, lights, HUD-like 3D.
 export const WORLD_LAYER = 1;
 export const SUN_DIR = new THREE.Vector3(-0.45, 0.78, 0.43).normalize();
+const EAST_REACH = 250000; // v1.14: how near the east sheet the camera comes before it is loaded (m)
 export function toWorldLayer(obj) { obj.traverse((o) => o.layers.set(WORLD_LAYER)); }
 // forward draw range of the detail terrain: radius × (1 + TERRAIN_EXT) in front of the camera
 export const TERRAIN_EXT = 0.75; // v1.7: +75 % forward draw range (OPTIMIZATION.md round 6: 1.04–1.24× the GPU time of the old full circle)
@@ -144,15 +146,14 @@ export class World {
     });
     this.clouds = new Clouds(scene);
     this.deck = new CloudDeck(scene); // v1.7: the dispersed night cloud layer, 5,000–8,000 ft
-    this.cloudy = new CloudyLayer(scene); // v1.14 weather (weather.js)
-    this.cb = new CbField(scene);
+    this.cloudy = new CloudyLayer(scene, field); // v1.14 weather (weather.js)
     this.wxId = 'fair'; this.wx = null; this.wxBelow = 0; this.wxDisk = 1;
-    this.cityLights = buildCityLights(field, airports);
+    this.cityLights = buildCityLights(field);
     scene.add(this.cityLights);
     this.skylines = new Skylines(scene, field);
     this.bridges = buildBridges(field);
     scene.add(this.bridges);
-    for (const o of [this.sky, this.water, this.clouds.group, this.deck.group, this.cloudy.group, this.cb.group, this.chunks.group, this.cityLights, this.lakes, this.far.mesh, this.skylines.group, this.bridges]) toWorldLayer(o);
+    for (const o of [this.sky, this.water, this.clouds.group, this.deck.group, this.cloudy.group, this.chunks.group, this.cityLights, this.lakes, this.far.mesh, this.skylines.group, this.bridges]) toWorldLayer(o);
     this.radius = 12000;
     this.fogFar = 12000;
     // Forward-biased terrain (see OPTIMIZATION.md, round 4): tiles are streamed only inside a widened camera
@@ -180,45 +181,44 @@ export class World {
     this.applyTod(this.tod);
   }
 
-  // v1.14: weather ('fair' | 'cloudy' | 'cb'), set at stage start. `anchors` = the stage's airports ({ x, z, heading }):
-  // cumulonimbus cells are placed round them. 'fair' leaves the scene exactly as before v1.14.
+  // v1.14: weather ('fair' | 'cloudy'), set at stage start. `anchors` = the stage's airports ({ x, z, heading }): a
+  // cumulonimbus is placed near each. 'fair' leaves the scene exactly as before v1.14.
   setWeather(id, anchors = []) {
     this.wxId = WX[id] !== undefined ? id : 'fair';
     this.wx = WX[this.wxId];
     this.clouds.group.visible = this.wxId !== 'cloudy';
-    this.cloudy.group.visible = this.wxId === 'cloudy'; this.cloudy.key = null;
-    this.cb.group.visible = this.wxId === 'cb'; this.cb.setAnchors(anchors);
-    this.wxBelow = 0; this._wxApplied = -1; this._wxSnap = true; this.wxDisk = 1;
+    this.cloudy.group.visible = this.wxId === 'cloudy'; this.cloudy.setAnchors(anchors);
+    this.wxBelow = 0; this.wxShade = 0; this._wxApplied = -1; this._wxSnap = true; this.wxDisk = 1;
     if (this.tod) this.applyTod(this.tod);
   }
 
   // Weather on top of the time-of-day preset: sky, haze and light go toward grey and dim as the camera goes
-  // below the cloudy layer or into the shade of a cumulonimbus (wxBelow 0 … 1). Always derived from the
-  // preset values, so repeated calls never compound.
+  // below the cloudy layers (wxBelow 0 … 1) and into the shade of a cumulonimbus (wxShade 0 … 1). Always derived
+  // from the preset values, so repeated calls never compound.
   applyAtmos() {
     const s = this.tod, W = this.wx;
     this.wxDisk = 1;
     if (!s || !W) return;
-    const b = this.wxBelow, m = (p) => p[0] + (p[1] - p[0]) * b;
+    const b = this.wxBelow, sh = 1 - 0.3 * this.wxShade, m = (p) => p[0] + (p[1] - p[0]) * b;
     const c = this._wxC || (this._wxC = new THREE.Color());
     const grey = (out, src, g) => { const l = src.r * 0.3 + src.g * 0.59 + src.b * 0.11; return out.copy(src).lerp(c.setRGB(l, l, l), g); };
     const u = this.sky.material.uniforms, g = m(W.grey);
     grey(u.top.value, s.top, g); grey(u.mid.value, s.mid, g); grey(u.hor.value, s.hor, g * 0.8);
     grey(this.scene.fog.color, s.fog, m(W.fogGrey));
     u.glowAmt.value = s.glowAmt * m(W.glow);
-    this.sun.intensity = s.sunInt * m(W.sun);
-    this.hemi.intensity = s.hemiInt * m(W.hemi);
+    this.sun.intensity = s.sunInt * m(W.sun) * sh;
+    this.hemi.intensity = s.hemiInt * m(W.hemi) * sh;
     grey(this.hemi.color, s.hemiSky, g * 0.6);
     this.wxDisk = m(W.disk);
     u.sunDisk.value = s.sunDisk * smoothstep(-3, 1, this.sunElev ?? 30) * this.wxDisk;
     const lit = grey(this._wxLit || (this._wxLit = new THREE.Color()), s.cloud, W.cloudGrey + g * 0.35);
     lit.multiplyScalar(1 - 0.3 * b);
-    const dark = (this._wxDark || (this._wxDark = new THREE.Color())).copy(lit).multiplyScalar(this.wxId === 'cb' ? 0.3 : 0.5);
+    const dark = (this._wxDark || (this._wxDark = new THREE.Color())).copy(lit).multiplyScalar(0.5);
     dark.b = Math.min(1, dark.b * 1.12);
     this.clouds.mat.color.copy(lit);
-    this.cloudy.setTint(lit, dark); this.cb.setTint(lit, dark);
-    if (this.wxId === 'cloudy') this.deck.group.visible = false; // the layer stands in for the night deck
-    this._wxApplied = b;
+    this.cloudy.setTint(lit, dark);
+    this.deck.group.visible = false; // the layer stands in for the night deck
+    this._wxApplied = b + this.wxShade;
   }
 
   // Start a smooth change to preset `id` over `dur` seconds of real time (from whatever is shown now, so a
@@ -283,6 +283,31 @@ export class World {
     this.applyAtmos();
   }
 
+  // v1.14: the east sheet of the map (field.js loadEast) comes in while the camera is within 250 km of it, a few
+  // milliseconds per frame (about 10 s of flying time), or at once within 60 km (a start or a jump there). Then its lakes,
+  // skylines and city lights, and the far terrain again (it reached across the seam before).
+  stepEast(x, now = false) {
+    const d = now ? 0 : SEAM_X - x;
+    if (this.eastReady || d > EAST_REACH) return;
+    if (!this.eastJob) this.eastJob = this.eastSteps();
+    const t0 = performance.now(), all = d < 60000;
+    let r; do r = this.eastJob.next(); while (!r.done && (all || performance.now() - t0 < 3));
+    if (r.done) { this.eastReady = true; this.eastJob = null; }
+  }
+  // a stage that starts or ends within that reach takes the sheet while it loads (main.js warmAirports): two of the
+  // steps (unpacking the heights, the ground texture's way to the GPU) last about a tenth of a second
+  prepareEast(airports) { if (airports.some((a) => a && a.x > SEAM_X - EAST_REACH)) this.stepEast(0, true); }
+  *eastSteps() {
+    const f = this.field;
+    yield* f.loadEast(); yield;
+    const lakes = buildLakes(f.east, this.waterMat); toWorldLayer(lakes); this.lakes.add(lakes); yield;
+    yield* this.skylines.add(SKYLINES_EAST, 1001); yield;
+    yield* eastCityLights(f, this.cityLights); toWorldLayer(this.cityLights);
+    toWorldLayer(this.skylines.group);
+    this.chunks.dropEastOf(SEAM_X - 12000);
+    if (this.far.cx !== null) this.far.startJob(this.far.cx, this.far.cz);
+  }
+
   visibleRadius(alt) { return clamp(11000 + alt * 4.2, 11000, 26000); }
 
   update(camera, alt, dt, force = false, allAround = false) {
@@ -291,6 +316,7 @@ export class World {
     if (force) this.radius = target;
     const R = this.radius;
     const cp = camera.position;
+    if (!this.eastReady) this.stepEast(cp.x);
     const camAgl = Math.max(0, cp.y - this.ground(cp.x, cp.z).h);
     const fwd = this.terrain.mode === 'forward' && !allAround;
     const Rf = fwd ? R * (1 + this.terrain.ext) : R; // forward draw range of the detail tiles
@@ -304,17 +330,20 @@ export class World {
     const fogT = farOn ? Math.min(150000, Rf * 0.97 + Math.max(0, camAgl - 900) * 11 + 20000 * zw) : Rf * 0.97;
     this.fogFar += (fogT - this.fogFar) * Math.min(1, dt * 0.6);
     if (force) this.fogFar = fogT;
-    // v1.14: weather brings the haze in (denser below the cloudy layer and under a cumulonimbus)
+    // v1.14: weather brings the haze in (denser the further down through the layers, and under a cumulonimbus)
     if (this.wx) {
-      const bT = this.wxId === 'cloudy' ? 1 - smoothstep(CLOUDY_BASE, CLOUDY_TOP + 200, cp.y) : this.cb.shadeAt(cp);
-      this.wxBelow = this._wxSnap || force ? bT : this.wxBelow + (bT - this.wxBelow) * Math.min(1, dt * 1.2);
-      if (this.wxId !== 'cb' || this.cb.key !== null) this._wxSnap = false; // snap until the cells exist (built below)
-      if (Math.abs(this.wxBelow - this._wxApplied) > 0.01) this.applyAtmos();
+      const snap = this._wxSnap || force, k = snap ? 1 : Math.min(1, dt * 1.2);
+      this.cloudy.place(cp); // the cells round the camera, before asking for their shade
+      const shT = this.cloudy.shadeAt(cp);
+      this.wxShade += (shT - this.wxShade) * k;
+      this.wxBelow += (Math.max(this.cloudy.dullAt(cp), 0.8 * shT) - this.wxBelow) * k;
+      this._wxSnap = false;
+      if (Math.abs(this.wxBelow + this.wxShade - this._wxApplied) > 0.01) this.applyAtmos();
     }
     const F = Math.max(this.fogFar, Rf * 0.97) * (this.wx ? this.wx.fog[0] + (this.wx.fog[1] - this.wx.fog[0]) * this.wxBelow : 1);
     this.scene.fog.near = F * ((farOn ? 0.24 : 0.3) + (0.2 - (farOn ? 0.24 : 0.3)) * (this.nightK || 0)); // night factor blends with the time of day
     this.scene.fog.far = F;
-    const far = Math.max(Rf * 1.6, F * 1.15, this.wxId === 'cb' ? this.cb.range * 1.05 : 0); // v1.14: cumulonimbus seen from 160 km
+    const far = Math.max(Rf * 1.6, F * 1.15, this.wx ? this.cloudy.cbRange * 1.05 : 0); // v1.14: cumulonimbus seen from 160 km
     if (Math.abs(camera.far - far) > 50) { camera.far = far; camera.updateProjectionMatrix(); }
     this.sky.position.copy(cp);
     this.sky.scale.setScalar(far * 0.9);
@@ -327,7 +356,6 @@ export class World {
     if (this.wx) {
       const sunK = Math.min(1.2, this.sun.intensity / 2.3);
       this.cloudy.update(cp, F, this.scene.fog, this.lightDir, sunK);
-      this.cb.update(cp, this.scene.fog, this.lightDir, sunK);
     }
     // v1.7: no stars below the night cloud deck; they come out between 8,000 and 10,000 ft
     this.sky.material.uniforms.stars.value = (this.tod ? this.tod.stars : 0) * smoothstep(8000, 10000, cp.y / 0.3048);
@@ -374,73 +402,110 @@ export class World {
 }
 
 // Night lights: dense in the real cities, scattered villages in the lowlands. Heights come from the
-// 1 km grid (+15 m), so the whole region costs one draw call.
-function buildCityLights(field, airports) {
-  const pos = [], col = [];
-  const rnd = mulberry32(4242);
-  const pal = [[1, 0.78, 0.42], [1, 0.86, 0.6], [1, 0.95, 0.85], [0.95, 0.7, 0.35], [0.85, 0.9, 1]];
-  const add = (x, z) => {
+// 1 km grid (+15 m). One draw call for the west sheet; v1.14: the rest in blocks of 400 km (positions relative to the
+// block: float32 stays exact to centimetres 4,400 km from the origin), all in one group with one material.
+class LightSet {
+  constructor(field, seed) { this.f = field; this.rnd = mulberry32(seed); this.pos = []; this.col = []; }
+  add(x, z) {
+    const field = this.f, rnd = this.rnd;
     const h = field.coarseHeight(x, z);
     if (h < 2) return;
     if (field.nearAirport(x, z, 80)) return;
     const S = field.macro(x, z);
     if (S.lk > 0.3) return;
-    pos.push(x, h + 15, z);
-    const c = pal[Math.floor(rnd() * pal.length)];
+    this.pos.push(x, h + 15, z);
+    const c = LIGHT_PAL[Math.floor(rnd() * LIGHT_PAL.length)];
     const k = 0.7 + rnd() * 0.3;
-    col.push(c[0] * k, c[1] * k, c[2] * k);
-  };
-  for (const c of field.cities) {
-    const n = Math.min(15000, Math.round(c.r * c.r / 6500)); // v1.7: about twice as dense as v1.6
+    this.col.push(c[0] * k, c[1] * k, c[2] * k);
+  }
+  town(c) {
+    const rnd = this.rnd, n = Math.min(15000, Math.round(c.r * c.r / 6500)); // v1.7: about twice as dense as v1.6
     for (let i = 0; i < n; i++) {
       const r = c.r * Math.pow(rnd(), 0.62) * 1.05, a = rnd() * Math.PI * 2;
       // street-grid feel: snap to 80 m blocks
       const x = Math.round((c.x + Math.cos(a) * r) / 80) * 80 + (rnd() - 0.5) * 30;
       const z = Math.round((c.z + Math.sin(a) * r) / 80) * 80 + (rnd() - 0.5) * 30;
-      add(x, z);
+      this.add(x, z);
     }
   }
   // villages and small towns (v1.7: more of them and more lights each; Java, densely settled, much more often)
-  const R = field.X0 !== undefined ? { x0: field.X0, z0: field.Z0, x1: field.X0 + (field.W - 1) * 1000, z1: field.Z0 + (field.H - 1) * 1000 } : null;
-  for (let x = R.x0; x <= R.x1; x += 3000) {
-    for (let z = R.z0; z <= R.z1; z += 3000) {
-      const S = field.macro(x, z);
-      if (S.d < 0.8 || S.b > 1000 || S.lk > 0.2) continue;
-      const java = field.settleDensity ? field.settleDensity(x, z) : 0; // Java or a kampung belt (v1.10)
-      const v = field.nE(x / 26000, z / 26000) * 0.5 + 0.5;
-      const p = 0.05 + 0.22 * smoothstep(0.45, 0.8, v) + 0.25 * S.c + 0.22 * java * (1 - smoothstep(600, 1000, S.b));
-      if (hash2(x, z, 9) > p) continue;
-      const n = 6 + Math.floor(rnd() * (10 + 6 * java));
-      const ox = x + (rnd() - 0.5) * 1500, oz = z + (rnd() - 0.5) * 1500;
-      for (let i = 0; i < n; i++) add(ox + (rnd() - 0.5) * 650, oz + (rnd() - 0.5) * 650);
+  *villages(R) {
+    const field = this.f, rnd = this.rnd;
+    for (let x = R.x0; x <= R.x1; x += 3000) {
+      for (let z = R.z0; z <= R.z1; z += 3000) {
+        const S = field.macro(x, z);
+        if (S.d < 0.8 || S.b > 1000 || S.lk > 0.2) continue;
+        const java = field.settleDensity ? field.settleDensity(x, z) : 0; // Java or a kampung belt (v1.10)
+        const v = field.nE(x / 26000, z / 26000) * 0.5 + 0.5;
+        const p = 0.05 + 0.22 * smoothstep(0.45, 0.8, v) + 0.25 * S.c + 0.22 * java * (1 - smoothstep(600, 1000, S.b));
+        if (hash2(x, z, 9) > p) continue;
+        const n = 6 + Math.floor(rnd() * (10 + 6 * java));
+        const ox = x + (rnd() - 0.5) * 1500, oz = z + (rnd() - 0.5) * 1500;
+        for (let i = 0; i < n; i++) this.add(ox + (rnd() - 0.5) * 650, oz + (rnd() - 0.5) * 650);
+      }
+      yield;
     }
   }
   // the built-up areas of the real map (urban polygons rasterised into the city grid) get street lights too
-  if (field.cityG) {
-    for (let j = 0; j < field.H; j += 1) for (let i = 0; i < field.W; i += 1) {
+  urban(j0, j1, north) {
+    const field = this.f, rnd = this.rnd;
+    for (let j = j0; j < j1; j += 1) for (let i = 0; i < field.W; i += 1) {
       const w = field.cityG[j * field.W + i];
-      if (w < 160 || hash2(i, j, 13) > 0.85) continue;
+      if (w < 160 || hash2(i, j - north, 13) > 0.85) continue;
       const cx = field.X0 + i * 1000, cz = field.Z0 + j * 1000;
-      for (let k = 0; k < 6; k++) add(Math.round((cx + (rnd() - 0.5) * 1000) / 80) * 80 + (rnd() - 0.5) * 30, Math.round((cz + (rnd() - 0.5) * 1000) / 80) * 80 + (rnd() - 0.5) * 30);
+      for (let k = 0; k < 6; k++) this.add(Math.round((cx + (rnd() - 0.5) * 1000) / 80) * 80 + (rnd() - 0.5) * 30, Math.round((cz + (rnd() - 0.5) * 1000) / 80) * 80 + (rnd() - 0.5) * 30);
     }
   }
-  // positions relative to the first light: keeps float32 precision
-  const g = new THREE.BufferGeometry();
-  const ox = pos.length ? pos[0] : 0, oz = pos.length ? pos[2] : 0;
-  for (let i = 0; i < pos.length; i += 3) { pos[i] -= ox; pos[i + 2] -= oz; }
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  // Points relative to their block's origin; block = 0: one block
+  points(mat, block) {
+    const B = new Map(), { pos, col } = this;
+    for (let i = 0; i < pos.length; i += 3) {
+      const k = block ? Math.floor(pos[i] / block) + ',' + Math.floor(pos[i + 2] / block) : '';
+      let b = B.get(k); if (!b) B.set(k, (b = { ox: pos[i], oz: pos[i + 2], p: [], c: [] }));
+      b.p.push(pos[i] - b.ox, pos[i + 1], pos[i + 2] - b.oz); b.c.push(col[i], col[i + 1], col[i + 2]);
+    }
+    return [...B.values()].map((b) => {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3));
+      g.setAttribute('color', new THREE.Float32BufferAttribute(b.c, 3));
+      const p = new THREE.Points(g, mat);
+      p.position.set(b.ox, 0, b.oz);
+      p.frustumCulled = !!block;
+      p.userData.count = b.p.length / 3;
+      return p;
+    });
+  }
+}
+const LIGHT_PAL = [[1, 0.78, 0.42], [1, 0.86, 0.6], [1, 0.95, 0.85], [0.95, 0.7, 0.35], [0.85, 0.9, 1]];
+function buildCityLights(field) {
+  // the map as it was before v1.14 first, with its own random numbers, so its lights stay where they were
+  const NR = 160, x1 = WEST.x1 - ((WEST.x1 - WEST.x0) % 1000) + 1000, z1 = field.Z0 + (field.H - 1) * 1000;
+  const L = new LightSet(field, 4242);
+  for (const c of field.cities.slice(0, CITIES.length)) L.town(c);
+  for (const _ of L.villages({ x0: field.X0, z0: field.Z0 + NR * 1000, x1, z1 })) ;
+  L.urban(NR, field.H, NR);
+  // v1.14: the northern Peninsula
+  const N = new LightSet(field, 4243);
+  for (const c of field.cities.slice(CITIES.length)) N.town(c);
+  for (const _ of N.villages({ x0: field.X0, z0: field.Z0, x1, z1: field.Z0 + (NR - 2) * 1000 })) ;
+  N.urban(0, NR, NR);
   const c = document.createElement('canvas'); c.width = c.height = 16;
   const x = c.getContext('2d'); const gr = x.createRadialGradient(8, 8, 0, 8, 8, 8);
   gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
   x.fillStyle = gr; x.fillRect(0, 0, 16, 16);
-  const m = new THREE.PointsMaterial({ size: 3.0, sizeAttenuation: false, vertexColors: true, map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, fog: true, opacity: 1 });
-  const p = new THREE.Points(g, m);
-  p.position.set(ox, 0, oz);
-  p.frustumCulled = false;
-  p.visible = false;
-  p.userData.count = pos.length / 3;
-  return p;
+  const g = new THREE.Group();
+  g.material = new THREE.PointsMaterial({ size: 3.0, sizeAttenuation: false, vertexColors: true, map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, fog: true, opacity: 1 });
+  g.add(...L.points(g.material, 0), ...N.points(g.material, 400000));
+  g.visible = false;
+  g.userData.count = (L.pos.length + N.pos.length) / 3;
+  return g;
+}
+function* eastCityLights(field, group) {
+  const E = field.east, L = new LightSet(field, 4244);
+  for (const c of E.cities) { L.town(c); yield; }
+  yield* L.villages({ x0: SEAM_X + 1500, z0: E.Z0, x1: E.X0 + (E.W - 1) * E.C, z1: E.Z0 + (E.H - 1) * E.C });
+  group.add(...L.points(group.material, 400000));
+  group.userData.count += L.pos.length / 3;
 }
 
 // Lake surfaces (Toba at 905 m, Maninjau, Singkarak, Kerinci, Ranau, Laut Tawar) share the sea's water material.
@@ -448,8 +513,9 @@ function buildLakes(field, mat) {
   const grp = new THREE.Group();
   for (const L of field.lakes) {
     const cx = L.poly.reduce((s, p) => s + p.x, 0) / L.poly.length, cz = L.poly.reduce((s, p) => s + p.z, 0) / L.poly.length;
+    const grow = L.shore ? growRing(L.poly, L.shore) : L.poly; // v1.14: under the bank (the ground rises through it)
     const toV = (p) => new THREE.Vector2(p.x - cx, -(p.z - cz));
-    const shape = new THREE.Shape(L.poly.map(toV));
+    const shape = new THREE.Shape(grow.map(toV));
     for (const h of L.holes) shape.holes.push(new THREE.Path(h.map(toV)));
     const geo = new THREE.ShapeGeometry(shape).rotateX(-Math.PI / 2);
     const m = new THREE.Mesh(geo, mat);
@@ -458,6 +524,17 @@ function buildLakes(field, mat) {
     grp.add(m);
   }
   return grp;
+}
+
+// a ring of { x, z } moved outwards by m metres (mitred, at most 2 m)
+function growRing(P, m) {
+  const n = P.length; let A = 0; for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; A += a.x * b.z - b.x * a.z; }
+  const s = A > 0 ? 1 : -1;
+  return P.map((p, i) => {
+    const a = P[(i + n - 1) % n], b = P[(i + 1) % n], l1 = Math.hypot(p.x - a.x, p.z - a.z) || 1, l2 = Math.hypot(b.x - p.x, b.z - p.z) || 1;
+    const nx = (p.z - a.z) / l1 + (b.z - p.z) / l2, nz = -((p.x - a.x) / l1 + (b.x - p.x) / l2), k = (2 * m * s) / Math.max(1, nx * nx + nz * nz);
+    return { x: p.x + nx * k, z: p.z + nz * k };
+  });
 }
 
 // Coarse terrain ring for high altitude: 97×97 vertices over 300 km, from the 1 km grid only.
@@ -635,13 +712,20 @@ class Skylines {
         .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.6), vRoof);')
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= 1.0 - vRoof;');
     };
-    const geo = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
+    this.geo = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0); this.field = field;
+    this.cities = []; this.reds = []; this.count = 0; this.nightOn = false;
+    this.redMat = new THREE.PointsMaterial({ color: 0xff3020, size: 3, sizeAttenuation: false, transparent: true, depthWrite: false });
+    for (const _ of this.add(SKYLINES, 1)) ;
+  }
+  // a list of districts (region.js), one per step
+  *add(list, seed) {
+    const { field, geo } = this;
     // one instanced mesh per district cluster, so districts behind the camera or beyond the haze are culled
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color(), Y = new THREE.Vector3(0, 1, 0);
     const tints = ['#e3e6ea', '#c9d3dc', '#d8d2c6', '#aebfcf', '#f0ece4', '#b9c3c9', '#8fa6b8'];
-    this.cities = []; const red = []; this.count = 0;
-    let seed = 1;
-    for (const [lat, lon, rk, n, h0, h1, name] of SKYLINES) {
+    const red = [];
+    for (const [lat, lon, rk, n, h0, h1, name] of list) {
+      yield;
       const items = [];
       const ctr = project(lat, lon), r = rk * 1000;
       const rr = mulberry32(seed++ * 7919);
@@ -689,11 +773,11 @@ class Skylines {
     const ox = red.length ? red[0] : 0, oz = red.length ? red[2] : 0;
     for (let i = 0; i < red.length; i += 3) { red[i] -= ox; red[i + 2] -= oz; }
     g2.setAttribute('position', new THREE.Float32BufferAttribute(red, 3));
-    this.red = new THREE.Points(g2, new THREE.PointsMaterial({ color: 0xff3020, size: 3, sizeAttenuation: false, transparent: true, depthWrite: false }));
-    this.red.position.set(ox, 0, oz); this.red.frustumCulled = false; this.red.visible = false;
-    this.group.add(this.red);
+    const pts = new THREE.Points(g2, this.redMat);
+    pts.position.set(ox, 0, oz); pts.frustumCulled = false; pts.visible = this.nightOn;
+    this.group.add(pts); this.reds.push(pts);
   }
-  setNight(k) { this.mat.emissive.setRGB(k, k, k); this.red.visible = k > 0.3; }
+  setNight(k) { this.mat.emissive.setRGB(k, k, k); this.nightOn = k > 0.3; for (const r of this.reds) r.visible = this.nightOn; }
   update(cp, F) {
     for (const c of this.cities) c.im.visible = Math.hypot(c.x - cp.x, c.z - cp.z) - c.R < F;
   }

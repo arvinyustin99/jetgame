@@ -1,0 +1,147 @@
+{
+    "note": "KNO to YIA (v1.14). Route 01: the Flight Plan Database routing WIMM MDN A585 HLM W17 CLP WAHI (all 32 plans, FL350, 1,018 NM): MEDIA, PKU, JATAM, PLB, DOMIL, DOLTA, then LUTKI and DAGUM (west and south of the Jakarta terminal area, as CGK-YIA) to Cilacap VOR and the CLP arrival. Route 02: B469 down the east side of Sumatra to BIKAL, KIMON, Cirebon (CA), then Cilacap and the CLP arrival. No second routing was found online; route 02 is modelled. Route 02 joins B469 from PUGER, where the RWY 05 departure (KURDE GOVDO PUGER) ends.",
+    "route": {
+        "01": {
+            "WIMM": {
+                "next": [
+                    "MEDIA"
+                ]
+            },
+            "MEDIA": {
+                "next": [
+                    "PKU"
+                ]
+            },
+            "PKU": {
+                "next": [
+                    "JATAM"
+                ]
+            },
+            "JATAM": {
+                "next": [
+                    "PLB"
+                ]
+            },
+            "PLB": {
+                "next": [
+                    "DOMIL"
+                ]
+            },
+            "DOMIL": {
+                "next": [
+                    "DOLTA"
+                ]
+            },
+            "DOLTA": {
+                "next": [
+                    "LUTKI"
+                ]
+            },
+            "LUTKI": {
+                "next": [
+                    "DAGUM"
+                ]
+            },
+            "DAGUM": {
+                "next": [
+                    "CLP"
+                ]
+            },
+            "CLP": {
+                "next": [
+                    "WAHI"
+                ]
+            },
+            "WAHI": {
+                "next": []
+            }
+        },
+        "02": {
+            "WIMM": {
+                "next": [
+                    "PUGER"
+                ]
+            },
+            "PUGER": {
+                "next": [
+                    "GOBAS"
+                ]
+            },
+            "GOBAS": {
+                "next": [
+                    "DUMOK"
+                ]
+            },
+            "DUMOK": {
+                "next": [
+                    "TOPOR"
+                ]
+            },
+            "TOPOR": {
+                "next": [
+                    "BONSU"
+                ]
+            },
+            "BONSU": {
+                "next": [
+                    "BAVAL"
+                ]
+            },
+            "BAVAL": {
+                "next": [
+                    "FIR07"
+                ]
+            },
+            "FIR07": {
+                "next": [
+                    "NE"
+                ]
+            },
+            "NE": {
+                "next": [
+                    "TODAK"
+                ]
+            },
+            "TODAK": {
+                "next": [
+                    "BIDAK"
+                ]
+            },
+            "BIDAK": {
+                "next": [
+                    "BIKAL"
+                ]
+            },
+            "BIKAL": {
+                "next": [
+                    "KIMON"
+                ]
+            },
+            "KIMON": {
+                "next": [
+                    "CA"
+                ]
+            },
+            "CA": {
+                "next": [
+                    "CLP"
+                ]
+            },
+            "CLP": {
+                "next": [
+                    "WAHI"
+                ]
+            },
+            "WAHI": {
+                "next": []
+            }
+        }
+    },
+    "waypoints": [
+        {
+            "name": "KIMON",
+            "latitude": "S06 12.76",
+            "longitude": "E107 58.38"
+        }
+    ]
+}

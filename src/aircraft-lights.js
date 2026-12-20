@@ -110,34 +110,64 @@ export function unlitByOwnBeams(m) {
   m.needsUpdate = true;
 }
 
-// v1.14: the tail (logo) light. Lamps on top of the horizontal stabiliser shine up on both sides of the vertical
-// stabiliser: brightest at the fin root, slightly dimmer at the tip (65 %), edges and tip included. On in every phase whenever it is dark, sunrise and
-// dusk included (FIN_LIGHT by time-of-day preset). Patched into the player's aircraft materials by position in the
-// body frame (uBodyInv = world → body), so it finds the fin on every model, whatever its materials are called, the
-// rudder included: surfaces above the fuselage top (fading in from fusR to fusR + 0.5 m), aft of the CG, within
-// ~1.1 m of the centreline, facing at least partly sideways.
+// v1.14: the tail (logo) light: both sides of the vertical stabiliser, brightest at the root, dimmer at the tip
+// (65 %), edges and tip included, the rudder too. On in every phase whenever it is dark (FIN_LIGHT by time-of-day
+// preset). There is no light source: the fin's own colour is added to its emissive term, × U.k.
+// v1.14 (eighth round): where a vertex sits on the aircraft is baked into the geometry once, when the model is built
+// (aFin = rest position in the body frame, |sideways part of the normal|). Nothing in it depends on where the
+// aircraft is or how far it moves per frame, so it cannot flicker. (It was rebuilt every frame from the world
+// matrices, and the body's was one frame old: the lit zone lagged by a frame of travel, ~8 m at 1×, ~31 m at 4×.)
 export const FIN_LIGHT = { dawn: 1, sunrise: 1, daybreak: 1, night: 1 };
-export function finFlood(m, U, frame) {
-  if (m.userData.finFlood || !m.emissive) return; // lit materials only (they have an emissive term to add to)
-  m.userData.finFlood = true;
-  const fr = frame.fusR, y0 = fr + 0.25, y1 = Math.max(y0 + 2, frame.finTipLE ? frame.finTipLE[1] : y0 + 6);
-  const prev = m.onBeforeCompile, key = m.customProgramCacheKey;
-  m.onBeforeCompile = function (sh, r) {
-    prev.call(this, sh, r);
-    sh.uniforms.uFinL = U.k; sh.uniforms.uBodyInv = U.inv;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 uBodyInv; varying vec3 vFinP; varying vec3 vFinN;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFinP = (uBodyInv * modelMatrix * vec4(transformed, 1.0)).xyz; vFinN = mat3(uBodyInv) * mat3(modelMatrix) * objectNormal;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uFinL; varying vec3 vFinP; varying vec3 vFinN;')
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      if (uFinL > 0.0) {
-        // soft borders: fades in over 0.5 m above the fuselage top (the fin root and its fillet are lit, no hard line)
-        float fin = smoothstep(${fr.toFixed(2)}, ${(fr + 0.5).toFixed(2)}, vFinP.y) * smoothstep(-1.0, 1.0, vFinP.z) * (1.0 - smoothstep(0.9, 1.3, abs(vFinP.x)));
-        // wide lamps: the leading and trailing edges and the tip, which face partly forward / back / up, are lit too
-        float side = smoothstep(0.05, 0.45, abs(normalize(vFinN).x));
-        float up = 1.0 - 0.35 * smoothstep(${y0.toFixed(2)}, ${y1.toFixed(2)}, vFinP.y); // gently dimmer toward the tip
-        totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.95, 0.85) * uFinL * fin * side * up;
-      }`);
-  };
-  m.customProgramCacheKey = function () { return key.call(this) + '-fin'; };
-  m.needsUpdate = true;
+// night factor of the fin light, following a running time-of-day blend (world.js todFrom → todTo)
+export function finLightK(world) {
+  const a = world && world.todFrom, b = world && world.todTo;
+  if (!b) return 0;
+  const on = (t) => (t && FIN_LIGHT[t.id]) || 0, u = world.todBlend ?? 1;
+  return on(a) + (on(b) - on(a)) * u * u * (3 - 2 * u);
+}
+// Call once on a freshly built model (moving parts at rest). Only meshes with a vertex in the fin zone get the
+// attribute, and only their materials the shader term; the other meshes of such a material read aFin = 0 (unlit).
+export function finFlood(model, uK) {
+  const { root, body, frame } = model, fr = frame.fusR;
+  const y0 = fr + 0.25, y1 = Math.max(y0 + 2, frame.finTipLE ? frame.finTipLE[1] : y0 + 6);
+  root.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(body.matrixWorld).invert(), M = new THREE.Matrix4(), N = new THREE.Matrix3();
+  const p = new THREE.Vector3(), n = new THREE.Vector3(), mats = new Set();
+  root.traverse((o) => {
+    const g = o.isMesh && o.geometry, P = g && g.attributes.position, Q = g && g.attributes.normal;
+    if (!P || !Q || g.attributes.aFin) return;
+    M.multiplyMatrices(inv, o.matrixWorld); N.getNormalMatrix(M);
+    const A = new Float32Array(P.count * 4);
+    let hit = false;
+    for (let i = 0; i < P.count; i++) {
+      p.fromBufferAttribute(P, i).applyMatrix4(M); n.fromBufferAttribute(Q, i).applyMatrix3(N).normalize();
+      A[i * 4] = p.x; A[i * 4 + 1] = p.y; A[i * 4 + 2] = p.z; A[i * 4 + 3] = Math.abs(n.x);
+      if (p.y > fr && p.z > -1 && Math.abs(p.x) < 1.3) hit = true;
+    }
+    if (!hit) return;
+    g.setAttribute('aFin', new THREE.BufferAttribute(A, 4));
+    for (const m of [].concat(o.material)) if (m.emissive) mats.add(m); // lit materials only
+  });
+  for (const m of mats) {
+    const prev = m.onBeforeCompile, key = m.customProgramCacheKey;
+    m.onBeforeCompile = function (sh, r) {
+      prev.call(this, sh, r);
+      sh.uniforms.uFinL = uK;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aFin; varying vec4 vFin;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFin = aFin;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uFinL; varying vec4 vFin;')
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        if (uFinL > 0.0) {
+          // soft borders: fades in over 0.5 m above the fuselage top (the fin root and its fillet are lit, no hard line)
+          float fin = smoothstep(${fr.toFixed(2)}, ${(fr + 0.5).toFixed(2)}, vFin.y) * smoothstep(-1.0, 1.0, vFin.z) * (1.0 - smoothstep(0.9, 1.3, abs(vFin.x)));
+          // the leading and trailing edges and the tip, which face partly forward / back / up, are lit too
+          float side = smoothstep(0.05, 0.45, vFin.w);
+          float up = 1.0 - 0.35 * smoothstep(${y0.toFixed(2)}, ${y1.toFixed(2)}, vFin.y); // gently dimmer toward the tip
+          totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.95, 0.85) * uFinL * fin * side * up;
+        }`);
+    };
+    // the constants above are per type, so they are part of the key
+    m.customProgramCacheKey = function () { return `${key.call(this)}-fin${fr.toFixed(2)},${y1.toFixed(2)}`; };
+    m.needsUpdate = true;
+  }
 }

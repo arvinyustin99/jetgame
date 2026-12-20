@@ -104,8 +104,11 @@ export class Mission {
       // detailed routes name some finals after the real approach fixes (route.finals, e.g. LELON / LASIN at Changi 02C)
       const R = st.pilot ? st.pilot.route : null;
       const named = R && R.finals && R.arrDir === dir && R.finals.some((f) => f.real) ? R.finals : null;
-      APPROACH_BOXES.forEach((b, i) => {
-        const f = named ? named[i] : null, nm = f ? f.nm : b.nm;
+      const own = R && R.finals && R.arrDir === dir && R.finalsFrom; // v1.14: a charted base leg joins the final inside the outer boxes
+      APPROACH_BOXES.forEach((b) => {
+        if (own && !R.finals.some((f) => f.box === b.nm)) return;
+        if (st.finalsFrom && b.nm >= st.finalsFrom - 0.5) return; // the same in an Airport scenario (YIA)
+        const f = named ? named.find((q) => q.box === b.nm) : null, nm = f ? f.nm : b.nm;
         const d = nm * NM;
         const p = ap.toWorld(thrA - sg * d, 0);
         const y = glidePathAlt(ap, d);

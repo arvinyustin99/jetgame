@@ -738,9 +738,9 @@
       }
     },
     {
-      "id": "SP1_APNCRG",
+      "id": "SP1_SC4_APNCRG",
       "type": "twy-twy",
-      "label": "SP1_APNCRG",
+      "label": "SP1_SC4_APNCRG",
       "latitude": -6.131576,
       "longitude": 106.66276,
       "delta_from_arp_m": {
@@ -2448,9 +2448,9 @@
       }
     },
     {
-      "id": "M3_1",
+      "id": "M7_1",
       "type": "taxiway",
-      "label": "M3_1",
+      "label": "M7_1",
       "latitude": -6.114473,
       "longitude": 106.646131,
       "delta_from_arp_m": {
@@ -2463,9 +2463,9 @@
       }
     },
     {
-      "id": "M4_1",
+      "id": "M8_1",
       "type": "taxiway",
-      "label": "M4_1",
+      "label": "M8_1",
       "latitude": -6.11551,
       "longitude": 106.643301,
       "delta_from_arp_m": {
@@ -3408,14 +3408,14 @@
     {
       "id": "E-157",
       "origin_node": "SP1_SC3",
-      "destination_node": "SP1_APNCRG",
+      "destination_node": "SP1_SC4_APNCRG",
       "type": "twy_twy",
       "distance_m": 455.8,
       "azimuth_deg": 248.48
     },
     {
       "id": "E-158",
-      "origin_node": "SP1_APNCRG",
+      "origin_node": "SP1_SC4_APNCRG",
       "destination_node": "SP1_APNB_SCX",
       "type": "twy_twy",
       "distance_m": 481.77,
@@ -3423,7 +3423,7 @@
     },
     {
       "id": "E-159",
-      "origin_node": "SP1_APNCRG",
+      "origin_node": "SP1_SC4_APNCRG",
       "destination_node": "SP2_SC4_S4",
       "type": "twy_twy",
       "distance_m": 93.14,
@@ -4424,14 +4424,14 @@
     {
       "id": "E-299",
       "origin_node": "NP3_M7_N7M",
-      "destination_node": "M3_1",
+      "destination_node": "M7_1",
       "type": "twy_twy",
       "distance_m": 158.02,
       "azimuth_deg": 338.97
     },
     {
       "id": "E-300",
-      "origin_node": "M3_1",
+      "origin_node": "M7_1",
       "destination_node": "RWY06_24_S2",
       "type": "rwy_twy",
       "distance_m": 313.37,
@@ -4440,14 +4440,14 @@
     {
       "id": "E-302",
       "origin_node": "NP3_M8_N8M",
-      "destination_node": "M4_1",
+      "destination_node": "M8_1",
       "type": "twy_twy",
       "distance_m": 158.02,
       "azimuth_deg": 338.97
     },
     {
       "id": "E-303",
-      "origin_node": "M4_1",
+      "origin_node": "M8_1",
       "destination_node": "RWY06_24_S1",
       "type": "rwy_twy",
       "distance_m": 276.19,
@@ -4615,7 +4615,7 @@
     },
     {
       "id": "E-326",
-      "origin_node": "SP1_APNCRG",
+      "origin_node": "SP1_SC4_APNCRG",
       "destination_node": "APNCRG_1",
       "type": "pri_twy",
       "distance_m": 259.23,

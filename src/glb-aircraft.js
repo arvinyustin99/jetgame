@@ -13,6 +13,9 @@ import A359_GLB from '../data/models/A359.glb';
 import A20N_GLB from '../data/models/A20N.glb';
 import B753_GLB from '../data/models/B753.glb';
 import B739_GLB from '../data/models/B739.glb';
+import L101_GLB from '../data/models/L101.glb';
+import A35K_GLB from '../data/models/A35K.glb';
+import B77W_GLB from '../data/models/B77W.glb';
 
 // v1.8: aircraft from a supplied GLB model instead of the parametric builder.
 // "737 MAX Lion Air" by Oyan3D (sketchfab.com/oyan3D), CC-BY-4.0 — keeps its own Lion Air livery.
@@ -32,7 +35,7 @@ import B739_GLB from '../data/models/B739.glb';
 
 // v1.12 (second round): light spots for models without hand-measured ones: wingtips, tail cone, beacons on
 // the spine and belly, landing lights in the wing roots, taxi light on the nose gear
-function autoLights({ cx, bb, zNoseW, allV, U, yc }) {
+function autoLights({ cx, bb, zNoseW, allV, U, yc, land }) {
   let tip = null, tail = null;
   for (const v of allV) {
     if (v[0] > cx && (!tip || v[0] > tip[0])) tip = v;
@@ -41,17 +44,29 @@ function autoLights({ cx, bb, zNoseW, allV, U, yc }) {
   let top = -Infinity, bot = Infinity;
   const zb = bb.max.z - 0.42 * (bb.max.z - bb.min.z);
   for (const v of allV) if (Math.abs(v[0] - cx) < 0.4 * U && Math.abs(v[2] - zb) < 1.5 * U) { if (v[1] < yc + 4 * U) top = Math.max(top, v[1]); bot = Math.min(bot, v[1]); }
-  const zl = bb.max.z - 0.36 * (bb.max.z - bb.min.z);
+  // v1.14: coarse models may have no vertex there: the skin straight above and below that point instead
+  if (top === -Infinity) for (let i = 0; i + 2 < allV.length; i += 3) {
+    const a = allV[i], b = allV[i + 1], c = allV[i + 2], det = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]);
+    if (Math.abs(det) < 1e-12) continue;
+    const l1 = ((b[2] - c[2]) * (cx - c[0]) + (c[0] - b[0]) * (zb - c[2])) / det, l2 = ((c[2] - a[2]) * (cx - c[0]) + (a[0] - c[0]) * (zb - c[2])) / det, l3 = 1 - l1 - l2;
+    if (l1 < -1e-6 || l2 < -1e-6 || l3 < -1e-6) continue;
+    const y = l1 * a[1] + l2 * b[1] + l3 * c[1]; top = Math.max(top, y); bot = Math.min(bot, y);
+  }
+  const zl = land ? bb.max.z - land[2] * U : bb.max.z - 0.36 * (bb.max.z - bb.min.z);
+  const xl = land ? land[0] * U : 2.6 * U, yl = land ? bb.min.y + land[1] * U : yc - 1.1 * U; // land: wing-root lamp [m from the centreline, height, m aft of the nose]
   return {
     tip: [tip[0] - 0.05 * U, tip[1] + 0.05 * U, tip[2]], tail: [cx, tail[1], tail[2] - 0.05 * U],
     beaconT: [cx, top + 0.1 * U, zb], beaconB: [cx, bot - 0.1 * U, zb],
-    landL: [cx + 2.6 * U, yc - 1.1 * U, zl], landR: [cx - 2.6 * U, yc - 1.1 * U, zl],
+    landL: [cx + xl, yl, zl], landR: [cx - xl, yl, zl],
     taxi: zNoseW == null ? null : [cx, bb.min.y + 1.4 * U, zNoseW + 0.2 * U],
   };
 }
 
+// slats (v1.14): leading-edge panels, [from, to, panels] in metres from the centreline, clear of the fuselage, the engine
+// pylon and the wingtip; le = leading edge (m aft of the nose) where the model has no surf.le
 const MODELS = {
   b38m: {
+    slats: { span: [[2.4, 3.7, 1], [5.9, 16.3, 4]], le: (s) => (s <= 5.5 ? 14.5 + 0.74 * (s - 2) : 17.1 + 0.53 * (s - 5.5)) },
     data: B38M_GLB, lengthM: 39.52,
     // symmetric about x = cx; half-span stations d = |x - cx|
     // Panel lines scanned from the wing texture (upper surface, model units):
@@ -100,6 +115,7 @@ const MODELS = {
   // get new cylindrical / side UVs for the livery painter). Units cm; the file's root is tilted, so the
   // root matrix is replaced to give y up, nose +z.
   b788: {
+    slats: { span: [[3.7, 9.2, 1], [10.8, 27.5, 4]], le: (s) => (s <= 9 ? 18.7 + 0.783 * (s - 3) : 23.4 + 0.7 * (s - 9)) },
     data: B788_GLB, lengthM: 56.7, cgHeight: 4.6, noseToCg: 25.6, livery: true,
     rootMatrix: [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1],
     fuselage: 'object001_Material003_0', fin: 'object008_Material011_0', wing: 'object016_Material006_0',
@@ -146,6 +162,7 @@ const MODELS = {
   // "Boeing 737-800" by andriiharbut (Sketchfab), CC-BY-4.0. SketchUp export, 319 meshes; slimmed with
   // tools/slim-glb.mjs (normals rebuilt here). Own livery.
   b738: {
+    slats: { span: [[2.5, 4.0, 1], [6.1, 16.3, 4]] },
     data: B738_GLB, lengthM: 39.5, simple: true,
     gearSel: (b) => {
       const cxm = (b.x0 + b.x1) / 2, w = Math.max(b.x1 - b.x0, b.y1 - b.y0, b.d1 - b.d0);
@@ -175,6 +192,7 @@ const MODELS = {
   // outside, black inside, often triangulated differently), so only front faces are drawn and no flipped copies are
   // added (frontOnly: 'strict').
   b739: {
+    slats: { span: [[2.5, 4.0, 1], [6.0, 16.2, 4]] },
     data: B739_GLB, lengthM: 42.1, simple: true, frontOnly: 'strict',
     gearSel: (b) => {
       const cxm = (b.x0 + b.x1) / 2;
@@ -200,6 +218,7 @@ const MODELS = {
   // 777-200: Blender export with the gear modelled retracted (hidden: the parametric 777 gear is used) and
   // three overlapping engine fan discs per side (only the still one kept). Own livery.
   b772: {
+    slats: { span: [[4.0, 8.8, 1], [10.5, 29.2, 4]] },
     data: B772_GLB, lengthM: 63.7, simple: true, cgHeight: 5.1, noseToCg: 29,
     hide: /gear|_blurred|_slow/,
     // inboard flap with the flaperon behind the engine, outboard flap to the aileron; seven spoilers per wing
@@ -215,6 +234,7 @@ const MODELS = {
   },
   // "A350" by manilov.ap (Sketchfab), CC-BY-4.0. Airbus house colours, own gear (4-wheel bogies).
   a359: {
+    slats: { span: [[4.0, 9.9, 1], [11.1, 29.6, 4]] },
     data: A359_GLB, lengthM: 66.8, simple: true,
     gearSel: (b) => {
       const cxm = (b.x0 + b.x1) / 2;
@@ -238,6 +258,7 @@ const MODELS = {
   // expect). bake: true would bake the game's liveries into a copy of the atlas (bakeLivery); left off, as asked.
   // Units metres.
   a20n: {
+    slats: { span: [[2.7, 5.1, 1], [6.4, 15.9, 4]] },
     data: A20N_GLB, lengthM: 37.57, simple: true, cgHeight: 3.4, noseToCg: 16.8,
     // the model's rounded wingtip is cut off at 16.4 m from the centreline and a blended winglet (as on the
     // 737-800) is built on the tip chord: 0.7 m bend radius, 8° cant, 2.4 m tall, tip chord 0.4 m, wing grey
@@ -267,6 +288,7 @@ const MODELS = {
   // "N757X"). Fuselage, fin and stabiliser on one mesh, wings, engines and gear on another, one texture atlas.
   // Units metres. The fan discs come in three copies (still / slow / blurred): only the still one is kept.
   b753: {
+    slats: { span: [[2.7, 5.7, 1], [7.3, 18.1, 4]] },
     data: B753_GLB, lengthM: 54.4, simple: true, cgHeight: 3.95, noseToCg: 25.5,
     hide: /_blurred|_slow|node_25/,
     // moving surfaces measured on the model (metres aft of the nose at span station s; heights above its lowest
@@ -287,8 +309,85 @@ const MODELS = {
     },
     flapTravel: [0.15, 0.7],
   },
+  // v1.14 L-1011-500: "L1011" by manilov.ap (Sketchfab), CC-BY-4.0, in its own Air Transat colours (C-GTSP). As
+  // supplied it measures 50.03 m long and 50.04 m across: the short, long-winged TriStar 500, and Air Transat's C-GTSP
+  // was one. The file is yawed 22° with the nose towards -z: the root matrix is replaced. No gear in the model (the
+  // parametric 4-wheel-bogie gear is used). Three engines: two under the wing, the third in the tail behind its S-duct.
+  // KABINA* are the see-through windshield (twice) and the flight deck behind it: one copy is kept, as dark glass.
+  l101: {
+    slats: { span: [[4.0, 9.7, 1], [11.3, 23.3, 4]] },
+    data: L101_GLB, lengthM: 50.05, simple: true, cgHeight: 4.8, noseToCg: 26.5,
+    rootMatrix: [-1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1],
+    hide: /KABINA01|kabina01/, tint: [[/^KABINA/, 0x1b222c]],
+    // panel lines measured on the wing texture: inboard flap to the kink at 9.9 m, outboard flap to the aileron at
+    // 18.55 m; six spoilers per wing, two over the inboard flap
+    surf: {
+      te: (s) => (s <= 9.8 ? 31.0 + 0.167 * (s - 3.5) : 32.05 + 0.4545 * (s - 9.8)),
+      le: (s) => 19.9 + 0.763 * (s - 3.5),
+      hinge: (s) => (s <= 9.9 ? 29.83 + 0.17 * (s - 3.5) : 31.0 + 0.486 * (s - 9.9)),
+      spoilerFront: (s) => (s <= 9.8 ? 28.8 + 0.17 * (s - 3.5) : 31.55 + 0.555 * (s - 12.9)),
+      flaps: [[3.5, 9.92], [9.92, 18.55]],
+      spoilers: [[3.6, 6.6], [6.6, 9.65], [9.95, 12.7], [12.95, 14.4], [14.4, 16.15], [16.15, 18.4]],
+      spoilerLocal: true, dMax: 39.5, rudder: { y0: 8.65, a: [8.3, 46.4], b: [16.5, 49.25] },
+      fairings: [[6.69, 0.3], [9.77, 0.3], [12.73, 0.3], [16.44, 0.3]],
+      fillerColor: '#c6cacf', // the plain skin texel on this texture is a darker grey than the wing around it
+    },
+    // the swept wingtips reach 78 % of the length: the wing and the tailplane are told apart at 79 %
+    ctl: { split: 0.79, ail: [18.75, 24.2], ailFrac: 0.25, elevFrac: 0.28 },
+    land: [3.8, 3.1, 19.8],
+    flapTravel: [0.25, 1.0],
+  },
+  // v1.14 A350-1000: "Airbus A350-1000" by OUTPISTON (Sketchfab), CC-BY-NC-SA-4.0. Plain light grey, no titles. No gear
+  // in the model (the parametric 6-wheel-bogie gear is used). It is modelled with the rudder 18° to one side and the
+  // elevators drooped 14° (an aircraft parked without hydraulics): both are turned back to neutral at load.
+  a35k: {
+    slats: { span: [[4.0, 9.9, 1], [11.4, 29.4, 4]] },
+    data: A35K_GLB, lengthM: 73.79, simple: true, cgHeight: 5.45, noseToCg: 34.97,
+    surf: {
+      te: (s) => (s <= 10.6 ? 39.55 + 0.09 * (s - 3.3) : 40.25 + 0.392 * (s - 10.6)),
+      le: (s) => 33.0 + 0.711 * (s - 12.3),
+      hinge: (s) => (s <= 10.6 ? 38.7 : 38.75 + 0.444 * (s - 10.7)),
+      spoilerFront: (s) => (s <= 5.8 ? 38.0 - 0.1 * (s - 3.3) : s <= 10.7 ? 37.75 + 0.04 * (s - 5.8) : 37.95 + 0.446 * (s - 10.7)),
+      flaps: [[3.4, 10.6], [10.6, 21.0]],
+      spoilers: [[3.45, 5.85], [5.85, 8.2], [8.2, 10.6], [10.85, 13.0], [13.0, 15.0], [15.0, 17.0], [17.0, 19.0], [19.0, 20.85]],
+      spoilerLocal: true, dMax: 52, rudder: { y0: 7.3, a: [7.7, 66.65], b: [16.43, 72.3], trim: 18 },
+      fairings: [[7.9, 0.45], [12.65, 0.45], [17.3, 0.45]],
+    },
+    ctl: { ail: [21.45, 28.35], ailFrac: 0.26, elev: [0.98, 8.75], elevFrac: 0.34, elevTrim: 14 },
+    land: [3.8, 3.6, 26.5],
+    flapTravel: [0.25, 1.0],
+  },
+  // v1.14 777-300ER: "777-300ER Qatar Airways F1 2025 Livery" by prometheus (Sketchfab), CC-BY-4.0 (A7-BEG), with its
+  // own gear. Nose towards -x and, for its length, 7.7 % too wide and too tall (wing, fuselage and fin alike): the root
+  // matrix turns it and narrows both axes, which gives the real 64.8 m span, 6.2 m fuselage and 18.5 m height.
+  b77w: {
+    slats: { span: [[4.0, 8.8, 1], [10.5, 29.0, 4]] },
+    data: B77W_GLB, lengthM: 73.86, simple: true,
+    rootMatrix: [0, -0.9283, 0, 0, 0, 0, 0.9283, 0, -1, 0, 0, 0, 0, 0, 0, 1],
+    gearSel: (b) => {
+      const cxm = (b.x0 + b.x1) / 2;
+      if (Math.abs(cxm) < 1.0 && b.d0 > 4.0 && b.d1 < 7.0 && b.y1 < 4.0) return 'nose';
+      if (Math.abs(cxm) > 3.0 && Math.abs(cxm) < 7.0 && b.d0 > 34 && b.d1 < 40 && b.y1 < 4.6) return 'main';
+      return null;
+    },
+    // inboard flap with the flaperon behind the engine, outboard flap to the aileron; seven spoilers per wing
+    surf: {
+      te: (s) => (s <= 8.7 ? 40.17 : s <= 10.9 ? 40.17 + 0.15 * (s - 8.7) : 40.5 + 0.35 * (s - 10.9)),
+      le: (s) => 31.8 + 0.732 * (s - 10.8),
+      hinge: (s) => (s <= 8.7 ? 39.0 : s <= 10.95 ? 39.0 + 0.15 * (s - 8.7) : 39.35 + 0.4244 * (s - 11)),
+      spoilerFront: (s) => (s <= 8.7 ? 37.9 : 39.1 + 0.428 * (s - 12.2)),
+      flaps: [[3.3, 8.7], [8.7, 10.95], [10.95, 22.85]],
+      spoilers: [[4.8, 6.7], [6.7, 8.65], [12.0, 13.8], [13.8, 15.65], [15.65, 17.5], [17.5, 19.3], [19.3, 21.1]],
+      spoilerLocal: true, dMax: 52, rudder: { y0: 8.7, a: [9.0, 66.75], b: [18.5, 72.2] },
+      fairings: [[8.4, 0.3], [13.9, 0.4], [19.4, 0.4]],
+    },
+    ctl: { ail: [23.4, 29.1], ailFrac: 0.18, elevFrac: 0.28 },
+    land: [3.7, 4.5, 26.3],
+    flapTravel: [0.25, 1.0],
+  },
 };
 
+const SLAT = { fwd: 0.75, tilt: 22 }; // v1.14: slats fully out: forward travel (of the slat's width), degrees nose down
 const TEMPL = new Map(); // id -> prepared template
 export const LOAD_MS = {}; // id -> prepare() time
 
@@ -356,6 +455,14 @@ function region(V, fs) {
   let inside = V; const rest = [];
   for (const f of fs) { const [a, b] = split(inside, f); inside = a; for (const v of b) rest.push(v); } // v1.14: no spread (the 737-900ER's pieces overflow the stack)
   return [inside, rest];
+}
+// v1.14: turn vertices (and their normals) about the line A-B by deg, towards the side `up` points to at `test`
+// (a surface the source model shows deflected is turned back to neutral)
+function swing(V, A, B, deg, test, up) {
+  const a = new THREE.Vector3(...A), ax = new THREE.Vector3(...B).sub(a).normalize(), u = new THREE.Vector3(...up);
+  const t = new THREE.Vector3(...test).sub(a), moved = t.clone().applyAxisAngle(ax, 0.1).sub(t);
+  const ang = deg * DEG * (moved.dot(u) >= 0 ? 1 : -1), p = new THREE.Vector3(), n = new THREE.Vector3();
+  return V.map((v) => { p.set(v[0], v[1], v[2]).sub(a).applyAxisAngle(ax, ang).add(a); n.set(v[3], v[4], v[5]).applyAxisAngle(ax, ang); return [p.x, p.y, p.z, n.x, n.y, n.z, v[6], v[7]]; });
 }
 // vertical plane through two (x, z) points, positive on the side of (tx, tz)
 function vplane([x0, z0], [x1, z1], [tx, tz]) {
@@ -476,6 +583,8 @@ function prepare(scene, M) {
     const key = g.name || `m${matKey.size}`;
     matKey.set(g, key);
     mats[key] = { map: g.map || null, color: g.color.getHex(), lin: [g.color.r, g.color.g, g.color.b], shininess: Math.round(10 + (1 - (g.roughness ?? 0.8)) * 70), metal: g.metalness || 0 };
+    const tint = (M.tint || []).find(([re]) => re.test(key)); // v1.14: e.g. see-through glass drawn as dark glass
+    if (tint) { const c = new THREE.Color(tint[1]); Object.assign(mats[key], { color: tint[1], lin: [c.r, c.g, c.b], shininess: 70 }); }
   }
 
   const statics = new Map(); // key -> verts
@@ -525,7 +634,9 @@ function prepare(scene, M) {
       let lo = Infinity, hi = -Infinity; for (const v of g.V) { const d = sg * (v[0] - cx); lo = Math.min(lo, d); hi = Math.max(hi, d); }
       const zc = M.flapLine((lo + hi) / 2), f = (p) => zc - p[2]; // positive aft of the cut
       const [a, fwd] = split(g.V, f);
-      aft.push(...a); addStatic(fairKey, fwd);
+      // v1.14: each canoe's aft part is its own piece (shortens about the cut, where the skirt meets it)
+      if (a.length) aft.push({ V: a, origin: [cx + sg * (lo + hi) / 2, 0, zc] });
+      addStatic(fairKey, fwd);
       // the cut ring as segments (one per triangle crossing the plane), around its centre
       const ci = cs.length, C = [0, 0, 0]; let nC = 0;
       for (let i = 0; i < g.V.length; i += 3) {
@@ -537,7 +648,7 @@ function prepare(scene, M) {
       }
       cs.push(C.map((c) => c / Math.max(1, nC)));
     }
-    return aft.length ? { extra: [{ key: fairKey, V: aft }], skirt: { key: fairKey, seg, cs } } : {};
+    return aft.length ? { fairs: aft, skirt: { key: fairKey, seg, cs } } : {};
   };
   for (const sg of [1, -1]) {
     const X = (d) => cx + sg * d;
@@ -567,7 +678,10 @@ function prepare(scene, M) {
         top.push([X(d), H[H.length - 1].y, z, tt.u, tt.v]);
         bot.push([X(d), H[0].y, z, tb.u, tb.v]);
       }
-      moving.push({ kind: 'flap', key: wingKey, V: flap, axisA: [h0[0], y, h0[1]], axisB: [h1[0], y, h1[1]], test: [X(midD), y, M.te(midD)], filler: { top, bot }, ...cutFairings(sg, d0, d1) });
+      const axisA = [h0[0], y, h0[1]], axisB = [h1[0], y, h1[1]], test = [X(midD), y, M.te(midD)];
+      const { fairs = [], skirt } = cutFairings(sg, d0, d1);
+      moving.push({ kind: 'flap', key: wingKey, V: flap, axisA, axisB, test, filler: { top, bot }, skirt });
+      for (const fr of fairs) moving.push({ kind: 'fairing', key: fairKey, V: fr.V, axisA, axisB, test, origin: [fr.origin[0], y, fr.origin[2]] });
     }
   }
   addStatic(fairKey, fairV); // any fairing outside the flap spans
@@ -730,9 +844,8 @@ function prepare(scene, M) {
         if (band.length < 2) continue;
         const bandAt = (st) => { let i = 0; while (i < band.length - 2 && st > band[i + 1][0]) i++; const [a, b] = [band[i], band[i + 1]], t = Math.max(0, Math.min(1, (st - a[0]) / (b[0] - a[0]))); return [a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; };
         const inBand = (t) => t.every((p) => { const [hi, lo] = bandAt(sOf(p)); return p[1] <= hi + 0.15 * U && p[1] >= lo - 0.15 * U; });
-        const onFairing = (t) => (S.fairings || []).some((e) => { const [f, hw] = Array.isArray(e) ? e : [e, 0.35]; return f > s0 && f < s1 && t.every((p) => { const [hi, lo] = bandAt(sOf(p)); return Math.abs(sOf(p) - f) < hw && p[1] <= hi && p[1] >= lo - 0.8 * U; }); });
         const fs = [(p) => sOf(p) - s0, (p) => s1 - sOf(p), (p) => p[2] - zMax, vplane(h0, h1, [X(sm), mz(hinge(sm) + 1)])];
-        const got = cut(fs, (t) => inBand(t) || onFairing(t));
+        const got = cut(fs, inBand);
         if (!got.size) continue;
         let yAx = Infinity; for (const V of got.values()) for (const v of V) if (Math.abs(v[2] - (h0[1] + h1[1]) / 2) < 0.62 * U) yAx = Math.min(yAx, v[1]);
         if (yAx === Infinity) yAx = bandAt(sm)[1];
@@ -745,7 +858,20 @@ function prepare(scene, M) {
           top.push([X(st), k.top.y, z, k.top.u, k.top.v]); bot.push([X(st), k.bot.y, z, k.bot.u, k.bot.v]);
         }
         const fKey = [...got].sort((a, b) => b[1].length - a[1].length)[0][0];
-        moving.push({ kind: 'flap', pieces: got, axisA: [h0[0], yAx, h0[1]], axisB: [h1[0], yAx, h1[1]], test: [X(sm), yAx, mz(hinge(sm) + 1)], filler: fKey != null ? { top, bot, key: fKey, flat: S.fillerFlat !== false } : null });
+        const axisA = [h0[0], yAx, h0[1]], axisB = [h1[0], yAx, h1[1]], test = [X(sm), yAx, mz(hinge(sm) + 1)];
+        moving.push({ kind: 'flap', pieces: got, axisA, axisB, test, filler: fKey != null ? { top, bot, key: fKey, flat: S.fillerFlat !== false } : null });
+        // flap track fairings (span stations, m, or [station, half width]): each canoe's part aft of the hinge hangs
+        // below the flap's height band; it is its own piece on the flap's hinge (so it bends down with the flap and
+        // stays under it) and shortens towards its front as the flap extends (v1.14)
+        for (const e of S.fairings || []) {
+          const [f, hw] = Array.isArray(e) ? e : [e, 0.35];
+          if (!(f > s0 && f < s1)) continue;
+          const fg = cut(fs, (t) => t.every((p) => { const [hi, lo] = bandAt(sOf(p)); return Math.abs(sOf(p) - f) < hw && p[1] <= hi && p[1] >= lo - 0.8 * U; }));
+          // only what hangs below the wing's underside: the canoe's walls run up inside the wing to its top skin,
+          // and once tilted with the flap they stuck out above it
+          for (const [k, V] of fg) { const [below] = split(V, (p) => bandAt(sOf(p))[1] + 0.01 * U - p[1]); if (below.length) fg.set(k, below); else fg.delete(k); }
+          if (fg.size) moving.push({ kind: 'fairing', pieces: fg, axisA, axisB, test, origin: [X(f), yAx, mz(hinge(f))] });
+        }
       }
       for (const [s0, s1] of S.spoilers) {
         const e = 0.02; // m inside the panel, so neighbouring panels show a gap
@@ -765,7 +891,10 @@ function prepare(scene, M) {
             const a = panel[i], b = panel[i + 1], c = panel[i + 2];
             const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
             const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-            if (Math.abs(ny) / (Math.hypot(nx, ny, nz) || 1) < 0.3 || Math.min(a[1], b[1], c[1]) < yMid) continue;
+            if (Math.abs(ny) / (Math.hypot(nx, ny, nz) || 1) < 0.3) continue;
+            // v1.14, newer models (spoilerLocal): upper or lower skin decided where the triangle is, not at the panel's
+            // middle (on a thin wing with dihedral the upper skin's inner end lies below the middle of the panel)
+            if (S.spoilerLocal) { const k = skin(Tn, (a[0] + b[0] + c[0]) / 3, (a[2] + b[2] + c[2]) / 3); if (!k || (a[1] + b[1] + c[1]) / 3 < (k.top.y + k.bot.y) / 2) continue; } else if (Math.min(a[1], b[1], c[1]) < yMid) continue;
             let l = got.get(p.key); if (!l) got.set(p.key, (l = []));
             l.push(...[a, b, c].map((v) => [v[0], v[1] + 0.015 * U, v[2], ...v.slice(3)]));
           }
@@ -785,6 +914,10 @@ function prepare(scene, M) {
       const got = cut([(p) => ny * p[1] + nz * p[2] + d, (p) => p[1] - y0], (t) => t.every((p) => Math.abs(p[0] - cx) < 0.9 * U));
       const zAt = (y) => A[1] + ((y - A[0]) * (B[1] - A[1])) / (B[0] - A[0]);
       const yt = (y0 + B[0]) / 2;
+      if (R.trim) { // modelled deflected: which way is read off the pieces
+        let mx = 0, n = 0; for (const V of got.values()) for (const v of V) { mx += v[0] - cx; n++; }
+        for (const [k, V] of got) got.set(k, swing(V, [cx, A[0], A[1]], [cx, B[0], B[1]], R.trim, [cx, yt, zAt(yt) - U], [mx > 0 ? -1 : 1, 0, 0]));
+      }
       if (got.size) moving.push({ kind: 'rudder', pieces: got, axisA: [cx, y0, zAt(y0)], axisB: [cx, B[0], zAt(B[0])], test: [cx, yt, zAt(yt) - U] });
     }
     for (const p of pool) addStatic(p.key, p.V);
@@ -906,6 +1039,7 @@ function prepare(scene, M) {
   // stations itself (M.ctl.ail / M.ctl.elev, metres from the centreline).
   {
     const C = M.ctl || {}, Lm = M.lengthM;
+    const wTo = C.split || 0.78, tFrom = C.split || 0.72; // the wing ends / the tailplane starts at these fractions of the length
     const dOf = (p) => (bb.max.z - p[2]) * s, mzD = (d) => bb.max.z - d * U;
     const sOf = (p, sg) => sg * (p[0] - cx) * s, X = (sg, st) => cx + sg * st * U;
     const tris = [];
@@ -939,21 +1073,21 @@ function prepare(scene, M) {
       }
       return out.sort((p, q) => q - p);
     };
-    const surface = (kind, sg, s0, s1, d0, d1, frac) => {
+    const surface = (kind, sg, s0, s1, d0, d1, frac, hingeAt) => {
       if (!(s1 > s0 + 0.5)) return;
       const Tn = pick(sg, s0 - 0.5, s1 + 0.5, d0, d1);
       const sec = (st) => {
         const c = slice(Tn, sg, st, d0, d1); if (!c) return null;
-        const hd = c.te - frac * (c.te - c.le), H = vhits(Tn, X(sg, st), mzD(hd));
+        const hd = hingeAt ? hingeAt(st) : c.te - frac * (c.te - c.le), H = vhits(Tn, X(sg, st), mzD(hd));
         if (!H.length) return null;
         return { hd, te: c.te, top: H[0], bot: H.length > 1 ? H[H.length - 1] : H[0] - 0.1 * U };
       };
       const A = sec(s0), B = sec(s1);
       if (!A || !B) return;
       const lin = (a, b) => (p) => a + ((b - a) * (sOf(p, sg) - s0)) / (s1 - s0);
-      const yT = lin(A.top, B.top), yB = lin(A.bot, B.bot), m = 0.12 * U;
+      const yT = lin(A.top, B.top), yB = lin(A.bot, B.bot), m = 0.12 * U, trim = (kind === 'elevator' && C.elevTrim) || 0, mb = trim ? 0.6 * U : m;
       const fs = [(p) => sOf(p, sg) - s0, (p) => s1 - sOf(p, sg), vplane([X(sg, s0), mzD(A.hd)], [X(sg, s1), mzD(B.hd)], [X(sg, (s0 + s1) / 2), mzD((A.te + B.te) / 2)]),
-        (p) => yT(p) + m - p[1], (p) => p[1] - yB(p) + m, (p) => d1 - dOf(p)];
+        (p) => yT(p) + m - p[1], (p) => p[1] - yB(p) + mb, (p) => d1 - dOf(p)];
       const got = new Map();
       for (const [key, V] of statics) {
         const [inside, rest] = region(V, fs);
@@ -963,27 +1097,130 @@ function prepare(scene, M) {
       if (!got.size) return;
       const axisA = [X(sg, s0), (A.top + A.bot) / 2, mzD(A.hd)], axisB = [X(sg, s1), (B.top + B.bot) / 2, mzD(B.hd)];
       const mid = lerpV(axisA, axisB, 0.5);
+      if (trim) for (const [k, V] of got) got.set(k, swing(V, axisA, axisB, trim, [mid[0], mid[1], mid[2] - 0.5 * U], [0, 1, 0]));
       moving.push({ kind, side: sg > 0 ? 'L' : 'R', pieces: got, axisA, axisB, test: [mid[0], mid[1], mid[2] - 0.5 * U] }); // model +x = game left
     };
     // wing: from just outboard of the last flap to 93 % of the semi-span (short of the winglet)
     const flapEnd = M.simple ? Math.max(...M.surf.flaps.map((f) => f[1])) : Math.max(...M.flaps.map((f) => f[1])) * s;
     let semi = 0, tip = 0;
-    for (const [a] of tris) { const d = dOf(a), st = Math.abs(a[0] - cx) * s; if (d < 0.78 * Lm) semi = Math.max(semi, st); else if (d > 0.72 * Lm) tip = Math.max(tip, st); }
+    for (const [a] of tris) { const d = dOf(a), st = Math.abs(a[0] - cx) * s; if (d < wTo * Lm) semi = Math.max(semi, st); else if (d > tFrom * Lm) tip = Math.max(tip, st); }
     const ail = C.ail || [flapEnd + 0.15, 0.93 * semi];
-    // tailplane: from where the slice no longer meets the fuselage (its leading edge lies on the line through two
-    // outboard stations) to 0.2 m short of the tip
-    let root = C.elev && C.elev[0];
-    if (root == null) {
-      const Tt = pick(1, 0, tip, 0.72 * Lm, Lm + 1), c6 = slice(Tt, 1, 0.6 * tip, 0.72 * Lm, Lm + 1), c8 = slice(Tt, 1, 0.8 * tip, 0.72 * Lm, Lm + 1);
-      if (c6 && c8) for (let st = 0.5; st < 0.55 * tip; st += 0.25) {
-        const c = slice(Tt, 1, st, 0.72 * Lm, Lm + 1), leAt = c6.le + ((c8.le - c6.le) * (st - 0.6 * tip)) / (0.2 * tip);
-        if (c && c.le >= leAt - 0.3) { root = st + 0.1; break; }
+    // tailplane: edge to edge, from the fuselage side to the tip (v1.14). Near the root a slice across the tailplane
+    // also cuts the tail cone and the fin, so the hinge line is laid through two outboard stations and carried in
+    // to the root; the root is where the skin straight through that line stops being the fuselage (no thicker than
+    // 1.5 times the tailplane's own thickness, carried in the same way), the tip the last station it still meets
+    const fr = C.elevFrac || 0.3, Tt = pick(1, 0, tip + 0.5, tFrom * Lm, Lm + 1);
+    const hAt = (st) => { const c = slice(Tt, 1, st, tFrom * Lm, Lm + 1); return c && c.te - fr * (c.te - c.le); };
+    const sa = 0.5 * tip, sb = 0.85 * tip, ha = hAt(sa), hb = hAt(sb);
+    const hLine = ha != null && hb != null ? (st) => ha + ((hb - ha) * (st - sa)) / (sb - sa) : null;
+    const thick = (st) => { const H = vhits(Tt, X(1, st), mzD(hLine(st))); return H.length > 1 ? (H[0] - H[H.length - 1]) * s : null; };
+    let root = C.elev && C.elev[0], end = C.elev && C.elev[1];
+    if (hLine) {
+      const ta = thick(sa), tb = thick(sb);
+      if (root == null && ta && tb) for (let st = 0.2; st < sa; st += 0.05) {
+        const t = thick(st);
+        if (t != null && t <= 1.5 * (ta + ((tb - ta) * (st - sa)) / (sb - sa))) { root = st + 0.05; break; }
+      }
+      if (end == null) for (let st = tip; st > sb; st -= 0.02) if (thick(st) != null) { end = st - 0.02; break; }
+    }
+    const elev = [root ?? 0.3 * tip, end ?? tip - 0.2];
+    for (const sg of [1, -1]) {
+      surface('aileron', sg, ail[0], ail[1], 0, wTo * Lm, C.ailFrac || 0.27);
+      surface('elevator', sg, elev[0], elev[1], tFrom * Lm, Lm + 1, fr, hLine);
+    }
+  }
+
+  // v1.14: slats. Each panel is a copy of the wing's nose, from the leading edge back to a slanted plane (from the
+  // slat's trailing edge on the upper skin down to its lip under the nose), closed behind by a plain plate; the wing
+  // itself stays whole behind it, so nothing changes with the slats in. The panel's path is worked out here in the game
+  // frame on the wing's own skin: its trailing edge slides forward along the upper surface while it tilts nose down,
+  // lifted wherever the skin under it would come through. Travel goes with the local slat width at both ends, so a
+  // panel keeps its proportions along the taper.
+  if (M.slats) {
+    const dOf = (p) => (bb.max.z - p[2]) * s, Z = (d) => bb.max.z - d * U;
+    const leOf = M.slats.le || M.surf.le, teOf = M.surf ? M.surf.te : (st) => (bb.max.z - M.te(st * U)) * s;
+    const widthOf = (st) => { const c = teOf(st) - leOf(st); return Math.min(0.15 * c, 0.4 + 0.06 * c); };
+    // the triangles round the leading edges, picked out once: [a, b, c, key, x from, to, z from, to]
+    const edge = [];
+    {
+      const E = M.slats.span, s0 = E[0][0] - 0.3, s1 = E[E.length - 1][1] + 0.3, d0 = leOf(s0) - 1, d1 = leOf(s1) + 2 * widthOf(s0) + 1;
+      const x1 = s1 * U, x0 = s0 * U, zHi = bb.max.z - d0 * U, zLo = bb.max.z - d1 * U;
+      for (const [key, V] of statics) for (let k = 0; k < V.length; k += 3) {
+        const a = V[k], b = V[k + 1], c = V[k + 2], z0 = Math.min(a[2], b[2], c[2]), z1 = Math.max(a[2], b[2], c[2]);
+        if (z0 > zHi || z1 < zLo) continue;
+        const lo = Math.min(a[0], b[0], c[0]), hi = Math.max(a[0], b[0], c[0]);
+        if ((hi - cx < x0 || lo - cx > x1) && (cx - lo < x0 || cx - hi > x1)) continue;
+        edge.push([a, b, c, key, lo, hi, z0, z1]);
       }
     }
-    const elev = [root ?? 0.3 * tip, (C.elev && C.elev[1]) || tip - 0.2];
-    for (const sg of [1, -1]) {
-      surface('aileron', sg, ail[0], ail[1], 0, 0.78 * Lm, C.ailFrac || 0.27);
-      surface('elevator', sg, elev[0], elev[1], 0.72 * Lm, Lm + 1, C.elevFrac || 0.3);
+    for (const sg of [1, -1]) for (const [from, to, n] of M.slats.span) for (let i = 0; i < n; i++) {
+      const s0 = from + ((to - from) * i) / n, s1 = from + ((to - from) * (i + 1)) / n, X = (st) => cx + sg * st * U, sOf = (p) => sg * (p[0] - cx) * s;
+      const near = new Map(), Tn = [];
+      const dA = Math.min(leOf(s0), leOf(s1)) - 1, dB = Math.max(leOf(s0), leOf(s1)) + 2 * widthOf(s0) + 1;
+      const xa = X(s0 - 0.3), xb = X(s1 + 0.3), x0 = Math.min(xa, xb), x1 = Math.max(xa, xb), zHi = Z(dA), zLo = Z(dB);
+      for (const t of edge) {
+        if (t[5] < x0 || t[4] > x1 || t[6] > zHi || t[7] < zLo) continue;
+        if (!near.has(t[3])) near.set(t[3], []);
+        near.get(t[3]).push(t[0], t[1], t[2]); Tn.push(t);
+      }
+      const hits = (x, z) => { // skin heights under (x, z), highest first
+        const out = [];
+        for (const [a, b, c, , xLo, xHi, z0, z1] of Tn) {
+          if (x < xLo || x > xHi || z < z0 || z > z1) continue;
+          const det = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]); if (Math.abs(det) < 1e-12) continue;
+          const l1 = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / det, l2 = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / det, l3 = 1 - l1 - l2;
+          if (l1 >= -1e-6 && l2 >= -1e-6 && l3 >= -1e-6) out.push(l1 * a[1] + l2 * b[1] + l3 * c[1]);
+        }
+        return out.sort((p, q) => q - p);
+      };
+      // wing skins at a station: the top hit and the lowest one within a wing's thickness of it (not the nacelle)
+      const skin = (st, d) => { const H = hits(X(st), Z(d)); if (!H.length) return null; const lim = H[0] - 0.18 * (teOf(st) - leOf(st)) * U; return { top: H[0], bot: H.filter((y) => y >= lim).pop() }; };
+      // leading edge at a station: the foremost point of the section within the wing's own height
+      const sec = (st) => {
+        const w = widthOf(st), k = skin(st, leOf(st) + w + 0.2); if (!k) return null;
+        let le = Infinity; const x = X(st), m = 0.1 * w * U;
+        for (const t of Tn) for (let j = 0; j < 3; j++) {
+          const a = t[j], b = t[(j + 1) % 3], fa = a[0] - x, fb = b[0] - x; if ((fa < 0) === (fb < 0)) continue;
+          const p = lerpV(a, b, fa / (fa - fb)), d = dOf(p);
+          if (p[1] < k.top + m && p[1] > k.bot - m && d > leOf(st) - 0.9) le = Math.min(le, d);
+        }
+        const T0 = le < Infinity && skin(st, le + w), B0 = le < Infinity && skin(st, le + 0.3 * w);
+        return T0 && B0 ? { st, w, le, top: T0.top, bot: B0.bot } : null;
+      };
+      const A = sec(s0 + 0.02), B = sec(s1 - 0.02);
+      if (!A || !B) continue;
+      const mix = (k) => (p) => A[k] + ((B[k] - A[k]) * (sOf(p) - A.st)) / (B.st - A.st);
+      const W = mix('w'), L = mix('le'), yT = mix('top'), yB = mix('bot');
+      const back = (p) => { // ahead of the slanted plane
+        const w = W(p), f = Math.max(0, Math.min(1.5, (yT(p) - p[1]) / (yT(p) - yB(p)))); return L(p) + w * (1 - 0.7 * f) - dOf(p);
+      };
+      const fs = [(p) => sOf(p) - s0, (p) => s1 - sOf(p), (p) => yT(p) + 0.12 * W(p) * U - p[1], (p) => p[1] - yB(p) + 0.12 * W(p) * U, (p) => dOf(p) - L(p) + 0.15 * W(p), back];
+      const pieces = new Map();
+      for (const [key, V] of near) { const [inside] = region(V, fs); if (inside.length) pieces.set(key, inside); }
+      if (!pieces.size) continue;
+      // the plate behind: skin heights along the trailing edge and the lip
+      const NC = Math.max(2, Math.ceil((s1 - s0) / 0.8)), cap = [];
+      const rows = []; for (let j = 0; j <= NC; j++) { const st = s0 + 0.02 + ((s1 - s0 - 0.04) * j) / NC, q = [X(st), 0, 0], a = skin(st, L(q) + W(q)), b = skin(st, L(q) + 0.3 * W(q)); if (a && b) rows.push([toGame([X(st), a.top, Z(L(q) + W(q))]), toGame([X(st), b.bot, Z(L(q) + 0.3 * W(q))])]); }
+      for (let j = 0; j + 1 < rows.length; j++) { const [a, b] = rows[j], [c, d] = rows[j + 1]; cap.push(...a, ...b, ...d, ...a, ...d, ...c); }
+      // the path, game frame (y up, z aft)
+      const mA = [X(A.st), A.top, Z(A.le + A.w)], mB = [X(B.st), B.top, Z(B.le + B.w)];
+      const gA = new THREE.Vector3(...toGame(mA)), gB = new THREE.Vector3(...toGame(mB)), dir0 = gB.clone().sub(gA).normalize();
+      const probes = [];
+      for (const t of [0.04, 0.5, 0.96]) { const st = A.st + (B.st - A.st) * t, q = [X(st), 0, 0]; for (let j = 0; j < 10; j++) { const d = L(q) + W(q) * (0.04 + 0.1 * j), h = skin(st, d); if (h) probes.push(new THREE.Vector3(...toGame([X(st), h.top, Z(d)]))); } }
+      const gY = (y) => (y - groundY) * s - cgHeight;
+      const topAt = (x, z) => { const H = hits(cx - x / s, zc - z / s); return H.length ? gY(H[0]) : null; };
+      const path = [], wm = (A.w + B.w) / 2;
+      for (let j = 0; j <= 8; j++) {
+        const p = j / 8, g = 0.025 * Math.min(1, p * 4);
+        const at = (E, G) => { const z = G.z - SLAT.fwd * p * E.w, y = topAt(G.x, z); return new THREE.Vector3(G.x, (y ?? G.y) + g * E.w, z); };
+        const P = at(A, gA), Q = at(B, gB), dir = Q.clone().sub(P).normalize();
+        const q = new THREE.Quaternion().setFromAxisAngle(dir, (dir.x > 0 ? -1 : 1) * SLAT.tilt * DEG * p).multiply(new THREE.Quaternion().setFromUnitVectors(dir0, dir));
+        let up = 0;
+        for (const v of probes) { const u = v.clone().sub(gA).applyQuaternion(q).add(P), y = topAt(u.x, u.z); if (y != null) up = Math.max(up, y + 0.4 * g * wm - u.y); }
+        P.y += up;
+        path.push({ p: P.toArray(), q: q.toArray(), up: up / wm });
+      }
+      moving.push({ kind: 'slat', side: sg > 0 ? 'L' : 'R', pieces, axisA: mA, axisB: mB, test: mA, cap, path });
     }
   }
 
@@ -1025,12 +1262,12 @@ function prepare(scene, M) {
   const staticGeo = [...statics].map(([key, V]) => ({ key, ...geomOf(V) }));
   if (vcGeo) staticGeo.push(vcGeo);
   const fillTo = (L) => L.map((q) => [...toGame(q), q[3], q[4]]);
-  const movingGeo = moving.map((p) => ({ ...p, ...geomOf(p.V), V: null, axisA: toGame(p.axisA), axisB: toGame(p.axisB), test: toGame(p.test), filler: p.filler && { top: fillTo(p.filler.top), bot: fillTo(p.filler.bot), key: p.filler.key, flat: p.filler.flat },
+  const movingGeo = moving.map((p) => ({ ...p, ...geomOf(p.V), V: null, axisA: toGame(p.axisA), axisB: toGame(p.axisB), test: toGame(p.test), origin: p.origin && toGame(p.origin), filler: p.filler && { top: fillTo(p.filler.top), bot: fillTo(p.filler.bot), key: p.filler.key, flat: p.filler.flat },
     extra: p.extra && p.extra.map((e) => ({ key: e.key, ...geomOf(e.V), col: e.col })),
     skirt: p.skirt && { key: p.skirt.key, seg: p.skirt.seg.map(([a, b, ci]) => [[...toGame(a), a[6], a[7]], [...toGame(b), b[6], b[7]], ci]), cs: p.skirt.cs.map(toGame) } }));
 
   // light positions (game frame)
-  const sp = M.lightSpots ? M.lightSpots({ cx, bb, zNoseW, wingV: meshVerts(wing), fusV, hitsAt }) : autoLights({ cx, bb, zNoseW, allV, U, yc });
+  const sp = M.lightSpots ? M.lightSpots({ cx, bb, zNoseW, wingV: meshVerts(wing), fusV, hitsAt }) : autoLights({ cx, bb, zNoseW, allV, U, yc, land: M.land });
   const tipR = toGame(sp.tip); // model +x side -> game -x (left)
   const lights = {
     navL: tipR, navR: [-tipR[0], tipR[1], tipR[2]],
@@ -1500,7 +1737,7 @@ export function buildGlbAircraft(spec, livery) {
   }
 
   // moving parts on pivots
-  const parts = { flaps: [], spoilers: [], gear: [], rudder: [], ailerons: [], elevators: [] };
+  const parts = { flaps: [], slats: [], spoilers: [], gear: [], rudder: [], ailerons: [], elevators: [], fairings: [] };
   // v1.14: control surfaces in a shinier copy of their material (metal), shared by every surface of that material
   const metalOf = (key) => {
     const k = key + '#metal';
@@ -1514,23 +1751,30 @@ export function buildGlbAircraft(spec, livery) {
     const pivot = new THREE.Group();
     pivot.position.copy(A);
     pivot.matrixAutoUpdate = false; pivot.updateMatrix();
-    const surf = p.kind !== 'gear'; // v1.14: control surfaces get a metal finish and an edge trim
+    const surf = p.kind !== 'gear' && p.kind !== 'fairing'; // v1.14: control surfaces get a metal finish and an edge trim
+    // a fairing hangs in an inner group at its front (on the hinge line), which scales it along the chord
+    let host = pivot, O = A, inner = null;
+    if (p.origin) {
+      O = new THREE.Vector3(...p.origin);
+      inner = new THREE.Group(); inner.position.copy(O).sub(A); inner.matrixAutoUpdate = false; inner.updateMatrix();
+      pivot.add(inner); host = inner;
+    }
     const mesh = new THREE.Mesh(bufGeo(p), surf ? metalOf(p.key) : materials[p.key]);
-    mesh.position.copy(A).multiplyScalar(-1);
+    mesh.position.copy(O).multiplyScalar(-1);
     mesh.matrixAutoUpdate = false; mesh.updateMatrix();
-    pivot.add(mesh);
+    host.add(mesh);
     body.add(pivot);
     // which way is "positive": flaps down, spoilers up, rudder trailing edge right, gear inboard / forward
     const test = new THREE.Vector3(...p.test).sub(A);
     v.copy(test).applyQuaternion(q.setFromAxisAngle(axis, 10 * DEG));
     let sign = 1;
-    if (p.kind === 'flap' && v.y > test.y) sign = -1;
+    if ((p.kind === 'flap' || p.kind === 'fairing') && v.y > test.y) sign = -1;
     if (p.kind === 'spoiler' && v.y < test.y) sign = -1;
     if (p.kind === 'rudder' && v.x < test.x) sign = -1;
     if ((p.kind === 'aileron' || p.kind === 'elevator') && v.y < test.y) sign = -1; // v1.14: positive = trailing edge up
     if (p.kind === 'gear' && p.gear === 'main' && Math.abs(v.x + A.x) > Math.abs(test.x + A.x)) sign = -1;
     if (p.kind === 'gear' && p.gear === 'nose' && v.z > test.z) sign = -1;
-    const h = { pivot, axis, base: A.clone(), sign, gear: p.gear };
+    const h = { pivot, axis, base: A.clone(), sign, gear: p.gear, inner };
     // v1.12 (second round): a model may fill the gap in one plain colour (surf.fillerColor) instead of skin
     // texels stretched from its atlas
     const fc = T.M.surf && T.M.surf.fillerColor;
@@ -1539,13 +1783,21 @@ export function buildGlbAircraft(spec, livery) {
     // more pieces riding on the same pivot (the aft parts of the flap track fairings), and their skirt
     for (const e of p.extra || []) {
       const m = new THREE.Mesh(bufGeo(e), materials[e.key]);
-      m.position.copy(A).multiplyScalar(-1);
+      m.position.copy(O).multiplyScalar(-1);
       m.matrixAutoUpdate = false; m.updateMatrix();
-      pivot.add(m);
+      host.add(m);
     }
     if (p.skirt && p.skirt.seg.length) h.skirt = makeSkirt(p.skirt, materials[p.skirt.key], body);
     if (surf) for (const o of edgeTrim([p.pos, ...(p.extra || []).map((e) => e.pos)])) { o.position.copy(A).multiplyScalar(-1); o.matrixAutoUpdate = false; o.updateMatrix(); pivot.add(o); }
-    if (p.kind === 'flap') parts.flaps.push(h);
+    if (p.kind === 'slat') {
+      if (!materials.__slat) materials.__slat = new THREE.MeshPhongMaterial({ color: 0x8d939b, shininess: 25, specular: 0x2a2a2a, side: THREE.DoubleSide });
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p.cap, 3)); g.computeVertexNormals();
+      const m = new THREE.Mesh(g, materials.__slat); m.position.copy(A).multiplyScalar(-1); m.matrixAutoUpdate = false; m.updateMatrix(); pivot.add(m);
+      h.path = p.path.map((k) => ({ p: new THREE.Vector3(...k.p), q: new THREE.Quaternion(...k.q), up: k.up }));
+      pivot.visible = false;
+      parts.slats.push(h);
+    } else if (p.kind === 'flap') parts.flaps.push(h);
+    else if (p.kind === 'fairing') parts.fairings.push(h);
     else if (p.kind === 'spoiler') parts.spoilers.push(h);
     else if (p.kind === 'rudder') parts.rudder.push(h);
     else if (p.kind === 'aileron') parts.ailerons.push(Object.assign(h, { side: p.side }));
@@ -1596,7 +1848,7 @@ export function buildGlbAircraft(spec, livery) {
   };
 
   // only recompute what changed
-  const last = { fp: NaN, ab: NaN, gp: NaN, rd: NaN, el: NaN, ai: NaN, ph: NaN };
+  const last = { fp: NaN, sl: NaN, ab: NaN, gp: NaN, rd: NaN, el: NaN, ai: NaN };
   const ch = (k, x) => { if (Math.abs(x - last[k]) < 1e-4) return false; last[k] = x; return true; };
   const turn = (h, ang, offset) => {
     h.pivot.quaternion.setFromAxisAngle(h.axis, h.sign * ang);
@@ -1609,19 +1861,24 @@ export function buildGlbAircraft(spec, livery) {
   function update(ac, t) {
     const fp = ac.flapPos || 0, ab = ac.airbrake || 0, gp = ac.gearPos ?? 1, rd = ac.rudderPos || 0;
     const [fd, fa] = T.M.flapTravel || [0, 0];
-    if (ch('fp', fp)) for (const f of parts.flaps) turn(f, fp * 30 * DEG, off.set(0, -fd * fp, fa * fp));
+    if (ch('fp', fp)) {
+      for (const f of parts.flaps) turn(f, fp * 30 * DEG, off.set(0, -fd * fp, fa * fp));
+      // v1.14: the fairings' aft parts ride on the same hinge and shorten to 70 % of their length at full flap
+      for (const f of parts.fairings) { turn(f, fp * 30 * DEG, off.set(0, -fd * fp, fa * fp)); f.inner.scale.z = 1 - 0.3 * fp; f.inner.updateMatrix(); }
+    }
+    // v1.14: slats: in with the flaps up, half-way at flap 1, fully out at flap 2 and no further at flap 3
+    if (ch('sl', Math.min(1, 1.5 * fp))) for (const s of parts.slats) {
+      const k = last.sl * (s.path.length - 1), i = Math.min(s.path.length - 2, Math.floor(k)), a = s.path[i], b = s.path[i + 1];
+      s.pivot.visible = last.sl > 0.01;
+      s.pivot.position.lerpVectors(a.p, b.p, k - i); s.pivot.quaternion.slerpQuaternions(a.q, b.q, k - i); s.pivot.updateMatrix();
+    }
     if (ch('ab', ab)) for (const s of parts.spoilers) turn(s, ab * 48 * DEG);
     if (ch('rd', rd)) for (const r of parts.rudder) turn(r, rd * 25 * DEG);
     // v1.14: ailerons: rolling left raises the left aileron and lowers the right one (20° at full stick); elevators:
-    // trailing edges up with nose-up stick (20°); past 20° of bank they also move like ailerons (blended in up to 25°)
-    const el = ac.elevPos || 0, ai = ac.ailPos || 0, ph = Math.abs(ac.phi || 0) / DEG;
-    const cEl = ch('el', el), cAi = ch('ai', ai), cPh = ch('ph', Math.round(ph * 4) / 4);
-    if (cEl || cAi || cPh) {
-      const w = Math.min(1, Math.max(0, (ph - 20) / 5)), mix = w * w * (3 - 2 * w);
-      const roll = (side) => (side === 'L' ? -ai : ai); // + = this side's trailing edge up
-      for (const a of parts.ailerons) turn(a, roll(a.side) * 20 * DEG);
-      for (const e of parts.elevators) turn(e, Math.max(-25, Math.min(25, el * 20 + mix * roll(e.side) * 20)) * DEG);
-    }
+    // trailing edges up with nose-up stick (20°), both sides together: pitch only, they never assist a roll
+    const el = ac.elevPos || 0, ai = ac.ailPos || 0;
+    if (ch('ai', ai)) for (const a of parts.ailerons) turn(a, (a.side === 'L' ? -ai : ai) * 20 * DEG); // + = this side's trailing edge up
+    if (ch('el', el)) for (const e of parts.elevators) turn(e, el * 20 * DEG);
     if (ch('gp', gp)) for (const g of parts.gear) {
       if (g.param) { g.pivot.quaternion.setFromAxisAngle(g.axis, (1 - gp) * g.angle); g.pivot.updateMatrix(); g.pivot.visible = gp > 0.03; continue; }
       turn(g, (1 - gp) * (g.gear === 'nose' ? 92 : 86) * DEG); g.pivot.visible = gp > 0.04;

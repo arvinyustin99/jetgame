@@ -1,0 +1,125 @@
+{
+    "note": "BDO to KNO (v1.14). Route 01: the Flight Plan Database routing WICC CKG G579 PLB A585 MDN WIMM (19 of 20 plans, FL350, 850 NM), flown from the DAGUM departure via ADJIS (west of the Soekarno-Hatta terminal area) to DOLTA, DOMIL, PLB, JATAM, PKU, then the MEDIA arrival. Route 02: DAGUM, BIKAL, then B469 up the east side of Sumatra to GOBAS and the PUGER arrival (the eastern routing CGK-KNO route 02 uses).",
+    "route": {
+        "01": {
+            "WICC": {
+                "next": [
+                    "DAGUM"
+                ]
+            },
+            "DAGUM": {
+                "next": [
+                    "ADJIS"
+                ]
+            },
+            "ADJIS": {
+                "next": [
+                    "DOLTA"
+                ]
+            },
+            "DOLTA": {
+                "next": [
+                    "DOMIL"
+                ]
+            },
+            "DOMIL": {
+                "next": [
+                    "PLB"
+                ]
+            },
+            "PLB": {
+                "next": [
+                    "JATAM"
+                ]
+            },
+            "JATAM": {
+                "next": [
+                    "PKU"
+                ]
+            },
+            "PKU": {
+                "next": [
+                    "MEDIA"
+                ]
+            },
+            "MEDIA": {
+                "next": [
+                    "WIMM"
+                ]
+            },
+            "WIMM": {
+                "next": []
+            }
+        },
+        "02": {
+            "WICC": {
+                "next": [
+                    "DAGUM"
+                ]
+            },
+            "DAGUM": {
+                "next": [
+                    "BIKAL"
+                ]
+            },
+            "BIKAL": {
+                "next": [
+                    "BIDAK"
+                ]
+            },
+            "BIDAK": {
+                "next": [
+                    "TODAK"
+                ]
+            },
+            "TODAK": {
+                "next": [
+                    "NE"
+                ]
+            },
+            "NE": {
+                "next": [
+                    "FIR07"
+                ]
+            },
+            "FIR07": {
+                "next": [
+                    "BAVAL"
+                ]
+            },
+            "BAVAL": {
+                "next": [
+                    "BONSU"
+                ]
+            },
+            "BONSU": {
+                "next": [
+                    "TOPOR"
+                ]
+            },
+            "TOPOR": {
+                "next": [
+                    "DUMOK"
+                ]
+            },
+            "DUMOK": {
+                "next": [
+                    "GOBAS"
+                ]
+            },
+            "GOBAS": {
+                "next": [
+                    "PUGER"
+                ]
+            },
+            "PUGER": {
+                "next": [
+                    "WIMM"
+                ]
+            },
+            "WIMM": {
+                "next": []
+            }
+        }
+    }
+}

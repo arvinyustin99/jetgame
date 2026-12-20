@@ -43,12 +43,19 @@ function wpKind(code, desc) {
   return 'fix';
 }
 
-// Geography labels (lon, lat, rotation°, kind)
+// Geography labels (lon, lat, rotation°, kind; 'isle' = like 'small', only when zoomed in a little)
 const GEO_LABELS = [
   ['SUMATRA', 101.2, -0.9, -40, 'land'], ['JAVA', 107.6, -7.15, -8, 'land'], ['BORNEO', 110.35, 0.6, -80, 'land'],
   ['PENINSULAR MALAYSIA', 102.35, 3.75, -52, 'land'], ['BANGKA', 105.72, -1.72, -35, 'small'], ['BELITUNG', 108.05, -3.15, 0, 'small'],
   ['Strait of Malacca', 99.9, 3.95, -40, 'sea'], ['Java Sea', 108.6, -5.2, 0, 'sea'], ['Indian Ocean', 97.2, -4.6, 0, 'sea'],
   ['South China Sea', 107.0, 4.6, 0, 'sea'], ['Karimata Strait', 108.9, -1.5, -70, 'sea'], ['Sunda Strait', 105.25, -6.45, 35, 'sea'],
+  // v1.14: the northern Peninsula and the islands east to Papua
+  ['THAILAND', 100.35, 7.75, 0, 'land'], ['KALIMANTAN', 114.0, -1.2, 0, 'land'], ['SULAWESI', 120.45, -2.9, 0, 'land'], ['PAPUA', 138.2, -4.4, 0, 'land'],
+  ['PAPUA NEW GUINEA', 142.4, -5.6, -90, 'small'], ['SARAWAK', 113.6, 2.4, -30, 'small'], ['SABAH', 117.0, 5.4, 0, 'small'], ['HALMAHERA', 128.0, 0.95, 0, 'small'],
+  ['SERAM', 129.4, -3.1, 0, 'isle'], ['BURU', 126.6, -3.4, 0, 'isle'], ['BALI', 115.15, -8.35, 0, 'isle'], ['LOMBOK', 116.35, -8.62, 0, 'isle'], ['SUMBAWA', 117.7, -8.68, 0, 'isle'],
+  ['FLORES', 121.1, -8.68, 0, 'isle'], ['SUMBA', 119.95, -9.7, 25, 'isle'], ['TIMOR', 124.5, -9.35, -32, 'isle'], ['MINDANAO', 124.9, 7.5, 0, 'small'],
+  ['Makassar Strait', 118.0, -1.6, -75, 'sea'], ['Celebes Sea', 121.8, 3.4, 0, 'sea'], ['Flores Sea', 120.8, -7.4, 0, 'sea'], ['Banda Sea', 127.2, -5.6, 0, 'sea'],
+  ['Molucca Sea', 125.7, 0.3, -70, 'sea'], ['Arafura Sea', 134.8, -8.6, 0, 'sea'], ['Pacific Ocean', 136.0, 2.6, 0, 'sea'], ['Savu Sea', 121.9, -9.4, 0, 'sea'],
 ];
 
 export class RouteMap {
@@ -411,12 +418,13 @@ export class RouteMap {
     for (let la = Math.ceil(latS / step) * step; la <= latN; la += step) if (Math.abs(la) > 1e-6) c.fillText(`${Math.abs(la).toFixed(step < 1 ? 1 : 0)}°${la > 0 ? 'N' : 'S'}`, W - 6, vh(la));
     // geography labels
     for (const [t, lo, la, rot, kind] of GEO_LABELS) {
+      if (kind === 'isle' && v.k < 36) continue; // v1.14: the small islands' names would run into each other
       const x = vw(lo), y = vh(la);
       if (x < -200 || x > W + 200 || y < -100 || y > H + 100) continue;
       c.save(); c.translate(x, y); c.rotate(rot * D2R);
       c.textAlign = 'center'; c.textBaseline = 'middle';
       if (kind === 'sea') { c.font = `italic 500 ${clamp(v.k / 12, 10, 15)}px Georgia,serif`; c.fillStyle = 'rgba(140,190,230,0.38)'; }
-      else if (kind === 'small') { c.font = '700 10px system-ui,sans-serif'; c.fillStyle = 'rgba(200,225,210,0.33)'; }
+      else if (kind === 'small' || kind === 'isle') { c.font = '700 10px system-ui,sans-serif'; c.fillStyle = 'rgba(200,225,210,0.33)'; }
       else { c.font = `800 ${clamp(v.k / 6, 12, 26)}px system-ui,sans-serif`; c.fillStyle = 'rgba(200,225,210,0.22)'; }
       if (kind !== 'sea') { c.letterSpacing = kind === 'land' ? '0.3em' : '0.15em'; }
       c.fillText(t, 0, 0);

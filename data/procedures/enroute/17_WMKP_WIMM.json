@@ -1,0 +1,38 @@
+{
+    "note": "PEN to KNO (v1.14). Every Flight Plan Database plan (44 of 50 at 131 NM, the rest 142 NM; plans 9204733, 1127013) is WMKP GUNIP WIMM, FL140-250. MADUM 1B (RWY 22) ends at MADUM, on the same line 31 NM out of Penang; GOTLA (WIMM.csv, FIR boundary, 17 NM past GUNIP) is the entry of both WIMM arrivals (RWY 05 and 23). One route only (the plans have no alternative).",
+    "route": {
+        "01": {
+            "WMKP": {
+                "next": [
+                    "MADUM"
+                ]
+            },
+            "MADUM": {
+                "next": [
+                    "GUNIP"
+                ]
+            },
+            "GUNIP": {
+                "next": [
+                    "GOTLA"
+                ]
+            },
+            "GOTLA": {
+                "next": [
+                    "WIMM"
+                ]
+            },
+            "WIMM": {
+                "next": []
+            }
+        }
+    },
+    "waypoints": [
+        {
+            "name": "GUNIP",
+            "latitude": "N04 29.88",
+            "longitude": "E099 31.83",
+            "source": "flightplandatabase.com plan 1127013"
+        }
+    ]
+}

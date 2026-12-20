@@ -29,5 +29,5 @@
     "holdingPositionM": 90,
     "intersectionClearanceM": 18
   },
-  "_source": "v1.12: graph.json from WAHI_final.json (user supplied, 2026-12-10); its yiaTerminal / yiaRailway / controlTower structures are also written as buildings and tower"
+  "_source": "v1.12: graph.json from WAHI_final.json (user supplied, 2026-12-10); its yiaTerminal / yiaRailway / controlTower structures are also written as buildings and tower. v1.14: gates 2-11 moved 35.4 m towards the terminal (lead-in 48 -> 83.4 m), as asked, so the jet bridges are 60 % shorter"
 }

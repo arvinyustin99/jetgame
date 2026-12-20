@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mulberry32, hash2, smoothstep, srgbToLinear } from './util.js';
 import { applyLandcover } from './landcover.js';
-import { project } from './geo.js';
+import { project, WEST } from './geo.js';
 
 // v1.12 (second round): terrain shown finer around airports in dramatic country (BDO: the Bandung basin ringed by
 // volcanoes, 60 m heights). Inside r the camera keeps the 50 m grid up to 1,800 m above the ground and the 100 m grid
@@ -72,7 +72,7 @@ export class TerrainChunks {
     const nearest = (x0, z0, sz) => Math.hypot(Math.max(x0 - cx, 0, cx - (x0 + sz)), Math.max(z0 - cz, 0, cz - (z0 + sz)));
     const visible = (x0, z0, sz, d, fr) => {
       if (!view || d < view.ring) return true;
-      box.min.set(x0, -150, z0); box.max.set(x0 + sz, 3900, z0 + sz);
+      box.min.set(x0, -150, z0); box.max.set(x0 + sz, x0 + sz > WEST.x1 ? 5000 : 3900, z0 + sz); // v1.14: Papua reaches 4,884 m
       return fr.intersectsBox(box);
     };
     let zw = 0;
@@ -256,6 +256,12 @@ export class TerrainChunks {
     const m = c[key];
     if (m) { this.group.remove(m); m.geometry !== this.palmGeo && m.geometry.dispose(); if (m.isInstancedMesh) m.dispose(); }
     delete c[key];
+  }
+
+  // v1.14: forget the tiles east of x (the east sheet has just come in)
+  dropEastOf(x) {
+    for (const [k, c] of this.map) if ((c.ix + 1) * (c.big ? 2 : 1) * this.size > x) this.dispose(k, c);
+    this.hCache.clear();
   }
 
   dispose(k, c) {

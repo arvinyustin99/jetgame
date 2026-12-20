@@ -173,6 +173,56 @@ export const CITIES = [
   [1.320, 103.645, 2.5, 'Tuas'],
 ];
 
+// v1.14: the northern Malay Peninsula (the west sheet's later towns, kept apart so the older towns' night lights stay
+// where they were) and the towns of the east sheet (src/geo.js EAST): east Java to Papua.
+export const CITIES_NORTH = [
+  [5.414, 100.320, 5, 'George Town'], [5.340, 100.290, 3.5, 'Bayan Lepas'], [5.400, 100.375, 3.5, 'Butterworth'], [5.363, 100.463, 4, 'Bukit Mertajam'],
+  [5.370, 100.560, 3, 'Kulim'], [5.645, 100.490, 4, 'Sungai Petani'], [6.121, 100.368, 5, 'Alor Setar'], [6.260, 100.420, 2, 'Jitra'],
+  [6.440, 100.200, 3, 'Kangar'], [6.325, 99.845, 2.5, 'Kuah (Langkawi)'], [5.130, 100.490, 2, 'Parit Buntar'], [4.850, 100.740, 4, 'Taiping'],
+  [4.770, 100.940, 2.5, 'Kuala Kangsar'], [4.310, 101.150, 2.5, 'Kampar'], [6.125, 102.240, 5, 'Kota Bharu'], [5.330, 103.140, 4.5, 'Kuala Terengganu'],
+  [4.760, 103.420, 2.5, 'Dungun'], [4.230, 103.430, 3, 'Kemaman'], [3.810, 103.330, 5, 'Kuantan'], [3.450, 102.420, 2.5, 'Temerloh'],
+  [7.010, 100.475, 5, 'Hat Yai'], [7.200, 100.595, 3.5, 'Songkhla'], [6.540, 101.280, 3, 'Yala'], [6.870, 101.250, 3, 'Pattani'],
+  [6.425, 101.820, 2.5, 'Narathiwat'], [6.030, 101.965, 2, 'Sungai Kolok'], [6.620, 100.070, 2, 'Satun'], [7.560, 99.610, 3, 'Trang'],
+  [7.620, 100.080, 2.5, 'Phatthalung'], [7.885, 98.390, 4.5, 'Phuket'],
+];
+export const CITIES_EAST = [
+  // east Java, Madura, Bali
+  [-7.265, 112.740, 13, 'Surabaya'], [-7.450, 112.715, 6, 'Sidoarjo'], [-7.160, 112.650, 4, 'Gresik'], [-7.980, 112.630, 7, 'Malang'],
+  [-7.820, 112.015, 4.5, 'Kediri'], [-8.100, 112.165, 3.5, 'Blitar'], [-8.065, 111.900, 2.5, 'Tulungagung'], [-7.470, 112.435, 3.5, 'Mojokerto'],
+  [-7.550, 112.235, 3, 'Jombang'], [-7.645, 112.905, 3.5, 'Pasuruan'], [-7.755, 113.215, 3.5, 'Probolinggo'], [-8.170, 113.700, 5, 'Jember'],
+  [-8.130, 113.225, 2.5, 'Lumajang'], [-7.705, 114.010, 2.5, 'Situbondo'], [-8.215, 114.370, 4, 'Banyuwangi'], [-7.120, 112.415, 2.5, 'Lamongan'],
+  [-6.895, 112.050, 2.5, 'Tuban'], [-7.160, 113.480, 2.5, 'Pamekasan'], [-7.010, 113.860, 2.5, 'Sumenep'],
+  [-8.655, 115.220, 8, 'Denpasar'], [-8.115, 115.090, 3, 'Singaraja'], [-8.540, 115.125, 3, 'Tabanan'], [-8.540, 115.325, 3, 'Gianyar'],
+  // Lombok to Timor
+  [-8.585, 116.110, 5.5, 'Mataram'], [-8.710, 116.270, 2.5, 'Praya'], [-8.495, 117.420, 2.5, 'Sumbawa Besar'], [-8.460, 118.730, 3, 'Bima'],
+  [-8.495, 119.885, 2, 'Labuan Bajo'], [-8.610, 120.465, 2, 'Ruteng'], [-8.845, 121.660, 2.5, 'Ende'], [-8.620, 122.215, 2.5, 'Maumere'],
+  [-8.340, 122.985, 1.5, 'Larantuka'], [-9.660, 120.260, 2.5, 'Waingapu'], [-10.170, 123.605, 5.5, 'Kupang'], [-9.105, 124.895, 2.5, 'Atambua'],
+  [-8.555, 125.575, 5, 'Dili'], [-8.215, 124.520, 1.5, 'Kalabahi'],
+  // Kalimantan, Sarawak, Brunei, Sabah
+  [-3.320, 114.595, 7, 'Banjarmasin'], [-3.440, 114.830, 4, 'Banjarbaru'], [-2.210, 113.915, 4.5, 'Palangkaraya'], [-2.535, 112.950, 3.5, 'Sampit'],
+  [-2.685, 111.625, 3, 'Pangkalan Bun'], [-1.255, 116.850, 7, 'Balikpapan'], [-0.500, 117.145, 7, 'Samarinda'], [-0.420, 116.985, 3, 'Tenggarong'],
+  [0.130, 117.480, 4, 'Bontang'], [0.505, 117.540, 2, 'Sangatta'], [2.155, 117.490, 2.5, 'Tanjung Redeb'], [2.840, 117.365, 2, 'Tanjung Selor'],
+  [3.310, 117.595, 4.5, 'Tarakan'], [4.140, 117.650, 2, 'Nunukan'], [-3.240, 116.220, 2, 'Kotabaru'], [-1.910, 116.195, 2, 'Tanah Grogot'],
+  [2.295, 111.830, 4, 'Sibu'], [3.170, 113.040, 3.5, 'Bintulu'], [4.395, 113.990, 5, 'Miri'], [4.900, 114.940, 5, 'Bandar Seri Begawan'],
+  [5.975, 116.095, 6, 'Kota Kinabalu'], [5.840, 118.085, 4, 'Sandakan'], [4.250, 117.890, 4, 'Tawau'], [5.030, 118.330, 2.5, 'Lahad Datu'],
+  // Sulawesi
+  [-5.145, 119.435, 9, 'Makassar'], [-5.205, 119.455, 3.5, 'Sungguminasa'], [-5.005, 119.575, 3, 'Maros'], [-4.010, 119.630, 3, 'Parepare'],
+  [-4.540, 120.325, 3, 'Watampone'], [-2.995, 120.200, 3.5, 'Palopo'], [-2.680, 118.890, 2.5, 'Mamuju'], [-3.990, 122.515, 5, 'Kendari'],
+  [-5.480, 122.605, 3.5, 'Baubau'], [-0.895, 119.870, 5, 'Palu'], [-1.395, 120.750, 2.5, 'Poso'], [-0.950, 122.790, 2.5, 'Luwuk'],
+  [0.540, 123.060, 4, 'Gorontalo'], [1.480, 124.845, 6, 'Manado'], [1.440, 125.185, 3.5, 'Bitung'], [1.300, 124.840, 2.5, 'Tomohon'],
+  [0.730, 124.315, 2.5, 'Kotamobagu'], [-5.410, 119.440, 2, 'Takalar'], [-5.550, 120.195, 2, 'Bulukumba'], [-3.930, 119.790, 2.5, 'Sidrap'],
+  // Maluku
+  [-3.695, 128.180, 5, 'Ambon'], [0.785, 127.375, 3.5, 'Ternate'], [0.675, 127.445, 1.5, 'Tidore'], [1.730, 128.010, 2, 'Tobelo'],
+  [-3.330, 128.920, 2, 'Masohi'], [-5.635, 132.745, 2, 'Tual'], [-3.250, 127.095, 1.5, 'Namlea'], [-7.980, 131.300, 1.5, 'Saumlaki'],
+  // Papua
+  [-2.540, 140.705, 4, 'Jayapura'], [-2.600, 140.670, 3, 'Abepura'], [-2.575, 140.515, 2.5, 'Sentani'], [-0.870, 131.260, 4, 'Sorong'],
+  [-0.860, 134.065, 3.5, 'Manokwari'], [-1.180, 136.090, 3, 'Biak'], [-3.365, 135.500, 3, 'Nabire'], [-4.545, 136.885, 4, 'Timika'],
+  [-8.495, 140.400, 4, 'Merauke'], [-4.095, 138.945, 3, 'Wamena'], [-2.925, 132.300, 2, 'Fakfak'], [-1.880, 136.240, 1.5, 'Serui'],
+  [-2.685, 141.300, 2, 'Vanimo'],
+  // southern Philippines
+  [7.070, 125.600, 7, 'Davao'], [6.920, 122.080, 5, 'Zamboanga'], [6.115, 125.170, 4.5, 'General Santos'], [7.220, 124.245, 3, 'Cotabato'],
+];
+
 // v1.10: settled lowland belts outside Java (kampung villages under fruit trees and oil palm, zinc roofs):
 // [lat1, lon1, lat2, lon2, half-width km]. Strength fades to nothing at the half-width.
 export const SETTLED = [
@@ -182,6 +232,7 @@ export const SETTLED = [
   [2.80, 101.75, 2.20, 102.35, 24], [2.20, 102.35, 1.80, 102.95, 26], [1.80, 102.95, 1.45, 103.45, 24], // Negeri Sembilan, Malacca, Muar, Batu Pahat
   [2.05, 103.30, 1.45, 103.75, 22], [1.45, 103.45, 1.50, 104.00, 16], // Kluang – Johor Bahru, the Johor Strait shore
   [1.20, 103.95, 1.03, 104.10, 9], [1.13, 104.30, 0.90, 104.50, 10], [1.03, 103.40, 0.96, 103.45, 6], // Batam, Bintan, Karimun
+  [6.45, 100.25, 5.65, 100.45, 20], [5.65, 100.45, 4.85, 100.65, 18], [5.45, 100.28, 5.30, 100.25, 8], [6.15, 102.20, 5.75, 102.45, 16], // v1.14: Perlis and Kedah, Province Wellesley, Penang, Kelantan
 ];
 
 // High-rise clusters, by real skyline density: [lat, lon, radius km, towers, min height m, max height m, city].
@@ -214,6 +265,17 @@ export const SKYLINES = [
   // v1.7: Central Java and Yogyakarta
   [-6.985, 110.415, 1.5, 25, 40, 110, 'Semarang'], [-7.780, 110.385, 1.5, 15, 30, 70, 'Yogyakarta'], [-7.565, 110.815, 1.2, 12, 30, 90, 'Solo'],
   [-6.720, 108.550, 1.0, 5, 30, 60, 'Cirebon'],
+  // v1.14: the northern Peninsula
+  [5.425, 100.325, 2.2, 70, 50, 230, 'George Town'], [5.330, 100.295, 1.8, 30, 50, 130, 'Bayan Lepas'], [5.400, 100.370, 1.2, 12, 40, 110, 'Butterworth'],
+  [6.120, 100.368, 1.0, 4, 30, 80, 'Alor Setar'], [7.010, 100.475, 1.2, 10, 30, 100, 'Hat Yai'], [6.125, 102.240, 1.0, 5, 30, 80, 'Kota Bharu'],
+  [3.810, 103.330, 1.2, 6, 30, 90, 'Kuantan'],
+];
+// v1.14: the east sheet, built with it
+export const SKYLINES_EAST = [
+  [-7.265, 112.740, 2.5, 70, 50, 200, 'Surabaya'], [-7.285, 112.675, 2.0, 35, 50, 190, 'Surabaya'], [-7.275, 112.790, 1.8, 25, 50, 160, 'Surabaya'],
+  [-5.145, 119.415, 1.8, 35, 40, 150, 'Makassar'], [-5.155, 119.445, 1.6, 15, 40, 130, 'Makassar'], [-1.270, 116.835, 1.5, 15, 40, 110, 'Balikpapan'],
+  [-0.495, 117.145, 1.3, 8, 35, 90, 'Samarinda'], [-3.325, 114.600, 1.3, 8, 35, 80, 'Banjarmasin'], [1.485, 124.835, 1.3, 12, 35, 100, 'Manado'],
+  [5.980, 116.075, 1.5, 25, 40, 140, 'Kota Kinabalu'], [7.070, 125.610, 1.6, 20, 40, 130, 'Davao'], [-7.975, 112.630, 1.2, 8, 30, 80, 'Malang'],
 ];
 
 // v1.10: crossings of the Johor Strait: [name, lat1, lon1, lat2, lon2, deck width m, deck height m at the middle,

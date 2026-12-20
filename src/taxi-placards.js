@@ -11,7 +11,8 @@ import * as THREE from 'three';
 // Taxiway names (deduced from the graphs, confirmed 2026-12-10): a plain edge name (A, A1, D, NP3, SC7X …);
 // for v2 composite names ("SP2-S1", "RW07R-SP2") the name shared by both node ids, else the taxiway part of
 // the edge name, else the taxiway the runway end serves (on a link from a node on a parent taxiway, its child:
-// T_U12_T12 → T12, WSSS); N3M … N8M read as N3 … N8. Apron lanes (APN…,
+// T_U12_T12 → T12, WSSS); N3M … N8M read as N3 … N8; a link from a parallel taxiway into an apron takes the
+// connector it continues (NP1_NC6 ~ APNE_2 → NC6). Apron lanes (APN…,
 // _PRI, _SEC, CRG_) and stand lead-ins have no placard.
 // Local airport frame (a along the active runway, b to its right); the meshes are built in the airport
 // group's frame through W(a, b) = world offset from the airport origin.
@@ -48,6 +49,9 @@ export function taxiwayName(e) {
     if (/^[A-Z]{1,2}$/.test(tk[0])) t = tk.slice(1).find((q) => new RegExp(`^${tk[0]}\\d+[A-Z]?$`).test(q)) || null;
   }
   if (!t && (rA || rB)) t = pick(rA ? tb : ta, true);
+  // v1.14: a link from a parallel taxiway's junction into an apron (NP1_NC6 ~ APNE_2) continues the connector that
+  // crosses the parallel there (NC6), as on the AIP chart ("NC2 (APN G - NP1)"), not the parallel itself
+  if (!t && e.sub === 'primary' && (/^APN/.test(e.A.id) || /^APN/.test(e.B.id))) t = [...ta, ...tb].find((q) => /^[NS]C[0-9XY]$/.test(q)) || null;
   if (!t) t = pick(bn.split(/[-_]/).filter((q) => SIMPLE.test(q) && !INTERNAL.test(q) && !TERMINAL.test(q) && !GATE_TOKEN.test(q)), false);
   if (!t) t = pick([...new Set([...ta, ...tb])], false);
   return t ? norm(t) : null;
@@ -121,13 +125,19 @@ export function planPlacards(ap) {
     }
   }
   // ---- runway / taxiway junctions ----
+  // v1.14: a connector whose holding point lies further along (airport.js holds: short legs at BDO / YIA) has its sign
+  // there, once for all its legs; a pad that only leads back to the runway has none
+  const signed = new Set();
   for (const e of E) {
     if (e.type === 'runway') continue;
     const R = e.A.kind === 'runway' ? e.A : e.B.kind === 'runway' ? e.B : null;
     const T = R === e.A ? e.B : e.A;
     if (!R || T.kind === 'runway' || T.kind === 'gate') continue;
     const rw = runwayLabel(ap, R); if (!rw) continue;
-    const da = R.a - T.a, db = R.b - T.b, L = Math.hypot(da, db) || 1, t = { ua: da / L, ub: db / L };
+    const hp = ap.holds ? ap.holds.find((h) => h.legs.some((g) => g.e === e)) : null, far = hp && hp.moved ? hp : null;
+    if (ap.holds && (!hp || signed.has(hp))) continue;
+    signed.add(hp);
+    const da = R.a - T.a, db = R.b - T.b, L = Math.hypot(da, db) || 1, t = far ? { ua: -far.ua, ub: -far.ub } : { ua: da / L, ub: db / L };
     // left of the reader (local frame: b is to the right of a) → world heading → designator nearest to it
     const hdg = ap.localHeading(t.ub, -t.ua);
     const id0 = rw.idents[0], id1 = rw.idents[1];
@@ -137,7 +147,8 @@ export function planPlacards(ap) {
     const along = rr ? Math.abs(t.ua * -rr.ub + t.ub * rr.ua) : 1; // sine of the angle to the runway
     const hold = ((rw.wid || 45) / 2 + 45) / Math.max(0.45, along);
     const text = `${lft}-${rgt}`, back = `${rgt}-${lft}`;
-    place(R, t, hold, e.w, L, { kind: 'runway', text, back, at: R.id, from: names.get(e), runway: rw.name, width: textW(text) });
+    if (far) place({ a: far.a + t.ua * 20, b: far.b + t.ub * 20 }, t, 20, e.w, 1e9, { kind: 'runway', text, back, at: R.id, from: names.get(e), runway: rw.name, width: textW(text) });
+    else place(R, t, hold, e.w, L, { kind: 'runway', text, back, at: R.id, from: names.get(e), runway: rw.name, width: textW(text) });
   }
   return out;
 }

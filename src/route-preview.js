@@ -5,6 +5,7 @@
 import { ROUTEMAP } from './gen/routemap-data.js';
 import { project, decodeRing } from './geo.js';
 import { FT, NM, clamp } from './util.js';
+import { SEAM_X } from './field.js';
 
 const C = { sea: '#0a2233', land: '#1f3d2b', coast: '#4f7f61', route: 'rgba(255,255,255,0.38)', flown: '#ff9a3c', fix: '#cfe3f2', ap: '#ffffff', terr: '#2e5038', grid: 'rgba(255,255,255,0.09)', text: 'rgba(255,255,255,0.85)', dim: 'rgba(255,255,255,0.55)' };
 
@@ -53,6 +54,7 @@ export class RoutePreview {
     const N = 160;
     for (let k = 0; k <= N; k++) {
       const p = this.at(pts, (k / N) * d);
+      if (g.field && p.x > SEAM_X) g.field.ensureEast(); // v1.14
       terr.push(g.field ? Math.max(0, g.field.coarseHeight(p.x, p.z)) / FT : 0);
     }
     this.path = { pts, total: d, terr, A, B, route, f };

@@ -1,0 +1,201 @@
+{
+ "note": "v1.14: Sultan Hasanuddin, Makassar (WAAA) from the supplied v2 chart WAAA_Aerodrome_Graph_1_21995.json (1:21,995) and its verbal description, in chart metres east/north of the chart ARP (\"en\"). The chart is mapped onto the real runway thresholds of data/airports.json (OurAirports: 03/21 3,100 m, 13/31 2,500 m; both 45 m wide), which the procedures fly to. Runway 03/21 nodes are named after one end (RWY21_N*/S*: runwayNodes). The terminal is on the south apron only: T_BLD (the pier, bigger roof) joined to T_BLD_S (its smaller south end), glass walls with very thin columns under overhanging roofs folded into triangles placed point up, point down (pizza slices); north-west of it the main building T_BLD_L under a single wavy overhanging roof. Only the T-B1 stands have jet bridges: 5 m straight out of the terminal, then 25 m to the right (toward the aircraft's door) to the rotunda. The T-R1S / T-R1N / T-R2S stands are remote. Control tower at CTRL_TWR. North apron: open-door hangars BLD_SK05 and BLD_SK11, their doors on the face toward taxiway C.",
+ "arp": "chart",
+ "fit": "similarity",
+ "fitThresholds": [
+  "03",
+  "21"
+ ],
+ "noseAlongLead": true,
+ "runwayNodes": {
+  "RWY21_": "RWY 03/21"
+ },
+ "stands": {
+  "T-B1-1": {
+   "terminal": "TERMINAL",
+   "apron": "MAIN"
+  },
+  "T-B1-2": {
+   "terminal": "TERMINAL",
+   "apron": "MAIN"
+  },
+  "T-B1-3": {
+   "terminal": "TERMINAL",
+   "apron": "MAIN"
+  },
+  "T-B1-4": {
+   "terminal": "TERMINAL",
+   "apron": "MAIN"
+  },
+  "T-B1-5": {
+   "terminal": "TERMINAL",
+   "apron": "MAIN"
+  },
+  "T-B1-6": {
+   "terminal": "TERMINAL",
+   "apron": "MAIN"
+  },
+  "T-B1-7": {
+   "terminal": "TERMINAL",
+   "apron": "MAIN"
+  },
+  "T-B1-8": {
+   "terminal": "TERMINAL",
+   "apron": "MAIN"
+  },
+  "T-R1S-1": {
+   "terminal": "REMOTE",
+   "apron": "MAIN"
+  },
+  "T-R1S-2": {
+   "terminal": "REMOTE",
+   "apron": "MAIN"
+  },
+  "T-R1S-3": {
+   "terminal": "REMOTE",
+   "apron": "MAIN"
+  },
+  "T-R1S-4": {
+   "terminal": "REMOTE",
+   "apron": "MAIN"
+  },
+  "T-R1N-1": {
+   "terminal": "REMOTE",
+   "apron": "MAIN"
+  },
+  "T-R1N-2": {
+   "terminal": "REMOTE",
+   "apron": "MAIN"
+  },
+  "T-R1N-3": {
+   "terminal": "REMOTE",
+   "apron": "MAIN"
+  },
+  "T-R2S-1": {
+   "terminal": "REMOTE",
+   "apron": "MAIN"
+  },
+  "T-R2S-2": {
+   "terminal": "REMOTE",
+   "apron": "MAIN"
+  },
+  "T-R2S-3": {
+   "terminal": "REMOTE",
+   "apron": "MAIN"
+  },
+  "T-R2S-4": {
+   "terminal": "REMOTE",
+   "apron": "MAIN"
+  },
+  "T-R2S-5": {
+   "terminal": "REMOTE",
+   "apron": "MAIN"
+  }
+ },
+ "apronNodes": {
+  "MAIN": [
+   "B1_R2S_1",
+   "B1_R2S_2",
+   "B1_R2S_3",
+   "B1_R2S_4",
+   "B1_R2S_5",
+   "E_4",
+   "F_4",
+   "STH_APR_SEC_1",
+   "STH_APR_SEC_2",
+   "STH_APR_SEC_3",
+   "STH_APR_SEC_4",
+   "STH_APR_SEC_5",
+   "STH_APR_SEC_6",
+   "R1S_1",
+   "R1S_2"
+  ],
+  "NORTH": [
+   "C_SK5_1",
+   "C_SK5_2",
+   "T-SK5-1",
+   "T-SK5-2",
+   "C_SK11",
+   "BLD_SK05_1",
+   "BLD_SK05_2",
+   "BLD_SK05_3",
+   "BLD_SK05_4",
+   "BLD_SK11_1",
+   "BLD_SK11_2",
+   "BLD_SK11_3",
+   "BLD_SK11_4"
+  ]
+ },
+ "nodeBuildings": [
+  {
+   "match": "T_BLD",
+   "name": "TERMINAL",
+   "style": "upg-folded",
+   "height": 14,
+   "roof": {
+    "riseM": 8
+   }
+  },
+  {
+   "match": "T_BLD_S",
+   "name": "TERMINAL",
+   "style": "upg-folded",
+   "height": 11,
+   "roof": {
+    "riseM": 6
+   }
+  },
+  {
+   "match": "T_BLD_L",
+   "name": "MAIN BUILDING",
+   "style": "upg-wave",
+   "height": 17
+  },
+  {
+   "match": "BLD_SK05",
+   "name": "HANGAR SK05",
+   "style": "upg-hangar",
+   "height": 24,
+   "doorNodes": [
+    "BLD_SK05_1",
+    "BLD_SK05_4"
+   ]
+  },
+  {
+   "match": "BLD_SK11",
+   "name": "HANGAR SK11",
+   "style": "upg-hangar",
+   "height": 20,
+   "doorNodes": [
+    "BLD_SK11_3",
+    "BLD_SK11_4"
+   ]
+  }
+ ],
+ "tower": {
+  "en": [
+   -254.0,
+   -987.1
+  ],
+  "heightM": 45
+ },
+ "jetbridges": {
+  "fixedLinkM": 5,
+  "fixedWidthM": 4,
+  "fixedTurnM": 25,
+  "fixedTurnSide": "right"
+ },
+ "entries": {
+  "RWY13": [
+   "RWY13_31_N3",
+   "RWY13_31_N4"
+  ],
+  "RWY31": [
+   "RWY13_31_S3",
+   "RWY13_31_S4"
+  ]
+ },
+ "runwayWidthM": {
+  "all": 45
+ }
+}

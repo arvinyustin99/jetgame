@@ -1,4 +1,5 @@
 import { DEG, FT, KT, NM, FPM, clamp, wrapPi, angDiffDeg } from './util.js';
+import { isWideBody } from './config.js';
 
 // Test autopilot: drives the same inputs a player would. Enabled with ?autopilot
 // in the URL (or window.__jlAutopilot = true). Used to verify stages are flyable.
@@ -96,20 +97,35 @@ export class Autopilot {
         const intercept = clamp(-info.lat * 0.05, -35, 35); // v1.11: 0.03 → 0.05 (CGK PAKAR: 28° onto final 1.7 NM before the 8 NM box)
         const want = (rh + intercept) * DEG;
         const err = wrapPi(want - ac.psi) / DEG;
-        rollCmd = clamp((clamp(err * 1.5, -22, 22) * DEG - ac.phi) / (8 * DEG), -1, 1);
+        const bk = Math.abs(err) > 20 ? 35 : 22; // v1.14: a base turn onto a close final (YIA HK502, 90° at 5.8 NM)
+        rollCmd = clamp((clamp(err * 1.5, -bk, bk) * DEG - ac.phi) / (8 * DEG), -1, 1);
         // glide path
         // below the glide slope (the 12 NM fix is at 3,500 ft above the field): hold altitude until it is captured
         const gp = info.gsDots < -0.7 && info.dGS > 5 * NM ? 0 : -3 * DEG + clamp(-info.gsDots * 0.35 * 5, -2.5, 2.5) * DEG; // v1.11: gain 2.2 → 5 (it settled ~0.5 dot low: 160 ft at 8 NM)
         const tgtSpd = info.dGS > 6 * NM ? 175 : info.dGS > 3 * NM ? 155 : s.vref + 5;
-        if (agl > 45 && !this.flareStarted) {
+        // v1.14: the pilot's technique. Below 500 ft aim at a spot SHORT m before the PAPI aim point; at CUT ft
+        // throttle off and the nose up to 5° at most, so the float (losing lift, not pushing the nose down)
+        // carries it onto the marks. Tried in KNO / CGK test landings: at 150 kt a 3° path sinks ~800 fpm, so a
+        // 500–600 fpm cap landed 750 m long; throttle off at 150 / 100 / 40 ft gave 886 / 444 / 342 fpm on the
+        // 737-800, 60 ft gave 267–274 fpm on the marks
+        // heavy jets (wide-bodies) up to 7°: they fly the approach about 2.5° nose up, so 5° left them little flare
+        // (A350-1000 403 fpm, 777-300ER 523 fpm); the lowest tail strike among them is 9° (777-300ER)
+        const SHORT = 150, VMIN = 500, VMAX = 850, CUT = 60, TH = isWideBody(s) ? 7 : 5, END = 10;
+        if (agl > 500 && !this.flareStarted) {
           pitchCmd = pitchTo(gp);
           speedHold(tgtSpd);
+        } else if (agl > CUT && !this.flareStarted) {
+          const gAim = -Math.atan2(info.hAbove, Math.max(info.dGS - SHORT, 60));
+          const vsCmd = clamp(ac.V * Math.sin(gAim), -VMAX * FPM, -VMIN * FPM);
+          pitchCmd = pitchTo(Math.asin(clamp(vsCmd / ac.V, -0.2, 0)));
+          speedHold(s.vref + 5);
         } else {
-          this.flareStarted = true;
+          if (!this.flareStarted) { this.flareStarted = true; this.thCut = ac.theta; }
           thr = 0;
-          const vs = ac.vs / FPM;
-          pitchCmd = vs < -180 ? 0.7 : vs > -80 ? -0.2 : 0;
-          if (ac.theta > 7 * DEG) pitchCmd = Math.min(pitchCmd, 0);
+          // nose up in step with the height lost, reaching TH (5°, 7° on wide-bodies; never more) by END ft
+          const k = clamp((CUT - agl) / (CUT - END), 0, 1);
+          const thetaCmd = Math.min(TH * DEG, this.thCut + (TH * DEG - this.thCut) * k);
+          pitchCmd = clamp((thetaCmd - ac.theta) / (2 * DEG), -1, 1);
         }
       } else if (b) {
         rollCmd = this.trackLegs(m, ac);

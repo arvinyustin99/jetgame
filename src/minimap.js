@@ -1,5 +1,7 @@
 import { tasks } from './lifecycle.js';
 import { DEG, FT, srgbToLinear } from './util.js';
+import { REGION } from './geo.js';
+import { SEAM_X } from './field.js';
 
 const ILS_NM = 10, NM_M = 1852, ILS_HALF_PX = 1.6; // v1.12 (second round): ILS rectangle length and half-width
 const toS = (c) => Math.round(255 * Math.pow(Math.max(0, Math.min(1, c)), 1 / 2.2));
@@ -10,13 +12,14 @@ export class Minimap {
     this.c = canvas;
     this.x = canvas.getContext('2d');
     this.g = game;
-    this.zooms = [5000, 15000, 45000, 120000];
+    this.zooms = [5000, 15000, 45000, 120000, 237056]; // radius in metres: 2.7, 8, 24, 65 and (v1.14) 128 NM
     this.zoom = 1;
     this.img = null;
     this.bounds = { x0: -22000, x1: 72000, z0: -82000, z1: 16000 };
     this.mpp = 2000; // whole region at 2 km per pixel (coarse on purpose: pixel-art map)
     this.local = null; // 64 km tile at 250 m per pixel around the aircraft, rebuilt as it moves
     this.localJob = null;
+    this.tiles = new Map(); this.tileJob = null; // v1.14: overview tiles of the map outside the start-up overview
   }
 
   // shaded pixel colour for a height sample (shared by the overview and the local tile)
@@ -69,10 +72,50 @@ export class Minimap {
     }
   }
 
+  // v1.14: the map east (and south) of the start-up overview in tiles of 128 × 128 pixels (256 km) at the same scale,
+  // drawn when the view first reaches them: 1.5 ms a frame, nearest first. East of the seam only once its sheet is in.
+  updateTiles(ac, reach) {
+    const field = this.field, b = this.bounds, mpp = this.mpp, n = 128, T = n * mpp;
+    if (!field || !this.img) return;
+    if (!this.tileJob) {
+      let best = null, bd = 1e18;
+      for (let j = Math.floor((ac.z - reach - b.z0) / T); j <= Math.floor((ac.z + reach - b.z0) / T); j++) for (let i = Math.floor((ac.x - reach - b.x0) / T); i <= Math.floor((ac.x + reach - b.x0) / T); i++) {
+        const x0 = b.x0 + i * T, z0 = b.z0 + j * T, k = i + ',' + j;
+        if (this.tiles.has(k) || i < 0 || j < 0 || x0 > REGION.x1 || z0 > REGION.z1 || ((i + 1) * n <= this.imgW && (j + 1) * n <= this.imgH)) continue;
+        if (x0 + T > SEAM_X && !field.east) continue;
+        const d = Math.hypot(x0 + T / 2 - ac.x, z0 + T / 2 - ac.z);
+        if (d < bd) { bd = d; best = { k, x0, z0 }; }
+      }
+      if (!best) return;
+      const cv = document.createElement('canvas'); cv.width = cv.height = n;
+      const ctx = cv.getContext('2d');
+      this.tileJob = { ...best, cv, ctx, id: ctx.createImageData(n, n), row: 0, prev: new Float32Array(n) };
+    }
+    const ox = b.x0 + this.imgW * mpp, oz = b.z0 + this.imgH * mpp;
+    const J = this.tileJob, t0 = performance.now(), col = [0, 0, 0], q = (v) => Math.round(Math.round(Math.min(1, v) * 10) / 10 * 255);
+    while (J.row < n && performance.now() - t0 < 1.5) {
+      const j = J.row++, z = J.z0 + (j + 0.5) * mpp;
+      let left = field.coarseHeight(J.x0 - 0.5 * mpp, z);
+      for (let i = 0; i < n; i++) {
+        const x = J.x0 + (i + 0.5) * mpp;
+        if (x > REGION.x1 || z > REGION.z1) break;
+        const h = field.coarseHeight(x, z), north = j ? J.prev[i] : field.coarseHeight(x, z - mpp);
+        if (x < ox - mpp && z < oz - mpp) { J.prev[i] = h; left = h; continue; } // the overview has it (one pixel of overlap)
+        const [r, g, bl] = this.shade(field, x, z, h, left, north, mpp, col, true), k = (j * n + i) * 4;
+        J.id.data[k] = q(r); J.id.data[k + 1] = q(g); J.id.data[k + 2] = q(bl); J.id.data[k + 3] = 255;
+        J.prev[i] = h; left = h;
+      }
+    }
+    if (J.row < n) return;
+    J.ctx.putImageData(J.id, 0, 0);
+    this.tiles.set(J.k, { cv: J.cv, x0: J.x0, z0: J.z0, T });
+    this.tileJob = null;
+  }
+
   async buildOverview(field, onProgress) {
     this.field = field;
     const b = this.bounds, mpp = this.mpp;
-    const W = Math.ceil((b.x1 - b.x0) / mpp), H = Math.ceil((b.z1 - b.z0) / mpp);
+    const W = Math.floor((b.x1 - b.x0) / mpp), H = Math.floor((b.z1 - b.z0) / mpp); // v1.14: whole pixels only, so no half-outside column at the seam
     const cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
     const ctx = cv.getContext('2d');
@@ -126,6 +169,14 @@ export class Minimap {
       const sw = W / (scale * this.mpp), sh = H / (scale * this.mpp);
       x.imageSmoothingEnabled = false;
       x.globalAlpha = 0.95;
+      const reach = Math.hypot(W, H) / 2 / scale; // v1.14: tiles outside the overview
+      if (ac.x + reach > b.x0 + this.imgW * this.mpp || ac.z + reach > b.z0 + this.imgH * this.mpp) {
+        this.updateTiles(ac, reach);
+        for (const t of this.tiles.values()) {
+          if (Math.abs(t.x0 + t.T / 2 - ac.x) > reach + t.T / 2 || Math.abs(t.z0 + t.T / 2 - ac.z) > reach + t.T / 2) continue;
+          const [tx, ty] = P(t.x0, t.z0); x.drawImage(t.cv, tx, ty, t.T * scale + 0.6, t.T * scale + 0.6); // no hairline between tiles
+        }
+      }
       x.drawImage(this.img, sx, sy, sw, sh, 0, 0, W, H);
       x.globalAlpha = 1;
     }
@@ -162,11 +213,12 @@ export class Minimap {
       if (ap.chart && scale >= 0.004) {
         const o = ap.toWorld(0, 0), ea = ap.toWorld(1, 0), eb = ap.toWorld(0, 1);
         const [ox, oy] = P(o.x, o.z), [ax, ay] = P(ea.x, ea.z), [bx, by] = P(eb.x, eb.z);
-        if (!ap._mmPaths) ap._mmPaths = chartPaths(ap.chart);
+        if (!ap._mmPaths) ap._mmPaths = chartPaths(ap.chart, ap.taxiStrips);
         const pth = ap._mmPaths;
         x.save();
         x.setTransform(ax - ox, ay - oy, bx - ox, by - oy, ox, oy);
         x.fillStyle = '#6f7277'; x.fill(pth.paved, 'evenodd');
+        if (pth.wide) x.fill(pth.wide);
         if (pth.strips) { x.strokeStyle = '#6f7277'; x.lineWidth = ap.chart.stripW; x.lineCap = 'round'; x.stroke(pth.strips); }
         if (scale > 0.02) { x.fillStyle = '#c9c2b4'; x.fill(pth.bld); }
         x.restore();
@@ -316,12 +368,14 @@ export class Minimap {
 }
 
 // Path2D objects (airport frame, metres) for a chart airport's paved areas, taxiway strips and buildings
-function chartPaths(C) {
+function chartPaths(C, wide) {
   const paved = new Path2D(), bld = new Path2D();
   const ring = (p, pts) => { pts.forEach(([a, b], i) => (i ? p.lineTo(a, b) : p.moveTo(a, b))); p.closePath(); };
   for (const q of C.paved) { ring(paved, q.o); for (const h of q.h || []) ring(paved, h); }
   for (const b of C.bld) ring(bld, b.p);
   let strips = null;
   if (C.stripW) { strips = new Path2D(); const N = C.taxi.n; for (const [i, j] of C.taxi.e) { strips.moveTo(N[i][0], N[i][1]); strips.lineTo(N[j][0], N[j][1]); } }
-  return { paved, bld, strips };
+  let widePath = null; // v1.14: the widened taxiways
+  if (wide) { widePath = new Path2D(); for (const q of wide) { const s = new Path2D(); ring(s, q.pts); widePath.addPath(s); } }
+  return { paved, bld, strips, wide: widePath };
 }

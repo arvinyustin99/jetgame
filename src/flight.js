@@ -283,7 +283,7 @@ export class FlightModel {
     const fr = (mu + s.muBrake * wheel * (paved ? 1 : 0.6)) * N;
     let a = (T - D) / m;
     if (V > 0.05) a -= fr / m;
-    else if (T - D <= fr || this.parkBrake) a = 0;
+    else if (T - D <= fr || this.parkBrake) a = -V / dt; // v1.14: a full stop (it was 0, so the aircraft crept on at up to 5 cm/s with the brakes on)
     else a -= fr / m;
     this.V = Math.max(0, V + a * dt);
     if (this.parkBrake && this.V < 0.3) this.V = 0;

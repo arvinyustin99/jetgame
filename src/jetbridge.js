@@ -23,6 +23,10 @@ export const JETBRIDGE = {
   rootLat: 10,      // the tunnel leaves the facade this far left of the centreline
   maxReach: 140,    // skip a stand whose terminal facade is farther than this from the door
   directOnly: false, // v1.12: only stands whose nose points at the facade (no nearest-facade fallback)
+  fixedLinkM: 0,    // v1.14: a permanent bridge this long, fixedWidthM wide, out of the facade to the rotunda (WIMM 14 m × 5 m)
+  fixedWidthM: 5,
+  fixedTurnM: 0,    // v1.14: then this far along the facade to the rotunda (WAAA: 5 m out, then 25 m to the right)
+  fixedTurnSide: 'right', // 'right' or 'left' as one walks out of the terminal
 };
 
 export const JETBRIDGE_COLORS = { white: 0xd6d9dc, dark: 0x2a2c30, glass: 0x5d7486 };
@@ -87,7 +91,11 @@ export function buildJetBridges(stands, buildings, opts = {}) {
     const latC = -(K.cabGap + cabW / 2);
     const cA = dA + ua * latC, cB = dB + ub * latC;
     // facade point: ray from the door station, rootLat to the left, along the nose direction
-    const r0A = dA - ua * K.rootLat, r0B = dB - ub * K.rootLat;
+    // v1.14: a link that turns along the facade (fixedTurnM) leaves the facade that far to one side of the rotunda:
+    // 'right' (as one walks out) runs toward the aircraft's left, so its root lies toward the aircraft's right
+    const tSide = K.fixedLinkM > 0 && K.fixedTurnM > 0 ? (K.fixedTurnSide === 'right' ? 1 : -1) : 0;
+    const rootLat = K.rootLat - tSide * (K.fixedTurnM || 0);
+    const r0A = dA - ua * rootLat, r0B = dB - ub * rootLat;
     let hit = ray(r0A, r0B, na, nb, polys);
     if ((!hit || hit.t > K.maxReach) && !K.directOnly) {
       hit = nearest(r0A, r0B, polys);
@@ -95,10 +103,29 @@ export function buildJetBridges(stands, buildings, opts = {}) {
       if (hit && (hit.a - st.a) * ua + (hit.b - st.b) * ub > -(K.cabGap + 4)) hit = null;
     }
     if (!hit || hit.t > K.maxReach || hit.t < 8) continue;
-    // rotunda just outside the facade
-    const rotS = 4.2;
-    const rA = hit.a + hit.ea * (rotS / 2 - 0.3), rB = hit.b + hit.eb * (rotS / 2 - 0.3);
+    // rotunda just outside the facade, or at the end of the permanent link (v1.14)
+    const rotS = 4.2, fix = K.fixedLinkM > 0 && hit.t > K.fixedLinkM + 14 ? K.fixedLinkM : 0;
+    let rA = hit.a + hit.ea * (fix + rotS / 2 - 0.3), rB = hit.b + hit.eb * (fix + rotS / 2 - 0.3);
     const f0 = K.cabFloor, f1 = K.rootFloor;
+    // v1.14: the permanent link turns along the facade (WAAA): out of the facade, then fixedTurnM to one side
+    const turn = fix && K.fixedTurnM > 0 ? K.fixedTurnM : 0;
+    if (turn) {
+      const ta0 = -hit.eb, tb0 = hit.ea; // right of the way out
+      const sd = Math.sign((tSide > 0 ? -ua : ua) * ta0 + (tSide > 0 ? -ub : ub) * tb0) || 1; // toward the rotunda
+      const W = K.fixedWidthM, oA = hit.a + hit.ea * (fix + W / 2), oB = hit.b + hit.eb * (fix + W / 2); // the corner
+      const ta = ta0 * sd, tb = tb0 * sd, mA = oA + ta * (turn / 2), mB = oB + tb * (turn / 2);
+      obox(out.white, mA, f1 + 1.6, mB, turn + W, 3.6, W, ta, tb);
+      obox(out.glass, mA + ta * 0.5, f1 + 1.9, mB + tb * 0.5, turn + W - 2, 1.1, W + 0.08, ta, tb);
+      for (const t of [turn * 0.35, turn * 0.85]) obox(out.white, oA + ta * t, (f1 - 0.2) / 2, oB + tb * t, 0.6, f1 - 0.2, 0.6, ta, tb);
+      rA = oA + ta * (turn + W / 2 + rotS / 2 - 0.3); rB = oB + tb * (turn + W / 2 + rotS / 2 - 0.3);
+    }
+    if (fix) { // the permanent link: a glazed corridor straight out of the facade on two pairs of posts
+      const ext = turn ? K.fixedWidthM : 0; // to the far side of the corner
+      const lA = hit.a + hit.ea * ((fix + ext) / 2), lB = hit.b + hit.eb * ((fix + ext) / 2), W = K.fixedWidthM;
+      obox(out.white, lA, f1 + 1.6, lB, fix + ext + 0.2, 3.6, W, hit.ea, hit.eb);
+      obox(out.glass, lA, f1 + 1.9, lB, fix - 0.6, 1.1, W + 0.08, hit.ea, hit.eb);
+      for (const t of [fix * 0.3, fix * 0.8]) for (const s of [-1, 1]) obox(out.white, hit.a + hit.ea * t - hit.eb * s * (W / 2 - 0.5), (f1 - 0.2) / 2, hit.b + hit.eb * t + hit.ea * s * (W / 2 - 0.5), 0.6, f1 - 0.2, 0.6, hit.ea, hit.eb);
+    }
     obox(out.white, rA, f1 - 0.2 + 1.9, rB, rotS, 3.8, rotS, na, nb);           // rotunda
     obox(out.white, rA, (f1 - 0.2) / 2, rB, 1.3, f1 - 0.2, 1.3, na, nb);         // rotunda post
     // tunnel: cab centre → rotunda centre

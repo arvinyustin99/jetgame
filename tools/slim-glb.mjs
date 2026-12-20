@@ -147,7 +147,7 @@ for (const a of accessors) {
   for (let i = 0; i < a.count; i++) bin.copy(dst, i * es, base + i * stride, base + i * stride + es);
   a.bufferView = push(dst, v.target ? { target: v.target } : {}); a.byteOffset = 0;
 }
-(j.images || []).forEach((im, k) => { if (im.bufferView == null) return; const v = j.bufferViews[im.bufferView]; im.bufferView = push(k === 0 && newImage ? newImage : bin.subarray(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength)); });
+(j.images || []).forEach((im, k) => { if (im.bufferView == null) return; const v = j.bufferViews[im.bufferView]; if (k === 0 && newImage && newImage.readUInt16BE(0) === 0xffd8) im.mimeType = 'image/jpeg'; im.bufferView = push(k === 0 && newImage ? newImage : bin.subarray(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength)); });
 for (const mesh of j.meshes) for (const p of mesh.primitives) {
   for (const k of Object.keys(p.attributes)) p.attributes[k] = accMap.get(p.attributes[k]);
   if (p.indices != null) p.indices = accMap.get(p.indices);

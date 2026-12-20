@@ -1,0 +1,38 @@
+{
+    "note": "base_leg: the CLP 1A arrival joins the RWY 29 final from a charted base leg (DEHEN, HK502) inside 9 NM; it is flown as charted (v1.14)",
+    "base_leg": true,
+    "route": {
+        "01": {
+            "WIII": {
+                "next": [
+                    "PUSPA"
+                ]
+            },
+            "PUSPA": {
+                "next": [
+                    "LUTKI"
+                ]
+            },
+            "LUTKI": {
+                "next": [
+                    "DAGUM"
+                ]
+            },
+            "DAGUM": {
+                "next": [
+                    "CLP"
+                ]
+            },
+            "CLP": {
+                "next": [
+                    "WAHI"
+                ]
+            },
+            "WAHI": {
+                "next": [
+                    "RWY29"
+                ]
+            }
+        }
+    }
+}

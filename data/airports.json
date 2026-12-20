@@ -551,6 +551,63 @@
    },
    "note": "Runway 14/32, 3,000 m x 60 m (added in v1.7)",
    "other_runways": []
+  },
+  "UPG": {
+   "iata": "UPG",
+   "icao": "WAAA",
+   "name": "Sultan Hasanuddin International Airport",
+   "city": "Makassar / Maros",
+   "lat": -5.08016,
+   "lon": 119.550999,
+   "elevation_ft": 47,
+   "runway": {
+    "idents": [
+     "03",
+     "21"
+    ],
+    "heading_true": 29.9,
+    "length_m": 3100,
+    "width_m": 45
+   },
+   "note": "Runway 03/21, 3,100 m x 45 m; crossing runway 13/31, 2,500 m (added in v1.14)",
+   "other_runways": [
+    {
+     "idents": [
+      "13",
+      "31"
+     ],
+     "le": [
+      -5.054289817810059,
+      119.54499816894531
+     ],
+     "he": [
+      -5.068970203399658,
+      119.56300354003906
+     ],
+     "length_m": 2500,
+     "width_m": 45
+    }
+   ]
+  },
+  "PEN": {
+   "iata": "PEN",
+   "icao": "WMKP",
+   "name": "Penang International Airport",
+   "city": "Penang / Bayan Lepas",
+   "lat": 5.29714,
+   "lon": 100.277,
+   "elevation_ft": 11,
+   "runway": {
+    "idents": [
+     "04",
+     "22"
+    ],
+    "heading_true": 41.5,
+    "length_m": 3352,
+    "width_m": 46
+   },
+   "note": "Runway 04/22, 3,352 m x 45 m (added in v1.14)",
+   "other_runways": []
   }
  }
 }

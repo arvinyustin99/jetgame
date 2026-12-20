@@ -38,12 +38,16 @@ export function buildRouteMapData(dir = 'data') {
   if (fs.existsSync(urbanFile)) { const u = JSON.parse(fs.readFileSync(urbanFile, 'utf8')); coast.urban = { q: u.q, rings: u.rings, source: u.source }; }
   // v1.10: OpenStreetMap coastline for the Medan – Singapore corridor (data/coast-detail.json, tools/extract-coast-detail.mjs)
   const detailFile = path.join(dir, 'coast-detail.json');
-  if (fs.existsSync(detailFile)) { const c = JSON.parse(fs.readFileSync(detailFile, 'utf8')); coast.detail = { q: c.q, bbox: c.bbox, lines: c.lines, source: c.source }; }
+  if (fs.existsSync(detailFile)) { const c = JSON.parse(fs.readFileSync(detailFile, 'utf8')); coast.detail = { q: c.q, bbox: c.bbox, lines: c.lines, open: c.open || [], source: c.source }; }
+  // v1.14: outlines and levels of the lakes on the east sheet of the map (data/lakes-east.json, tools/lakes-east.mjs)
+  const lakeFile = path.join(dir, 'lakes-east.json');
+  if (fs.existsSync(lakeFile)) coast.lakes = JSON.parse(fs.readFileSync(lakeFile, 'utf8')).lakes;
   const apFile = path.join(dir, 'airports.json');
   const apData = fs.existsSync(apFile) ? JSON.parse(fs.readFileSync(apFile, 'utf8')).airports : {};
   // v1.11: routes added after the main waypoint file was locked (read-only) come from data/route_waypoints_extra.json
+  // v1.14: a route in both is the extra file's (rebuilt since the main file was locked: CGK⇄YIA)
   const extraWp = path.join(dir, 'route_waypoints_extra.json');
-  if (fs.existsSync(extraWp)) for (const r of JSON.parse(fs.readFileSync(extraWp, 'utf8')).routes) if (!wp.routes.some((q) => q.route_id === r.route_id)) wp.routes.push(r);
+  if (fs.existsSync(extraWp)) for (const r of JSON.parse(fs.readFileSync(extraWp, 'utf8')).routes) { const i = wp.routes.findIndex((q) => q.route_id === r.route_id); if (i < 0) wp.routes.push(r); else wp.routes[i] = r; }
   const byId = new Map(wp.routes.map((r) => [r.route_id, r]));
   const PH = ['SID / Initial Climb', 'Climb', 'Cruise', 'STAR / Descent', 'Final Approach'];
   const airports = {}, routes = [], warnings = [];
@@ -94,6 +98,8 @@ export function buildRouteMapData(dir = 'data') {
         x.verified === false ? 0 : 1]),
     });
   }
+  // v1.14: an airport of data/airports.json without a route row yet (UPG) is in the world too (Airport scenario)
+  for (const [iata, x] of Object.entries(apData)) if (!airports[iata]) addAp(iata, x.icao, x.name, x.city, x.lat, x.lon);
   if (pairs) for (const k of pairs) if (!routes.some((r) => `${airports[r.from].icao}_${airports[r.to].icao}` === k)) warnings.push(`enroute ${k}: no route row in the CSV`);
   for (const r of wp.routes) if (!rows.some((c) => c.route_id === r.route_id)) warnings.push(`${r.route_id}: waypoints but no row in ${csvFile}`);
   // fix codes that appear at more than one position (real fix names are unique)

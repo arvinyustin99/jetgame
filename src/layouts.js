@@ -57,6 +57,18 @@ export const LAYOUTS = {
     hangars: 5,
     look: { roof: '#9aa6b1', roof2: '#6f7d89', wall: '#e6e8ea', glass: '#5d7f99', sign: 'HALIM PERDANAKUSUMA', style: 'modern' },
   },
+  // v1.14 Sultan Hasanuddin, Makassar: built from the supplied v2 chart (WAAA.structures.json, src/upg-buildings.js)
+  UPG: {
+    side: -1, par: null, exits: [-1, 1],
+    terminals: [{ name: 'Terminal', pre: '', a: 0, d: 300, n: 8, depth: 80, style: 'modern' }],
+    look: { roof: '#9aa6b1', roof2: '#a9b3bb', wall: '#eceeef', glass: '#5b7f9c', sign: 'SULTAN HASANUDDIN', style: 'modern' },
+  },
+  // v1.14 Penang International: built from the supplied v2 chart (WMKP.structures.json, src/pen-buildings.js)
+  PEN: {
+    side: -1, par: { off: 190 }, exits: [-1, 1],
+    terminals: [{ name: 'Terminal', pre: 'G', a: -700, d: 520, n: 7, depth: 100, style: 'modern' }],
+    look: { roof: '#b9c0c6', roof2: '#a9b1b8', wall: '#d9dde0', glass: '#2e3b46', sign: 'PENANG INTERNATIONAL AIRPORT', style: 'modern' },
+  },
   // Kualanamu: one 3,750 m runway, terminal with a long curved roof north-west of it, rail link to Medan.
   KNO: {
     side: -1, par: { off: 200 }, exits: [-1, -0.56, -0.18, 0.22, 0.6, 1],

@@ -1,0 +1,31 @@
+{
+    "route": {
+        "01": {
+            "WAHI": {
+                "next": [
+                    "CLP"        
+                ]
+            },
+            "CLP": {
+                "next": [
+                    "DAGUM"
+                ]
+            },
+            "DAGUM": {
+                "next": [
+                    "ADJIS"
+                ]
+            },
+            "ADJIS": {
+                "next": [
+                    "WIII"
+                ]
+            },
+            "WIII": {
+                "next": [
+                    "RW25R"
+                ]
+            }
+        }
+    }
+}

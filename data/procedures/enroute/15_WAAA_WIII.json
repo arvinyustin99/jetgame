@@ -1,0 +1,109 @@
+{
+    "note": "UPG to CGK (v1.14): the Flight Plan Database routing WAAA MKS W52 SIPUT W13 CUCUT M766 IMU WIII (28 of 40 plans, FL350), leaving on the TABIS 1A departure (ADS-B tracks overfly PONGE and TABIS) and joining W52 at GUANO; IMU then GETES to the runway 25L arrival. Coordinates of the fixes not in the airnav files are from Flight Plan Database. LEFTA (on the runway 25L and 25R arrivals) and SPADA (a start of the runway 25R arrival), both missing from WIII.csv, are given here from Flight Plan Database too.",
+    "route": {
+        "01": {
+            "WAAA": {
+                "next": [
+                    "TABIS"
+                ]
+            },
+            "TABIS": {
+                "next": [
+                    "GUANO"
+                ]
+            },
+            "GUANO": {
+                "next": [
+                    "SOLOM"
+                ]
+            },
+            "SOLOM": {
+                "next": [
+                    "SIPUT"
+                ]
+            },
+            "SIPUT": {
+                "next": [
+                    "CUCUT"
+                ]
+            },
+            "CUCUT": {
+                "next": [
+                    "MADIN"
+                ]
+            },
+            "MADIN": {
+                "next": [
+                    "KIDET"
+                ]
+            },
+            "KIDET": {
+                "next": [
+                    "IMU"
+                ]
+            },
+            "IMU": {
+                "next": [
+                    "GETES"
+                ]
+            },
+            "GETES": {
+                "next": [
+                    "WIII"
+                ]
+            },
+            "WIII": {
+                "next": [
+                    "RW25L"
+                ]
+            }
+        }
+    },
+    "waypoints": [
+        {
+            "name": "GUANO",
+            "latitude": "S05 37.81",
+            "longitude": "E116 32.58"
+        },
+        {
+            "name": "SOLOM",
+            "latitude": "S05 50.40",
+            "longitude": "E115 03.78"
+        },
+        {
+            "name": "SIPUT",
+            "latitude": "S06 17.00",
+            "longitude": "E112 34.98"
+        },
+        {
+            "name": "CUCUT",
+            "latitude": "S06 17.70",
+            "longitude": "E111 06.00"
+        },
+        {
+            "name": "MADIN",
+            "latitude": "S06 17.90",
+            "longitude": "E110 22.98"
+        },
+        {
+            "name": "KIDET",
+            "latitude": "S06 18.05",
+            "longitude": "E109 19.62"
+        },
+        {
+            "name": "IMU",
+            "latitude": "S06 18.25",
+            "longitude": "E108 20.34"
+        },
+        {
+            "name": "LEFTA",
+            "latitude": "S06 02.28",
+            "longitude": "E106 54.48"
+        },
+        {
+            "name": "SPADA",
+            "latitude": "S05 40.70",
+            "longitude": "E107 54.66"
+        }
+    ]
+}

@@ -1,0 +1,117 @@
+{
+    "note": "UPG to SIN (v1.14). Route 01: WAAA MKS W35 PNK L504 OBDOS M774 TPG WSSS (Flight Plan Database, 19 of 20 plans, FL350), left on the GURNI 1A departure from RWY 03 (AULIA TANTI WICAK UMARA GURNI, as the TGW235-tagged plan 7323086 flies it), W35 via BDM ENPIN TEPEV PNK, L504 BAVUS OBDOS, then IKAGO and the REPOV arrival (Singapore has no charted arrival from the east here; REPOV 2A to 02L, 2B to 20C). Route 02: the A215 routing of plan 4196744 (WAAA MKS A215 KEVOK M774 OBDOS): the KEVOK 1A departure, KEVOK direct OBDOS, IKAGO, REPOV. Both routes start on RWY 03: Makassar has no departure to the west from RWY 21.",
+    "route": {
+        "01": {
+            "RWY03": {
+                "next": [
+                    "GURNI"
+                ]
+            },
+            "GURNI": {
+                "next": [
+                    "BDM"
+                ]
+            },
+            "BDM": {
+                "next": [
+                    "ENPIN"
+                ]
+            },
+            "ENPIN": {
+                "next": [
+                    "TEPEV"
+                ]
+            },
+            "TEPEV": {
+                "next": [
+                    "PNK"
+                ]
+            },
+            "PNK": {
+                "next": [
+                    "BAVUS"
+                ]
+            },
+            "BAVUS": {
+                "next": [
+                    "OBDOS"
+                ]
+            },
+            "OBDOS": {
+                "next": [
+                    "IKAGO"
+                ]
+            },
+            "IKAGO": {
+                "next": [
+                    "REPOV"
+                ]
+            },
+            "REPOV": {
+                "next": [
+                    "WSSS"
+                ]
+            },
+            "WSSS": {
+                "next": []
+            }
+        },
+        "02": {
+            "RWY03": {
+                "next": [
+                    "KEVOK"
+                ]
+            },
+            "KEVOK": {
+                "next": [
+                    "OBDOS"
+                ]
+            },
+            "OBDOS": {
+                "next": [
+                    "IKAGO"
+                ]
+            },
+            "IKAGO": {
+                "next": [
+                    "REPOV"
+                ]
+            },
+            "REPOV": {
+                "next": [
+                    "WSSS"
+                ]
+            },
+            "WSSS": {
+                "next": []
+            }
+        }
+    },
+    "waypoints": [
+        {
+            "name": "BDM",
+            "latitude": "S03 26.21",
+            "longitude": "E114 43.86"
+        },
+        {
+            "name": "TEPEV",
+            "latitude": "S00 54.50",
+            "longitude": "E110 42.20"
+        },
+        {
+            "name": "PNK",
+            "latitude": "S00 04.75",
+            "longitude": "E109 22.50"
+        },
+        {
+            "name": "BAVUS",
+            "latitude": "N00 00.00",
+            "longitude": "E109 00.00"
+        },
+        {
+            "name": "IKAGO",
+            "latitude": "N00 38.27",
+            "longitude": "E105 29.52"
+        }
+    ]
+}

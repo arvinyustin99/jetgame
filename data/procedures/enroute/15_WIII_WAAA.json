@@ -1,0 +1,94 @@
+{
+    "note": "CGK to UPG (v1.14): the Flight Plan Database routing WIII KASAL G461 ANY W52 MKS WAAA (37 of 40 plans, FL350), joined to the OVINA 1C arrival at OVINA, the W52 fix before MKS (ADS-B tracks of GIA/CTV/LNI flights pass CA, SOLOM, GUANO and OVINA within 0.4 NM). Coordinates of the fixes not in the airnav files are from Flight Plan Database.",
+    "route": {
+        "01": {
+            "WIII": {
+                "next": [
+                    "KASAL"
+                ]
+            },
+            "KASAL": {
+                "next": [
+                    "CA"
+                ]
+            },
+            "CA": {
+                "next": [
+                    "PIALA"
+                ]
+            },
+            "PIALA": {
+                "next": [
+                    "ANY"
+                ]
+            },
+            "ANY": {
+                "next": [
+                    "LASEM"
+                ]
+            },
+            "LASEM": {
+                "next": [
+                    "SIPUT"
+                ]
+            },
+            "SIPUT": {
+                "next": [
+                    "SOLOM"
+                ]
+            },
+            "SOLOM": {
+                "next": [
+                    "GUANO"
+                ]
+            },
+            "GUANO": {
+                "next": [
+                    "OVINA"
+                ]
+            },
+            "OVINA": {
+                "next": [
+                    "WAAA"
+                ]
+            },
+            "WAAA": {
+                "next": [
+                    "RWY03"
+                ]
+            }
+        }
+    },
+    "waypoints": [
+        {
+            "name": "KASAL",
+            "latitude": "S06 32.64",
+            "longitude": "E107 56.46"
+        },
+        {
+            "name": "ANY",
+            "latitude": "S06 58.48",
+            "longitude": "E110 22.80"
+        },
+        {
+            "name": "LASEM",
+            "latitude": "S06 37.10",
+            "longitude": "E111 36.90"
+        },
+        {
+            "name": "SIPUT",
+            "latitude": "S06 17.00",
+            "longitude": "E112 34.98"
+        },
+        {
+            "name": "SOLOM",
+            "latitude": "S05 50.40",
+            "longitude": "E115 03.78"
+        },
+        {
+            "name": "GUANO",
+            "latitude": "S05 37.81",
+            "longitude": "E116 32.58"
+        }
+    ]
+}

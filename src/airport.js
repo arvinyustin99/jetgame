@@ -3,7 +3,8 @@ import { LAYOUTS, STAND } from './layouts.js';
 import { CHARTS } from './gen/charts.js';
 import { polarToWorld } from './aerodrome.js';
 import { createGroundRouter } from './ground-routing.js';
-import { buildTaxiJunctions, orientChains } from './taxi-junctions.js';
+import { buildTaxiJunctions, orientChains, outerChains, holdingPoints } from './taxi-junctions.js';
+export const TAXI_WIDEN = 1.2; // v1.14: every taxiway (taxilanes and stand lead-ins too, not the runways) 20 % wider than its data says
 const PAVED_GRID_PAD = 180; // m: largest margin isPaved answers from the grid (the terrain asks 170)
 const EMPTY = [];
 
@@ -328,9 +329,8 @@ export class Airport {
       r.halves = r.idents[0] === gr.idents[0] ? gr.halves : [gr.halves[1], gr.halves[0]];
       r.graphName = gr.name; rwByName.set(gr.name, r);
     }
-    const widthOf = (e) => e.type === 'runway' ? (rwByName.get(e.runway)?.wid ?? this.width)
-      : e.subtype === 'gate_lead' ? PV.gateLeadWidthM ?? 18 : e.subtype === 'secondary' ? PV.secondaryWidthM ?? 23
-      : e.subtype === 'primary' ? PV.primaryWidthM ?? 23 : PV.taxiwayWidthM ?? 23;
+    const widthOf = (e) => e.type === 'runway' ? (rwByName.get(e.runway)?.wid ?? this.width) : TAXI_WIDEN * (e.subtype === 'gate_lead' ? PV.gateLeadWidthM ?? 18 : e.subtype === 'secondary' ? PV.secondaryWidthM ?? 23
+      : e.subtype === 'primary' ? PV.primaryWidthM ?? 23 : PV.taxiwayWidthM ?? 23);
     this.gEdges = G.edges.map((e) => {
       const P = nodes.get(e.from), Q = nodes.get(e.to), d = Math.hypot(Q.a - P.a, Q.b - P.b);
       edges.get(e.from).push({ to: e.to, d, id: e.id }); edges.get(e.to).push({ to: e.from, d, id: e.id });
@@ -385,6 +385,10 @@ export class Airport {
     // v1.12 (second round): Changi's Jewel from the structures file
     this.jewelG = S.jewel && S.jewel.position ? { pts: loc(S.jewel.position), r: S.jewel.radiusM || 75, h: S.jewel.heightM || 40 } : null;
     this.perimeter = (S.perimeter || []).map(loc);
+    // v1.14: roads off the airfield (WIMM: the toll road behind the terminal), centre lines in the local frame
+    this.roadsG = (S.roads || []).map((r) => ({ name: r.name, w: r.widthM || 20, lanes: r.lanes || 2, pts: r.points.map(loc) }));
+    // v1.14: helicopter stands (WMKP), painted on their apron
+    this.helipadsG = (S.helipads || []).map((h) => ({ p: loc(h.position), r: h.radiusM || 12 }));
     this.nodes = nodes; this.edges = edges;
     this.gates = this.stands;
   }
@@ -457,7 +461,8 @@ export class Airport {
     for (const q of this.aprons) R.push({ kind: 'poly', pts: q.pts, ptsPad: true, name: q.name });
     this.paved = R;
     for (const [e, t] of TJ.trims) e.trim = t; // where edge lights / edge lines start at each end
-    this.taxiOutline = { shoulders: TJ.shoulders, chains: [...orientChains(TJ.chains, (a, b) => this.isPaved(a, b, 0)), ...TJ.laneChains] };
+    this.taxiOutline = { shoulders: TJ.shoulders, chains: outerChains(this, [...orientChains(TJ.chains, (a, b) => this.isPaved(a, b, 0)), ...TJ.laneChains], [...TJ.jpolys, ...TJ.mouths], { own: 11.5 * TAXI_WIDEN }) };
+    this.holds = holdingPoints(this, this.aero.lights?.holdingPositionM ?? 90); // v1.14: marks, stop bars and runway signs
   }
 
   // Paved mask of a chart airport (aprons, taxiways, stand lead-ins), rasterised once: coverage for exact
@@ -476,7 +481,9 @@ export class Airport {
     const N = C.taxi.n;
     if (C.stripW) { x.lineWidth = C.stripW; x.beginPath(); for (const [i, j] of C.taxi.e) { x.moveTo(N[i][0], N[i][1]); x.lineTo(N[j][0], N[j][1]); } x.stroke(); }
     // lead-ins and runway entries are paved too
-    x.lineWidth = 24; x.beginPath();
+    this.taxiStrips = this.chartTaxiStrips(x, w, h, a0, b0, res);
+    for (const q of this.taxiStrips) { x.beginPath(); ring(q.pts); x.fill(); }
+    x.lineWidth = 24 * TAXI_WIDEN; x.beginPath();
     for (const st of this.stands) { x.moveTo(st.la, st.lb); x.lineTo(st.a, st.b); }
     for (const [id, es] of this.edges) { const A = this.nodes.get(id); if (A.kind !== 'taxiway') continue; for (const e of es) { const B = this.nodes.get(e.to); if (B.kind === 'runway') { x.moveTo(A.a, A.b); x.lineTo(B.a, B.b); } } }
     x.stroke();
@@ -499,6 +506,34 @@ export class Airport {
       D[y * cw + xx] = v;
     }
     this.mask = { a0, b0, a1, b1, res, w, h, data: m, cw, ch, cell, D };
+  }
+  // v1.14: chart taxiways are part of free-form outlines with no width of their own, so each stretch of centre line
+  // is measured on the outline just rasterised (both sides, every 8 m) and laid over again TAXI_WIDEN times as wide.
+  // Stretches on an apron or beside a runway (a side open for more than 40 m) keep the outline as it is.
+  chartTaxiStrips(x, w, h, a0, b0, res) {
+    const C = this.chart, N = C.taxi.n, img = x.getImageData(0, 0, w, h).data, MAX = 40, out = [], at = new Map();
+    const on = (a, b) => { const i = Math.floor((a - a0) / res), j = Math.floor((b - b0) / res); return i >= 0 && j >= 0 && i < w && j < h && img[(j * w + i) * 4] > 127; };
+    const onRw = (a, b) => this.runways.some((r) => Math.abs((a - r.ca) * r.ua + (b - r.cb) * r.ub) < r.L2 + 60 && Math.abs(-(a - r.ca) * r.ub + (b - r.cb) * r.ua) < r.W2 + 12);
+    const side = (a, b, na, nb) => { let d = 0; while (d <= MAX && on(a + na * d, b + nb * d)) d += 0.5; return d; };
+    const med = (L) => L.sort((p, q) => p - q)[L.length >> 1];
+    for (const [i, j] of C.taxi.e) {
+      const [a, b] = N[i], [c, d] = N[j], L = Math.hypot(c - a, d - b); if (L < 1) continue;
+      const ua = (c - a) / L, ub = (d - b) / L, l = [], r = [], n = Math.max(1, Math.round(L / 8));
+      for (let k = 0; k < n; k++) {
+        const t = (L * (k + 0.5)) / n, p = a + ua * t, q = b + ub * t;
+        if (!on(p, q) || onRw(p, q)) continue;
+        const sl = side(p, q, -ub, ua), sr = side(p, q, ub, -ua);
+        if (sl > MAX || sr > MAX) continue;
+        l.push(sl); r.push(sr);
+      }
+      if (l.length < n / 2 || !l.length) continue;
+      const g = (TAXI_WIDEN - 1) / 2, wl = med(l), wr = med(r), W = wl + wr; if (W < 8) continue;
+      const hl = wl + W * g - res / 2, hr = wr + W * g - res / 2; // the same margin on both sides of the outline, less the half cell its ragged edge adds
+      out.push({ w: W, pts: [[a - ub * hl, b + ua * hl], [c - ub * hl, d + ua * hl], [c + ub * hr, d - ua * hr], [a + ub * hr, b - ua * hr]] });
+      for (const k of [i, j]) { if (!at.has(k)) at.set(k, []); at.get(k).push(Math.min(hl, hr)); }
+    }
+    for (const [k, L] of at) if (L.length > 1) { const R = Math.min(...L), P = []; for (let q = 0; q < 16; q++) P.push([N[k][0] + R * Math.cos(q * Math.PI / 8), N[k][1] + R * Math.sin(q * Math.PI / 8)]); out.push({ pts: P }); } // round the bends
+    return out;
   }
   maskCoverage(a, b) {
     const M = this.mask;
@@ -634,7 +669,7 @@ export class Airport {
       if (A.kind === 'runway' && B.kind === 'runway') continue;
       if (A.kind === 'gate' || B.kind === 'gate') continue; // inside the apron
       const da = B.a - A.a, db = B.b - A.b, len = Math.hypot(da, db) || 1;
-      obb((A.a + B.a) / 2, (A.b + B.b) / 2, da / len, db / len, len / 2 + 11.5, 11.5, A.kind === 'lane' && B.kind === 'lane' ? 'lane' : 'taxiway', { A, B });
+      obb((A.a + B.a) / 2, (A.b + B.b) / 2, da / len, db / len, len / 2 + 11.5 * TAXI_WIDEN, 11.5 * TAXI_WIDEN, A.kind === 'lane' && B.kind === 'lane' ? 'lane' : 'taxiway', { A, B });
     }
     for (const T of this.terminals) {
       const r = T.r, s0 = T.s0, s1 = T.s1;
@@ -703,6 +738,7 @@ export class Airport {
       this.flat = { a0: a0 - 350, a1: a1 + 350, b0: b0 - 250, b1: b1 + 250 };
       const f = this.flat;
       this.flatR = Math.max(Math.hypot(f.a0, f.b0), Math.hypot(f.a1, f.b0), Math.hypot(f.a0, f.b1), Math.hypot(f.a1, f.b1));
+      for (const r of this.roadsG || []) for (const [a, b] of r.pts) this.flatR = Math.max(this.flatR, Math.hypot(a, b) + 150); // v1.14: the roads too
       return;
     }
     if (this.chart) {
@@ -722,8 +758,19 @@ export class Airport {
     const f = this.flat;
     this.flatR = Math.max(Math.hypot(f.a0, f.b0), Math.hypot(f.a1, f.b0), Math.hypot(f.a0, f.b1), Math.hypot(f.a1, f.b1));
   }
+  // v1.14: distance from a local point to the nearest road centre line, minus its half width (Infinity: no roads)
+  roadDist(a, b) {
+    let best = Infinity;
+    for (const r of this.roadsG || []) for (let k = 0; k + 1 < r.pts.length; k++) {
+      const [a0, b0] = r.pts[k], [a1, b1] = r.pts[k + 1], da = a1 - a0, db = b1 - b0, l2 = da * da + db * db || 1;
+      const t = Math.max(0, Math.min(1, ((a - a0) * da + (b - b0) * db) / l2));
+      best = Math.min(best, Math.hypot(a - a0 - da * t, b - b0 - db * t) - r.w / 2);
+    }
+    return best;
+  }
   inFlat(a, b, margin = 0) {
     const f = this.flat;
+    if (this.roadsG && this.roadsG.length && this.roadDist(a, b) < 25 + margin) return true; // trees and houses stay off the roads
     return a >= f.a0 - margin && a <= f.a1 + margin && b >= f.b0 - margin && b <= f.b1 + margin;
   }
   inCorridor(a, b, len = 9000, half = 700) {
@@ -754,6 +801,8 @@ export class Airport {
       const w = smoothstep(0, this.blend, dist);
       h = lerp(this.elev, h, w);
     }
+    // v1.14: the ground under a road is levelled to the airport (the road is drawn at the airport's height)
+    if (this.roadsG && this.roadsG.length) { const rd = this.roadDist(a, b); if (rd < 260) h = lerp(this.elev, h, smoothstep(60, 260, rd)); }
     return h;
   }
 

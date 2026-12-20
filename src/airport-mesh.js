@@ -3,11 +3,15 @@ import { DEG } from './util.js';
 import { STAND } from './layouts.js';
 import { buildJoglo, JOGLO_COLORS } from './joglo.js';
 import { buildJetBridges, JETBRIDGE_COLORS } from './jetbridge.js';
+import { TAXI_WIDEN } from './airport.js';
 import { buildChangiTerminal, buildChangiTower, buildJewel, jewelTexture } from './changi.js';
 import { buildPlacards } from './taxi-placards.js';
 import { buildTerminal3, t3GlassTexture } from './terminal3.js';
 import { buildWingTerminal } from './terminal-wing.js';
 import { buildBdoTerminal, buildHangar, buildShed } from './bdo-buildings.js';
+import { buildKnoTerminal } from './kno-terminal.js';
+import { buildFoldedTerminal, buildWaveTerminal, buildOpenHangar } from './upg-buildings.js';
+import { buildPenTerminal, buildPenCarPark, buildPenBlock, buildPenCanopy } from './pen-buildings.js';
 
 // Airport visuals from the real layout (airport.js + layouts.js): every runway with painted markings,
 // the taxiway network, aprons, stand markings, terminals in the airport's own architecture, tower, lights.
@@ -266,7 +270,6 @@ export function buildAirportMesh(ap) {
   const pairs = [];
   // graph aerodromes: the runway a graph runway node belongs to
   const rwOf = (P) => (P.src && P.src.runway && ap.runways.find((q) => q.graphName === P.src.runway)) || ap.runways.find((q) => Math.abs(-(P.a - q.ca) * q.ub + (P.b - q.cb) * q.ua) < 2) || ap.runways[0];
-  const holdM = ap.aero ? ap.aero.lights?.holdingPositionM ?? 90 : 0;
   if (ap.aero) {
     // v1.12 (second round): apron taxilanes typed gate_lead between two taxilane nodes (WSSS) get a centre line too;
     // only the lead-in to a stand is left to the stand's own lead-in line below
@@ -309,27 +312,44 @@ export function buildAirportMesh(ap) {
       ribbon(ch, 1.2, 1.5, y + 0.18, yellow); // inner yellow line
     }
   }
+  const holdMark = (a, b, ua, ub) => { // at (a, b), across the direction (ua, ub) away from the runway
+    for (const k of [0, 1, 2, 3]) {
+      const c = { a: a + ua * k * 1.2, b: b + ub * k * 1.2 };
+      const pa = -ub * 11 * TAXI_WIDEN, pb = ua * 11 * TAXI_WIDEN;
+      if (k < 2) yellow.push(seg({ a: c.a - pa, b: c.b - pb }, { a: c.a + pa, b: c.b + pb }, 0.3, y + 0.19));
+      else for (let i = -10; i < 10; i += 2.5) { const f0 = i / 11, f1 = (i + 1.4) / 11; yellow.push(seg({ a: c.a + pa * f0, b: c.b + pb * f0 }, { a: c.a + pa * f1, b: c.b + pb * f1 }, 0.3, y + 0.19)); }
+    }
+  };
   for (const o of pairs) {
     let A = o.A, B = o.B;
     // stop the centreline at the runway edge
     const clip = (P, Q) => { if (P.kind !== 'runway') return P; const r = rwOf(P); const k = (r.W2 + 3) / Math.hypot(Q.a - P.a, Q.b - P.b); return { a: P.a + (Q.a - P.a) * k, b: P.b + (Q.b - P.b) * k }; };
     A = clip(o.A, o.B); B = clip(o.B, o.A);
+    if (ap.aero) { // v1.14: outside every runway, measured square to it (a slanting link reached onto the runway)
+      let t0 = 0, t1 = 1;
+      for (const r of ap.runways) {
+        const st = (P) => (P.a - r.ca) * r.ua + (P.b - r.cb) * r.ub, la = (P) => -(P.a - r.ca) * r.ub + (P.b - r.cb) * r.ua;
+        if (Math.min(Math.abs(st(o.A)), Math.abs(st(o.B))) > r.L2 + 5) continue;
+        const l0 = la(o.A), l1 = la(o.B), w = r.W2 + 1, f = (v) => (v - l0) / (l1 - l0);
+        if (Math.abs(l0) < w && Math.abs(l1) < w) { t0 = 1; t1 = 0; break; }
+        if (Math.abs(l0) < w) t0 = Math.max(t0, f(Math.sign(l1) * w));
+        else if (Math.abs(l1) < w) t1 = Math.min(t1, f(Math.sign(l0) * w));
+      }
+      if (t1 <= t0) continue;
+      const at = (t) => ({ a: o.A.a + (o.B.a - o.A.a) * t, b: o.A.b + (o.B.b - o.A.b) * t });
+      A = at(t0); B = at(t1);
+    }
     yellow.push(seg(A, B, 0.45, y + 0.18));
-    // holding position marking on connectors that touch a runway
-    for (const [R, Q] of [[o.A, o.B], [o.B, o.A]]) {
+    // holding position marking on connectors that touch a runway (graph aerodromes: ap.holds, below)
+    if (!ap.aero) for (const [R, Q] of [[o.A, o.B], [o.B, o.A]]) {
       if (R.kind !== 'runway') continue;
       const r = rwOf(R);
       const L = Math.hypot(Q.a - R.a, Q.b - R.b), ua = (Q.a - R.a) / L, ub = (Q.b - R.b) / L;
-      const d0 = ap.aero ? Math.min(holdM, L - 12) : r.W2 + 62;
-      for (const k of [0, 1, 2, 3]) {
-        const d = d0 + k * 1.2;
-        const c = { a: R.a + ua * d, b: R.b + ub * d };
-        const pa = -ub * 11, pb = ua * 11;
-        if (k < 2) yellow.push(seg({ a: c.a - pa, b: c.b - pb }, { a: c.a + pa, b: c.b + pb }, 0.3, y + 0.19));
-        else for (let i = -10; i < 10; i += 2.5) { const f0 = i / 11, f1 = (i + 1.4) / 11; yellow.push(seg({ a: c.a + pa * f0, b: c.b + pb * f0 }, { a: c.a + pa * f1, b: c.b + pb * f1 }, 0.3, y + 0.19)); }
-      }
+      const d0 = r.W2 + 62;
+      holdMark(R.a + ua * d0, R.b + ub * d0, ua, ub);
     }
   }
+  if (ap.aero) for (const h of ap.holds) holdMark(h.a, h.b, h.ua, h.ub);
   // stands: lead-in line, stop bar, number boxes (one atlas)
   const nums = [];
   for (const st of ap.stands) {
@@ -360,13 +380,20 @@ export function buildAirportMesh(ap) {
       [[u0, v0 + du], [u0 + du, v0 + du], [u0 + du, v0], [u0, v0]]);
     nums.push(q);
   }
+  // v1.14: helicopter stands (WMKP, in front of the tower): a yellow ring with a white H
+  for (const hp of ap.helipadsG || []) {
+    const [a0, b0] = hp.p, r = hp.r, n = 28;
+    for (let k = 0; k < n; k++) { const t0 = (k / n) * Math.PI * 2, t1 = ((k + 1) / n) * Math.PI * 2; yellow.push(seg({ a: a0 + Math.cos(t0) * r, b: b0 + Math.sin(t0) * r }, { a: a0 + Math.cos(t1) * r, b: b0 + Math.sin(t1) * r }, 0.4, y + 0.19)); }
+    const P = (u, v) => ({ a: a0 + u, b: b0 + v }), hh = r * 0.45, hw = r * 0.3;
+    white.push(seg(P(-hw, -hh), P(-hw, hh), 0.5, y + 0.19), seg(P(hw, -hh), P(hw, hh), 0.5, y + 0.19), seg(P(-hw, 0), P(hw, 0), 0.5, y + 0.19));
+  }
   if (edgeBlack.length) add(merge(edgeBlack), groundMat(0x101112, 2));
   add(merge(yellow), groundMat(0xf2c21b, 3, 0x3a2e05));
   if (white.length) add(merge(white), groundMat(0xffffff, 3));
   if (nums.length) add(merge(nums), new THREE.MeshLambertMaterial({ map: standAtlas(ap.stands), polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
 
   // ---------------- buildings ----------------
-  const B = { wall: [], glass: [], roof: [], roof2: [], accent: [], metal: [], dark: [], jwall: [], jroof: [], jroof2: [], jwood: [], jglass: [], t3glass: [], t3roof: [], t3fascia: [], jbwhite: [], jbdark: [], jbglass: [], alu: [], csolar: [], cskylight: [], cdeck: [], cdeck4: [], cgreen: [], cfin: [], twhite: [], tstrip: [], tcab: [], tdome: [], tred: [], jewel: [], tframe: [], hdoor: [] };
+  const B = { wall: [], glass: [], roof: [], roof2: [], accent: [], metal: [], dark: [], jwall: [], jroof: [], jroof2: [], jwood: [], jglass: [], t3glass: [], t3roof: [], t3fascia: [], jbwhite: [], jbdark: [], jbglass: [], alu: [], csolar: [], cskylight: [], cdeck: [], cdeck4: [], cgreen: [], cfin: [], twhite: [], tstrip: [], tcab: [], tdome: [], tred: [], jewel: [], tframe: [], hdoor: [], road: [], roadline: [] };
   const box = (part, a, b, h0, lenA, wid, hgt, rot = 0) => B[part].push(place(new THREE.BoxGeometry(lenA, hgt, wid).translate(0, hgt / 2, 0), a, b, y + h0, rot));
   const pyramid = (part, a, b, h0, lenA, wid, hgt, top = 0.08, rot = 0) => {
     const g = new THREE.CylinderGeometry(top * Math.SQRT1_2, Math.SQRT1_2, hgt, 4, 1).rotateY(Math.PI / 4).scale(lenA, 1, wid).translate(0, hgt / 2, 0);
@@ -546,6 +573,27 @@ export function buildAirportMesh(ap) {
     if (look.style === 'cgk') tiered('roof2', tA, tB, y + tH + 7 - y, 18, 18, 2, 4);
     else B.roof2.push(place(new THREE.CylinderGeometry(4, 9, 2.5, 10).translate(0, 1.25, 0), tA, tB, y + tH + 7));
   }
+  // v1.14: roads off the airfield (WIMM: the toll road behind the terminal): asphalt, white edge lines, dashed
+  // lane lines, a median strip on a dual carriageway
+  for (const r of ap.roadsG || []) for (let k = 0; k + 1 < r.pts.length; k++) {
+    const [a0, b0] = r.pts[k], [a1, b1] = r.pts[k + 1], L = Math.hypot(a1 - a0, b1 - b0); if (L < 1) continue;
+    const ua = (a1 - a0) / L, ub = (b1 - b0) / L, va = -ub, vb = ua;
+    const strip = (arr, o0, o1, t0, t1, h) => { // quad across offsets o0..o1, along t0..t1, facing up
+      const P = [[t0, o0], [t1, o0], [t1, o1], [t0, o1]].map(([t, o]) => [a0 + ua * t + va * o, h, b0 + ub * t + vb * o]);
+      const cy = (P[1][2] - P[0][2]) * (P[2][0] - P[0][0]) - (P[1][0] - P[0][0]) * (P[2][2] - P[0][2]), o = cy > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2];
+      const pos = []; for (const j of o) pos.push(...P[j]);
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); arr.push(place(g, 0, 0, y));
+    };
+    const hw = r.w / 2, dual = r.lanes >= 4, med = dual ? 1.5 : 0, lane = (hw - med) / (dual ? r.lanes / 2 : r.lanes / 2);
+    strip(B.road, -hw, hw, 0, L, 0.12);
+    for (const s of [-1, 1]) {
+      strip(B.roadline, s * (hw - 0.6), s * (hw - 0.4), 0, L, 0.16); // edge lines
+      if (dual) strip(B.roadline, s * (med + 0.15), s * (med + 0.35), 0, L, 0.16);
+      for (let j = 1; j < (dual ? r.lanes / 2 : 1); j++) { const o = s * (med + lane * j); for (let t = 0; t < L - 3; t += 12) strip(B.roadline, o - 0.08, o + 0.08, t, Math.min(L, t + 3), 0.16); }
+    }
+    if (dual) strip(B.metal, -0.4, 0.4, 0, L, 0.9); // the concrete barrier on the median
+    else for (let t = 0; t < L - 3; t += 10) strip(B.roadline, -0.08, 0.08, t, t + 3, 0.16); // centre line
+  }
   // Changi: the Jewel (glass dome with a rain vortex) in front of Terminal 1
   if (ap.jewelG) { // v1.12 (second round): Jewel from the structures file (white-bluish glazed dome, dented centre)
     const J = buildJewel(ap.jewelG.pts[0], ap.jewelG.pts[1], ap.jewelG.r, ap.jewelG.h);
@@ -592,7 +640,9 @@ export function buildAirportMesh(ap) {
     for (const bd of ap.buildingsG) {
       // v1.8b: CGK Terminal 3 is a glass box under a cantilevered white roof (src/terminal3.js); the rest stay joglo
       // v1.11: Kualanamu's main terminal is built the same way (glass hall under a white cantilevered roof)
-      const isT3 = (ap.id === 'CGK' && /^TERMINAL\s*3$/i.test(bd.name || '')) || (ap.id === 'KNO' && /TERMINAL/i.test(bd.name || ''));
+      // v1.14: the v2 Kualanamu terminal (WIMM.structures.json "kno-terminal") has its own five-unit roof
+      const isKno = bd.style === 'kno-terminal';
+      const isT3 = !isKno && ((ap.id === 'CGK' && /^TERMINAL\s*3$/i.test(bd.name || '')) || (ap.id === 'KNO' && /TERMINAL/i.test(bd.name || '')));
       // v1.11: a contemporary glass terminal with a winged aluminium roof where the graph says so (WIBB)
       const isWing = bd.style === 'contemporary-glass-wing';
       // v1.12: a plain cargo warehouse (v2 airports' derived CARGO VILLAGE): pale walls under a flat metal roof
@@ -600,6 +650,24 @@ export function buildAirportMesh(ap) {
       const R = bd.roof || {};
       // v1.12 (second round): Husein Sastranegara (WICC.structures.json): the glass-and-concrete terminal under square
       // tiered roofs, hangars with big sliding doors, workshop sheds (src/bdo-buildings.js)
+      // v1.14: Sultan Hasanuddin (WAAA.structures.json): the folded-roof terminal, the wavy main building, open hangars
+      // v1.14: Penang International (WMKP.structures.json): the barrel-roofed gate building with its taller centre span,
+      // the car park, the cargo blocks and the green kerb canopies (src/pen-buildings.js)
+      if (/^pen-/.test(bd.style || '')) {
+        const st = bd.style, J = st === 'pen-terminal' ? buildPenTerminal(bd.pts, { height: R.heightM, spanM: R.spanM, spanHeightM: R.spanHeightM })
+          : st === 'pen-carpark' ? buildPenCarPark(bd.pts, R) : st === 'pen-canopy' ? buildPenCanopy(bd.pts, R) : buildPenBlock(bd.pts, R);
+        // darker glass and grey aluminium (the verbal description), the roof in the look's silver
+        for (const [k, part] of [['glass', 'glass'], ['roof', 'roof'], ['soffit', 't3fascia'], ['fascia', 'alu'], ['columns', 'alu'], ['ribs', 'alu'],
+          ['alu', 'alu'], ['dark', 'dark'], ['wall', 'wall'], ['metal', 'metal'], ['green', 'cgreen']]) for (const g of J[k] || []) B[part].push(place(g, 0, 0, y));
+        if (J.sign) signs.push({ text: look.sign || ap.name.toUpperCase(), sub: `${ap.id} · ${ap.icao}`, ...J.sign });
+        continue;
+      }
+      const isUpg = /^upg-/.test(bd.style || '');
+      if (bd.style === 'upg-hangar') {
+        const J = buildOpenHangar(bd.pts, R);
+        for (const [k, part] of [['wall', 'metal'], ['roof', 'roof2'], ['door', 'hdoor'], ['dark', 'dark']]) for (const g of J[k] || []) B[part].push(place(g, 0, 0, y));
+        continue;
+      }
       const isBdo = /^bdo-/.test(bd.style || '');
       if (isBdo) {
         const J = bd.style === 'bdo-terminal' ? buildBdoTerminal(bd.pts, R) : bd.style === 'bdo-hangar' ? buildHangar(bd.pts, R) : buildShed(bd.pts, R);
@@ -611,9 +679,12 @@ export function buildAirportMesh(ap) {
         for (const [k, part] of [['glass', 't3glass'], ['roof', 't3roof'], ['fascia', 't3fascia'], ['dark', 'dark'], ['solar', 'csolar'], ['skylight', 'cskylight'], ['fins', 'cfin'], ['canopy', 'alu'], ['deck', 'cdeck'], ['deck4', 'cdeck4'], ['green', 'cgreen'], ['white', 'twhite']]) for (const g of J[k] || []) B[part].push(place(g, 0, 0, y));
         if (R.pier) continue;
       }
-      const J = isBdo ? {} : isWing ? buildWingTerminal(bd.pts, { wallH: R.wallHeightM, mainW: R.mainWidthM, overhang: R.overhangM, wingsAt: R.wingsAt || 'ends' })
+      const J = isUpg ? (bd.style === 'upg-wave' ? buildWaveTerminal(bd.pts, { height: R.heightM }) : buildFoldedTerminal(bd.pts, { height: R.heightM, rise: R.riseM }))
+        : isKno ? buildKnoTerminal(bd.pts, { height: R.heightM, units: R.units, rise: R.riseM }) : isBdo ? {} : isWing ? buildWingTerminal(bd.pts, { wallH: R.wallHeightM, mainW: R.mainWidthM, overhang: R.overhangM, wingsAt: R.wingsAt || 'ends' })
         : isT3 ? buildTerminal3(bd.pts) : /^changi-/.test(bd.style || '') ? {} : buildJoglo(bd.pts, { anchor: bd.anchor });
-      const parts = isWing ? [['glass', 't3glass'], ['main', 't3roof'], ['alu', 'alu'], ['dark', 'dark']]
+      const parts = isUpg ? [['glass', 't3glass'], ['roof', 't3roof'], ['soffit', 't3fascia'], ['fascia', 'alu'], ['columns', 't3fascia']]
+        : isKno ? [['glass', 't3glass'], ['roof', 'alu'], ['soffit', 't3fascia'], ['fascia', 'alu'], ['skylight', 'glass'], ['columns', 't3fascia']]
+        : isWing ? [['glass', 't3glass'], ['main', 't3roof'], ['alu', 'alu'], ['dark', 'dark']]
         : isT3 ? [['glass', 't3glass'], ['roof', 't3roof'], ['fascia', 't3fascia'], ['dark', 'dark']]
         : [['walls', 'jwall'], ['roofs', 'jroof'], ['roofs2', 'jroof2'], ['wood', 'jwood'], ['glass', 'jglass']];
       for (const [k, part] of parts) for (const g of J[k] || []) B[part].push(place(g, 0, 0, y));
@@ -729,6 +800,8 @@ export function buildAirportMesh(ap) {
     const jt = jewelTexture(); mats.jewel = lam(0xffffff, { map: jt, emissiveMap: jt, side: THREE.DoubleSide });
     nightMats.push([mats.tstrip, new THREE.Color(0x36c4ff)], [mats.tcab, new THREE.Color(0x4f7aa0)], [mats.tdome, new THREE.Color(0xc89a38)], [mats.tred, new THREE.Color(0xff2222)], [mats.jewel, new THREE.Color(0x5f7f98)], [mats.cskylight, new THREE.Color(0x9a8050)]);
   }
+  if (B.cgreen.length && !mats.cgreen) mats.cgreen = lam(C('#5d7d44')); // v1.14: PEN kerb canopies (green roofs) outside Changi
+  mats.road = lam(C('#3b3e42')); mats.roadline = lam(C('#e6e6e0')); // v1.14 roads
   mats.jbwhite = lam(C(JETBRIDGE_COLORS.white)); mats.jbdark = lam(C(JETBRIDGE_COLORS.dark)); mats.jbglass = lam(C(JETBRIDGE_COLORS.glass));
   nightMats.push([mats.jbglass, new THREE.Color(0xb88a50)]);
   for (const [k, list] of Object.entries(B)) if (list.length) add(merge(list), mats[k]);
@@ -756,6 +829,19 @@ export function buildAirportMesh(ap) {
   const pushV = (v, a, b, h, c) => { const l = VL(v, a, b); pushL(l.a, l.b, h, c); };
   for (const v of views) for (const dir of [0, 1]) { // approach lights
     const sg = dir ? -1 : 1, thrA = -sg * v.L2;
+    // v1.14: per landing runway from the aerodrome ("approachLights", WMKP): a CAT I system (centre-line barrettes every
+    // 30 m to lengthM, crossbars every 150 m widening outward) or a simple one (single centre-line lights every 60 m,
+    // one 30 m crossbar at 300 m)
+    const AL = ap.aero && ap.aero.approachLights && ap.aero.approachLights[v.idents[dir]];
+    if (AL) {
+      const Lm = AL.lengthM || 900, cat1 = AL.type !== 'simple';
+      for (let d = cat1 ? 30 : 60; d <= Lm; d += cat1 ? 30 : 60) {
+        for (const bb of cat1 ? [-1.5, 0, 1.5] : [0]) pushV(v, thrA - sg * d, bb, 1.5 + d * 0.003, [1, 0.95, 0.85]);
+        const half = cat1 && d % 150 === 0 ? 6 + d / 30 : !cat1 && d === 300 ? 15 : 0;
+        for (let bb = 4.5; bb <= half; bb += 1.5) for (const s2 of [-1, 1]) pushV(v, thrA - sg * d, s2 * bb, 1.5 + d * 0.003, [1, 0.95, 0.85]);
+      }
+      continue;
+    }
     for (let d = 60; d <= 900; d += 30) {
       for (const bb of [-1.5, 0, 1.5]) pushV(v, thrA - sg * d, bb, 1.5 + d * 0.003, [1, 0.95, 0.85]);
       if (d === 300) for (let bb = -15; bb <= 15; bb += 1.5) pushV(v, thrA - sg * d, bb, 2.4, [1, 0.95, 0.85]);
@@ -775,8 +861,10 @@ export function buildAirportMesh(ap) {
   const pp = [], pc = [], units = [];
   for (const v of views) for (const dir of [0, 1]) {
     const sg = dir ? -1 : 1, thrA = -sg * v.L2;
+    // v1.14: a charted PAPI (aerodrome "papi", WMKP): metres past the threshold, its four units centred leftM off the centre line
+    const PP = ap.aero && ap.aero.papi && ap.aero.papi[v.idents[dir]];
     for (let i = 0; i < 4; i++) {
-      const l = VL(v, thrA + sg * v.aimDist, -(v.W2 + 15 + i * 9) * sg);
+      const l = PP ? VL(v, thrA + sg * PP.alongM, -(PP.leftM + (i - 1.5) * 9) * sg) : VL(v, thrA + sg * v.aimDist, -(v.W2 + 15 + i * 9) * sg);
       const p = W(l.a, l.b);
       pp.push(p.x, y + 1.2, p.z); pc.push(1, 0.2, 0.2);
       units.push(place(new THREE.BoxGeometry(1.6, 1.1, 2.5).translate(0, 0.55, 0), l.a, l.b, y));
@@ -835,6 +923,8 @@ export function buildAirportMesh(ap) {
     for (const e of ap.gEdges) if (e.type !== 'runway') for (const P of [e.A, e.B]) wMax.set(P.id, Math.max(wMax.get(P.id) || 0, e.w));
     const fil = ap.aero.pavement?.filletExtraM ?? 10;
     const done = new Set(); // centre-line light at a node only once
+    const leg = new Map(); // edge → its stretch between the runway and the holding point
+    for (const h of ap.holds) for (const g of h.legs) leg.set(g.e, g);
     // v1.12: v2 airports give every edge type its own light pattern (data/airports/v2/edge-styles.json)
     const STY = ap.aero.edgeStyles || null;
     const hex = (h, k = 1) => { const v = parseInt(String(h).slice(1), 16); return [((v >> 16) & 255) / 255 * k, ((v >> 8) & 255) / 255 * k, (v & 255) / 255 * k]; };
@@ -855,30 +945,22 @@ export function buildAirportMesh(ap) {
         for (let i = 0; i <= n; i++) { const t = t0 + ((t1 - t0) * i) / n; for (const v of [-hw - 1, hw + 1]) { const p = at(t, v); lift(p.a, p.b, 0.4, eC); } }
       }
       // centre line: from the runway centre line (connectors) or the node, evenly at half the edge spacing
-      const rwEnd = e.A.kind === 'runway' ? 'A' : e.B.kind === 'runway' ? 'B' : null;
-      const hold = rwEnd ? Math.min(holdM, L - 12) : 0;
+      const lg = leg.get(e), rwEnd = lg ? (lg.from === e.A ? 'A' : 'B') : null;
+      const hold = lg ? lg.to : 0;
       const n = Math.max(1, Math.ceil(L / cS));
       for (let i = 0; i <= n; i++) {
         const t = (L * i) / n;
         if ((i === 0 || i === n)) { const P = i ? e.B : e.A; if (P.kind === 'runway' || P.kind === 'gate' || done.has(P.id)) continue; done.add(P.id); }
         const dr = rwEnd === 'A' ? t : rwEnd === 'B' ? L - t : Infinity; // distance from the runway centre line
-        if (dr < hold) continue; // lead-on section drawn below
+        if (dr < hold - 0.01) continue; // lead-on section drawn below
         const p = at(t, 0); lift(p.a, p.b, 0.25, cC);
       }
       if (rwEnd) {
         const R = rwEnd === 'A' ? e.A : e.B, Q = rwEnd === 'A' ? e.B : e.A;
-        const qa = (Q.a - R.a) / L, qb = (Q.b - R.b) / L, r = rwOf(R);
+        const qa = (Q.a - R.a) / L, qb = (Q.b - R.b) / L;
         // lead-on / lead-off: alternating green and yellow, runway centre line → holding position
         const m = Math.max(2, Math.round(hold / lS));
         for (let i = 1; i < m; i++) { const d = (hold * i) / m; if (d < 3) continue; lift(R.a + qa * d, R.b + qb * d, 0.25, lC[i % 2 ? 0 : 1]); }
-        // stop bar (red) across the taxiway at the holding position, plus an elevated red at each end
-        const ha = R.a + qa * hold, hb = R.b + qb * hold, pa = -qb, pb = qa;
-        for (let v = -hw + 1.5; v <= hw - 1.5 + 1e-6; v += 3) lift(ha + pa * v, hb + pb * v, 0.3, RED);
-        for (const v of [-hw - 2, hw + 2]) lift(ha + pa * v, hb + pb * v, 0.9, RED);
-        // runway guard lights: elevated amber pairs either side, just behind the stop bar (flashing)
-        const ga = ha + qa * 4, gb = hb + qb * 4;
-        for (const v of [-hw - 3, hw + 3]) { const P2 = W(ga + pa * v, gb + pb * v); rgl.push([P2.x, y + 1.3, P2.z, v < 0 ? 0 : 1]); }
-        void r;
       }
       // clearance bars (3 amber in-pavement lights) ahead of a taxiway intersection
       for (const [P, from] of [[e.A, 0], [e.B, L]]) {
@@ -886,6 +968,15 @@ export function buildAirportMesh(ap) {
         const d = (wMax.get(P.id) || e.w) / 2 + fil + 12, t = from ? L - d : d;
         for (const v of [-1.5, 0, 1.5]) { const p = at(t, v); lift(p.a, p.b, 0.28, AMBER); }
       }
+    }
+    for (const { a: ha, b: hb, ua: qa, ub: qb, hw } of ap.holds) {
+      const pa = -qb, pb = qa;
+      // stop bar (red) across the taxiway at the holding position, plus an elevated red at each end
+      for (let v = -hw + 1.5; v <= hw - 1.5 + 1e-6; v += 3) lift(ha + pa * v, hb + pb * v, 0.3, RED);
+      for (const v of [-hw - 2, hw + 2]) lift(ha + pa * v, hb + pb * v, 0.9, RED);
+      // runway guard lights: elevated amber pairs either side, just behind the stop bar (flashing)
+      const ga = ha + qa * 4, gb = hb + qb * 4;
+      for (const v of [-hw - 3, hw + 3]) { const P2 = W(ga + pa * v, gb + pb * v); rgl.push([P2.x, y + 1.3, P2.z, v < 0 ? 0 : 1]); }
     }
   }
   // v1.11: taxiway lights are a dimmer, smaller set than the runway's (real taxiway edge/centre-line lights are

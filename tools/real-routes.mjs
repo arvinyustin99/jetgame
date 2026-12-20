@@ -43,6 +43,10 @@ const RUNWAYS = {
   SRG: { pick: '13', city: 'Semarang', length_m: 2680, note: 'Runway 13/31, 2,680 m x 45 m (2,560 m usable for landing) (added in v1.7)' },
   PCB: { pick: '18', city: 'South Tangerang (Jakarta)', length_m: 2000, note: 'Runway 18/36 (183°/003°), 2,000 m x 45 m (added in v1.7)' },
   KJT: { pick: '14', city: 'Majalengka', length_m: 3000, note: 'Runway 14/32, 3,000 m x 60 m (added in v1.7)' },
+  // v1.14: Makassar Sultan Hasanuddin (WAAA): OurAirports thresholds; 13/31 is drawn as the second runway
+  UPG: { pick: '03', city: 'Makassar / Maros', length_m: 3100, note: 'Runway 03/21, 3,100 m x 45 m; crossing runway 13/31, 2,500 m (added in v1.14)' },
+  // v1.14: Penang International (WMKP): OurAirports thresholds (THR 04 within 33 m of the RWY 04 point of the WMKP waypoint table)
+  PEN: { pick: '04', city: 'Penang / Bayan Lepas', length_m: 3352, note: 'Runway 04/22, 3,352 m x 45 m (added in v1.14)' },
 };
 const OA = JSON.parse(fs.readFileSync('data/reference/ourairports_extract.json', 'utf8')).airports;
 const AIRPORTS = {};
@@ -100,17 +104,30 @@ const FIX = {
   // W18 SPADA–ABILO, plans 97880 / 288450 / 807294 / 8483823 / 4002578 / 2983034 / 8052330)
   KASAL: [-6.54399, 107.94058], PIALA: [-6.79036, 109.13682], KIMON: [-6.21259, 107.973], KIDET: [-6.30083, 109.327], MADIN: [-6.29833, 110.383],
   LASEM: [-6.61833, 111.615], SPADA: [-5.67825, 107.911], ABILO: [-5.29667, 109.048],
-  // v1.7 Yogyakarta International (WAHI) terminal fixes. Names and sequences from the published SIDs / STARs (your list and the
-  // Jeppesen / AIP procedure texts: PROGO 1A NASWA ROVIN BRAMA; SO 2A NASWA MATUR SUWUN WAHYU AUDIA AGUSA; RWY 29 PAWON SERMO
-  // BRAMA BETHA RINCH PROGO, or VEREL NOPEM AFNOP PIRGO; arrivals GUDEG BOTAX then ASIAM KATON (RWY 11) or DEHEN (RWY 29)).
-  // Their coordinates are not public outside the AIP charts, so positions are ESTIMATED from the procedure geometry: right turn
-  // after 11 over the sea (NASWA), west along the coast towards Cilacap (ROVIN, BRAMA … PROGO), north / north-west towards
-  // Cirebon (VEREL, NOPEM, AFNOP, PIRGO), arrivals from the north-west (GUDEG, BOTAX), ASIAM / KATON at 11 / 6 NM on the
-  // RWY 11 centre line and DEHEN at 11 NM on the RWY 29 side.
-  NASWA: [-7.99, 110.13], MATUR: [-8.07, 110.05], ROVIN: [-8.02, 109.85], BRAMA: [-7.92, 109.6], BETHA: [-7.84, 109.42], RINCH: [-7.76, 109.25],
-  PROGO: [-7.68, 109.1], PAWON: [-7.95, 109.96], SERMO: [-7.97, 109.8], SUWUN: [-8.02, 110.32], WAHYU: [-7.92, 110.55], AUDIA: [-7.78, 110.62],
-  AGUSA: [-7.66, 110.6], VEREL: [-7.7, 110.22], NOPEM: [-7.46, 110.05], AFNOP: [-7.25, 109.8], PIRGO: [-7.05, 109.55],
-  GUDEG: [-7.58, 109.92], BOTAX: [-7.72, 109.9], ASIAM: [-7.83688, 109.86988], KATON: [-7.8657, 109.94875], DEHEN: [-7.97366, 110.24468],
+  // v1.14 Yogyakarta International (WAHI) terminal fixes: the AIP coordinates of the AirNav export (data/procedures/airnav/WAHI.csv;
+  // v1.7 had estimated them). AGUSA (= VASRI), RINCH (= RINOH) and HK401 / HK402 / HK501 / HK502 are derived: see that file's References.
+  NASWA: [-8.057861, 110.096083], MATUR: [-8.357056, 110.235417], ROVIN: [-8.135056, 109.863389], BRAMA: [-8.123889, 109.587222], BETHA: [-8.253361, 109.552722], RINCH: [-8.307750, 109.756528],
+  PROGO: [-9.027222, 110.766667], PAWON: [-7.983556, 109.845833], SERMO: [-8.045333, 109.782778], SUWUN: [-8.438528, 110.069528], WAHYU: [-8.288333, 109.995139], AUDIA: [-7.894944, 109.971056],
+  AGUSA: [-7.761333, 109.977111], VEREL: [-7.650222, 109.875472], NOPEM: [-7.526111, 109.805306], AFNOP: [-7.453194, 109.764083], PIRGO: [-7.275417, 109.479750], GUDEG: [-8.203889, 109.989806],
+  BOTAX: [-8.122139, 110.007917], ASIAM: [-8.050250, 109.964861], KATON: [-7.935694, 109.896250], DEHEN: [-8.019722, 110.134639], AGABE: [-8.025167, 109.906750], ABDEG: [-8.176806, 109.866722],
+  HK502: [-7.943757, 110.162791], HK501: [-7.933354, 110.134225], HK402: [-7.857265, 109.925479], HK401: [-7.877252, 109.980284],
+  PUSPA: [-5.973956, 106.816786], // v1.14: WIII.csv
+  // v1.14 Jakarta ⇄ Makassar (WAAA): W52 / W13 fixes from flightplandatabase.com plans 4262508 / 4294499 (SIPUT, SOLOM, GUANO, CUCUT),
+  // the WAAA terminal fixes from data/procedures/airnav/WAAA.csv, GETES from WIII.csv
+  SIPUT: [-6.28333, 112.583], SOLOM: [-5.84, 115.063], GUANO: [-5.63014, 116.543], CUCUT: [-6.295, 111.1], GETES: [-6.124444, 108.152778],
+  OVINA: [-5.525994, 117.067878], NAZUL: [-5.397306, 118.094], EMYRE: [-5.295, 118.909083], BADOK: [-5.292944, 119.428333],
+  AULIA: [-4.958194, 119.558694], LUHAK: [-4.937694, 118.743194], PONGE: [-5.137, 117.8625], TABIS: [-5.193742, 117.025583],
+  // v1.14 Singapore ⇄ Makassar (M774 / L504 / W35): OBDOS, ENPIN from the Pontianak AirNav export (data/procedures/airnav/WIOO.csv),
+  // GURNI from WAAA.csv, BAVUS / TEPEV (= EBONY) / IKAGO from flightplandatabase.com plans 9248062 / 7323086
+  OBDOS: [0.4175, 106.930833], BAVUS: [0.0, 109.0], TEPEV: [-0.90833, 110.70333], ENPIN: [-1.467931, 111.590325], GURNI: [-3.980014, 117.252264],
+  IKAGO: [0.63778, 105.49194],
+  // v1.14 Penang (WMKP) routes: R325 / A457 / A464 / N633 fixes from flightplandatabase.com plans 9253511, 9212089, 9196813,
+  // 9008873, 1200051, 5577581, 1421266, 8118037 (the enroute files 17-20 carry them); MADUM, GORVU from WMKP.csv; GOTLA from
+  // WIMM.csv; MASBO, LELIB, TEBUN, ARAMA from WSSS.csv; BAVAL as data/procedures/enroute/05_WIII_WIMM.json
+  REDUK: [2.3325, 103.083], LATUK: [2.92117, 102.563], ANSOM: [4.07333, 101.539], TEPUS: [4.17033, 100.75917], SUKAT: [3.59033, 101.02],
+  BILIK: [3.34533, 101.1275], AGOSA: [3.14467, 101.22033], RUMID: [2.33833, 101.607], DAKUS: [3.80383, 101.317], GUNIP: [4.498, 99.5305],
+  MADUM: [4.9692, 99.9706], GORVU: [4.82396, 100.47414], GOTLA: [4.29139, 99.33222], MASBO: [2.04667, 102.88083], LELIB: [1.45806, 103.41389],
+  TEBUN: [1.24861, 103.26583], ARAMA: [1.615, 103.12], BAVAL: [0.755, 104.045],
   // v1.7 Kertajati (WICA) fixes you listed: SIRAW, AMPEL, PALIM, LACAP, GULSI, TANOT. No public coordinates found either, so ESTIMATED:
   // SIRAW departure fix towards Jakarta, AMPEL feeder from the west, LACAP / PALIM at 12 / 7 NM on the RWY 14 centre line,
   // GULSI / TANOT at 12 / 7 NM on the RWY 32 side.
@@ -130,6 +147,11 @@ const NAV = {
   // v1.7 Java navaids (flightplandatabase.com plans 97880, 1947935, 807351, 8483823, 8052330)
   CA: [-6.69798, 108.55976, 'Cirebon NDB'], CLP: [-7.64467, 109.036, 'Cilacap VOR/DME'], BND: [-6.88208, 107.512, 'Bandung VOR/DME'],
   IMU: [-6.3042, 108.339, 'Indramayu VOR/DME'], BA: [-6.99264, 111.419, 'Blora NDB'],
+  PNK: [-0.07916, 109.375, 'Pontianak VOR/DME'], BDM: [-3.4368, 114.731, 'Banjarmasin VOR/DME'], // v1.14: W35 / L504 (flightplandatabase.com plan 9248062)
+  ANY: [-6.97469, 110.38, 'Semarang VOR/DME'], // v1.14: G461 / W52 (flightplandatabase.com plan 4262508)
+  // v1.14 Penang routes (flightplandatabase.com plans 9253511, 1421266, 5577581)
+  SJ: [1.22267, 103.854, 'Sinjon NDB'], VJB: [1.66383, 103.66083, 'Johor Bahru VOR/DME'], VKL: [2.7245, 101.738, 'Kuala Lumpur VOR/DME'],
+  VBA: [3.32483, 101.457, 'Batu Arang VOR/DME'], VIH: [4.573, 101.094, 'Ipoh VOR/DME'],
 };
 const FPDB = (id, kind) => ({ kind, ref: `https://flightplandatabase.com/plan/${id}` });
 const SRC = {
@@ -218,14 +240,49 @@ const ROUTES = {
   // ------------------------------------------------ v1.7: Central Java, Yogyakarta, West Java (modelled routes, data/extra_flight_routes.csv)
   // Airways from flightplandatabase.com plans: W17 BND–CLP (WAHH–WIII 1947935, WILL–WAHI 3153429), G461 KASAL–CA–PIALA (WARS–WIII 97880,
   // WIII–WARQ 807294), W13 DKI–KIMON–IMU–KIDET (8483823), PIALA–WICA (2983034). YIA / KJT procedure fixes: positions estimated (see FIX).
-  'CGK-YIA': R(['BND', 'CLP'], 'W17', FPDB(3153429, 'airway route (from real plans)'), 'W17 Bandung–Cilacap, then the YIA arrival GUDEG BOTAX ASIAM, KATON on final RWY 11 (fix positions estimated)',
-    { star: ['GUDEG', 'BOTAX', 'ASIAM'], finals: { 6: ['KATON', 6.0] } }),
-  'YIA-CGK': R(['CLP', 'BND'], 'W17', FPDB(1947935, 'airway route (from real plans)'), 'RWY 29 departure PAWON SERMO BRAMA BETHA RINCH PROGO (fix positions estimated), then W17 to Jakarta',
-    { sid: ['PAWON', 'SERMO', 'BRAMA', 'BETHA', 'RINCH', 'PROGO'] }),
+  // v1.14: rebuilt from data/procedures enroute 09 and the WAHI airchart (the charted SID/STAR route replaces this in the game)
+  'CGK-YIA': R(['PUSPA', 'LUTKI', 'DAGUM', 'CLP'], 'direct', { kind: 'extrapolated', ref: 'data/procedures/enroute/09_WIII_WAHI.json' }, 'PUSPA, LUTKI and DAGUM as Jakarta–Bandung, Cilacap VOR, then the CLP 1A arrival over the sea to RWY 29',
+    { star: ['AGUSA', 'AGABE', 'ABDEG', 'GUDEG', 'BOTAX', 'DEHEN', 'HK502'], finals: { 4: ['HK501', 4.0] } }),
+  'YIA-CGK': R(['CLP', 'DAGUM', 'ADJIS'], 'direct', { kind: 'extrapolated', ref: 'data/procedures/enroute/09_WAHI_WIII.json' }, 'RWY 29 departure CLP 2A (PAWON SERMO BRAMA) to Cilacap VOR, then DAGUM, ADJIS and the Soekarno-Hatta arrival to RWY 25R',
+    { sid: ['PAWON', 'SERMO', 'BRAMA'] }),
   'HLP-YIA': R(['BND', 'CLP'], 'W17', FPDB(3153429, 'airway route (from real plans)'), 'Halim departure, W17, YIA arrival GUDEG BOTAX DEHEN to RWY 29 (fix positions estimated)',
     { star: ['GUDEG', 'BOTAX', 'DEHEN'] }),
   'YIA-HLP': R(['CLP', 'BND'], 'W17', FPDB(1947935, 'airway route (from real plans)'), 'RWY 11 departure NASWA ROVIN BRAMA (PROGO 1A, fix positions estimated), then W17 to Halim',
     { sid: ['NASWA', 'ROVIN', 'BRAMA'] }),
+  // v1.14: Jakarta ⇄ Makassar (data/procedures enroute 12: the charted SID/STAR route replaces this in the game)
+  'CGK-UPG': R(['KASAL', 'CA', 'PIALA', 'ANY', 'LASEM', 'SIPUT', 'SOLOM', 'GUANO'], 'G461 / W52', { kind: 'airway route (generated)', ref: 'data/procedures/enroute/12_WIII_WAAA.json' },
+    'G461 to Semarang VOR, W52 along the Java Sea, then the OVINA 1C arrival NAZUL EMYRE BADOK to RWY 03 (flightplandatabase.com plan 4262508)', { star: ['OVINA', 'NAZUL', 'EMYRE', 'BADOK'] }),
+  'UPG-CGK': R(['GUANO', 'SOLOM', 'SIPUT', 'CUCUT', 'MADIN', 'KIDET', 'IMU', 'GETES'], 'W52 / W13 / M766', { kind: 'airway route (generated)', ref: 'data/procedures/enroute/12_WAAA_WIII.json' },
+    'RWY 03 departure TABIS 1A (AULIA LUHAK PONGE TABIS), W52 to SIPUT, W13 / M766 to Indramayu VOR, then the Soekarno-Hatta arrival to RWY 25L (flightplandatabase.com plan 4294499)',
+    { sid: ['AULIA', 'LUHAK', 'PONGE', 'TABIS'] }),
+  // v1.14: Singapore ⇄ Makassar (data/procedures enroute 16, two routes each way: the charted SID/STAR route replaces this in the game)
+  'SIN-UPG': R(['TPG', 'OBDOS', 'BAVUS', 'PNK', 'TEPEV', 'ENPIN', 'BDM'], 'M774 / L504 / W35', { kind: 'airway route (generated)', ref: 'data/procedures/enroute/16_WSSS_WAAA.json' },
+    'ANITO departure to Tanjung Pinang, M774, L504 over Pontianak, W35 over Banjarmasin, then the GURNI 1C arrival to RWY 03 (flightplandatabase.com plan 9248062)', { star: ['GURNI', 'EMYRE', 'BADOK'] }),
+  'UPG-SIN': R(['BDM', 'ENPIN', 'TEPEV', 'PNK', 'BAVUS', 'OBDOS', 'IKAGO'], 'W35 / L504 / M774', { kind: 'airway route (generated)', ref: 'data/procedures/enroute/16_WAAA_WSSS.json' },
+    'RWY 03 departure GURNI 1A, W35 over Banjarmasin and Pontianak, L504 to OBDOS, then the REPOV arrival (flightplandatabase.com plans 9230944, 7323086)', { sid: ['AULIA', 'GURNI'], star: ['REPOV', 'REMES', 'SAMKO'] }),
+  // v1.14: Medan ⇄ Yogyakarta International (data/procedures enroute 13, two routes each way: the charted SID/STAR route replaces this in the game)
+  'KNO-YIA': R(['MEDIA', 'PKU', 'JATAM', 'PLB', 'DOMIL', 'DOLTA', 'LUTKI', 'DAGUM', 'CLP'], 'A585 / G579 / W17', { kind: 'airway route (generated)', ref: 'data/procedures/enroute/13_WIMM_WAHI.json' },
+    'A585 / G579 as Medan–Jakarta, west of the Jakarta terminal area to Cilacap VOR, then the CLP 1A arrival to RWY 29 (flightplandatabase.com plan 9228897)',
+    { star: ['AGUSA', 'AGABE', 'ABDEG', 'GUDEG', 'BOTAX', 'DEHEN', 'HK502'], finals: { 4: ['HK501', 4.0] } }),
+  'YIA-KNO': R(['CLP', 'DAGUM', 'ADJIS', 'DOLTA', 'DOMIL', 'PLB', 'JATAM', 'PKU', 'MEDIA'], 'W17 / G579 / A585', { kind: 'airway route (generated)', ref: 'data/procedures/enroute/13_WAHI_WIMM.json' },
+    'RWY 29 departure CLP 2A (PAWON SERMO BRAMA) to Cilacap VOR, west of Jakarta to DOLTA, then G579 / A585 to Medan (flightplandatabase.com plan 9271342)', { sid: ['PAWON', 'SERMO', 'BRAMA'] }),
+  // v1.14: Penang (data/procedures enroute 17-20; the charted SID/STAR route replaces this in the game: WMKP_airchart.json, RWY 22 departures, GORVU / MADUM 1E to RWY 04)
+  'CGK-PEN': R(['DOLTA', 'DOMIL', 'PLB', 'PARDI', 'FIR11', 'REPOV', 'REMES', 'SJ', 'VJB', 'REDUK', 'LATUK', 'ANSOM'], 'G579 / R325', { kind: 'airway route (generated)', ref: 'data/procedures/enroute/19_WIII_WMKP.json' },
+    'G579 by Palembang and Singapore, R325 up the Malay Peninsula to ANSOM, then straight in (flightplandatabase.com plan 9253511)'),
+  'PEN-CGK': R(['ANSOM', 'LATUK', 'REDUK', 'VJB', 'SJ', 'BAVAL', 'FIR07', 'NE', 'TODAK', 'BIDAK'], 'R325 / G579 / B469', { kind: 'airway route (generated)', ref: 'data/procedures/enroute/19_WMKP_WIII.json' },
+    'R325 south to Johor, B469 by Tanjung Pinang and Bangka, then the Soekarno-Hatta arrival from BIKAL (flightplandatabase.com plan 9212089)', { star: ['BIKAL'] }),
+  'SIN-PEN': R(['LATUK', 'ANSOM'], 'R325', { kind: 'airway route (generated)', ref: 'data/procedures/enroute/20_WSSS_WMKP.json' },
+    'MASBO 3A departure (RWY 02C), R325 from LATUK to ANSOM, then straight in (flightplandatabase.com plan 9196813)', { sid: ['MASBO'] }),
+  'PEN-SIN': R(['ANSOM', 'LATUK', 'REDUK', 'VJB'], 'R325', { kind: 'airway route (generated)', ref: 'data/procedures/enroute/20_WMKP_WSSS.json' },
+    'R325 to Johor Bahru VOR, then the LELIB / TEBUN arrival (flightplandatabase.com plan 9250566)', { star: ['LELIB'] }),
+  'KNO-PEN': R(['GUNIP', 'MADUM'], 'direct', { kind: 'airway route (generated)', ref: 'data/procedures/enroute/17_WIMM_WMKP.json' },
+    'RWY 05 departure to GOTLA, direct GUNIP and MADUM across the Strait of Malacca (flightplandatabase.com plan 9247827)', { sid: ['GOTLA'] }),
+  'PEN-KNO': R(['MADUM', 'GUNIP'], 'direct', { kind: 'airway route (generated)', ref: 'data/procedures/enroute/17_WMKP_WIMM.json' },
+    'MADUM and GUNIP, then the Kualanamu arrival from GOTLA (flightplandatabase.com plan 9204733)', { star: ['GOTLA'] }),
+  'PKU-PEN': R(['SALAX', 'RUMID', 'VKL', 'AGOSA', 'BILIK', 'SUKAT', 'TEPUS'], 'N633 / A457', { kind: 'airway route (generated)', ref: 'data/procedures/enroute/18_WIBB_WMKP.json' },
+    'SALAX departure, N633 to Kuala Lumpur VOR, A457 to TEPUS, then straight in (flightplandatabase.com plan 9008873)'),
+  'PEN-PKU': R(['TEPUS', 'SUKAT', 'BILIK', 'AGOSA', 'VKL', 'RUMID', 'SALAX'], 'A457 / B335', { kind: 'airway route (generated)', ref: 'data/procedures/enroute/18_WMKP_WIBB.json' },
+    'A457 to Kuala Lumpur VOR, B335 to SALAX, then the Pekanbaru arrival (flightplandatabase.com plan 1200051)'),
   'CGK-SRG': R(['KASAL', 'CA', 'PIALA'], 'G461', FPDB(97880, 'airway route (generated)')),
   'SRG-CGK': R(['PIALA', 'CA', 'KASAL'], 'G461', FPDB(97562, 'airway route (generated)')),
   'HLP-SRG': R(['KASAL', 'CA', 'PIALA'], 'G461', FPDB(1760392, 'airway route (generated)'), 'Same G461 track as the Pondok Cabe–Semarang plan'),
@@ -254,9 +311,8 @@ const ROUTES = {
   'HLP-JOG': R(['BND', 'CLP'], 'W17', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/1947935' }, 'Halim departure, W17, then Adisutjipto'),
   'JOG-HLP': R(['CLP', 'BND'], 'W17', FPDB(1947935, 'airway route (from real plans)'), 'W17 Cilacap–Bandung, then Halim'),
 };
-// v1.7: procedure fixes whose coordinates are estimated (shown as not verified in the Route Map)
-const EST = new Set(['NASWA', 'MATUR', 'ROVIN', 'BRAMA', 'BETHA', 'RINCH', 'PROGO', 'PAWON', 'SERMO', 'SUWUN', 'WAHYU', 'AUDIA', 'AGUSA', 'VEREL', 'NOPEM', 'AFNOP', 'PIRGO',
-  'GUDEG', 'BOTAX', 'ASIAM', 'KATON', 'DEHEN', 'SIRAW', 'AMPEL', 'LACAP', 'PALIM', 'GULSI', 'TANOT']);
+// v1.7: procedure fixes whose coordinates are estimated or derived (shown as not verified in the Route Map)
+const EST = new Set(['AGUSA', 'RINCH', 'HK502', 'HK501', 'HK402', 'HK401', 'SIRAW', 'AMPEL', 'LACAP', 'PALIM', 'GULSI', 'TANOT']);
 
 // ---------------------------------------------------------------- profile model
 const M_CRUISE = 0.78;
@@ -276,7 +332,7 @@ function climbAlt(h0, s) { let h = h0, left = s; for (const [top, rate] of [[100
 
 function profile(pts, cruise, depElev, arrElev) {
   const S = pts[pts.length - 1].s, Siaf = pts[pts.length - 2].s;
-  const iafAlt = arrElev + 3500; // about a 3° path from 12 NM
+  const iafAlt = arrElev + Math.min(3500, Math.round((S - Siaf) * 318)); // about a 3° path from 12 NM (v1.14: from a closer entry, HK502 at 5.8 NM)
   const raw = (s) => s <= Siaf ? Math.min(climbAlt(depElev, s), cruise, iafAlt + (Siaf - s) * 320) : iafAlt + (arrElev - iafAlt) * ((s - Siaf) / (S - Siaf));
   let top = 0, sPeak = 0;
   for (let s = 0; s <= Siaf; s += 0.5) { const a = raw(s); if (a > top) { top = a; sPeak = s; } }
@@ -413,11 +469,13 @@ fs.writeFileSync('data/airports.json', JSON.stringify({
   projection: { lat0: -0.3, lon0: 101.0, note: 'game world: equirectangular, x east, z south, metres (src/geo.js)' }, airports: AIRPORTS,
 }, null, 1));
 // v1.11: the main waypoint file is read-only (kept as supplied); routes it does not have go to data/route_waypoints_extra.json
+// v1.14: REBUILT routes are in the main file but have been redefined since; they go to the extra file too, which wins (routemap-data.mjs)
+const REBUILT = new Set(['CGK-YIA', 'YIA-CGK']); // (CGK-UPG / UPG-CGK, v1.14, are new: not in the main file)
 const WP_MAIN = 'data/jakarta_sumatra_singapore_route_waypoints.json';
 let mainWritable = true; try { fs.accessSync(WP_MAIN, fs.constants.W_OK); } catch { mainWritable = false; }
 if (!mainWritable) {
   const have = new Set(JSON.parse(fs.readFileSync(WP_MAIN, 'utf8')).routes.map((r) => r.route_id));
-  fs.writeFileSync('data/route_waypoints_extra.json', JSON.stringify({ note: 'routes not in the read-only main waypoint file (tools/real-routes.mjs)', routes: out.filter((r) => !have.has(r.route_id)) }, null, 1));
+  fs.writeFileSync('data/route_waypoints_extra.json', JSON.stringify({ note: 'routes not in the read-only main waypoint file, and routes rebuilt since (they replace those; tools/real-routes.mjs)', routes: out.filter((r) => !have.has(r.route_id) || REBUILT.has(r.route_id)) }, null, 1));
 }
 if (mainWritable) fs.writeFileSync(WP_MAIN, JSON.stringify({
   metadata: {

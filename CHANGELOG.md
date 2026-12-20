@@ -193,12 +193,411 @@ The 737-900ER is the heaviest type: 1.45× the 737-800's triangles. Its frame co
 
 **Verified** (screenshots in `preview/v1.14/flaps/`):
 - Flaps 3 from above and behind on all eight types, and from below on the 737-800, 757 and A320neo.
-- Before and after against the committed v1.14 build: `b738-flap3-v1.14-commit` / `-after`, `b753-flap3-v1.14-commit` / `-after`, and the glare from the fourth round (`b738-flap3-glare-before-fix`).
+- Before and after against the committed v1.14 build: `b738-flap3-v1.14-commit` / `-after`, `b753-flap3-v1.14-commit` / `-after`, and the glare from the fourth round (`b738-flap3-glare-before-fix`). The fairings in these `-after` shots are as of this round; the sixth round changes them.
 - No console errors. `node build.mjs` succeeds; `node tools/test-ground-routing.mjs`: 92,948 passed, 0 failed.
 
 **Known limits**
 - The 757's lowered flaps show small dark marks: they are in the model's own flap texture (the committed build shows them too).
 - The fourth round's manoeuvre previews (`preview/v1.14/controls/`) were taken with the brighter metal finish; they were not re-taken.
+
+### v1.14 (sixth round) — flap track fairings bend down with the flap, stay under it, and shorten
+
+**Asked for:** the fairings should bend down with the flap without cutting into it or sticking out above it, and should be shorter at full flap. Checked at flaps 1 and 2 as well as full.
+
+**Found** with a slice: two clipping planes 1.2 m apart across one fairing, viewed from the side (`fairing-b738-slice-*-before`):
+- The fifth round put each canoe's rear part into the flap's own mesh. The canoe's side walls run up inside the wing to its top skin, so once tilted they stuck out above the flap, most at flaps 1 and 2.
+- The flap's hinge height was taken from points that now included the canoe bottoms, which lowered the flap's pivot.
+- At full flap the rigid canoe tail reached far behind and below the flap.
+
+**Done** (`src/glb-aircraft.js`):
+- Each canoe's rear part is now its own piece, separate from the flap mesh. It turns on the flap's hinge with the same travel, so it bends down with the flap.
+- **No protrusion:** the canoe is clipped at the wing's underside. What stays is the part hanging below the wing, which is all that shows with the flaps up.
+- **Hinge height:** the flap's hinge height comes from the flap alone again, as in the committed build.
+- **Shorter when extended:** the canoe shortens towards its front, from 100 % with the flaps up to 70 % at full flap.
+- **737 MAX and 787:** these have a separate fairing mesh joined by a skirt. Each canoe is now its own piece there too, and shortens about its cut, so the skirt still meets it.
+- **No trim or metal finish:** the fairings don't get the moving surfaces' outline or shine; they keep the plain fairing material.
+
+**Verified** (`preview/v1.14/flaps/fairing-*`):
+- Slices through a fairing at flaps up, 1, 2 and full on all eight types; flaps up looks unchanged.
+- From above at flaps 1, 2 and full: nothing shows through the flaps.
+- `node build.mjs` succeeds; `node tools/test-ground-routing.mjs`: 92,948 passed, 0 failed; no new console errors.
+
+**Known limits**
+- At flaps 1–3 there is an open gap between the fixed front of the canoe and its moving rear, as on the real aircraft. The cut face shows as a light-grey cap.
+- The dark V on the A320neo's outboard flap at flaps 1–2 is in the model's own flap texture: the flap's forward part, normally hidden under the wing.
+
+### v1.14 (seventh round) — elevators span the tailplane edge to edge
+
+**Asked for:** the elevators should cover the whole trailing edge of the horizontal stabiliser, from one edge to the other.
+
+**Found:** the elevators started 1.4–2 m out from the centreline and stopped 0.2 m short of the tip. Near the root, a slice across the tailplane also cuts the tail cone and the fin, so the measured chord was about 9 m instead of about 3 m. The root search therefore settled well outboard of the fuselage.
+
+**Done** (`src/glb-aircraft.js`):
+- **Hinge line:** taken through two outboard stations (50 % and 85 % of the semi-span) and carried straight in to the root and out to the tip.
+- **Root:** where the skin straight through that line stops being the fuselage (no thicker than 1.5 times the tailplane's own thickness, carried in the same way), plus 5 cm.
+- **Tip:** the last station the tailplane still reaches, less 2 cm.
+- `M.ctl.elev` still overrides both ends.
+
+| Aircraft | Elevator span now (m from centreline) | Tip (m) |
+| --- | --- | --- |
+| 737-800 | 0.65–7.13 | 7.17 |
+| 737-900ER | 0.65–7.11 | 7.15 |
+| 737 MAX 8 | 0.90–7.11 | 7.15 |
+| A320neo | 1.00–6.15 | 6.19 |
+| 757 | 1.10–7.43 | 7.53 |
+| 787 | 1.20–9.91 | 9.95 |
+| A350 | 1.05–9.53 | 9.61 |
+| 777 | 1.15–10.49 | 10.65 |
+
+**Verified:**
+- All eight from above and behind, with the elevators tinted magenta for the check: each runs from the fuselage side to the tip.
+- Screenshots: `preview/v1.14/controls/elevator-full-span-*`.
+- `node build.mjs` succeeds; `node tools/test-ground-routing.mjs`: 92,948 passed, 0 failed.
+
+### v1.14 (eighth round) — fin light that cannot flicker, elevators for pitch only, one Cloudy weather with four layers
+
+**Asked for**
+1. The light on the vertical stabiliser flickers, worse at 4× time. Work it out directly (brighten the fin's own colour) instead of using a light; always on in the dark. It is suspected of causing the moderate CPU / GPU use: measure before and after.
+2. Elevators no longer assist a roll; they only move for pitch up and down.
+3. Cloudy and Cumulonimbus merged into one Cloudy: the cumulus layer, plus a few big cumulonimbus, a stratus layer at about 15,000 ft, thicker cloud over mountains, and a thin, stretched stratus veil at about 36,000 ft.
+
+**Found (fin light):** there was no light source on the fin. It was already an emissive term in the fin's material, but it found the fin by turning each vertex's world position back into the aircraft's frame, and that matrix was one frame old. (Since three r187, `updateWorldMatrix()` skips a child whose own matrix did not change, so the model's `body` group kept last frame's position.) The lit zone therefore trailed the aircraft by one frame of travel: about 8 m at 1×, 16 m at 2×, 31 m at 4×. Only points behind the centre of gravity are lit, so at 2× the fin sat on the edge of the zone and went on and off with every change in frame time, and at 4× it was dark.
+
+**Done**
+- **Fin light (`src/aircraft-lights.js` finFlood, finLightK; `src/main.js`):** where each vertex sits on the aircraft is stored in the geometry once, when the model is built (`aFin`), and the fin's own colour × the night factor is added to its emissive term. Nothing in it depends on the aircraft's position, speed or frame time. The look is unchanged (root to tip 100 → 65 %, edges, tip and rudder included). Only the materials that have fin vertices carry the term. The night factor now follows the 5 s time-of-day blend instead of switching at its start.
+- **Landing beams:** they read the same stale matrix, so they also sat one frame behind the aircraft. `syncModel` now brings the model's matrices up to date first.
+- **Elevators (`src/glb-aircraft.js`):** ±20° with the pitch input, both sides together, at any bank. The roll mixing past 20° of bank (fourth round) is removed.
+- **One Cloudy (`src/weather.js` CloudyLayer, `src/world.js`, `src/config.js`, `src/main.js`):** the menu is Fair · Cloudy. A saved Cumulonimbus choice loads as Cloudy (`weatherId`).
+  - *Cumulus*, 2,600–5,500 ft, as before. Over mountains the gaps nearly close, there are up to twice as many puffs, half as big again, and the tops reach up to 2.7 × as high above the base. "Mountains" is the highest ground within about 4 km, from 350 m (no effect) to 1,200 m (full effect).
+  - *The base follows the ground* (its mean over 15 km), so it stays about 2,600 ft above a highland: 622 m higher over Bandung, where the old base lay about 50 m above the runway.
+  - *Cumulonimbus:* one 25–40 km from each airport of the stage (was two at 20–35 km), and about one 40 km grid cell in eleven, up to one in six over mountains (was one in three). Same shape, rain shaft and 160 km range.
+  - *Stratus* at 15,000 ft: a broken sheet, with flat wisps on the puff grid that give it some body.
+  - *Cirrostratus* at 37,000 ft: a thin veil with its texture stretched about 6:1 along the wind. It is slightly above FL360 so that it is overhead in cruise; level with the camera it would be edge-on and invisible.
+  - *Light:* dull below the cumulus, about a third of that between cumulus and stratus, a tenth under the veil, clear above it. Under a cumulonimbus the light drops by up to another 30 %.
+  - *Cost design:* cumulus, stratus wisps and cumulonimbus are one instanced draw call (they were two separate batches); each kind has its own haze and range in the shader. The two high sheets add one draw call each, the rain one, and of the cumulus layer's two sheets only the one facing the camera is drawn.
+- **Perf script:** `tools/perf/weather-ab.mjs` compares Fair and Cloudy, with 15,000 ft and Bandung added.
+
+**Performance: fin light** (Apple M1 Pro, the desktop app's browser pane, 960 × 720 canvas, night, Fair; ms = model, camera and world update + render + 1-pixel readback, median of 15 × 8 frames, second run; CPU = the same without the readback)
+
+| Scene | Time | Before: frame / CPU (ms) | After: frame / CPU (ms) | Draw calls | Triangles | Programs before → after |
+|---|---|---|---|---|---|---|
+| CGK gate | 1× | 3.88 / 1.78 | 3.91 / 1.80 | 237 → 237 | 320,280 → 320,280 | 80 → 75 |
+| | 4× | 3.88 / 1.78 | 3.89 / 1.74 | 237 → 237 | 320,280 → 320,280 | 80 → 75 |
+| Cruise FL350 | 1× | 4.49 / 2.53 | 4.08 / 2.39 | 221 → 221 | 186,333 → 186,333 | 80 → 75 |
+| | 4× | 4.33 / 2.51 | 4.15 / 2.39 | 223 → 223 | 186,893 → 186,893 | 80 → 75 |
+
+- **The fin light was not the cause of the CPU / GPU use.** Before and after are within the noise (about ±0.5 ms). A frame takes about 4 ms of the 33 ms budget at 30 fps. The real lights in the scene are the three landing-beam spotlights; taking them out as a test saved about 0.2–0.7 ms, also close to the noise.
+- The game allows 4× only en route above 2,000 ft, so the 4× gate row was forced for the measurement.
+- Brightness of a patch on the fin over 70 frames of the game's own loop, night cruise, uneven frame times (0–255):
+
+| Time | Before | After |
+|---|---|---|
+| 1× | 209–211 | 207.1, constant |
+| 2× | 22–212 (flicker) | 207.1, constant |
+| 4× | 22 (dark) | 207.1, constant |
+
+**Performance: weather** (same machine and canvas, morning; the page code of `tools/perf/weather-ab.mjs`: render + 1-pixel readback, median of 11 interleaved reps of 5 frames; "old" = the build before this round, in a separate run)
+
+| Scene | Weather | Draw calls | Triangles | Cloud instances | Overdraw | Frame (ms) | Old Cloudy / Cumulonimbus (ms) |
+|---|---|---|---|---|---|---|---|
+| CGK gate | Fair | 227 | 321,634 | 0 | 0.10 | 5.34 | |
+| | Cloudy | 217 | 323,580 | 2,616 | 3.93 | 5.34 | 5.72 / 4.70 |
+| 3,000 ft near CGK | Fair | 379 | 815,282 | 0 | 0.05 | 8.34 | |
+| | Cloudy | 367 | 820,740 | 2,576 | 7.29 | 8.44 | 7.94 / 8.52 |
+| 15,000 ft, in the stratus | Fair | 285 | 214,107 | 0 | 0.11 | 5.18 | |
+| | Cloudy | 245 | 219,509 | 2,576 | 3.55 | 5.28 | 4.96 / 5.16 |
+| 9,000 ft west of Bandung | Fair | 274 | 236,170 | 0 | 0.06 | 4.86 | |
+| | Cloudy | 229 | 243,860 | 3,669 | 8.50 | 4.38 | 4.60 / 4.84 |
+| Cruise FL360 | Fair | 278 | 273,892 | 0 | 0.01 | 5.60 | |
+| | Cloudy | 256 | 278,768 | 2,323 | 0.63 | 5.28 | 5.16 / 5.44 |
+| 1,500 ft beside a cumulonimbus | Fair | 180 | 268,553 | 0 | 0.02 | 3.34 | |
+| | Cloudy | 172 | 274,769 | 2,923 | 8.55 | 3.74 | 3.72 / 3.86 |
+
+- Cloudy costs the same as Fair within the noise (−0.5 to +0.4 ms) with 8–45 fewer draw calls.
+- `world.update` is unchanged (0.04–0.1 ms). Rebuilding the instances takes 0.9 ms (1.6 ms at most) each time the camera crosses a 3 km cell, about every 13 s in cruise at 1× and every 3 s at 4×.
+
+**Verified**
+- All eight types: 20 frames of night cruise at 4× with not one pixel of the fin changing.
+- Elevators on the 737-800 at 34° of bank: full roll input 0° / 0°, full nose-up 20° / 20°.
+- A stored `cb` loads as Cloudy, and the menu shows Fair and Cloudy in both modes.
+- Screenshots: `preview/v1.14/fin-light/` (737-800 before and after at 4×, at the gate, A350), `preview/v1.14/cloudy-merged/` (gate by day and night; 3,000, 10,000, 15,000 and 18,000 ft; Bandung from below the base, 9,000 and 12,000 ft; FL360 in the morning, at sunrise and at night).
+- `node build.mjs` succeeds; `node tools/test-ground-routing.mjs`: 92,948 passed, 0 failed.
+
+**Known limits**
+- Near Bandung the volcanoes are often wholly inside the cloud, so they may not be visible from above.
+- The two cumulus sheets follow the ground under the camera, not under each point, so far from the aircraft they can sit at a different height from the puffs.
+- The stratus and the veil are flat sheets: climbing through the stratus is a quick change, not a long stretch inside cloud.
+- Not run in Playwright (not installed here); the numbers come from the script's page code run in the browser pane.
+
+### v1.14 (ninth round) — lighter, sparser low cloud in Cloudy
+
+**Asked for:** less intense and less frequent cloud near the ground / at low altitude.
+
+**Done** (the 2,600–5,500 ft cumulus layer of Cloudy, `src/weather.js`; Fair, the storm cells, the 15,000 ft sheet and the high veil are unchanged)
+- **Fewer clouds:** about half of the 3 km cells are left open over flat ground (was about a quarter), with 3 puffs in a cell instead of 5. Over mountains: up to 7 instead of 9, and more open cells than before, but still the thickest cloud. The two flat sheets of the layer have larger gaps.
+- **Fainter clouds:** puffs and sheets at 72 % of their opacity (`LOW_ALPHA`). The small wisps round the 15,000 ft sheet share this.
+- **Brighter below the layer:** sun 55 % (was 30 %), sky light 86 % (was 72 %), 42 % toward grey (was 62 %), haze at 78 % of its distance (was 60 %), and the sun's disk shows faintly (was hidden).
+- To tune: `LOW_ALPHA`, `LOW_GAP`, `LOW_GAP_MT`, `PER`, `PER_MT` and `WX.cloudy`.
+
+| Scene (morning, 1280 × 800) | Cloud instances, before → after | Frame, before → after (ms) |
+|---|---|---|
+| CGK gate | 2,616 → 1,866 | 6.78 → 6.96 |
+| 2,000 ft | 2,549 → 1,788 | 4.76 → 5.32 |
+| 3,000 ft | 2,549 → 1,788 | 5.22 → 5.44 |
+| 7,000 ft | 2,576 → 1,827 | 8.70 → 9.12 |
+| 9,000 ft west of Bandung | 3,669 → 2,929 | 4.22 → 4.46 |
+
+Instances include the storm cells and the wisps. The frame times come from one separate run per build, 0.2–0.6 ms higher after: close to the run-to-run noise (±0.5 ms), though thinner cloud also leaves more of the ground behind it to draw.
+
+**Verified:** before / after screenshots in `preview/v1.14/low-cloud/`. The Cloudy pictures in `preview/v1.14/cloudy-merged/` show the denser eighth-round layer. `node build.mjs` succeeds; `node tools/test-ground-routing.mjs`: 92,948 passed, 0 failed.
+
+### v1.14 (tenth round) — whiter low cumulus in Cloudy
+
+**Asked for:** the low cumulus layer more white.
+
+**Done** (`src/weather.js`)
+- The low cumulus has its own colours, separate from the storm cells and the higher layers: puffs and both flat sheets. By day the tops are up to 1.5 × as bright (`LOW_WHITE`) and less tinted, and the shaded side is about half way up to them.
+- The colour is scaled, not clipped, so the clouds keep a warm tint at sunrise. The extra brightness fades out in the dark, so at night they match the other clouds.
+- The small wisps round the 15,000 ft sheet no longer share the low layer's settings: they keep their grey and are back at full opacity (the ninth round had made them fainter).
+
+| 7,000 ft | Tops, before → after | Shaded side, before → after |
+|---|---|---|
+| Morning | `#e9e9ea` → `#fefeff` | `#ababb5` → `#dddee2` |
+| Sunrise | `#e4d7d3` → `#fff4f1` | `#a79da3` → `#ddd3d3` |
+| Night | `#434b6c` → `#454b65` | `#2e3452` → `#343a56` |
+
+**Verified:** before / after screenshots in `preview/v1.14/low-cloud-white/` (gate and 3,000 ft in the morning; 7,000 ft in the morning, at sunrise and at night). Frame time not measured again: the same draw calls and instances, two more colours in the shader. `node build.mjs` succeeds; `node tools/test-ground-routing.mjs`: 92,948 passed, 0 failed.
+
+### v1.14 (eleventh round) — CGK taxiway names corrected against the AIP chart
+
+**Asked for:** pictures of CGK's taxiways with their names, then the wrong names fixed.
+
+- **Data (`data/airports/v2/WIII_CGK_Aerodrome_Graph_norm_fixed.json`):** three node ids renamed, no geometry changed: `M3_1` → `M7_1`, `M4_1` → `M8_1`, `SP1_APNCRG` → `SP1_SC4_APNCRG`. The chart's M7, M8 and SC4 were signed M3, M4 and SP1.
+- **Naming rule (`src/taxi-placards.js` `taxiwayName`):** a link from a parallel taxiway's junction into an apron takes the connector it continues (NC5, NC6, NC7, NCY, SC4, SC5, SC6, SCX), not the parallel. Signs there read "←NP1|NP1→" instead of "←NP1|↑NP1|NP1→".
+- **Result:** 13 edges renamed, all at CGK; names at the other graph airports are identical. CGK has 210 taxiway signs (was 206: SP1 / SC4 had none) and 27 runway signs. Ground-routing tests: 92,948 pass.
+- **Pictures:** `preview/v1.14/cgk-taxiways/` (labelled plan, aerial views, signs; see its README).
+- **Known, not changed:** runway holding signs put the designators in the reverse of the real-world order.
+
+### v1.14 (twelfth round) — Runways are crossed straight over; CGK→BDO 01 via PUSPA LUTKI
+
+**Asked for:** an aircraft that meets another runway while taxiing must enter and leave it at once, as short as possible (06 → T3-H went on at N4, 450 m along 07L and off at N3); CGK→BDO 01 PUSPA → LUTKI instead of PUSPA → TATIK → ADJIS → LUTKI.
+
+- **Crossing rule (`src/ground-routing.js`):** a taxiway that continues on the other side of a runway at the same node may now be used (it was forbidden: the exit node had to differ from the entry node). Each metre along a crossed runway costs 20 (`CROSS_ROLL_DEG_PER_M`), so the runway is only taxied along when no straight crossing leads to the goal. That never happens at the current airports, except WSSS (next item).
+- **WSSS takes the shorter path (`CROSS_ROLL_IF_SHORTER`):** the route under the earlier rule (150–180 m along 02C/20C) is also computed and flown when it is shorter than the one that crosses straight.
+- **Result:** 06 → T3-H from exit M2: NP3 → N3 → across 07L → N3 → NP2 → EC2, 3,775 m (was 4,673 m). CGK: the 220 checked routes that cross a runway are 75 m shorter on average (one up to 857 m longer). WSSS: of the 1,440 routes the rule affects, 1,060 keep their earlier path and 380 cross straight; none is longer than before and they are 119 m shorter on average. (Straight crossings only had made them 517 m longer on average, at most 2.65 km.) No route was lost.
+- **CGK→BDO 01 (`data/procedures/enroute/11_WIII_WICC.json`):** RW07L PUSPA LUTKI DAGUM CC500, STAR to RWY 29; 96 NM. It departs 07L only: from 25L PUSPA would need a 150° turn. Route 02 is unchanged.
+- **Tests (`tools/test-ground-routing.mjs`):** new check that no route taxies along a crossed runway, at WSSS only where that is shorter; 100,390 pass.
+
+### v1.14 (thirteenth round) — CGK ⇄ YIA from the charts; L-1011 TriStar, A350-1000 and 777-300ER
+
+**Asked for:** the WIII ⇄ WAHI route rewritten from the supplied enroute and airchart files (blanks filled, missing coordinates found), and three new types from supplied GLB models.
+
+**CGK ⇄ YIA**
+- **Data:** `data/procedures/airnav/WAHI.csv` (43 AIP rows plus derived fixes, each with its note), `WAHI_airchart.json` (blank altitudes and speeds filled so each leg climbs or descends smoothly), `09_WIII_WAHI.json` (`base_leg` flag). Open-ended values, such as FL270 at CLP, are estimates.
+- **CGK→YIA:** RW07L PUSPA LUTKI DAGUM CLP, STAR CLP_1A to RWY 29; 296 NM, FL270. **YIA→CGK:** RWY 29 SID CLP_2A, CLP DAGUM ADJIS, RW25R; 249 NM, tops out near FL253 (filed FL280).
+- **Chart correction:** CLP_1B went KATON → DEHEN, which left HK402 unused and sent RWY 11 arrivals to the RWY 29 side; KATON now leads to HK402.
+- **Code:** `base_leg` in an enroute file builds a base turn onto final (`src/routes.js`, `src/mission.js`); `route_waypoints_extra.json` may override the main waypoint file (`tools/routemap-data.mjs`); the autopilot banks up to 35° on approach when more than 20° off heading.
+- **Checks:** 28 fixes added, none moved; of the 28 route variants only these two changed. Autopilot 737-800, gate to gate, both ways: every box passed. Flown again on the final build with the new types: CGK→YIA in the L-1011 and the 777-300ER, YIA→CGK in the A350-1000, every box passed. Lowest terrain clearance beyond 4 NM of the runways: 397 m and 425 m.
+
+**New types** (`src/config.js`, `src/glb-aircraft.js`)
+
+| Type | L × span × H (m) | MTOW | Engines | Cabin |
+|---|---|---|---|---|
+| L-1011-500 TriStar `l101` | 50.05 × 50.09 × 16.87 | 231 t | 3 × RB211-524B | Air Transat, 306 Y (representative) |
+| A350-1000 `a35k` | 73.79 × 64.75 × 17.08 | 319 t | 2 × Trent XWB-97 | Cathay Pacific, 46 J + 32 W + 256 Y |
+| 777-300ER `b77w` | 73.86 × 64.8 × 18.5 | 352 t | 2 × GE90-115B | Qatar Airways, 42 J + 312 Y |
+
+- **Moving parts:** flaps with fairings, spoilers (12 / 16 / 14), ailerons, full-span elevators and rudder. The 777 has its own gear; the other two models have none and use the parametric gear.
+- **Model corrections:** the TriStar file is turned 22°; the 777's wing and body are 7.7 % too wide and tall for its length; the A350-1000 is modelled with rudder and elevators deflected. All three are corrected at load.
+- **Aircraft sheet:** thrust is now per engine (total ÷ engines); types with `cruise` and `ceiling` show them. Author and licence are credited there.
+- **Traffic:** the three types join the busy-route pool, so some scheduled flights get a different type than before. They are not in the parked fleet.
+- **Checks in the preview:** each type at CGK (taxi start), on take-off and climbing by day and night, fin camera, seat map and sheet; wingtips at 60 % of the half-width, as on the 737-800. The autopilot lands each at KNO and parks with no penalties. `node build.mjs` succeeds (34.6 MB, was 31.8); `node tools/test-ground-routing.mjs`: 100,390 passed, 0 failed.
+- **Pictures:** `preview/v1.14/cgk-yia/`, `preview/v1.14/new-types/`.
+
+**Models (Sketchfab)**
+- "L1011" by manilov.ap, CC-BY-4.0: https://sketchfab.com/3d-models/l1011-eb8ca32093804259b1522f01c57ca0ab
+- "Airbus A350-1000" by OUTPISTON, **CC-BY-NC-SA-4.0 (non-commercial, share-alike)**: https://sketchfab.com/3d-models/airbus-a350-1000-97577f60b81140e995d27dbb0ca36181
+- "777-300ER Qatar Airways F1 2025 Livery" by prometheus, CC-BY-4.0: https://sketchfab.com/3d-models/777-300er-qatar-airways-f1-2025-livery-718dfb2f1bca49638b5c6f09b7b24b88
+
+**Known limits:** V-speeds are solved for the game weight, not published figures. Seat row numbers are approximate. The TriStar's third engine has no sound of its own. The 777 carries third-party Qatar Airways and Formula 1 marks.
+
+### v1.14 (fourteenth round) — YIA in the Airport scenario
+
+**Asked for:** WAHI (YIA) in the Airport scenario, for landing and departure.
+
+- **Airport list (`src/routes.js` `CUSTOM_AIRPORTS`, `src/config.js`):** YIA / WAHI joins CGK, PKU, KNO, PDG and BDO, with taxiing, take-off and landing on runways 11 and 29 and all 14 gates. SIDs: CLP 2B and OF 2B (RWY 11); CLP 2A, OF 2A and CA 2A (RWY 29). STARs: CLP 1B (RWY 11); CLP 1A and OF 1A (RWY 29).
+- **Base leg (`src/routes.js` `buildCustomStage`, `src/mission.js`):** YIA landings fly the charted base leg (DEHEN → HK502, KATON → HK402), as the CGK→YIA route does. Without it the scenario dropped those fixes and turned 113–136° onto two stand-in boxes. It applies only to airports with a `base_leg` enroute file, so the other five are unchanged.
+- **Checks:** autopilot 737-800, all 10 combinations of mode, runway and procedure: every one completed, every box passed, no penalties.
+- **OF 2B corrected (updated `WAHI_airchart.json`):** NASWA MATUR SUWUN WAHYU AUDIA AGUSA JOG OF. It was NASWA ROVIN BRAMA OF, with a 156° turn at BRAMA; the sharpest turn is now 94°. Blanks filled as estimates: speeds from MATUR on, AUDIA FL200, AGUSA FL210, JOG FL230. OF 2A's BERTHA is now spelled BETHA (same position). Coordinates were already in `WAHI.csv`. CLP 2B, OF 2A, OF 2B and OF 1A flown again: every box passed. The CGK ⇄ YIA routes are unchanged.
+- **250 kt maximum for the whole climb to OF:** no fix on OF 2A or OF 2B allows more than 250 kt, up to and including OF (was up to 290). PAWON and SERMO on OF 2A are 250 kt too (were 220 and 240); NASWA keeps its charted 230 kt. The OF 1A arrival is unchanged. Both flown by the autopilot: every box passed, never above 250 kt.
+
+### v1.14 (fifteenth round) — holding marks off the runway at BDO and YIA; edge lines only round the outside
+
+**Asked for:** the runway holding marks at WICC and WAHI lay on the runway: move them back along the taxiway; where taxiways / runways are grouped within 50 m, only the yellow centre lines inside, the double edge line only along the outermost taxiway edges.
+
+- **Cause:** the mark sat 90 m along the link from the runway, but at most 12 m before its end. BDO and YIA links split into two legs at the runway, 27-85 m long, so the marks (two, crossing) fell on or beside the runway.
+- **Holding points (`src/taxi-junctions.js` `holdingPoints`, `ap.holds`):** a link too short for 90 m is followed over its nodes to 90 m from the runway centre line, or to just before the next branch; one point for all legs that meet there. BDO: A 88 m, B 83 m (north) and 90 m (south), B1 90 m, C 90 m, D 54 m (it branches at 71 m), F 90 m. YIA: C and D 90 m. Computed points, not extra graph nodes, so taxi routes and names are unchanged. The marks, stop bars, guard lights and runway signs all use them. The two turn pads at BDO (CDS1, CDS2) only lead back to the runway: no mark or sign.
+- **Rapid exits:** 90 m along a slanting link was only 33-60 m from the runway centre line, and the nearest marks touched the runway edge. Where it is less than 30 m outside the runway edge, the 90 m is now measured square to the runway. Moved: CGK 16 of 27, SIN 32 of 66, KNO 2 of 5 (D, E); they sit 78-103 m from the centre line. PKU and YIA A, B, E, F unchanged.
+- **Edge lines (`outerChains`):** left out inside other pavement and on runways, and where a stretch of 35 m or more faces a taxiway or runway whose centre line is at most 50 m away, or where an island between links mostly does. All graph airports: BDO 8.6 to 7.5 km, YIA 11.0 to 10.5 km, SIN 157.2 to 152.9 km, CGK 72.4 to 72.0 km; KNO and PKU unchanged.
+- **Centre lines (`src/airport-mesh.js`):** end at the runway edge measured square to the runway; slanting links reached onto it.
+- **Pictures:** `preview/v1.14/taxi-marks/` (before / after; `rapid-exits-cgk-before-after.jpg`, `rapid-exits-sin-before-after.jpg`).
+
+### v1.14 (sixteenth round) — leading-edge slats on every type
+
+**Asked for:** slats that extend at flap 1, then further at flaps 2 and 3, with flaps 2 and 3 at the same slat extension.
+
+**Done** (`src/glb-aircraft.js`)
+- Slats on all eleven types: five panels per wing, one inboard of the engine and four outboard, clear of the fuselage, the engine pylon and the wingtip (`slats.span` per model, measured on each wing).
+- Flaps up: in (hidden). Flap 1: half-way, 11° nose down. Flaps 2 and 3: fully out, 22°, the same position. They travel with the flap lever's own movement and only while the flaps move between up and 2.
+- Each panel is a copy of the wing's nose closed behind by a plain plate; the wing behind it stays whole, so nothing changes with the flaps up and no hole opens. Its path is worked out at load on the wing's own skin: the trailing edge slides forward along the upper surface (0.75 of the slat's width, 0.57–0.93 m at the root) while the panel tilts down.
+- Visual only: lift, drag and speed limits are unchanged.
+
+**Verified** (built page): all eleven types at flap 3, from above, the front and below, and as cross-sections; flap 2 and 3 slat positions identical on every type; the flap lever stepped up → 1 → 2 → 3 → 2 → 1 → up through the flight model gives 0 / 11 / 22 / 22 / 22 / 11 / 0° without jumps. Screenshots in `preview/v1.14/slats/`.
+
+**Known limits:** about 0.5 s more load time over the eleven models, and 40–44 more draw calls while the slats are out (+0.2 to +0.4 ms a frame here). The 737s' inboard panels are drawn as slats; the real aircraft has Krueger flaps there.
+
+### v1.14 (seventeenth round) — YIA gates closer to the terminal, jet bridges 60 % shorter
+
+**Asked for:** the jet bridges at WAHI (YIA) were too long; extend the taxilanes to the terminal gates. The 100 m first asked for would have ended inside the terminal (57 m from the gates), so: stop at the terminal, bridges 60 % shorter.
+
+**Done** (`data/airports/v1/WAHI/graph.json`): gates 2–11 moved 35.4 m towards the terminal. Lead-in lines 47.8 to 83.0 m, jet bridges 58.0 to 23.1 m. The terminal, the taxilane and the remote stands 1A, 1B, 12A and 12B (no bridges) are unchanged.
+
+**Verified:** built page: all ten bridges measured; a 777-300ER at gate 5 meets its bridge and its tail is clear of the taxilane centre line behind it (it lay across it before). Ground routing: 100,390 passed, 0 failed. Not flown: a full arrival to one of the gates. Screenshots before and after in `preview/v1.14/yia-gates/`.
+
+### v1.14 (eighteenth round) — every taxiway 20 % wider
+
+**Asked for:** widen all taxiways (not the runways) by 20 %, at all airports.
+
+**Done**
+- One factor, `TAXI_WIDEN = 1.2` in `src/airport.js`, over the widths in the airport data (the data files are unchanged).
+- Graph airports (CGK, KNO, PKU, SIN, BDO, YIA): taxiways and taxilanes 23 → 27.6 m, stand lead-ins 18 → 21.6 m. Junctions, shoulders, edge lines, lights, holding marks and placards follow the new edge.
+- Layout airports (BTH, TKG, PDG, DJB, PGK, BTJ, BKS, TJQ, DTB, TNJ, LLJ, HLP): 23 → 27.6 m.
+- Chart airports (PLM, SRG, SOC, KJT, PCB, JOG): their taxiways are part of a traced outline with no width of its own. Each stretch of centre line is measured on that outline and laid over again 1.2 times as wide (`chartTaxiStrips`), in the picture, the grip test and the minimap. Stretches on an apron stay as they are.
+
+**Verified**
+- Paved width across the taxiways, old build against new: 1.19–1.22 times at all 18 graph and layout airports (measured in 0.25 m steps). Chart airports: median 1.22–1.26, SOC 1.36 (only 6 stretches could be compared).
+- Runway widths are still the published ones. At the graph airports no taxiway newly touches a building.
+- Pictures in `preview/v1.14/wide-taxiways/` (before and after; CGK also at night). Routing tests: 100,390 passed, 0 failed.
+
+**Known limits**
+- Chart taxiways are not an exact 20 %: the traced outline is ragged and drawn on a 2 m grid, and bends and junctions gain a little more.
+- No full taxi or flight was played through on the wider taxiways.
+
+### v1.14 (nineteenth round) — BDO gates closer to the terminal, narrow-bodies only at BDO, aircraft stop fully
+
+**Asked for:** BDO's terminal gates closer to the terminal, because aircraft passed the stop point ("TOO FAR"); only narrow-body aircraft at BDO.
+
+**Why it showed TOO FAR**
+- The lead-ins were 47–58 m long, so an aircraft turning in was at or past the stop point before it was straight.
+- At every airport, an aircraft braked to a stop kept creeping on at about 2 cm/s (1.4 m a minute), so it drifted past the point.
+
+**Done**
+- G-T-1 / 2 / 3 moved along their lead-ins toward the terminal: lead-ins 58 / 52 / 47 → 129 / 102 / 75 m, stop points about 53 m from the terminal front (were 79–122 m). Primary Taxiway 2, the way out, lies between the gates and the terminal and moved with them. The positions are in `data/airports/v2/WICC.structures.json` (`nodes`, new in `tools/import-v2.mjs`); the chart file is unchanged.
+- Narrow-bodies only at BDO (`NARROW_BODY_ONLY` in `src/config.js`): flight schedule, parked traffic and the aircraft picker of the Airport scenario. With a wide-body picked, BDO flies the 737-800; the pick comes back at the other airports.
+- `src/flight.js`: an aircraft held by its brakes or rolling friction now stops completely.
+
+**Verified**
+- Taxi-in to all three gates with the 737-800, 737-900ER, 737 MAX 8, A320neo and 757-300, steered along the line by a test driver: all stopped within 0.1 m of the point and stayed there for minutes. Before, the 737-800 and 757-300 ended 18–30 m past it. Parking scored PERFECT STOP (737-900ER, gate 3).
+- Taxi-out from each gate to both runways (737-800, 757-300): the aircraft's centre stayed on the pavement (wheels not checked one by one); wing tips at least 5 m from the terminal.
+- Routing tests: 100,390 passed, 0 failed. Pictures in `preview/v1.14/bdo-gates/`.
+
+**Known limits**
+- Gate 3 still has the shortest lead-in: the 737-900ER is straight only 2–3 m before the stop, the 757-300 stops about 7° off line.
+- The taxi-ins started on the runway after touchdown; no full flight into BDO was flown.
+
+### v1.14 (twentieth round) — the map reaches Papua and the northern Malay Peninsula
+
+**Asked for:** the map (no airports yet) for far eastern Indonesia and the northern Malay Peninsula, ready for Kuala Lumpur, Penang, Makassar and Jayapura.
+
+**Done**
+- The map is now 94.6–142.05°E, 11.1°S–8.05°N (was to 111.9°E, 8.45°S–6.6°N): Penang, Langkawi and the Thai border, east Java, Bali, Nusa Tenggara, Kalimantan, Sulawesi, Maluku, Papua. The projection is the same, so airports and routes did not move.
+- Two sheets (`src/geo.js` `WEST`, `EAST`). West: the old map at 400 m, grown 160 km north. East of 111.9°E: heights and satellite ground at 800 m, 200 m heights round Makassar and Jayapura.
+- The east sheet loads only when needed: a little per frame within 250 km of 111.9°E, at once within 60 km, or behind the loading screen for flights to or from YIA, SRG and SOC.
+- Coast: Natural Earth everywhere, OpenStreetMap detail for Penang–Kedah–Langkawi, Makassar and Jayapura. 13 lakes (Sentani, Towuti, Poso, Segara Anak and others), towns, skylines and night lights.
+- Route Map: coast, borders and names of the new area; its opening view is unchanged. Minimap: the new area is drawn in tiles when the view reaches it.
+- City lights and cloud puffs are now placed relative to a nearby point, so they stay steady 4,400 km from the map's origin.
+- New or changed tools: `tools/dem.mjs --east`, `tools/landcover.mjs --east`, `tools/lakes-east.mjs`, `tools/extract-coast-detail.mjs --add`.
+
+**Verified**
+- Old area: every height and every land/sea cell is unchanged; 79 of about 20 million ground-colour cells differ. CGK, SIN and BDO, low and at cruise: 2 of 6 views identical, the others differ by less than the eye can see (PSNR 68–83 dB).
+- 16 views of the new area by day, 4 by night; no line at 111.9°E over east Java or Kalimantan. An error found this way is fixed: a straight-edged false bay west of Jayapura, where the detailed coast stopped.
+- Camera creeping 5 cm a frame near Jayapura and near CGK: no jitter at either. A YIA landing scenario starts with the east sheet loaded, without new console errors.
+- File 35.4 → 41.3 MB. Start to menu about 9.4 → 9.7 s. Frame cost over the six old views 3.1 → 3.2 ms (within run-to-run noise). A YIA start loads in 1.7 s (was 0.6 s).
+- Routing tests: 100,390 passed, 0 failed. Pictures in `preview/v1.14/east-map/`.
+
+**Known limits**
+- East of 111.9°E small valleys and ridges are softer than in the west (800 m against 400 m).
+- Flying into the east from further west, two frames of about 0.1 s occur while the sheet loads (measured once).
+- The scattered village lights of the old map are in new places; towns are unchanged.
+- No airports, routes or procedures in the new area yet. No full flight was flown there.
+
+### v1.14 (twenty-first round) — Kualanamu (KNO / WIMM) rebuilt from the v2 chart
+
+- **New chart:** `data/airports/v2/WIMM_Aerodrome_Graph_1_12680.json` (a verbatim copy) replaces the v1 graph; `WIMM.structures.json` adds what the chart's description says.
+- **Scale checked:** the chart's THR 05 to THR 23 is 3,754 m (+0.11 % on 3,750 m); its edge lengths agree with its node offsets within 0.4 %.
+- **Placed on the real map:** the chart is fitted to the thresholds in `data/airports.json`, the ones the approaches and departures fly to. The Sentinel-2 imagery confirms the runway, the terminal and the toll road there (`preview/v1.14/kno-v2/kno-satellite-check.png`). The old v1 runway sat 1.5 km north-east of them. The graph's origin is now where the chart's ARP lands (`"arp": "chart"`), the tower stands there, and runway length and idents are unchanged. Departures still start full length (RWY 23 at C, RWY 05 at H).
+- **Buildings from node outlines:** the `T_BLD` and `CRG_BLD` nodes and their edges become the terminal and the cargo warehouse, not taxiways (`nodeBuildings` in `tools/import-v2.mjs`).
+- **Terminal (`src/kno-terminal.js`):** glass curtain walls with thin mullions, slim columns, and five aluminium roof units. Each unit has two sides curving down to the north-east and the south-west, a glazed ridge between them and ribs at the joins.
+- **Stands and bridges:** 4 stands. W-1 and W-2 face the terminal and get a 5 m wide, 14 m permanent bridge out of the facade, then the movable bridge (`fixedLinkM` / `fixedWidthM` in `src/jetbridge.js`). V-1 and Y-1 are 240–300 m from the facade and have none.
+- **Highway:** a 4-lane dual carriageway runs 5 km south-west from behind the terminal, plus a kerbside road along its back (`roads` in the structures file, drawn in `src/airport-mesh.js`). The ground under the road is levelled, with no trees or houses on it (`src/airport.js`).
+- **Ground canvas:** regenerated (`node tools/landcover.mjs WIMM --embed=40`). The airfield mask now includes buildings, and the overlay preview draws roads.
+- **Checks:** `node tools/test-ground-routing.mjs` gives 99,348 passed, 0 failed. Every stand departs both runway ends with no backtrack, and all 48 arrivals find a route. `node build.mjs` succeeds. Pictures are in `preview/v1.14/kno-v2/`.
+
+**Known limits**
+- The swamp toward the northern shore is whatever the satellite canvas shows; no swamp class was added.
+- The cargo warehouse is a plain box and has no apron or taxiway, because the chart links it to none.
+- The tower is the plain generic tower at 40 m.
+- No flight was flown into or out of KNO after the move.
+
+### v1.14 (twenty-second round) — test autopilot lands the way a pilot does
+
+- **Final 500 ft (`src/autopilot.js`):** below 500 ft the test autopilot aims at a spot 150 m before the PAPI aim point instead of the aim point itself.
+- **Throttle off at 60 ft:** then the nose eases up to 5° at most by 10 ft, and the float carries the aircraft onto the marks. It used to hold the glide path to 45 ft, then pull up as far as 7°.
+- **Result (737-800):** 266–274 fpm, on the marks, at KNO 05 and 23, CGK 25L and YIA 11; it was about 410 fpm and 560 m long.
+- **Heavy jets up to 7°:** wide-bodies (`isWideBody`) fly the approach about 2.5° nose up, so 5° left them little flare: the A350-1000 landed at 403 fpm and the 777-300ER at 523 fpm. With 7° (2° or more under every wide-body's tail-strike angle) the KNO 05 landings gave: 777-300ER 176 fpm, A350-900 225, 777-200 231, A350-1000 269, 787-8 282, L-1011 298 fpm, all in or near the touchdown zone, with no tail strike.
+- **Tried and dropped:** a 500–600 fpm descent below 500 ft. At 150 kt a 3° path sinks about 800 fpm, so 600 fpm landed 750 m long. Throttle off at 150 / 100 / 40 ft gave 886 / 444 / 342 fpm on the 737; the game has no ground effect to cushion an early idle.
+
+### v1.14 (twenty-third round) — Makassar Sultan Hasanuddin (UPG / WAAA): airport, terrain, SIDs/STARs, CGK ⇄ UPG, Airport scenario; grass on every airfield
+
+**Asked for**
+1. Build Sultan Hasanuddin from the supplied v2 graph (`WAAA_Aerodrome_Graph_1_21995.json`): taxiways, runways, terminal, gates, tower and surroundings as the node descriptions say, at the correct scale and position, with a finer 20 m ground grid about 3 NM round the airport, and the karst and mountains from the north round to the south-east.
+2. Use the supplied `WAAA.csv` and `WAAA_airchart.json`: draw the procedures for review, fill the null altitude and speed restrictions so they can be flown (vertical speed, terrain), and list any fix without a position.
+3. Find real CGK ⇄ UPG flight plans and join them to both airports' SIDs and STARs.
+4. Add UPG to the Airport scenario for landings and take-offs; preview the airport from above, along the runways and at the terminal; runways are 45 m wide.
+5. Inside the airport, cover the ground outside the taxiways and aprons with the same grass grid as around it, not a blurred grey-green.
+
+**Done**
+- **Airport (`data/airports/v2/WAAA_*.json`, `WAAA.structures.json`, `tools/import-v2.mjs`):** 117 nodes, 152 edges, runways 03/21 (3,100 m) and 13/31, 45 m wide (`runwayWidthM`), 2 aprons, 20 stands (T-B1-1…8 with jet bridges, the rest remote). New import options: `runwayNodes` (03/21's nodes are named `RWY21_*`), a least-squares similarity fit (`fit: "similarity"`, `fitThresholds`: scale 0.996, −0.17°, shift 64 m; 03/21 thresholds 0 m, 13 7 m, 31 86 m: 13/31 follows the chart), `doorNodes` for hangar doors, entries for RWY 13/31.
+- **Buildings (`src/upg-buildings.js`):** the main terminal with a folded roof (triangle facets rising and falling along it), the low wave-roof main building, two open hangars (SK05, SK11) with door leaves, the tower 45 m high at the charted spot. Jet bridges can turn along the facade (`fixedTurnM`, `fixedTurnSide`, `src/jetbridge.js`). Layout `UPG` in `src/layouts.js` (sign SULTAN HASANUDDIN).
+- **Ground and terrain:** `WAAA.landcover.json` (Sentinel-2, 20 m cells, 12 km box, about 3.2 NM each way) and `WAAA.dem.json` (20 m, 602 × 600, up to 170 m: the Maros karst towers north-east of the field); the east sheet keeps Bawakaraeng and the ranges to the south-east.
+- **Airport list:** UPG in `data/reference/ourairports_extract.json` / `ourairports_runways_all.json` and `tools/real-routes.mjs` (`data/airports.json`); `tools/routemap-data.mjs` adds every airport of `airports.json` to the world even before a route uses it.
+- **Procedures (`data/procedures/airchart/WAAA_airchart.json`):** 14 SIDs and 14 STARs. Every null filled (the supplied values are kept): SIDs 3,000 ft / 210 kt at AULIA, then on to the next charted level, 400 ft/NM past the last one to FL300, 250 kt below 10,000 ft, 280 kt to FL240, 290 kt above; STARs ≤ 300 ft/NM back up from the charted levels to FL270, 280 kt above FL150, 250 kt to FL100, 230 kt below, 210 kt at the last fix. Steepest legs: 448 ft/NM climbing (RWY 21 to AULIA, before TANTI 6,000), 345 ft/NM descending (AQIBA–REAGA, charted). Lowest clearance over terrain within 1 NM of the track: 1,504 ft (SIDs), 1,983 ft (1C STARs), 2,686 ft (1D STARs, past the karst). All 59 fixes have positions in `WAAA.csv`; none unknown.
+- **Review page:** `preview/v1.14/upg/WAAA-procedures-review.html` (also `tools/procedures/out/WAAA-review.html`): a low-poly terrain map with every SID and STAR, the filled values marked, and a vertical profile per procedure.
+- **CGK ⇄ UPG (`data/procedures/enroute/12_WIII_WAAA.json`, `12_WAAA_WIII.json`, `data/extra_flight_routes.csv`, `tools/real-routes.mjs`):** east, the Flight Plan Database routing `WIII KASAL G461 ANY W52 MKS WAAA` (37 of 40 plans): SID RW07L or RW25L to KASAL, CA, PIALA, ANY, LASEM, SIPUT, SOLOM, GUANO, then STAR OVINA 1C (OVINA is the W52 fix before MKS) to RWY 03. West, `WAAA MKS W52 SIPUT W13 CUCUT M766 IMU WIII` (28 of 40): SID TABIS 1A from RWY 03 (ADS-B tracks overfly PONGE and TABIS), GUANO, SOLOM, SIPUT, CUCUT, MADIN, KIDET, IMU, GETES, then the RW25L arrival. 773 NM great circle, about 800 NM flown. Fixes not in the airnav files come from Flight Plan Database (in the enroute files' `waypoints`), and LEFTA (on the 25L arrival, missing from `WIII.csv`) is now given too.
+- **CGK RWY 25R arrival (your update to `WIII_airchart.json`):** ESALA (FL110, 220 kt) now goes on to TEGAR (7,000 ft, 220 kt), LEFTA (3,000 ft) and LOMBA to RW25R, so the LEPAS / SPADA branch reaches the runway (only CARTA still ends short). LOMBA lies on the 25L centre line, about 1 NM south of 25R's, so the last leg sidesteps at about 7°. SPADA's position (Flight Plan Database) is given in `12_WAAA_WIII.json`. YIA→CGK now joins 25R at LOMBA instead of PILAR.
+- **CGK RWY 07L arrival fixes (`data/procedures/airnav/WIII.csv`):** LIMAU, BILIS and BANDO had no position anywhere public; they are added as ESTIMATED rows placed by the chart sequence: SAMBA starts a downwind 5.5 NM north of the centre line, LIMAU (3,000 ft) 9 NM further on the same downwind, BILIS (2,000 ft) the base turn 11.5 NM out and 2.5 NM left of the centre line, BANDO a 15° intercept 2.7 NM before BINAM (the 7 NM final fix). Legs SAMBA–LIMAU 9.2 NM (about 330 ft/NM), LIMAU–BILIS 3.2 NM, BILIS–BANDO 2.7 NM, BANDO–BINAM 2.7 NM.
+- **WAAA departures at 250 kt (`WAAA_airchart.json`, `src/routes.js`):** every SID fix now has a 250 kt maximum. On a flight of more than an hour (the route's block time; UPG-CGK is about 125 min) the 250 kt limits above 10,000 ft are lifted (`SID_250_SHORT_ONLY`, `LONG_FLIGHT_MIN`), so it climbs at 280–300 kt from LUHAK; AULIA stays ≤ 250 kt. Airport scenario take-offs have no destination and keep 250 kt all the way.
+- **CGK departures at 250 kt too (`WIII_airchart.json`):** the RW07L and RW25L SIDs had no speeds; every SID fix now has a 250 kt maximum, and WIII uses the same rule as WAAA (`SID_250_SHORT_ONLY`): on a flight of more than an hour the limit is lifted above 10,000 ft (CGK-KNO, PKU, PDG, SIN and UPG climb at 275–305 kt past FL100); CGK-BDO (35 min) and Airport scenario take-offs stay at 250 kt (CGK 25L TULIP: 250 kt up to FL240).
+- **Minimap 128 NM (`src/minimap.js`):** a fifth zoom, 128 NM radius, after 2.7, 8, 24 and 65 NM (M cycles through them); far tiles are built as before, about 1.5 ms a frame.
+- **SIN ⇄ UPG, two routes each way (`data/procedures/enroute/16_WSSS_WAAA.json`, `16_WAAA_WSSS.json`; Pontianak and Banjarmasin AirNav exports as `data/procedures/airnav/WIOO.csv`, `WAOO.csv`):** from Flight Plan Database (19 of 20 plans each way: `WSSS TPG M774 OBDOS L504 PNK W35 MKS WAAA`, FL350, 1,026 NM). East: route 01 ANITO / MASBO departure to TPG, OBDOS, BAVUS, PNK, TEPEV, ENPIN, BDM, GURNI, GURNI 1C to RWY 03; route 02 TPG, OBDOS, then A215 to KEVOK and KEVOK 1C (plan 4196744's routing). West: route 01 GURNI 1A from RWY 03 (as the TGW235-tagged plan 7323086 flies it), W35 to PNK, L504 to OBDOS, IKAGO, REPOV arrival; route 02 KEVOK 1A, KEVOK direct OBDOS, IKAGO, REPOV. UPG is pinned to RWY 03 both ways (no STAR from the west ends on 21, no SID from 21 goes west). About 1,070–1,110 NM flown, 165 min, FL360–370. Route rows in `data/extra_flight_routes.csv` and `tools/real-routes.mjs` (SIN-UPG, UPG-SIN).
+- **PKU ⇄ SIN, KNO ⇄ BDO, KNO ⇄ YIA, two routes each way (`data/procedures/enroute/14_WIBB_WSSS.json`, `14_WSSS_WIBB.json`, `12_WIMM_WICC.json`, `12_WICC_WIMM.json`, `13_WIMM_WAHI.json`, `13_WAHI_WIMM.json`):** route 01 is the Flight Plan Database routing each way (PKU-SIN `TAROS R469 ASUNA`, 18 of 20 plans; KNO-BDO `MDN A585 PLB G461 BIDAK B469 BIKAL W12E DKI`, all 20; BDO-KNO `CKG G579 PLB A585 MDN`, 19 of 20; KNO-YIA `MDN A585 HLM W17 CLP`, all 32; YIA-KNO `CLP W17 HLM CKG G579 PLB A585 MDN`, 19 of 20), joined to the charted SIDs and STARs and kept west of the Soekarno-Hatta terminal area via ADJIS / LUTKI / DAGUM. Route 02 is an alternative: PKU-SIN TEBUN 1B arrival; SIN-PKU MASBO 3A from 02C to MIBEL and the KUALA arrival to 18 (route 01 is pinned to 20R); KNO-BDO and KNO-YIA down B469 on the east side of Sumatra from PUGER to BIKAL, KIMON (and Cirebon for YIA), arriving via MASET or CLP; BDO-KNO and YIA-KNO the same eastern routing north (YIA leaves on the CA 2A departure) to GOBAS and the PUGER arrival. No second KNO-YIA routing exists online; route 02 is modelled on the eastern B469 routing. KNO-YIA / YIA-KNO route rows added (964 NM). Preview: `preview/v1.14/routes/pku-sin-kno-bdo-kno-yia.html` (map and profiles of all 12, from the game's route builder) and `pku-sin.jpg`, `kno-bdo.jpg`, `kno-yia.jpg`.
+- **TOGAR, WIRAN, DUAMO (Medan RWY 05 departure ends) now have positions (`tools/procedures/build-data.mjs`):** they were in `WIMM.csv` all along (TOGAR 2°40′55.30″N 99°15′23.00″E, WIRAN 1°37′21.00″N 98°26′46.40″E, DUAMO 5°15′57.69″N 97°30′40.58″E), but the fix table only collected chart nodes, and these three appear only in `next` lists. Fixes named in a chart `next` list are now looked up too; no KNO route reports a missing fix any more.
+- **Airport scenario:** UPG in `CUSTOM_AIRPORTS` (`src/routes.js`); take-off and landing on 03 and 21 (7 procedures each), taxi on all four runway ends.
+- **Penang International (PEN / WMKP), new airport, terrain and four city pairs:** the supplied waypoint tables as `data/procedures/airnav/WMKP.csv` (34 fixes, OMBOK once; the "RWY 04" point agrees with OurAirports' threshold within 33 m). The supplied `WMKP_Aerodrome.json` (1:9,185) imported as `data/airports/v2/WMKP_Aerodrome.json` with `WMKP.structures.json`: its runway was 450 m east of the real one, so the two thresholds are mapped onto OurAirports 04/22 (3,352 m × 45 m; scale 0.996, −0.39°, shift 450 m W / 99 m S). Buildings in `src/pen-buildings.js`: the gate building under a ribbed silver barrel roof with dark glass and grey aluminium and a taller 200 m centre vault carrying the PENANG INTERNATIONAL AIRPORT sign (as the owner's photo), G-T-1…7 with 26–29 m bridges (`rootLat` 27), the car park T_BLD_1, the kerb roads between them under green-roofed canopies, cargo building CRG_BLD and blocks BLK_A / BLK_B (two floors), tower at CTRL_TWR with a helicopter apron and two H pads in front. New import options in `tools/import-v2.mjs`: `aprons`, `helipads`, `cargoVillage: false`, `approachLights` (CAT I 900 m with widening crossbars on 04, simple 300 m on 22, `src/airport-mesh.js`) and PAPI from the chart's `papi` nodes (04: 401 m in, 22: 479 m in, ~53 m left of the centre line). Terrain `data/terrain/WMKP.dem.json` (40 m, 1205 × 1200, 48 km box, Western Hill 828 m) and land cover `data/airports/landcover/WMKP.landcover.json` (Sentinel-2, 20 m, embedded at 40 m). Routes from Flight Plan Database (`data/procedures/enroute/17_*`, `18_*`, `19_*`, `20_*`, `data/extra_flight_routes.csv`, `tools/real-routes.mjs`): CGK ⇄ PEN G579 / R325 (route 02 inland on A457 northbound, A464 southbound), SIN ⇄ PEN R325 from the MASBO 3A end (02: BILIK TEPUS GORVU; south 02: A464 and TEBUN), KNO ⇄ PEN GOTLA GUNIP MADUM (one route: every plan flies it), PKU ⇄ PEN N633 / A457 (02: A464). No new WSSS or WIMM procedures were needed: MASBO 3A (02C) reaches MASBO, 21 NM short of REDUK on R325, joined at LATUK (44° turn); LELIB 3B and TEBUN 1A/1B start 19 and 34 NM from VJB; the WIMM RWY 05 departure and both WIMM arrivals pass GOTLA, the FIR-boundary fix 17 NM before GUNIP. WMKP procedures come from the owner's `data/procedures/airchart/WMKP_airchart.json` (18 SIDs: the 1A set off RWY 04, the 1B set off RWY 22 with an added `RWY22 → ADLUN` first leg the owner confirmed; 5 STARs, all to RWY 04). Ten fixes it named were missing and were added to `WMKP.csv` from the AIP (LIDPI, MAGTU, DABSI) and Flight Plan Database navdata (BEMPA, IKODI, KP701, ISTUS, AVLOM, AVGAT, BUBRA); none estimated. 61 null speeds were filled (SID fixes 250 kt; STAR fixes 250 kt at FL100+, 230 kt below, 220 kt at 3,100 ft and below, 210 kt at the last fix); WMKP joins `SID_250_SHORT_ONLY`. All PEN routes now leave on KABOT 1B / BOGUK 1B / MADUM 1B and arrive on GORVU 1E / MADUM 1E, joined on chart. `tools/procedures/build-data.mjs` also gives an airport named in an enroute file its runway thresholds even without an airchart. PEN in `CUSTOM_AIRPORTS` and `LAYOUTS`. Previews in `preview/v1.14/penang/`.
+- **Grass on every airfield (`src/landcover.js`):** the airfield class of the ground canvases was transparent, so inside the airport the blurred terrain colour showed. It is now painted as mown-grass cells in two-cell blocks, the same grid as round it, so runways, taxiways, aprons and buildings sit on it like a cut-out. All airports with a ground canvas change.
+
+**Verified**
+- `node build.mjs` succeeds; `node tools/test-ground-routing.mjs`: 109,389 passed, 0 failed (RWY 13/31 departures backtrack about 450 m).
+- In the game: UPG with 20 stands, 8 jet bridges, both runways 45 m; CGK-UPG and UPG-CGK routes with their SIDs/STARs; Airport scenario take-off (TABIS 1A, RWY 03) and landing (KANIP 1D to RWY 21, OVINA 1C to RWY 03) start where they should.
+- `node tools/procedures/resolve.mjs WIII WAAA` / `WAAA WIII`: SID and STAR found for every runway that has one.
+- Screenshots in `preview/v1.14/upg/`: from above, runway 03 and 31, terminal and apron, hangars, tower, and the new grass (`upg-grass-above.jpg`, `upg-grass-apron.jpg`).
+
+**Known limits**
+- A whole landing was not flown to touchdown at UPG here (the browser pane ran too slowly for the 150 NM approach); the landing logic is the same as at YIA and BDO.
+- Flight Plan Database routes are generated by its router, not filed airline plans; real flights often fly north of ANY via ROPIA eastbound and T6 KURUS westbound.
+- No STAR to RWY 21 starts near OVINA, so CGK flights land on 03; no SID from RWY 21 leaves to the west, so a westbound flight from 21 turns back over AULIA and TANTI.
+- The airfield grass ends at the graph's convex hull + 120 m, so its edge is straight against the fields and forest.
+- Credits: OurAirports (public domain), Sentinel-2 cloudless 2024 by EOX (CC BY-NC-SA 4.0), Terrain Tiles (Mapzen / AWS open data), Flight Plan Database, FlightAware (ADS-B tracks, read only).
 
 ---
 

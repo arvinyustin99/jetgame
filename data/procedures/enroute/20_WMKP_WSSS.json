@@ -1,0 +1,184 @@
+{
+    "note": "PEN to SIN (v1.14). Route 01: the Flight Plan Database routing WMKP ANSOM R325 REDUK WSSS (39 of 50 plans, FL350, 325 NM; plan 9250566), R325 on to VJB and the LELIB 3B arrival (RWY 20C), 19 NM on; out of Penang by KABOT 1B (RWY 22). Route 02 leaves by BOGUK 1B. Route 02: A464 as plan 1421266 flies it (VIH, DAKUS, VBA, VKL, DUMOK, BATAR, OGAKO, TOPOR, ARAMA), then the TEBUN arrival (RWY 02L / 20R) as KNO-SIN route 02 does.",
+    "route": {
+        "01": {
+            "WMKP": {
+                "next": [
+                    "KABOT"
+                ]
+            },
+            "KABOT": {
+                "next": [
+                    "ANSOM"
+                ]
+            },
+            "ANSOM": {
+                "next": [
+                    "LATUK"
+                ]
+            },
+            "LATUK": {
+                "next": [
+                    "REDUK"
+                ]
+            },
+            "REDUK": {
+                "next": [
+                    "VJB"
+                ]
+            },
+            "VJB": {
+                "next": [
+                    "LELIB"
+                ]
+            },
+            "LELIB": {
+                "next": [
+                    "WSSS"
+                ]
+            },
+            "WSSS": {
+                "next": []
+            }
+        },
+        "02": {
+            "WMKP": {
+                "next": [
+                    "BOGUK"
+                ]
+            },
+            "BOGUK": {
+                "next": [
+                    "VIH"
+                ]
+            },
+            "VIH": {
+                "next": [
+                    "DAKUS"
+                ]
+            },
+            "DAKUS": {
+                "next": [
+                    "VBA"
+                ]
+            },
+            "VBA": {
+                "next": [
+                    "VKL"
+                ]
+            },
+            "VKL": {
+                "next": [
+                    "DUMOK"
+                ]
+            },
+            "DUMOK": {
+                "next": [
+                    "BATAR"
+                ]
+            },
+            "BATAR": {
+                "next": [
+                    "OGAKO"
+                ]
+            },
+            "OGAKO": {
+                "next": [
+                    "TOPOR"
+                ]
+            },
+            "TOPOR": {
+                "next": [
+                    "ARAMA"
+                ]
+            },
+            "ARAMA": {
+                "next": [
+                    "TEBUN"
+                ]
+            },
+            "TEBUN": {
+                "next": [
+                    "WSSS"
+                ]
+            },
+            "WSSS": {
+                "next": []
+            }
+        }
+    },
+    "waypoints": [
+        {
+            "name": "ANSOM",
+            "latitude": "N04 04.40",
+            "longitude": "E101 32.34",
+            "source": "flightplandatabase.com plan 3142552"
+        },
+        {
+            "name": "LATUK",
+            "latitude": "N02 55.27",
+            "longitude": "E102 33.78",
+            "source": "flightplandatabase.com plan 3142552"
+        },
+        {
+            "name": "REDUK",
+            "latitude": "N02 19.95",
+            "longitude": "E103 04.98",
+            "source": "flightplandatabase.com plan 2355948"
+        },
+        {
+            "name": "VJB",
+            "latitude": "N01 39.84",
+            "longitude": "E103 39.66",
+            "source": "flightplandatabase.com plan 3142552"
+        },
+        {
+            "name": "VIH",
+            "latitude": "N04 34.38",
+            "longitude": "E101 05.64",
+            "source": "flightplandatabase.com plan 1421266"
+        },
+        {
+            "name": "DAKUS",
+            "latitude": "N03 48.23",
+            "longitude": "E101 19.02",
+            "source": "flightplandatabase.com plan 1421266"
+        },
+        {
+            "name": "VBA",
+            "latitude": "N03 19.49",
+            "longitude": "E101 27.42",
+            "source": "flightplandatabase.com plan 1421266"
+        },
+        {
+            "name": "VKL",
+            "latitude": "N02 43.47",
+            "longitude": "E101 44.28",
+            "source": "flightplandatabase.com plan 1138861"
+        },
+        {
+            "name": "DUMOK",
+            "latitude": "N02 17.95",
+            "longitude": "E102 00.24",
+            "source": "flightplandatabase.com plan 1421266"
+        },
+        {
+            "name": "BATAR",
+            "latitude": "N02 10.00",
+            "longitude": "E102 05.22",
+            "source": "flightplandatabase.com plan 1421266"
+        },
+        {
+            "name": "OGAKO",
+            "latitude": "N01 58.83",
+            "longitude": "E102 26.16",
+            "source": "flightplandatabase.com plan 1421266"
+        },
+        {
+            "name": "TOPOR",
+            "latitude": "N01 44.20",
+            "longitude": "E102 53.52",
+            "source": "flightplandatabase.com plan 1421266"
+        }
+    ]
+}
