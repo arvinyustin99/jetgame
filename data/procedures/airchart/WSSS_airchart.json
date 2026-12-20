@@ -582,6 +582,237 @@
         "airspeed": null,
         "next": []
       }
+    },
+    "APCH UGEBO_1A": {
+      "UGEBO": {
+        "altitude": null,
+        "airspeed": "250kt",
+        "next": [
+          "GUNUD"
+        ]
+      },
+      "GUNUD": {
+        "altitude": null,
+        "airspeed": "250kt",
+        "next": [
+          "KEXAS"
+        ]
+      },
+      "KEXAS": {
+        "altitude": "FL160",
+        "airspeed": "220kt",
+        "next": [
+          "VIMAL"
+        ]
+      },
+      "VIMAL": {
+        "altitude": "10000",
+        "airspeed": null,
+        "next": [
+          "IGNON"
+        ]
+      },
+      "IGNON": {
+        "altitude": "7000",
+        "airspeed": null,
+        "next": [
+          "SANAT"
+        ]
+      },
+      "SANAT": {
+        "altitude": "4000",
+        "airspeed": "190kt",
+        "next": [
+          "RW20L"
+        ]
+      },
+      "RW20L": {
+        "altitude": null,
+        "airspeed": null,
+        "next": []
+      }
+    },
+    "APCH UGEBO_1B": {
+      "UGEBO": {
+        "altitude": null,
+        "airspeed": "250kt",
+        "next": [
+          "GUNUD"
+        ]
+      },
+      "GUNUD": {
+        "altitude": null,
+        "airspeed": "250kt",
+        "next": [
+          "KEXAS"
+        ]
+      },
+      "KEXAS": {
+        "altitude": "FL160",
+        "airspeed": "220kt",
+        "next": [
+          "LAVAX"
+        ]
+      },
+      "LAVAX": {
+        "altitude": "10000",
+        "airspeed": null,
+        "next": [
+          "DOVAN"
+        ]
+      },
+      "DOVAN": {
+        "altitude": "4000",
+        "airspeed": null,
+        "next": [
+          "BIPOP"
+        ]
+      },
+      "BIPOP": {
+        "altitude": "3000",
+        "airspeed": "190kt",
+        "next": [
+          "RW20R"
+        ]
+      },
+      "RW20R": {
+        "altitude": null,
+        "airspeed": null,
+        "next": []
+      }
+    },
+    "DEPT TAROS_1F": {
+      "RW20R": {
+        "altitude": null,
+        "airspeed": null,
+        "next": [
+          "LEDOX"
+        ]
+      },
+      "LEDOX": {
+        "altitude": "1500",
+        "airspeed": null,
+        "next": [
+          "LETGO"
+        ]
+      },
+      "LETGO": {
+        "altitude": "2500",
+        "airspeed": null,
+        "next": [
+          "SAMKO"
+        ]
+      },
+      "SAMKO": {
+        "altitude": "4000",
+        "airspeed": null,
+        "next": [
+          "VIBOG"
+        ]
+      },
+      "VIBOG": {
+        "altitude": null,
+        "airspeed": null,
+        "next": [
+          "ISGIL"
+        ]
+      },
+      "ISGIL": {
+        "altitude": "FL160",
+        "airspeed": null,
+        "next": [
+          "BISOV"
+        ]
+      },
+      "BISOV": {
+        "altitude": null,
+        "airspeed": null,
+        "next": [
+          "TAROS"
+        ]
+      },
+      "TAROS": {
+        "altitude": null,
+        "airspeed": null,
+        "next": []
+      }
+    },
+    "DEPT TAROS_1A": {
+      "RW02C": {
+        "altitude": null,
+        "airspeed": null,
+        "next": [
+          "MOXIB"
+        ]
+      },
+      "MOXIB": {
+        "altitude": "2000",
+        "airspeed": null,
+        "next": [
+          "EMRIX"
+        ]
+      },
+      "EMRIX": {
+        "altitude": "4000",
+        "airspeed": null,
+        "next": [
+          "HOSBA"
+        ]
+      },
+      "HOSBA": {
+        "altitude": "7000",
+        "airspeed": null,
+        "next": [
+          "VANBU"
+        ]
+      },
+      "VANBU": {
+        "altitude": "9000",
+        "airspeed": null,
+        "next": [
+          "IGOSI"
+        ]
+      },
+      "IGOSI": {
+        "altitude": null,
+        "airspeed": null,
+        "next": [
+          "ASITI"
+        ]
+      },
+      "ASITI": {
+        "altitude": null,
+        "airspeed": null,
+        "next": [
+          "VIBOG"
+        ]
+      },
+      "VIBOG": {
+        "altitude": null,
+        "airspeed": null,
+        "next": [
+          "ISGIL"
+        ]
+      },
+      "ISGIL": {
+        "altitude": null,
+        "airspeed": null,
+        "next": [
+          "BISOV"
+        ]
+      },
+      "BISOV": {
+        "altitude": null,
+        "airspeed": null,
+        "next": [
+          "TAROS"
+        ]
+      },
+      "TAROS": {
+        "altitude": null,
+        "airspeed": null,
+        "next": []
+      }
     }
   }
 }

@@ -6,6 +6,25 @@ v1.0–v1.3 were written up after the fact from the project's own docs (`OPTIMIZ
 
 ---
 
+## v1.15 — UPG → SIN over UGEBO into Singapore (2026-12-20)
+
+**Asked for:** fly UPG → SIN in over UGEBO, using the UGEBO arrivals added in v1.14 (twenty-fifth round), as v1.15.
+
+**Done**
+- **UPG → SIN, both routes (`data/procedures/enroute/16_WAAA_WSSS.json`):** after OBDOS and IKAGO the routes now go on to UGEBO, 5 NM west of IKAGO, and fly the UGEBO arrival: UGEBO 1A (GUNUD KEXAS VIMAL IGNON SANAT) to RWY 20L, or UGEBO 1B (GUNUD KEXAS LAVAX DOVAN BIPOP) to 20R. Before, they turned south from IKAGO to REPOV and flew the REPOV arrival, as Singapore had no charted arrival from the east. The departures (GURNI 1A, KEVOK 1A from RWY 03) and the enroute fixes are unchanged.
+- **Version (`src/version.js`):** 1.15.
+
+**Verified**
+- `node build.mjs` succeeds.
+- `node tools/procedures/resolve.mjs WAAA WSSS` (routes 01 and `--route=02`): UGEBO 1A to 20L (118 NM) and UGEBO 1B to 20R (120 NM), no fix without a position.
+- In the game: route 01 `GURNI_1A … OBDOS IKAGO UGEBO UGEBO_1A` to 20L, 1,063 NM; route 02 `KEVOK_1A … OBDOS IKAGO UGEBO UGEBO_1B` to 20R, 1,057 NM (great circle 1,010 NM). Both stages load, and their last boxes are the UGEBO arrival fixes.
+
+**Known limits**
+- On the 02 runways and 20C the planner still has only the REPOV 2A and ASUNA 2B arrivals, joined direct from UGEBO; the game chose 20L and 20R here.
+- KEXAS on UGEBO 1A stands in for the supplied KEVAS, which is in no fix file (see v1.14, twenty-fifth round).
+
+---
+
 ## v1.14 — Weather: cloudy and cumulonimbus (2026-12-15)
 
 **Asked for**
@@ -579,7 +598,7 @@ Instances include the storm cells and the wisps. The frame times come from one s
 - **WAAA departures at 250 kt (`WAAA_airchart.json`, `src/routes.js`):** every SID fix now has a 250 kt maximum. On a flight of more than an hour (the route's block time; UPG-CGK is about 125 min) the 250 kt limits above 10,000 ft are lifted (`SID_250_SHORT_ONLY`, `LONG_FLIGHT_MIN`), so it climbs at 280–300 kt from LUHAK; AULIA stays ≤ 250 kt. Airport scenario take-offs have no destination and keep 250 kt all the way.
 - **CGK departures at 250 kt too (`WIII_airchart.json`):** the RW07L and RW25L SIDs had no speeds; every SID fix now has a 250 kt maximum, and WIII uses the same rule as WAAA (`SID_250_SHORT_ONLY`): on a flight of more than an hour the limit is lifted above 10,000 ft (CGK-KNO, PKU, PDG, SIN and UPG climb at 275–305 kt past FL100); CGK-BDO (35 min) and Airport scenario take-offs stay at 250 kt (CGK 25L TULIP: 250 kt up to FL240).
 - **Minimap 128 NM (`src/minimap.js`):** a fifth zoom, 128 NM radius, after 2.7, 8, 24 and 65 NM (M cycles through them); far tiles are built as before, about 1.5 ms a frame.
-- **SIN ⇄ UPG, two routes each way (`data/procedures/enroute/16_WSSS_WAAA.json`, `16_WAAA_WSSS.json`; Pontianak and Banjarmasin AirNav exports as `data/procedures/airnav/WIOO.csv`, `WAOO.csv`):** from Flight Plan Database (19 of 20 plans each way: `WSSS TPG M774 OBDOS L504 PNK W35 MKS WAAA`, FL350, 1,026 NM). East: route 01 ANITO / MASBO departure to TPG, OBDOS, BAVUS, PNK, TEPEV, ENPIN, BDM, GURNI, GURNI 1C to RWY 03; route 02 TPG, OBDOS, then A215 to KEVOK and KEVOK 1C (plan 4196744's routing). West: route 01 GURNI 1A from RWY 03 (as the TGW235-tagged plan 7323086 flies it), W35 to PNK, L504 to OBDOS, IKAGO, REPOV arrival; route 02 KEVOK 1A, KEVOK direct OBDOS, IKAGO, REPOV. UPG is pinned to RWY 03 both ways (no STAR from the west ends on 21, no SID from 21 goes west). About 1,070–1,110 NM flown, 165 min, FL360–370. Route rows in `data/extra_flight_routes.csv` and `tools/real-routes.mjs` (SIN-UPG, UPG-SIN).
+- **SIN ⇄ UPG, two routes each way (`data/procedures/enroute/16_WSSS_WAAA.json`, `16_WAAA_WSSS.json`; Pontianak and Banjarmasin AirNav exports as `data/procedures/airnav/WIOO.csv`, `WAOO.csv`):** from Flight Plan Database (19 of 20 plans each way: `WSSS TPG M774 OBDOS L504 PNK W35 MKS WAAA`, FL350, 1,026 NM). East: route 01 ANITO / MASBO departure to TPG, OBDOS, BAVUS, PNK, TEPEV, ENPIN, BDM, GURNI, GURNI 1C to RWY 03; route 02 TPG, OBDOS, then M774 through OLVES, LAWIB and TRIBO to KEVOK and KEVOK 1C (plan 4196744's routing). West: route 01 GURNI 1A from RWY 03 (as the TGW235-tagged plan 7323086 flies it), W35 to PNK, L504 to OBDOS, IKAGO, REPOV arrival; route 02 KEVOK 1A, then M774 through TRIBO, LAWIB and OLVES to OBDOS, IKAGO, REPOV (the M774 fixes, from `WIOO.csv`, were added later; they sit on the old direct line, so the 559 NM KEVOK–OBDOS distance is unchanged, but KEVOK–TRIBO is still a 331 NM gap with no fix in any supplied AirNav file). UPG is pinned to RWY 03 both ways (no STAR from the west ends on 21, no SID from 21 goes west). About 1,070–1,110 NM flown, 165 min, FL360–370. Route rows in `data/extra_flight_routes.csv` and `tools/real-routes.mjs` (SIN-UPG, UPG-SIN).
 - **PKU ⇄ SIN, KNO ⇄ BDO, KNO ⇄ YIA, two routes each way (`data/procedures/enroute/14_WIBB_WSSS.json`, `14_WSSS_WIBB.json`, `12_WIMM_WICC.json`, `12_WICC_WIMM.json`, `13_WIMM_WAHI.json`, `13_WAHI_WIMM.json`):** route 01 is the Flight Plan Database routing each way (PKU-SIN `TAROS R469 ASUNA`, 18 of 20 plans; KNO-BDO `MDN A585 PLB G461 BIDAK B469 BIKAL W12E DKI`, all 20; BDO-KNO `CKG G579 PLB A585 MDN`, 19 of 20; KNO-YIA `MDN A585 HLM W17 CLP`, all 32; YIA-KNO `CLP W17 HLM CKG G579 PLB A585 MDN`, 19 of 20), joined to the charted SIDs and STARs and kept west of the Soekarno-Hatta terminal area via ADJIS / LUTKI / DAGUM. Route 02 is an alternative: PKU-SIN TEBUN 1B arrival; SIN-PKU MASBO 3A from 02C to MIBEL and the KUALA arrival to 18 (route 01 is pinned to 20R); KNO-BDO and KNO-YIA down B469 on the east side of Sumatra from PUGER to BIKAL, KIMON (and Cirebon for YIA), arriving via MASET or CLP; BDO-KNO and YIA-KNO the same eastern routing north (YIA leaves on the CA 2A departure) to GOBAS and the PUGER arrival. No second KNO-YIA routing exists online; route 02 is modelled on the eastern B469 routing. KNO-YIA / YIA-KNO route rows added (964 NM). Preview: `preview/v1.14/routes/pku-sin-kno-bdo-kno-yia.html` (map and profiles of all 12, from the game's route builder) and `pku-sin.jpg`, `kno-bdo.jpg`, `kno-yia.jpg`.
 - **TOGAR, WIRAN, DUAMO (Medan RWY 05 departure ends) now have positions (`tools/procedures/build-data.mjs`):** they were in `WIMM.csv` all along (TOGAR 2°40′55.30″N 99°15′23.00″E, WIRAN 1°37′21.00″N 98°26′46.40″E, DUAMO 5°15′57.69″N 97°30′40.58″E), but the fix table only collected chart nodes, and these three appear only in `next` lists. Fixes named in a chart `next` list are now looked up too; no KNO route reports a missing fix any more.
 - **Airport scenario:** UPG in `CUSTOM_AIRPORTS` (`src/routes.js`); take-off and landing on 03 and 21 (7 procedures each), taxi on all four runway ends.
@@ -598,6 +617,55 @@ Instances include the storm cells and the wisps. The frame times come from one s
 - No STAR to RWY 21 starts near OVINA, so CGK flights land on 03; no SID from RWY 21 leaves to the west, so a westbound flight from 21 turns back over AULIA and TANTI.
 - The airfield grass ends at the graph's convex hull + 120 m, so its edge is straight against the fields and forest.
 - Credits: OurAirports (public domain), Sentinel-2 cloudless 2024 by EOX (CC BY-NC-SA 4.0), Terrain Tiles (Mapzen / AWS open data), Flight Plan Database, FlightAware (ADS-B tracks, read only).
+
+
+### v1.14 (twenty-fourth round) — clear HUD tapes with outlined graphics, heading tape over the bank arc, minimap shows the next three boxes
+
+**Asked for**
+1. Make the altitude, airspeed and heading tapes' black background fully transparent, and give the text and tape graphics an outline so they read on bright sky and cloud, dark ground and at night.
+2. Move the heading tape close to the marker below it (chosen: down to sit just above the bank arc's pointer).
+3. Minimap: show only the next three waypoints at most, and draw the waypoint rectangles smaller.
+4. Altitude, airspeed and heading text and readings in green.
+
+**Done**
+- **Speed and altitude tapes (`src/hud.js`, `tape()`):** no dark plate and no frame. A spine line runs along the tick edge; ticks, labels, speed and ground bands, bug brackets and target-range fills, the readout box (now clear inside) and its digits keep their colours and all get the HUD's thin dark outline (one dark stroke under each). The spine and all ticks are drawn as one path, so the outline costs one extra stroke per tape. Ticks and labels behind the clear readout box are left out so the digits stay clean.
+- **Heading tape (`headingTape()`):** no dark strip and no dark readout fill; a baseline along its foot, ticks, labels, the magenta waypoint pointer and the readout box are outlined. It moved from the top of the screen down to just above the bank arc (its foot about 6 px·s above the 0° tick), centred over the bank pointer; the heading readout box now sits on top of the tape. The HUD stays conformal; the colours are unchanged.
+- **All green:** the speed and altitude tapes' ticks, labels, readout boxes and digits, the IAS KT / ALT FT captions and the heading readout digits are now HUD green (they were white), like the rest of the HUD; the night palette's dimmer green after dark. Shot: `after-green-sky.png`.
+- **ILS:** the localizer scale and PAPI row, which sat under the old tape, are placed above the heading readout instead (`this.hdgTop`).
+- **Minimap (`src/minimap.js`):** only the next box and the two after it are drawn; boxes already flown are left out. The dashed route line runs from the aircraft through those boxes (and to the runway threshold once the last box is among them). Box rectangles are about a third smaller (next box 6–8 px, was 9–12; others 5.5 px, was 8).
+
+**Verified**
+- `node build.mjs` succeeds.
+- In the game (KNO landing stage, Cloudy): before and after shots against bright cloud at noon, dark oil-palm ground and at night, plus the minimap at 24 NM, in `preview/v1.14/hud-tapes/` (`before-*.png`, `after-*.png`, `after-minimap-next3.png`).
+
+**Known limits**
+- A waypoint's off-screen edge arrow and its label can fall on the heading tape when the box is almost straight above the nose (rare: steep climb).
+- Green tape graphics over the brightest cloud depend on the outline alone; they read, but less strongly than on the old dark plate.
+
+### v1.14 (twenty-fifth round) — CGK → PKU on W12 without the northern detour, PKU → CGK route 02 without AMBOY, Singapore TAROS departures and UGEBO arrivals
+
+**Asked for**
+1. CGK → PKU seemed to fly far out of the way; find a shorter real routing, and fix the route so it joins the charted SID and STAR at both ends.
+2. SIN → PKU should leave on the TAROS departure; add the supplied TAROS departures and UGEBO arrivals (`TAROS.json`, `UGEBO.json`) for Singapore.
+
+**Done**
+- **CGK → PKU (`data/procedures/enroute/01_WIII_WIBB.json`):** the route was DOLTA DOMIL PLB JMB KUALA, and the game took KUALA from `WIBB.csv`: the arrival fix 42 NM *north* of Pekanbaru (N01°05.8′ E101°09.4′). Flights overshot the airport and flew the 88 NM ROKAN 1B arrival back south: 639 NM against a 504 NM great circle. The Flight Plan Database W12 plans (4263579, 9893722: `WIII DOLTA G579 PLB W12 JMB KUALA AD WIBB`, 508 NM) mean the W12 fix at S01°08.6′ E103°08.6′, which `WIBB.csv` (AIP ENR 3.1) names **KUALS**. The route is now DOLTA DOMIL PLB JMB KUALS AVKUR (the AD NDB position on W12), then the IDMUX 1A arrival to RWY 36 (a 70° turn at IDMUX). 519 NM flown (RW25L departure). RWY 18 has no arrival from the south-east, so the route lands on 36.
+- **PKU → CGK route 02 (`01_WIBB_WIII.json`):** it was JATAM JMB PLB AMBOY. The file gave AMBOY as E105°56′, but the real fix (on W38, from `WIII.csv`, which the game prefers) is at E108°10′ over the Java Sea, so the route swung east: 688 NM. Route 02 now leaves on the JATAM departure (A585), then JMB PLB BORAS BIDAK BUNIK like route 01: 563 NM. Route 01 (ISROR, 532 NM) is unchanged.
+- `tools/real-routes.mjs` already used the southern KUALA position; no change there. MASBO is not on either direction (it is a Singapore departure fix).
+- **Singapore TAROS departures and UGEBO arrivals (`data/procedures/airchart/WSSS_airchart.json`):** added as supplied: TAROS 1F from RWY 20R (LEDOX LETGO SAMKO VIBOG ISGIL BISOV TAROS) and TAROS 1A from 02C (MOXIB EMRIX HOSBA VANBU IGOSI ASITI, then the same fixes), UGEBO 1B to 20R (UGEBO GUNUD KEXAS LAVAX DOVAN BIPOP) and UGEBO 1A to 20L (UGEBO GUNUD KEXAS VIMAL IGNON SANAT). Every fix has a position in `WSSS.csv`. The supplied 1A named its third fix KEVAS, which is in no file; it is taken as KEXAS (the FL160 / 220 kt fix after GUNUD on 1B). Null altitudes and speeds are left as supplied, like the other WSSS procedures.
+- **SIN → PKU (`data/procedures/enroute/14_WSSS_WIBB.json`):** route 01 is now WSSS TAROS WIBB, flown on TAROS 1F (20R) or TAROS 1A (02C) to its end at TAROS; before, it left 20R direct to ASUNA, an arrival fix. Route 02 (MIBEL, the northern KUALA, ROKAN 1A to 18) was pinned to 02C, where only MASBO 3A and a 59 NM direct leg reach MIBEL, so the game dropped it once route 01 joined its SID on the chart. It is no longer pinned and now leaves on MIBEL 1F from 20R, on the chart to MIBEL.
+
+**Verified**
+- `node build.mjs` succeeds.
+- `node tools/procedures/resolve.mjs WIII WIBB`: RW07L / RW25L SIDs to DOLTA, IDMUX 1A to RW36 (79 NM). `WIBB WIII` (route 01 and `--route=02`): ISROR 1A / 1B or JATAM 1B, and BUNIK arrivals to 06, 07L, 25L and 25R.
+- In the game: CGK-PKU `RW25L DOLTA DOMIL PLB JMB KUALS AVKUR IDMUX_1A`, 519 NM; PKU-CGK route 02 `ISROR_1A JATAM JMB PLB BORAS BIDAK BUNIK RWY06`, 563 NM. Both stages load and start at the gate.
+- `node tools/procedures/resolve.mjs WSSS WIBB`: TAROS 1F (20R, 130 NM) and TAROS 1A (02C, 185 NM); `--route=02`: MIBEL 1F (20R). In the game: SIN-PKU route 01 `TAROS_1A TAROS KUALA_1A` (02C, 238 NM) and route 02 `MIBEL_1F MIBEL KUALA ROKAN_1A` (20R, 254 NM); both stages load.
+
+**Known limits**
+- WIBB.csv also lists the 2024 arrival fixes ATSAK, IGPAL, DADEV and DOXOD on the same south-east track, but that arrival is not in `WIBB_airchart.json`, so IDMUX 1A (from AVKUR) is used instead.
+- The SIN → PKU KUALA arrival (`14_WSSS_WIBB.json` route 02) uses the northern KUALA on purpose and is unchanged.
+- No route arrives over UGEBO yet (it lies south-east of Singapore, on the way in from Pontianak and Makassar); the arrivals are in the chart, ready for a route that ends at UGEBO.
+- From 02L the planner would fly ANITO 7E as far as VANBU and go direct to TAROS; the runway choice was not changed (the game chose 02C for route 01 here).
 
 ---
 

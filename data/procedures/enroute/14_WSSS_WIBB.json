@@ -1,13 +1,8 @@
 {
-    "note": "SIN to PKU (v1.14). Route 01: WSSS ASUNA R469 TAROS WIBB (Flight Plan Database, 18 of 20 plans), the MIBEL departure as far as ASUNA, then TAROS and the Pekanbaru arrival. Route 02: the MIBEL 1F departure to its end, MIBEL, then KUALA and the KUALA arrival (1A to 18, 1B to 36). Route 01 leaves from runway 20R (the MIBEL 1F departure turns west at SAMKO; from 02L and 02C the departures to ASUNA loop east or north first). Route 02 leaves from 02C on the MASBO 3A departure (MOXIB AKOMA AGVAR SABKA MASBO) and lands on runway 18 (the KUALA 1B arrival to 36 has fixes without positions: BB510, BB511, BB512, SIAK).",
+    "note": "SIN to PKU (v1.14). Route 01 (twenty-fifth round): the TAROS departure to its end, TAROS (1F from runway 20R, 1A from 02C), then the Pekanbaru arrival; this is the Flight Plan Database routing WSSS R469 TAROS WIBB (18 of 20 plans). Before, route 01 left 20R direct to ASUNA (an arrival fix). Route 02: the MIBEL departure to its end, MIBEL, then KUALA (the arrival fix north of Pekanbaru) and the KUALA arrival (1A to 18, 1B to 36). Route 02 leaves on MIBEL 1F (runway 20R, on chart to MIBEL; it was pinned to 02C, where only MASBO 3A and a 59 NM direct leg reach MIBEL, so the game dropped it once route 01 joined the TAROS departure on chart) and lands on runway 18 (the KUALA 1B arrival to 36 has fixes without positions: BB510, BB511, BB512, SIAK).",
     "route": {
         "01": {
-            "RW20R": {
-                "next": [
-                    "ASUNA"
-                ]
-            },
-            "ASUNA": {
+            "WSSS": {
                 "next": [
                     "TAROS"
                 ]
@@ -22,7 +17,7 @@
             }
         },
         "02": {
-            "RW02C": {
+            "WSSS": {
                 "next": [
                     "MIBEL"
                 ]

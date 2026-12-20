@@ -263,15 +263,19 @@ export class Minimap {
     }
     const m = g.mission;
     if (m) {
-      // route line
-      const pts = m.boxes.map((b) => P(b.x, b.z));
-      if (m.stage.approach) { const ap = m.arr; const e = ap.rwyEnd(m.arrDir); const t = ap.toWorld(e.thrA, 0); pts.push(P(t.x, t.z)); }
+      // v1.14 (twenty-fourth round): only the next three boxes (and the route line through them, from the aircraft)
+      // are drawn, so the map stays readable; boxes already flown are left out
+      const SHOW = 3, i0 = Math.max(0, m.boxIdx), i1 = Math.min(m.boxes.length, i0 + SHOW);
+      const pts = m.boxes.slice(i0, i1).map((b) => P(b.x, b.z));
+      if (pts.length && !onGround) pts.unshift(P(ac.x, ac.z));
+      if (m.stage.approach && i1 === m.boxes.length) { const ap = m.arr; const e = ap.rwyEnd(m.arrDir); const t = ap.toWorld(e.thrA, 0); pts.push(P(t.x, t.z)); }
       x.strokeStyle = 'rgba(255,92,225,0.85)'; x.lineWidth = 2;
       x.setLineDash([6, 4]);
       x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.stroke();
       x.setLineDash([]);
       const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 180);
       m.boxes.forEach((b, i) => {
+        if (i < i0 || i >= i1) return;
         const c0 = P(b.x, b.z);
         const next = i === m.boxIdx;
         if (b.kind === 'approach' && !next && !b.done && Math.abs(i - m.boxIdx) > 1 && this.zoom > 0 && !onGround) {
@@ -279,14 +283,14 @@ export class Minimap {
           return;
         }
         const col = b.done ? (b.result && b.result.pts > 0 ? '#4dff7a' : '#ff4a4a') : next ? '#ffffff' : b.kind === 'approach' ? '#5fe6ff' : '#ff5ce1';
-        const r = next ? 9 + 3 * pulse : b.done ? 5 : 8;
+        const r = next ? 6 + 2 * pulse : b.done ? 4 : 5.5; // v1.14 (twenty-fourth round): a third smaller (was 9 + 3 · pulse / 5 / 8)
         // square "box" icon rotated to the box orientation
         x.save();
         x.translate(c0[0], c0[1]);
         x.rotate(Math.atan2(b.rz, b.rx));
         x.fillStyle = 'rgba(0,0,0,0.65)';
         x.fillRect(-r - 2, -r * 0.65 - 2, 2 * r + 4, 1.3 * r + 4);
-        x.strokeStyle = col; x.lineWidth = next ? 3 : 2.5;
+        x.strokeStyle = col; x.lineWidth = next ? 2.5 : 2;
         x.strokeRect(-r, -r * 0.65, 2 * r, 1.3 * r);
         if (next) { x.fillStyle = col; x.fillRect(-2, -2, 4, 4); }
         x.restore();

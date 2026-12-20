@@ -2,11 +2,11 @@ import * as THREE from 'three';
 import { DEG, FT, KT, FPM, NM, clamp, wrap360 } from './util.js';
 
 // Day palette / night palette (dimmer, less glare in the dark)
-const DAY = { GREEN: '#6dff9c', AMBER: '#ffbf3a', RED: '#ff4a4a', MAGENTA: '#ff5ce1', CYAN: '#5fe6ff', WHITE: '#ffffff', TAPE: 'rgba(0,0,0,0.58)' };
-const NIGHT = { GREEN: '#3fc47a', AMBER: '#d99a2b', RED: '#d63a3a', MAGENTA: '#c64bb0', CYAN: '#3fa9c4', WHITE: '#c8d2dc', TAPE: 'rgba(0,0,0,0.42)' };
+const DAY = { GREEN: '#6dff9c', AMBER: '#ffbf3a', RED: '#ff4a4a', MAGENTA: '#ff5ce1', CYAN: '#5fe6ff', WHITE: '#ffffff' };
+const NIGHT = { GREEN: '#3fc47a', AMBER: '#d99a2b', RED: '#d63a3a', MAGENTA: '#c64bb0', CYAN: '#3fa9c4', WHITE: '#c8d2dc' };
 const OUTLINE = 'rgba(0,0,0,0.82)';
 const LINE_K = 0.8; // v1.12 (second round): HUD line width scale
-let GREEN = DAY.GREEN, AMBER = DAY.AMBER, RED = DAY.RED, MAGENTA = DAY.MAGENTA, CYAN = DAY.CYAN, WHITE = DAY.WHITE, TAPE = DAY.TAPE;
+let GREEN = DAY.GREEN, AMBER = DAY.AMBER, RED = DAY.RED, MAGENTA = DAY.MAGENTA, CYAN = DAY.CYAN, WHITE = DAY.WHITE;
 
 export class Hud {
   // canvas: the HUD (hard-edged, see the #jl-hard filter in template.html) · hz: the horizon line's own
@@ -101,7 +101,7 @@ export class Hud {
     const ac = game.ac;
     if (!game.hudVisible || !ac || game.state === 'menu') return;
     const P = game.night ? NIGHT : DAY;
-    ({ GREEN, AMBER, RED, MAGENTA, CYAN, WHITE, TAPE } = P);
+    ({ GREEN, AMBER, RED, MAGENTA, CYAN, WHITE } = P);
     this.flash += dt;
     const blink = Math.floor(this.flash * 3) % 2 === 0;
     const cam = game.camera;
@@ -302,7 +302,7 @@ export class Hud {
       x.beginPath(); x.moveTo(sx + tapeW + 4 * s, cy); x.lineTo(sx + tapeW + 4 * s, cy - tr); x.stroke();
     }
     x.fillStyle = GREEN; x.font = font(13); x.textAlign = 'center'; x.textBaseline = 'top';
-    x.font = font(15, 800); x.fillStyle = '#ffffff';
+    x.font = font(15, 800); x.fillStyle = GREEN;
     x.fillText('IAS KT', sx + tapeW / 2, ty + tapeH + 6 * s);
     x.font = font(13, 700); x.fillStyle = GREEN;
     x.fillText(`GS ${Math.round(ac.V * Math.cos(ac.gamma) / KT)}`, sx + tapeW / 2, ty + tapeH + 26 * s);
@@ -315,7 +315,7 @@ export class Hud {
     if (ac.ground) altBands.push({ from: -9999, to: ac.ground.h / FT, color: '#b8742c' });
     this.tape(axp, ty, tapeW, tapeH, altFt, 0.26 * s, 100, 500, 'right', altBands, altBugs, (v) => String(Math.round(v)), Math.round(altFt / 10) * 10, 'ALT');
     x.fillStyle = GREEN; x.font = font(13); x.textAlign = 'center'; x.textBaseline = 'top';
-    x.font = font(15, 800); x.fillStyle = '#ffffff';
+    x.font = font(15, 800); x.fillStyle = GREEN;
     x.fillText('ALT FT', axp + tapeW / 2, ty + tapeH + 6 * s);
     // vertical speed
     const vsx = axp + tapeW + 10 * s;
@@ -341,7 +341,9 @@ export class Hud {
     }
 
     // -------- heading tape --------
-    this.headingTape(cx, 34 * s, 420 * s, 34 * s, hdg, tgt);
+    // v1.14 (twenty-fourth round): moved down from the top of the screen to sit just above the bank arc, its centre over
+    // the bank pointer (the arc's 0° tick reaches cy − 257 px·s); the heading readout sits on top of the tape
+    this.headingTape(cx, cy - 245 * s - 52 * s, 420 * s, 34 * s, hdg, tgt);
 
     // -------- bank pointer --------
     this.bankScale(cx, cy, 245 * s, ac.phi);
@@ -387,42 +389,51 @@ export class Hud {
     }
   }
 
+  // v1.14 (twenty-fourth round): no dark plate behind the tape any more (fully transparent). Every line, tick, band,
+  // value box, pointer and label keeps the HUD's own colour and gets the thin dark outline drawn under it (one extra
+  // stroke per path: the ticks go out as one path), so it reads on bright sky and cloud, dark ground and at night.
   tape(x0, y0, w, hgt, value, pxPerUnit, minor, major, side, bands, bugs, labelFn, readout, title) {
     const x = this.x, s = this.s;
     const cy = y0 + hgt / 2;
+    const bw = w * 1.02, bh = 44 * s;
     x.save();
-    this.outline = false; // dark plate behind: no outline needed
-    x.fillStyle = TAPE;
-    x.fillRect(x0, y0, w, hgt);
-    x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = 1.5 * s; x.strokeRect(x0, y0, w, hgt);
-    x.beginPath(); x.rect(x0, y0, w, hgt); x.clip();
     const edge = side === 'left' ? x0 + w : x0;
     const dirx = side === 'left' ? -1 : 1;
+    // clip vertically to the tape; a little room sideways so the outline round the spine is not cut in half
+    x.beginPath(); x.rect(x0 - 6 * s, y0, w + 12 * s, hgt); x.clip();
     for (const b of bands) {
       const ya = cy - (b.to - value) * pxPerUnit, yb = cy - (b.from - value) * pxPerUnit;
+      const t = Math.max(ya, y0 - 4 * s), u = Math.min(yb, y0 + hgt + 4 * s);
+      if (u <= t) continue;
       x.fillStyle = b.color;
       x.globalAlpha = 0.9;
-      x.fillRect(side === 'left' ? edge - 8 * s : edge, ya, 8 * s, yb - ya);
+      x.beginPath(); x.rect(side === 'left' ? edge - 8 * s : edge, t, 8 * s, u - t); x.fill();
       x.globalAlpha = 1;
     }
-    x.strokeStyle = WHITE; x.fillStyle = WHITE; x.lineWidth = 2 * s;
+    x.strokeStyle = GREEN; x.fillStyle = GREEN; x.lineWidth = 2 * s;
     x.font = `700 ${Math.round(16 * s)}px "SF Mono", Consolas, Menlo, monospace`;
     x.textBaseline = 'middle';
     x.textAlign = side === 'left' ? 'right' : 'left';
     const range = hgt / 2 / pxPerUnit;
     const start = Math.floor((value - range) / minor) * minor;
+    // the spine and every tick in one path; ticks and labels behind the (now clear) readout box are left out
+    x.beginPath(); x.moveTo(edge, y0); x.lineTo(edge, cy - bh / 2); x.moveTo(edge, cy + bh / 2); x.lineTo(edge, y0 + hgt);
+    const labels = [];
     for (let v = start; v <= value + range; v += minor) {
       const yy = cy - (v - value) * pxPerUnit;
       const isMajor = Math.abs(v % major) < 1e-6;
       const len = (isMajor ? 14 : 7) * s;
-      x.beginPath(); x.moveTo(edge, yy); x.lineTo(edge + dirx * len, yy); x.stroke();
-      if (isMajor && v >= 0) x.fillText(labelFn(v), edge + dirx * 20 * s, yy);
+      if (Math.abs(yy - cy) > bh / 2 + 2 * s) { x.moveTo(edge, yy); x.lineTo(edge + dirx * len, yy); }
+      if (isMajor && v >= 0 && Math.abs(yy - cy) > bh / 2 + 9 * s) labels.push([labelFn(v), yy]);
     }
+    x.stroke();
+    for (const [t, yy] of labels) x.fillText(t, edge + dirx * 20 * s, yy);
     for (const b of bugs) {
       x.strokeStyle = b.color; x.fillStyle = b.color;
       if (b.lo != null) {
         const ya = cy - (b.hi - value) * pxPerUnit, yb = cy - (b.lo - value) * pxPerUnit;
-        x.globalAlpha = 0.35; x.fillRect(side === 'left' ? edge - 18 * s : edge, ya, 18 * s, yb - ya); x.globalAlpha = 1;
+        const t = Math.max(ya, y0 - 4 * s), u = Math.min(yb, y0 + hgt + 4 * s);
+        if (u > t) { x.globalAlpha = 0.35; x.beginPath(); x.rect(side === 'left' ? edge - 18 * s : edge, t, 18 * s, u - t); x.fill(); x.globalAlpha = 1; }
       }
       const yy = cy - (b.v - value) * pxPerUnit;
       const yyc = clamp(yy, y0 + 8 * s, y0 + hgt - 8 * s);
@@ -433,20 +444,18 @@ export class Hud {
       if (b.label) { x.font = `800 ${Math.round(12 * s)}px monospace`; x.fillText(b.label, edge + dirx * 34 * s, yyc); }
     }
     x.restore();
-    // big readout box with pointer
+    // big readout box with pointer: clear inside, white frame and digits, both outlined
     x.save();
-    const bw = w * 1.02, bh = 44 * s;
     const bx = side === 'left' ? x0 + w - bw : x0;
-    x.fillStyle = '#000000'; x.strokeStyle = WHITE; x.lineWidth = 2.5 * s;
+    x.strokeStyle = GREEN; x.lineWidth = 2.5 * s;
     x.beginPath();
     if (side === 'left') { x.moveTo(bx, cy - bh / 2); x.lineTo(bx + bw, cy - bh / 2); x.lineTo(bx + bw + 12 * s, cy); x.lineTo(bx + bw, cy + bh / 2); x.lineTo(bx, cy + bh / 2); }
     else { x.moveTo(bx + bw, cy - bh / 2); x.lineTo(bx, cy - bh / 2); x.lineTo(bx - 12 * s, cy); x.lineTo(bx, cy + bh / 2); x.lineTo(bx + bw, cy + bh / 2); }
-    x.closePath(); x.fill(); x.stroke();
-    x.fillStyle = WHITE; x.font = `800 ${Math.round(28 * s)}px "SF Mono", Consolas, Menlo, monospace`;
+    x.closePath(); x.stroke();
+    x.fillStyle = GREEN; x.font = `800 ${Math.round(28 * s)}px "SF Mono", Consolas, Menlo, monospace`;
     x.textAlign = 'center'; x.textBaseline = 'middle';
     x.fillText(String(readout), bx + bw / 2, cy + 1);
     x.restore();
-    this.outline = true;
   }
 
   labelBox(px, py, lines, col, valign) {
@@ -473,41 +482,47 @@ export class Hud {
     this.outline = true;
   }
 
+  // v1.14 (twenty-fourth round): no dark strip and no dark readout fill (fully transparent): the scale, labels, the
+  // magenta waypoint pointer and the readout keep their colour with the dark outline under them. The readout box now
+  // sits on top of the tape (the tape itself sits just above the bank arc), with a baseline along the tape's foot.
   headingTape(cx, y, w, hgt, hdg, tgt) {
     const x = this.x, s = this.s;
     x.save();
-    x.fillStyle = 'rgba(8,20,14,0.38)';
-    x.fillRect(cx - w / 2, y, w, hgt);
-    x.beginPath(); x.rect(cx - w / 2, y, w, hgt); x.clip();
+    x.beginPath(); x.rect(cx - w / 2 - 4 * s, y - 4 * s, w + 8 * s, hgt + 8 * s); x.clip();
     const ppd = w / 60;
     x.strokeStyle = GREEN; x.fillStyle = GREEN; x.lineWidth = 1.5 * s;
     x.font = `600 ${Math.round(12 * s)}px "SF Mono", Consolas, Menlo, monospace`;
     x.textAlign = 'center'; x.textBaseline = 'top';
+    x.beginPath(); x.moveTo(cx - w / 2, y + hgt); x.lineTo(cx + w / 2, y + hgt);
+    const labels = [];
     for (let d = Math.floor(hdg - 32); d <= hdg + 32; d++) {
       if (d % 5) continue;
-      let dd = d - hdg;
-      const xx = cx + dd * ppd;
+      const xx = cx + (d - hdg) * ppd;
+      if (Math.abs(xx - cx) > w / 2) continue;
       const major = d % 10 === 0;
-      x.beginPath(); x.moveTo(xx, y + hgt); x.lineTo(xx, y + hgt - (major ? 10 : 5) * s); x.stroke();
+      x.moveTo(xx, y + hgt); x.lineTo(xx, y + hgt - (major ? 10 : 5) * s);
       if (major) {
         const v = wrap360(d);
-        const lab = v === 0 ? 'N' : v === 90 ? 'E' : v === 180 ? 'S' : v === 270 ? 'W' : String(v / 10).padStart(2, '0');
-        x.fillText(lab, xx, y + 3 * s);
+        labels.push([v === 0 ? 'N' : v === 90 ? 'E' : v === 180 ? 'S' : v === 270 ? 'W' : String(v / 10).padStart(2, '0'), xx]);
       }
     }
+    x.stroke();
+    for (const [lab, xx] of labels) x.fillText(lab, xx, y + 3 * s);
     if (tgt) {
       const ac = this.lastAc;
       const brg = wrap360(Math.atan2(tgt.x - ac.x, -(tgt.z - ac.z)) / DEG);
-      let dd = ((brg - hdg + 540) % 360) - 180;
+      const dd = ((brg - hdg + 540) % 360) - 180;
       const xx = cx + clamp(dd, -29, 29) * ppd;
       x.fillStyle = MAGENTA;
       x.beginPath(); x.moveTo(xx, y + hgt); x.lineTo(xx - 6 * s, y + hgt - 9 * s); x.lineTo(xx + 6 * s, y + hgt - 9 * s); x.closePath(); x.fill();
     }
     x.restore();
-    x.fillStyle = 'rgba(0,0,0,0.75)'; x.strokeStyle = GREEN; x.lineWidth = 2 * s;
-    x.beginPath(); x.rect(cx - 26 * s, y + hgt, 52 * s, 24 * s); x.fill(); x.stroke();
-    x.fillStyle = '#fff'; x.font = `700 ${Math.round(16 * s)}px "SF Mono", Consolas, Menlo, monospace`; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillText(String(Math.round(hdg) % 360).padStart(3, '0'), cx, y + hgt + 12 * s);
+    const by = y - 26 * s;
+    x.strokeStyle = GREEN; x.lineWidth = 2 * s;
+    x.beginPath(); x.rect(cx - 26 * s, by, 52 * s, 24 * s); x.stroke();
+    x.fillStyle = GREEN; x.font = `700 ${Math.round(16 * s)}px "SF Mono", Consolas, Menlo, monospace`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(String(Math.round(hdg) % 360).padStart(3, '0'), cx, by + 12 * s);
+    this.hdgTop = by;
   }
 
   bankScale(cx, cy, r, phi) {
@@ -540,8 +555,8 @@ export class Hud {
     this.diamond(gx, cy - gd * 28 * s, 8 * s, MAGENTA, Math.abs(info.gsDots) > 2.3);
     x.fillStyle = '#ffffff'; x.font = `600 ${Math.round(11 * s)}px monospace`; x.textAlign = 'center'; x.textBaseline = 'bottom';
     x.fillText('GS', gx, cy - 66 * s);
-    // localizer scale (top, under the heading tape)
-    const ly = 112 * s;
+    // localizer scale (top, above the heading readout since v1.14 twenty-fourth round moved the tape down)
+    const ly = (this.hdgTop ?? 160 * s) - 54 * s;
     for (let i = -2; i <= 2; i++) {
       const xx = cx + i * 36 * s;
       if (i === 0) { x.beginPath(); x.moveTo(xx, ly - 9 * s); x.lineTo(xx, ly + 9 * s); x.stroke(); }

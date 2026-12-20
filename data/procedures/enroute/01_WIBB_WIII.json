@@ -1,4 +1,5 @@
 {
+  "note": "v1.14 (twenty-fifth round, 2026-12-20): route 02 was JATAM JMB PLB AMBOY; AMBOY is on W38 at E108 10 (WIII.csv), not E105 56 as this file gave it, so the route swung east over the Java Sea (688 NM). Route 02 now leaves on the JATAM departure (A585) and joins route 01 at JMB: JMB PLB BORAS BIDAK BUNIK.",
   "route": {
     "01": {
       "WIBB": {
@@ -58,10 +59,20 @@
       },
       "PLB": {
         "next": [
-          "AMBOY"
+          "BORAS"
         ]
       },
-      "AMBOY": {
+      "BORAS": {
+        "next": [
+          "BIDAK"
+        ]
+      },
+      "BIDAK": {
+        "next": [
+          "BUNIK"
+        ]
+      },
+      "BUNIK": {
         "next": [
           "WIII"
         ]
@@ -106,11 +117,6 @@
       "name": "ENSAV",
       "latitude": "S04 05.58",
       "longitude": "E105 03.33"
-    },
-    {
-      "name": "AMBOY",
-      "latitude": "S04 08.00",
-      "longitude": "E105 56.00"
     }
   ]
 }
