@@ -608,6 +608,106 @@
    },
    "note": "Runway 04/22, 3,352 m x 45 m (added in v1.14)",
    "other_runways": []
+  },
+  "MDC": {
+   "iata": "MDC",
+   "icao": "WAMM",
+   "name": "Sam Ratulangi International Airport",
+   "city": "Manado",
+   "lat": 1.549297,
+   "lon": 124.926332,
+   "elevation_ft": 264,
+   "runway": {
+    "idents": [
+     "18",
+     "36"
+    ],
+    "heading_true": 181.9,
+    "length_m": 2650,
+    "width_m": 45
+   },
+   "note": "Runway 18/36, 2,650 m x 45 m (added in v1.14)",
+   "other_runways": []
+  },
+  "MNA": {
+   "iata": "MNA",
+   "icao": "WAMN",
+   "name": "Melangguane Airport",
+   "city": "Melonguane, Talaud",
+   "lat": 4.01027,
+   "lon": 126.673192,
+   "elevation_ft": 3,
+   "runway": {
+    "idents": [
+     "18",
+     "36"
+    ],
+    "heading_true": 179,
+    "length_m": 1557,
+    "width_m": 30
+   },
+   "note": "Runway 18/36, about 1,590 m of pavement x 30 m (painted thresholds displaced; the game lands on the pavement) (added in v1.14)",
+   "other_runways": []
+  },
+  "NAH": {
+   "iata": "NAH",
+   "icao": "WAMH",
+   "name": "Naha Airport",
+   "city": "Tahuna, Sangihe",
+   "lat": 3.684889,
+   "lon": 125.527222,
+   "elevation_ft": 16,
+   "runway": {
+    "idents": [
+     "15",
+     "33"
+    ],
+    "heading_true": 150.8,
+    "length_m": 1494,
+    "width_m": 30
+   },
+   "note": "Runway 15/33, about 1,500 m x 30 m (added in v1.14)",
+   "other_runways": []
+  },
+  "BRG": {
+   "iata": "BRG",
+   "icao": "WAMO",
+   "name": "Siau Airport",
+   "city": "Ondong, Siau",
+   "lat": 2.648763,
+   "lon": 125.423406,
+   "elevation_ft": 155,
+   "runway": {
+    "idents": [
+     "02",
+     "20"
+    ],
+    "heading_true": 20,
+    "length_m": 1312,
+    "width_m": 30
+   },
+   "note": "Runway 02/20, about 1,330 m of pavement x 30 m (1,410 m declared) (added in v1.14)",
+   "other_runways": []
+  },
+  "IAX": {
+   "iata": "IAX",
+   "icao": "WAMS",
+   "name": "Miangas Airport",
+   "city": "Miangas",
+   "lat": 5.560103,
+   "lon": 126.579811,
+   "elevation_ft": 9,
+   "runway": {
+    "idents": [
+     "03",
+     "21"
+    ],
+    "heading_true": 29.3,
+    "length_m": 1362,
+    "width_m": 30
+   },
+   "note": "Runway 03/21, 1,362 m between the thresholds x 30 m (added in v1.14)",
+   "other_runways": []
   }
  }
 }

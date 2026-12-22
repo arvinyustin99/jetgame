@@ -373,7 +373,24 @@ export const weatherId = (id) => (id === 'cb' || id === 'cumulonimbus' ? 'cloudy
 export const FIXED_DEPARTURES = [
   { route: 'CGK-SIN', flight: 951, times: [[300, 'dawn'], [540, 'morning'], [660, 'noon'], [840, 'afternoon'], [1140, 'night']], aircraft: ['a20n', 'b772', 'b738', 'b788', 'a359'] },
   { route: 'SIN-CGK', flight: 952, times: [[300, 'dawn'], [540, 'morning'], [660, 'noon'], [840, 'afternoon'], [1140, 'night']], aircraft: ['b739', 'b788', 'a20n', 'b772', 'b38m'] },
+  // v1.14 (thirtieth round): North Sulawesi. only: the route is flown at these times and never drawn for the ordinary
+  // slots; days: weekdays (0 Sunday … 6 Saturday) it runs, every day when left out; pool: types drawn per day (those
+  // the runways take, as assignAircraft), the route's usual equipment when left out. Jakarta and Makassar to Manado
+  // allow wide-bodies (those Manado's 2,650 m runway takes: 787-8, L-1011); the islands narrow-bodies only.
+  { route: 'CGK-MDC', flight: 740, only: true, times: [[510, 'morning'], [1090, 'daybreak']], pool: ['b788', 'l101', 'a359', 'b772', 'b739', 'b38m', 'a20n'] },
+  { route: 'MDC-CGK', flight: 741, only: true, times: [[510, 'morning'], [1090, 'daybreak']], pool: ['b788', 'l101', 'a359', 'b772', 'b739', 'b38m', 'a20n'] },
+  { route: 'MDC-UPG', flight: 620, only: true, times: [[720, 'noon'], [1230, 'night']], pool: ['b788', 'l101', 'b739', 'b38m', 'a20n', 'b738'] },
+  { route: 'UPG-MDC', flight: 621, only: true, times: [[720, 'noon'], [1230, 'night']], pool: ['b788', 'l101', 'b739', 'b38m', 'a20n', 'b738'] },
+  { route: 'MDC-BRG', flight: 730, only: true, days: [0, 3], times: [[540, 'morning']] },
+  { route: 'BRG-MDC', flight: 731, only: true, days: [0, 3], times: [[630, 'morning']] },
+  { route: 'MDC-NAH', flight: 732, only: true, days: [0, 3], times: [[600, 'morning']] },
+  { route: 'NAH-MDC', flight: 733, only: true, days: [0, 3], times: [[720, 'noon']] },
+  { route: 'MDC-MNA', flight: 734, only: true, days: [0, 3], times: [[780, 'noon']] },
+  { route: 'MNA-MDC', flight: 735, only: true, days: [0, 3], times: [[900, 'afternoon']] },
+  { route: 'MDC-IAX', flight: 736, only: true, days: [0, 3], times: [[840, 'afternoon']] },
+  { route: 'IAX-MDC', flight: 737, only: true, days: [0, 3], times: [[990, 'afternoon']] },
 ];
+export const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export const APPROACH_BOXES = [
   { nm: 8, spd: [160, 200] },
@@ -386,7 +403,7 @@ export const APPROACH_BOXES = [
 
 // v1.14: airports whose apron takes narrow-body types only: the flight schedule, the parked traffic and the aircraft
 // picker of the Airport scenario leave the wide-bodies out there
-export const NARROW_BODY_ONLY = new Set(['BDO']);
+export const NARROW_BODY_ONLY = new Set(['BDO', 'MNA', 'NAH', 'BRG', 'IAX']); // v1.14 (twenty-seventh round): + the North Sulawesi island fields (1,300-1,600 m runways)
 export const isWideBody = (a) => a.geo.fusR >= 2.5;
 export const aircraftAllowed = (a, ...airportIds) => !isWideBody(a) || !airportIds.some((id) => NARROW_BODY_ONLY.has(id));
 
@@ -459,7 +476,7 @@ export const STAGES = [
     // landing, runway, SID / STAR and gate, each of them may be random
     id: 'custom', custom: true, placeholder: true,
     name: 'Airport scenario',
-    subtitle: 'CGK · PKU · KNO · PDG · BDO · YIA · UPG · PEN — pick the mode, runway, SID / STAR and gate (or random)',
+    subtitle: 'CGK · PKU · KNO · PDG · BDO · YIA · UPG · PEN · MDC · MNA · NAH · BRG · IAX — pick the mode, runway, SID / STAR and gate (or random)',
     desc: 'Taxi from a gate to the runway, take off and fly a SID, or fly a STAR, land and taxi to a gate, at Soekarno-Hatta, Pekanbaru, Kualanamu, Minangkabau (Padang), Husein Sastranegara (Bandung), Yogyakarta (Kulon Progo) or Sultan Hasanuddin (Makassar). Taxi routes come from the airport\'s node-and-edge graph.',
     from: 'CGK', to: 'CGK', start: { type: 'none' }, route: [], approach: false, minutes: '3–10',
   },

@@ -5,6 +5,7 @@ import { glidePathAlt } from './airport.js';
 import { DEG, FT, NM, angDiffDeg, hash2, isaDensity } from './util.js';
 import { PROCEDURES } from './gen/procedures-data.js';
 import { planProcedures, chooseRunway, enrouteIds, procedureOptions, altFt } from './procedures.js';
+import { NOT_RANDOM_ARR } from './approach-lights.js';
 import { sharedDem } from './dem.js';
 
 const r5 = (v) => Math.round(v / 5) * 5;
@@ -44,7 +45,10 @@ function planDescent(boxes, B, thr) {
     // v1.11: a final-approach fix published below the 3° path (PKU FI18 2,000 ft at ~10 NM) is raised onto it,
     // so the aircraft is not left level under the glide slope at the 8 NM approach box; boxes behind it follow
     else if (gp > last.alt && Math.hypot(last.x - thr.x, last.z - thr.z) < 14 * NM) {
-      last.altPub = last.alt; last.alt = gp;
+      // v1.16: past 12 NM only up to the 8 NM approach box, flown level to it (CGK 06 NININ, 13.3 NM,
+      // charted ≤2,000 ft: 4,300 ft on the 3° path would also lift ELKIT over its 3,000 ft)
+      const far = Math.hypot(last.x - thr.x, last.z - thr.z) > 12 * NM;
+      last.altPub = last.alt; last.alt = far ? Math.max(last.alt, Math.floor(glidePathAlt(B, 8 * NM) / FT / 100) * 100) : gp;
       for (let i = n - 2; i >= 0 && boxes[i].alt < boxes[i + 1].alt; i--) { boxes[i].altPub ??= boxes[i].alt; boxes[i].alt = boxes[i + 1].alt; }
     }
   }
@@ -138,7 +142,13 @@ function baseIntercept(seq, Bv, arrDir) {
   const { sg, thrA } = Bv.rwyEnd(arrDir);
   const L = seq.filter((q) => q.kind === 'star' && q.pos).map((q) => { const w = project(q.pos.lat, q.pos.lon), l = Bv.toLocal(w.x, w.z); return { id: q.id, lat: Math.abs(l.b) / NM, nm: ((l.a - thrA) * -sg) / NM }; });
   const i = L.findIndex((q) => q.lat <= FINAL_LAT_NM && q.nm > 3 && q.nm < FINAL_KEEP_NM);
-  return i > 0 && L[i - 1].lat >= BASE_LEG_NM && L[i - 1].nm > 0 && L[i - 1].nm < FINAL_KEEP_NM + 1 ? { id: L[i].id, base: L[i - 1].id, nm: L[i].nm } : null;
+  if (i <= 0) return null;
+  // v1.14 (twenty-seventh round): fixes near the centreline between the base fix and the intercept are kept too (WAMN
+  // RWY 18: MN183 abeam 8.5 NM to the side, MN182 1.3 NM off the centreline at 8.8 NM, MN181 on it at 4.4 NM)
+  let j = i - 1;
+  while (j > 0 && i - j < 3 && L[j].lat < BASE_LEG_NM && L[j].nm > 0 && L[j].nm < FINAL_KEEP_NM + 1) j--;
+  if (!(L[j].lat >= BASE_LEG_NM && L[j].nm > 0 && L[j].nm < FINAL_KEEP_NM + 1)) return null;
+  return { id: L[i].id, base: L[j].id, nm: L[i].nm, keep: new Set(L.slice(j, i + 1).map((q) => q.id)) };
 }
 function seedOf(str) { let h = 2166136261; for (const ch of str) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return h; }
 function procedurePlan(r, A, B, routeId = null) {
@@ -147,7 +157,7 @@ function procedurePlan(r, A, B, routeId = null) {
   if (!plan) return null;
   const tag = routeId ? `${r.id}/${routeId}` : r.id;
   const dep = chooseRunway(plan.dep.filter((d) => A.runwayByIdent(d.rw)), r.depRwy, seedOf(tag + '/dep'));
-  const arr = chooseRunway(plan.arr.filter((d) => B.runwayByIdent(d.rw)), r.arrRwy, seedOf(tag + '/arr'));
+  const arr = chooseRunway(plan.arr.filter((d) => B.runwayByIdent(d.rw) && (d.rw === r.arrRwy || !NOT_RANDOM_ARR[`${B.icao} ${d.rw}`])), r.arrRwy, seedOf(tag + '/arr'));
   if (!dep && !arr) return null;
   return { plan, dep, arr };
 }
@@ -190,7 +200,7 @@ function procedureBoxes(P, r, Av, depDir, Bv, arrDir) {
   for (let q of seq) { // let: a WAAA SID fix may drop its 250 kt (liftSid250)
     if (!q.pos) continue;
     const p = project(q.pos.lat, q.pos.lon), x = Math.round(p.x), z = Math.round(p.z);
-    if (q.role === 'star' && Math.hypot(x - thrB.x, z - thrB.z) < FINAL_KEEP_NM * NM && !(ic && (q.id === ic.id || q.id === ic.base))) continue;
+    if (q.role === 'star' && Math.hypot(x - thrB.x, z - thrB.z) < FINAL_KEEP_NM * NM && !(ic && ic.keep.has(q.id))) continue;
     d += Math.hypot(x - px, z - pz) / NM; px = x; pz = z;
     const climb = Math.min(cruise, elevFt + 1000 + d * CLIMB_FT_PER_NM);
     let alt, spd, tas = null;
@@ -484,12 +494,14 @@ export function pickVariant(r, key) {
 
 // Daily board: one departure per time slot at every airport. Destinations are drawn by popularity
 // (average daily flights), so busy routes such as CGK–KNO or CGK–SIN come up more often.
-export function scheduleFor(routes, airportId, day) {
-  const mine = routes.filter((r) => r.from === airportId);
-  if (!mine.length) return [];
+// v1.14 (thirtieth round): weekday (0 Sunday … 6 Saturday, the career date's) for the fixed departures that run on
+// given days only; routes flown at fixed times only ("only", Manado's) are left out of the slots.
+const FIXED_ONLY = new Set(FIXED_DEPARTURES.filter((f) => f.only).map((f) => f.route));
+export function scheduleFor(routes, airportId, day, weekday = null) {
+  const mine = routes.filter((r) => r.from === airportId && !FIXED_ONLY.has(r.id));
   const total = mine.reduce((s, r) => s + r.daily, 0);
   const used = new Map();
-  const out = TIMES_OF_DAY.map((t, i) => {
+  const out = !mine.length ? [] : TIMES_OF_DAY.map((t, i) => {
     let u = hash2(day * 13 + i * 7, airportId.charCodeAt(0) * 31 + airportId.charCodeAt(1) * 7 + airportId.charCodeAt(2), 3) * total;
     let r = mine[mine.length - 1];
     for (const q of mine) { u -= q.daily; if (u <= 0) { r = q; break; } }
@@ -500,21 +512,24 @@ export function scheduleFor(routes, airportId, day) {
   });
   // fixed departures (Jakarta ⇄ Singapore five times a day)
   for (const f of FIXED_DEPARTURES) {
-    const r = mine.find((q) => q.id === f.route);
+    const r = routes.find((q) => q.from === airportId && q.id === f.route);
     if (!r) continue;
-    f.times.forEach(([clock, tod], k) => out.push({ route: pickVariant(r, day * 977 + 5003 + k * 101), slot: tod, dep: clock, flightNo: `JL ${f.flight + k * 2}`, aircraft: f.aircraft[k], fixed: true }));
+    if (f.days && weekday != null && !f.days.includes(weekday)) continue;
+    f.times.forEach(([clock, tod], k) => out.push({ route: pickVariant(r, day * 977 + 5003 + k * 101), slot: tod, dep: clock, flightNo: `JL ${f.flight + k * 2}`,
+      aircraft: f.aircraft ? f.aircraft[k] : assignAircraft(r, day * 31 + k * 7 + f.flight, f.pool), fixed: true, days: f.days || null }));
   }
   return out;
 }
 
 // Equipment per flight: the type a real airline would likely put on the route — wide-bodies only on the long,
 // busy international legs, the 757-300 only from long runways, A320/737 family everywhere else.
-export function assignAircraft(r, key) {
+export function assignAircraft(r, key, fixedPool = null) {
   const A = r.fromAp, B = r.toAp;
   const minRwy = Math.min(A ? A.length : 3000, B ? B.length : 3000);
   const ok = (id) => AIRCRAFT[id] && minRwy >= AIRCRAFT[id].minRunway && aircraftAllowed(AIRCRAFT[id], A && A.id, B && B.id);
   let pool;
-  if (r.distNm >= 420 && r.daily >= 8) pool = ['b788', 'b772', 'a359', 'b77w', 'a35k', 'l101', 'b38m', 'b738', 'a20n'];
+  if (fixedPool) pool = fixedPool; // v1.14 (thirtieth round): a fixed departure's own types (FIXED_DEPARTURES pool)
+  else if (r.distNm >= 420 && r.daily >= 8) pool = ['b788', 'b772', 'a359', 'b77w', 'a35k', 'l101', 'b38m', 'b738', 'a20n'];
   else if (r.distNm >= 400) pool = ['b739', 'b38m', 'b753', 'b738', 'a20n'];
   else pool = ['b738', 'a20n', 'b739', 'b38m'];
   pool = pool.filter(ok);
@@ -594,7 +609,7 @@ export function scenarioProfiles(stages, airports) {
 // procedures (WIII, WIBB, WIMM), a mode (taxi gate → runway, take-off flying a SID, landing flying a STAR to a
 // gate), the runway, the SID / STAR and the gate; any of them may be "random". Returns the options available and
 // builds the stage; random picks use `seed` (a new one per start, so every start is a new combination).
-export const CUSTOM_AIRPORTS = ['CGK', 'PKU', 'KNO', 'PDG', 'BDO', 'YIA', 'UPG', 'PEN']; // v1.12 (second round): + PDG (WIEE) and BDO (WICC); v1.14: + YIA (WAHI), UPG (WAAA), PEN (WMKP)
+export const CUSTOM_AIRPORTS = ['CGK', 'PKU', 'KNO', 'PDG', 'BDO', 'YIA', 'UPG', 'PEN', 'MDC', 'MNA', 'NAH', 'BRG', 'IAX']; // v1.12 (second round): + PDG (WIEE) and BDO (WICC); v1.14: + YIA (WAHI), UPG (WAAA), PEN (WMKP); twenty-seventh round: + Manado (WAMM) and the North Sulawesi islands (WAMN, WAMH, WAMO, WAMS)
 export function customOptions(A) {
   if (!A || !A.icao) return null;
   const o = procedureOptions(PROCEDURES, A.icao);
@@ -658,7 +673,7 @@ export function buildCustomStage(opts, airports) {
   for (const q of proc ? proc.seq : []) {
     if (!q.pos) continue;
     const p = project(q.pos.lat, q.pos.lon), x = Math.round(p.x), z = Math.round(p.z);
-    if (Math.hypot(x - thrB.x, z - thrB.z) < FINAL_KEEP_NM * NM && !(ic && (q.id === ic.id || q.id === ic.base))) continue;
+    if (Math.hypot(x - thrB.x, z - thrB.z) < FINAL_KEEP_NM * NM && !(ic && ic.keep.has(q.id))) continue;
     boxes.push({ name: q.id, x, z, alt: q.altFt || 99999, rAlt: q.altFt || null, spd: null, rSpd: q.spdKt || null, kind: 'star', verified: true, restr: [q.alt, q.spd].filter(Boolean).join(' ') || null, desc: proc.proc });
   }
   // a STAR that ends beside or past the field (CGK 07L ALAMO … INDIA on the downwind) leaves the last part to

@@ -1,0 +1,11 @@
+Name,ICARD Status,Latitude,Longitude,new_latitude,new_longitude,Purpose,,FIR,Aerodrome,References,Status
+MN361,ALLOCATED,040312.00N,1264018.00E,4.0533330,126.6716670,TA,,WAAF,WAMN,"FICTIONAL (game simulation 2026-12-21): SID fix of the game's MELOS 1A (RWY36), from the supplied sulawesi_utara_imaginary_waypoints.csv",ACTIVE
+MN362,ALLOCATED,040830.00N,1263806.00E,4.1416670,126.6350000,TA,,WAAF,WAMN,"FICTIONAL (game simulation 2026-12-21): SID fix of the game's MELOS 1A (RWY36), from the supplied sulawesi_utara_imaginary_waypoints.csv",ACTIVE
+KARAK,ALLOCATED,041600.00N,1263430.00E,4.2666670,126.5750000,TA,,WAAF,WAMN,"FICTIONAL (game simulation 2026-12-21): SID fix of the game's MELOS 1A (RWY36), from the supplied sulawesi_utara_imaginary_waypoints.csv",ACTIVE
+TALAU,ALLOCATED,042524.00N,1262800.00E,4.4233330,126.4666670,TA,,WAAF,WAMN,"FICTIONAL (game simulation 2026-12-21): SID fix of the game's MELOS 1A (RWY36), from the supplied sulawesi_utara_imaginary_waypoints.csv",ACTIVE
+MELOS,ALLOCATED,043560.00N,1261960.00E,4.6000000,126.3333330,TA,,WAAF,WAMN,"FICTIONAL (game simulation 2026-12-21): SID fix of the game's MELOS 1A (RWY36), from the supplied sulawesi_utara_imaginary_waypoints.csv",ACTIVE
+SANGI,ALLOCATED,034760.00N,1261500.00E,3.8000000,126.2500000,TA,,WAAF,WAMN,"FICTIONAL (game simulation 2026-12-21): STAR fix of the game's SANGI 1B (RWY18), from the supplied sulawesi_utara_imaginary_waypoints.csv",ACTIVE
+MN184,ALLOCATED,035630.00N,1262430.00E,3.9416670,126.4083330,TA,,WAAF,WAMN,"FICTIONAL (game simulation 2026-12-21): STAR fix of the game's SANGI 1B (RWY18), from the supplied sulawesi_utara_imaginary_waypoints.csv",ACTIVE
+MN183,ALLOCATED,040612.00N,1263148.00E,4.1033330,126.5300000,TA,,WAAF,WAMN,"FICTIONAL (game simulation 2026-12-21): STAR fix of the game's SANGI 1B (RWY18), from the supplied sulawesi_utara_imaginary_waypoints.csv",ACTIVE
+MN182,ALLOCATED,040948.00N,1263854.00E,4.1633330,126.6483330,TA,,WAAF,WAMN,"FICTIONAL (game simulation 2026-12-21): STAR fix of the game's SANGI 1B (RWY18), from the supplied sulawesi_utara_imaginary_waypoints.csv",ACTIVE
+MN181,ALLOCATED,040524.00N,1264021.00E,4.0900000,126.6725000,TA,,WAAF,WAMN,"FICTIONAL (game simulation 2026-12-21): STAR fix of the game's SANGI 1B (RWY18), from the supplied sulawesi_utara_imaginary_waypoints.csv",ACTIVE

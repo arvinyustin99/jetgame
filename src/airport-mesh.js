@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { DEG } from './util.js';
+import { APPROACH_LIGHTS } from './approach-lights.js';
 import { STAND } from './layouts.js';
 import { buildJoglo, JOGLO_COLORS } from './joglo.js';
 import { buildJetBridges, JETBRIDGE_COLORS } from './jetbridge.js';
@@ -827,23 +828,33 @@ export function buildAirportMesh(ap) {
   const views = ap.runways.map((r) => ap.runwayOps(r.idents[0]));
   const VL = (v, a, b) => { const w = v.toWorld(a, b); return ap.toLocal(w.x, w.z); };
   const pushV = (v, a, b, h, c) => { const l = VL(v, a, b); pushL(l.a, l.b, h, c); };
+  const AL_CL = [0.5, 0.475, 0.425]; // approach centre line: half of the crossbars' [1, 0.95, 0.85]
   for (const v of views) for (const dir of [0, 1]) { // approach lights
     const sg = dir ? -1 : 1, thrA = -sg * v.L2;
-    // v1.14: per landing runway from the aerodrome ("approachLights", WMKP): a CAT I system (centre-line barrettes every
-    // 30 m to lengthM, crossbars every 150 m widening outward) or a simple one (single centre-line lights every 60 m,
-    // one 30 m crossbar at 300 m)
-    const AL = ap.aero && ap.aero.approachLights && ap.aero.approachLights[v.idents[dir]];
+    // v1.14: per landing runway: from the aerodrome ("approachLights", WMKP), else from the real-world table
+    // (APPROACH_LIGHTS, v1.14 twenty-fourth round, from each AIP's AD 2.14). Types: cat1 (centre-line barrettes every
+    // 30 m to lengthM, crossbars every 150 m widening outward), cat2 (cat1 plus red side-row barrettes over the inner
+    // 270 m), simple (single centre-line lights every 60 m, one 30 m crossbar at 300 m), none. A runway end with
+    // no entry keeps the generic pattern. (v1.14 twenty-ninth round: an aerodrome's "none" is kept; it used to fall through to cat1.) (barrettes every 30 m from 60 to 900 m, one crossbar at 300 m).
+    const ident = v.idents[dir];
+    const AA = ap.aero && ap.aero.approachLights && ap.aero.approachLights[ident];
+    const AL = AA ? { type: AA.type === 'simple' || AA.type === 'cat2' || AA.type === 'none' ? AA.type : 'cat1', lengthM: AA.lengthM } : APPROACH_LIGHTS[`${ap.icao} ${ident}`];
     if (AL) {
-      const Lm = AL.lengthM || 900, cat1 = AL.type !== 'simple';
-      for (let d = cat1 ? 30 : 60; d <= Lm; d += cat1 ? 30 : 60) {
-        for (const bb of cat1 ? [-1.5, 0, 1.5] : [0]) pushV(v, thrA - sg * d, bb, 1.5 + d * 0.003, [1, 0.95, 0.85]);
-        const half = cat1 && d % 150 === 0 ? 6 + d / 30 : !cat1 && d === 300 ? 15 : 0;
-        for (let bb = 4.5; bb <= half; bb += 1.5) for (const s2 of [-1, 1]) pushV(v, thrA - sg * d, s2 * bb, 1.5 + d * 0.003, [1, 0.95, 0.85]);
+      if (AL.type === 'none') continue;
+      const simple = AL.type === 'simple', Lm = AL.lengthM || (simple ? 420 : 900);
+      for (let d = simple ? 60 : 30; d <= Lm; d += simple ? 60 : 30) {
+        const h = 1.5 + d * 0.003;
+        // v1.14 (twenty-fourth round): centre-line lights are low intensity: half the brightness of the crossbars
+        for (const bb of simple ? [0] : [-1.5, 0, 1.5]) pushV(v, thrA - sg * d, bb, h, AL_CL);
+        const half = !simple && d % 150 === 0 ? 6 + d / 30 : simple && d === 300 ? 15 : 0;
+        for (let bb = 4.5; bb <= half; bb += 1.5) for (const s2 of [-1, 1]) pushV(v, thrA - sg * d, s2 * bb, h, [1, 0.95, 0.85]);
+        // CAT II: red side-row barrettes (three lights, 3 m long, inner edge 9 m off the centre line) to 270 m
+        if (AL.type === 'cat2' && d <= 270 && d % 150) for (const bb of [9, 10.5, 12]) for (const s2 of [-1, 1]) pushV(v, thrA - sg * d, s2 * bb, h, [1, 0.12, 0.1]);
       }
       continue;
     }
     for (let d = 60; d <= 900; d += 30) {
-      for (const bb of [-1.5, 0, 1.5]) pushV(v, thrA - sg * d, bb, 1.5 + d * 0.003, [1, 0.95, 0.85]);
+      if (d !== 300) for (const bb of [-1.5, 0, 1.5]) pushV(v, thrA - sg * d, bb, 1.5 + d * 0.003, AL_CL); // low intensity, as above
       if (d === 300) for (let bb = -15; bb <= 15; bb += 1.5) pushV(v, thrA - sg * d, bb, 2.4, [1, 0.95, 0.85]);
     }
   }

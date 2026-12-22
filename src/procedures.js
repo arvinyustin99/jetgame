@@ -139,7 +139,7 @@ function starCandidates(P, rw, A, A0, fix, thr, A00 = null) {
           if (charted[0] !== A && !(back && on >= 0 && charted[0] === A0)) seq.push({ id: A, pos: fix[A], alt: null, spd: null, kind: 'enroute' });
           seq.push(...charted.map((n) => ({ id: n, pos: fix[n] || null, ...RS[n], kind: 'star' })));
           seq.push({ id: `RW${rw}`, pos: thr, alt: null, spd: null, kind: 'rwy', chartNode: sink });
-          out.push(rank({ proc: p.name, branch, seq, join, star: true, how: on >= 0 ? 'on chart' : `direct to ${fixes[start]} (${join.toFixed(1)} NM from ${A})`,
+          out.push(rank({ proc: p.name, tie: branch[0] === fixes[start] ? 0 : 0.01, branch, seq, join, star: true, how: on >= 0 ? 'on chart' : `direct to ${fixes[start]} (${join.toFixed(1)} NM from ${A})`,
             prev: back ? (A00 && fix[A00] ? { id: A00, pos: fix[A00] } : null) : A0 && fix[A0] ? { id: A0, pos: fix[A0] } : null }));
         }
       }
@@ -195,7 +195,7 @@ function rank(c) {
   c.sharp = c.ok && c.maxAdded > SHARP_TURN;
   // v1.12 (second round): a sharp join (over SHARP_TURN) is only taken when no gentler one exists for the runway
   // (CGK→SIN 02 was DOLTA → BIKAL with 94° / 93° turns while SIKAD → BIKAL turns 29° / 40°)
-  c.score = (c.ok ? 0 : 1e6) + (c.sharp ? 1e5 : 0) + c.join * 100 + c.nm;
+  c.score = (c.ok ? 0 : 1e6) + (c.sharp ? 1e5 : 0) + c.join * 100 + c.nm + (c.tie || 0); // tie: the STAR that starts at the join fix (WIII BUNIK_2H, not BIDAK_1C)
   return c;
 }
 function dedupe(list) {

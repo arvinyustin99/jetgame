@@ -1,8 +1,11 @@
 {
+    "note": "v1.16: joins the 25L arrival at UBNUX (01) and the 06 arrival at ONILI (02); ADJIS is not on the new arrivals.",
     "route": {
         "01": {
             "RWY29": {
-                "next": ["WICC"]
+                "next": [
+                    "WICC"
+                ]
             },
             "WICC": {
                 "next": [
@@ -11,10 +14,10 @@
             },
             "DAGUM": {
                 "next": [
-                    "ADJIS"
+                    "UBNUX"
                 ]
             },
-            "ADJIS": {
+            "UBNUX": {
                 "next": [
                     "WIII"
                 ]
@@ -22,6 +25,33 @@
             "WIII": {
                 "next": [
                     "RW25L"
+                ]
+            }
+        },
+        "02": {
+            "RWY29": {
+                "next": [
+                    "WICC"
+                ]
+            },
+            "WICC": {
+                "next": [
+                    "DAGUM"
+                ]
+            },
+            "DAGUM": {
+                "next": [
+                    "ONILI"
+                ]
+            },
+            "ONILI": {
+                "next": [
+                    "WIII"
+                ]
+            },
+            "WIII": {
+                "next": [
+                    "RWY06"
                 ]
             }
         }

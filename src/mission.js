@@ -1,3 +1,4 @@
+import { approachNav } from './approach-lights.js';
 import { DEG, FT, KT, NM, FPM, clamp, angDiffDeg } from './util.js';
 import { cockpitAhead } from './aircraft-model.js';
 import { APPROACH_BOXES, BOX_WIDTH_FT, BOX_HEIGHT_FT, APP_BOX_HEIGHT_FT } from './config.js';
@@ -425,7 +426,8 @@ export class Mission {
     const next = this.boxes[this.boxIdx];
     if (this.phase === 'ENROUTE' && next && next.kind === 'approach') {
       this.phase = 'APPROACH';
-      this.g.message('Approach', `ILS runway ${this.arr.ident(this.arrDir)} · flaps & gear down, follow the glide path`, 4);
+      const loc = approachNav(this.arr.icao, this.arr.ident(this.arrDir)) === 'LOC'; // v1.14: a localizer / RNP runway (CGK 06/24) has no glide slope
+      this.g.message('Approach', `${loc ? 'LOC / RNP' : 'ILS'} runway ${this.arr.ident(this.arrDir)} · flaps & gear down, follow the ${loc ? '3° vertical path' : 'glide path'}`, 4);
     }
     if (!next && !this.stage.approach && !this.done) this.finish();
   }

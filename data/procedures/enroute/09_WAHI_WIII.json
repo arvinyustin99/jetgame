@@ -1,31 +1,56 @@
 {
+    "note": "v1.16: CLP direct IMU (91 NM), then the IMU arrival: IMU 2G to 25L (01) or IMU 2L to 06 (02).",
     "route": {
         "01": {
             "WAHI": {
                 "next": [
-                    "CLP"        
+                    "CLP"
                 ]
             },
             "CLP": {
                 "next": [
-                    "DAGUM"
+                    "IMU"
                 ]
             },
-            "DAGUM": {
-                "next": [
-                    "ADJIS"
-                ]
-            },
-            "ADJIS": {
+            "IMU": {
                 "next": [
                     "WIII"
                 ]
             },
             "WIII": {
                 "next": [
-                    "RW25R"
+                    "RW25L"
+                ]
+            }
+        },
+        "02": {
+            "WAHI": {
+                "next": [
+                    "CLP"
+                ]
+            },
+            "CLP": {
+                "next": [
+                    "IMU"
+                ]
+            },
+            "IMU": {
+                "next": [
+                    "WIII"
+                ]
+            },
+            "WIII": {
+                "next": [
+                    "RWY06"
                 ]
             }
         }
-    }
+    },
+    "waypoints": [
+        {
+            "name": "IMU",
+            "latitude": "S06 18.25",
+            "longitude": "E108 20.34"
+        }
+    ]
 }

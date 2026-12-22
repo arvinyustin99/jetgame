@@ -1,5 +1,5 @@
 {
-    "note": "SIN to UPG (v1.14). Route 01: the Flight Plan Database routing WSSS TPG M774 OBDOS L504 PNK W35 MKS WAAA (19 of 20 plans, FL350, 1,026 NM), flown W35 to GURNI and the GURNI 1C arrival to RWY 03. Route 02: the A215 alternative (plan 4196744, flown the other way: WAAA MKS A215 KEVOK M774 OBDOS), M774 OBDOS OLVES LAWIB TRIBO KEVOK (fixes from WIOO.csv) and the KEVOK 1C arrival. Both leave Singapore on the ANITO departure (7E from 02L, 8F from 20R) toward Tanjung Pinang. Fixes: WIOO.csv (Pontianak) and WAOO.csv (Banjarmasin) AirNav exports; TPG, PNK, BDM, BAVUS, TEPEV (= EBONY) and IKAGO from Flight Plan Database. Both land on RWY 03: every arrival from the west (the 1C STARs) ends there.",
+    "note": "SIN to UPG (v1.14). Route 01: the Flight Plan Database routing WSSS TPG M774 OBDOS L504 PNK W35 MKS WAAA (19 of 20 plans, FL350, 1,026 NM), flown W35 to GURNI and the GURNI 1C arrival to RWY 03. Route 02: the A215 alternative (plan 4196744, flown the other way: WAAA MKS A215 KEVOK M774 OBDOS), M774 OBDOS OLVES LAWIB TRIBO KEVOK (fixes from WIOO.csv) and the KEVOK 1C arrival. Both leave Singapore on the ANITO departure (7E from 02L, 8F from 20R) toward Tanjung Pinang. Fixes: WIOO.csv (Pontianak) and WAOO.csv (Banjarmasin) AirNav exports; TPG, PNK, BDM, BAVUS, TEPEV (= EBONY) and IKAGO from Flight Plan Database. Both land on RWY 03: every arrival from the west (the 1C STARs) ends there. v1.14 (thirty-second round): routes 03 and 04 leave east on the TOMAN departures instead of ANITO / TPG: TOMAN 1D from 20L (UKIBO DUBOT ERVIV MUMDU SEBVO GOTGA VEBMA TOMAN) then route 01 from OBDOS, and TOMAN 5F from 20R (LEDOX LETGO DUBOT … TOMAN) then route 02 from OBDOS. TOMAN to OBDOS 89 NM (41 deg turn at TOMAN); runway to OBDOS 214–216 NM against 203 NM via TPG.",
     "route": {
         "01": {
             "WSSS": {
@@ -93,6 +93,96 @@
                 "next": [
                     "RWY03"
                 ]
+            }
+        },
+        "03": {
+            "RW20L": {
+                "next": [
+                    "TOMAN"
+                ]
+            },
+            "TOMAN": {
+                "next": [
+                    "OBDOS"
+                ]
+            },
+            "OBDOS": {
+                "next": [
+                    "BAVUS"
+                ]
+            },
+            "BAVUS": {
+                "next": [
+                    "PNK"
+                ]
+            },
+            "PNK": {
+                "next": [
+                    "TEPEV"
+                ]
+            },
+            "TEPEV": {
+                "next": [
+                    "ENPIN"
+                ]
+            },
+            "ENPIN": {
+                "next": [
+                    "BDM"
+                ]
+            },
+            "BDM": {
+                "next": [
+                    "GURNI"
+                ]
+            },
+            "GURNI": {
+                "next": [
+                    "WAAA"
+                ]
+            },
+            "WAAA": {
+                "next": []
+            }
+        },
+        "04": {
+            "RW20R": {
+                "next": [
+                    "TOMAN"
+                ]
+            },
+            "TOMAN": {
+                "next": [
+                    "OBDOS"
+                ]
+            },
+            "OBDOS": {
+                "next": [
+                    "OLVES"
+                ]
+            },
+            "OLVES": {
+                "next": [
+                    "LAWIB"
+                ]
+            },
+            "LAWIB": {
+                "next": [
+                    "TRIBO"
+                ]
+            },
+            "TRIBO": {
+                "next": [
+                    "KEVOK"
+                ]
+            },
+            "KEVOK": {
+                "next": [
+                    "WAAA"
+                ]
+            },
+            "WAAA": {
+                "next": []
             }
         }
     },

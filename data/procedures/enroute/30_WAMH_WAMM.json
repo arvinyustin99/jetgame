@@ -1,0 +1,50 @@
+{
+    "note": "Naha (NAH) to MDC (v1.14 thirtieth round): the fictional TAHUN 1A (NH151 NH152 MAROR KALON TAHUN) from RWY 15, then two runway combinations at Manado: 01 direct VIKOP and the PEDNO 1C arrival to RWY 18 (VIKOP NOBES MULAN), 02 direct ALGIV and the PEDNO 1D arrival to RWY 36 (ALGIV SUSIM KARSO MENOT). Manado STARs: the user's WAMM chart (2026-12-21).",
+    "route": {
+        "01": {
+            "RWY15": {
+                "next": [
+                    "TAHUN"
+                ]
+            },
+            "TAHUN": {
+                "next": [
+                    "VIKOP"
+                ]
+            },
+            "VIKOP": {
+                "next": [
+                    "WAMM"
+                ]
+            },
+            "WAMM": {
+                "next": [
+                    "RWY18"
+                ]
+            }
+        },
+        "02": {
+            "RWY15": {
+                "next": [
+                    "TAHUN"
+                ]
+            },
+            "TAHUN": {
+                "next": [
+                    "ALGIV"
+                ]
+            },
+            "ALGIV": {
+                "next": [
+                    "WAMM"
+                ]
+            },
+            "WAMM": {
+                "next": [
+                    "RWY36"
+                ]
+            }
+        }
+    },
+    "waypoints": []
+}

@@ -6,21 +6,75 @@ v1.0–v1.3 were written up after the fact from the project's own docs (`OPTIMIZ
 
 ---
 
-## v1.15 — UPG → SIN over UGEBO into Singapore (2026-12-20)
+## v1.16 — New Soekarno-Hatta arrivals on every flight into CGK; Bandung approach crash fixed; chart viewer (2026-12-22)
 
-**Asked for:** fly UPG → SIN in over UGEBO, using the UGEBO arrivals added in v1.14 (twenty-fifth round), as v1.15.
+**Asked for:** use the user's new WIII (CGK) procedures on the flights to and from CGK, report any missing waypoint, preview the charts on a simple low-poly map with the runway thresholds, in tabs by runway and grouped by bearing, fix the CGK → BDO crash on the approach to RWY 29, bring `PROMPT.md` up to date and make this v1.16.
+
+- **`data/procedures/airchart/WIII_airchart.json`:** the arrivals are now the user's 22 STARs: 06 (EGUKO, AKSOX, KURUS, IMU, IPKON 2L; LADIR, TOPAR 1A), 25L (EGUKO, AKSOX, KURUS, IMU, IPKON 2G; LADIR, TOPAR 1C), 25R (BIDAK 1C; BUNIK, TKG, AMBOY 2H) and 07R (BIDAK 1A; BUNIK, TKG, AMBOY 2F). They replace all earlier arrivals, so 07L and 24 have none now. The supplied file has no departures; the `DEPT RW07L` and `DEPT RW25L` charts are unchanged. The previous chart and arrival routes are in `data/procedures/_backup-2026-12-22/`.
+- **Fixes:** every supplied fix has a position in the repo; none was added.
+- **Flights into CGK** (`data/procedures/enroute/`; every route joins its arrival on the chart):
+
+  | From | Route 01 | Route 02 |
+  |---|---|---|
+  | SIN | dropped by the 30 NM join rule, as before | 25R BUNIK 2H; route 03: 07R BUNIK 2F |
+  | KNO | PLB BORAS BIDAK, 07R BIDAK 1A | same, 25R BIDAK 1C |
+  | PKU | 25R BIDAK 1C | 07R BIDAK 1A |
+  | PDG | TUNDA TKG, 07R TKG 2F | same, 25R TKG 2H |
+  | YIA | CLP IMU, 25L IMU 2G | CLP IMU, 06 IMU 2L |
+  | BDO | DAGUM UBNUX, 25L | DAGUM ONILI, 06 |
+  | UPG | KIDET IMU, 25L IMU 2G | KIDET IMU, 06 IMU 2L |
+  | PEN | 25R BIDAK 1C | 07R BIDAK 1A |
+  | MDC | 01, 02: 25L AKSOX 2G | 03, 04: 06 AKSOX 2L (were 07L) |
+
+  KNO → CGK no longer uses the DOLTA – DAKAR shortcut to 06. Flights out of CGK are unchanged.
+- **IMU on the 06 arrivals (confirmed by the user):** the supplied file had IDUMU on IDUMU 2L, IPKON 2L, LADIR 1A and TOPAR 1A. It is IMU, the Indramayu VOR, as on the matching 25L arrivals; IDUMU lies north-west of the field and asked for turns of 151° and 163°. IDUMU 2L is now IMU 2L.
+- **CGK → BDO crash on RWY 29, fixed (`11_WIII_WICC.json`, `12_WIMM_WICC.json`):** the charted base turn, DARIP then NIBAS, lies within 9 NM of the threshold, so its fixes were dropped. The path ran back along the final and turned about 180° onto it, and the autopilot flew into the terrain. `"base_leg": true` keeps both fixes: a 91° turn at DARIP (5,700 ft) and 103° at NIBAS (5,100 ft). KNO → BDO used the same approach and has the same fix.
+- **`src/routes.js`:** a last STAR fix more than 12 NM out is raised only to the 8 NM approach box level, not to the 3° path (CGK 06: NININ 4,300 → 2,600 ft, and ELKIT is back at its 3,000 ft limit). **`src/procedures.js`:** a tie goes to the STAR that starts at the join fix (BUNIK 2H, not BIDAK 1C).
+- **Chart viewer:** `node tools/procedures/chart-preview.mjs [ICAO] [out.html]` writes a self-contained page, `preview/v1.14/wiii-charts/index.html`: a tab per runway with its heading, procedures grouped by compass sector, levels and speeds per fix, runway thresholds, and a faceted map from the game's height grid and coastline.
+- **`PROMPT.md`:** brought up to v1.16: weather, control surfaces, slats, HUD tapes, approach lights, wider taxiways, Penang, UGEBO arrivals, the test autopilot and the current route list were missing or stale.
+- **Version (`src/version.js`):** 1.16.
+- **Known limits:** BDO → CGK 01 turns 93° at UBNUX; arrivals to 07R turn 84° at OLPAS.
+- **Verified:**
+  - `node build.mjs` succeeds; `tools/test-ground-routing.mjs`: 114,595 passed, 0 failed.
+  - 71 routes that do not touch CGK plan exactly as before.
+  - Autopilot gate to gate on the 737-800, no penalties, perfect stops:
+
+    | Flight | Arrival | Touchdown | Boxes |
+    |---|---|---|---|
+    | BDO→CGK 01 | 25L, joined at UBNUX | 266 fpm | all passed |
+    | SIN→CGK 02 | 25R, BUNIK 2H | 267 fpm | all passed |
+    | PDG→CGK 01 | 07R, TKG 2F | 266 fpm | all passed |
+    | YIA→CGK 02 | 06, IMU 2L | 267 fpm | 8 NM approach box missed |
+    | CGK→SIN 01 | SIN, REPOV 2B | 266 fpm | 6 NM box turned early |
+    | CGK→BDO 01 | 29, CC500 | 270 fpm | ZUFKA box missed |
+    | CGK→BDO 02 | 29, D10BDO_N | 270 fpm | ZUFKA box missed |
+    | KNO→BDO 01 | 29, CC500 | 269 fpm | ZUFKA box missed |
+
+    KNO→BDO 02 (MASET arrival from the east) has not been flown to landing.
+- **Open:** the autopilot misses the 8 NM box on arrivals to 06, and ZUFKA, 2 NM after the turn at NIBAS, on Bandung 29.
+
+---
+
+## v1.15 — UPG → SIN over UGEBO into Singapore; SIN → PKU on R469 only (2026-12-20)
+
+**Asked for**
+1. Fly UPG → SIN in over UGEBO, using the UGEBO arrivals added in v1.14 (twenty-fifth round), as v1.15.
+2. SIN → PKU flew north to MIBEL and KUALA: use the best real-world route, and drop any alternative more than 15 % longer than the main route.
 
 **Done**
 - **UPG → SIN, both routes (`data/procedures/enroute/16_WAAA_WSSS.json`):** after OBDOS and IKAGO the routes now go on to UGEBO, 5 NM west of IKAGO, and fly the UGEBO arrival: UGEBO 1A (GUNUD KEXAS VIMAL IGNON SANAT) to RWY 20L, or UGEBO 1B (GUNUD KEXAS LAVAX DOVAN BIPOP) to 20R. Before, they turned south from IKAGO to REPOV and flew the REPOV arrival, as Singapore had no charted arrival from the east. The departures (GURNI 1A, KEVOK 1A from RWY 03) and the enroute fixes are unchanged.
+- **SIN → PKU, one route (`data/procedures/enroute/14_WSSS_WIBB.json`):** Flight Plan Database has 38 of 40 plans as `WSSS ASUNA R469 TAROS WIBB` (162 NM); none fly MIBEL or KUALA. The route is now the TAROS 1F departure from RWY 20R (LEDOX LETGO SAMKO VIBOG ISGIL BISOV, parallel to R469 just south of it) to TAROS, then the Pekanbaru arrival (direct to PEKAN and the KUALA 1A final to RWY 18; the KUALA fix itself is not flown): 183 NM, 13 % over the great circle. Measured in the game and dropped as more than 15 % longer: TAROS 1A from 02C (it loops east to VANBU first: 238 NM, +30 %) and the old route via MIBEL, the KUALA fix north of Pekanbaru and the ROKAN 1A arrival (254 NM, +39 %).
 - **Version (`src/version.js`):** 1.15.
 
 **Verified**
 - `node build.mjs` succeeds.
 - `node tools/procedures/resolve.mjs WAAA WSSS` (routes 01 and `--route=02`): UGEBO 1A to 20L (118 NM) and UGEBO 1B to 20R (120 NM), no fix without a position.
 - In the game: route 01 `GURNI_1A … OBDOS IKAGO UGEBO UGEBO_1A` to 20L, 1,063 NM; route 02 `KEVOK_1A … OBDOS IKAGO UGEBO UGEBO_1B` to 20R, 1,057 NM (great circle 1,010 NM). Both stages load, and their last boxes are the UGEBO arrival fixes.
+- `node tools/procedures/resolve.mjs WSSS WIBB`: TAROS 1F from 20R (130 NM), arrivals to 18 and 36. In the game: SIN-PKU has one route, `TAROS_1F TAROS KUALA_1A`, 20R to 18, 183 NM; boxes LEDOX LETGO SAMKO VIBOG ISGIL BISOV TAROS PEKAN FI18; the stage loads.
 
 **Known limits**
 - On the 02 runways and 20C the planner still has only the REPOV 2A and ASUNA 2B arrivals, joined direct from UGEBO; the game chose 20L and 20R here.
+- SIN → PKU always leaves from RWY 20R: from the 02 runways the only TAROS departure (1A) is 30 % longer. Pekanbaru has no charted arrival from TAROS in `WIBB_airchart.json`, so the flight goes direct from TAROS to PEKAN (or FI36 for 36).
 - KEXAS on UGEBO 1A stands in for the supplied KEVAS, which is in no fix file (see v1.14, twenty-fifth round).
 
 ---
@@ -619,26 +673,40 @@ Instances include the storm cells and the wisps. The frame times come from one s
 - Credits: OurAirports (public domain), Sentinel-2 cloudless 2024 by EOX (CC BY-NC-SA 4.0), Terrain Tiles (Mapzen / AWS open data), Flight Plan Database, FlightAware (ADS-B tracks, read only).
 
 
-### v1.14 (twenty-fourth round) — clear HUD tapes with outlined graphics, heading tape over the bank arc, minimap shows the next three boxes
+### v1.14 (twenty-fourth round) — clear green HUD tapes with outlined graphics, heading tape over the bank arc, smaller minimap boxes, real CAT I / CAT II approach lights with a dimmer centre line
 
 **Asked for**
 1. Make the altitude, airspeed and heading tapes' black background fully transparent, and give the text and tape graphics an outline so they read on bright sky and cloud, dark ground and at night.
 2. Move the heading tape close to the marker below it (chosen: down to sit just above the bank arc's pointer).
-3. Minimap: show only the next three waypoints at most, and draw the waypoint rectangles smaller.
+3. Minimap: draw the waypoint rectangles smaller and name only the next two waypoints; show every waypoint, and a runway whenever it is in view.
 4. Altitude, airspeed and heading text and readings in green.
+5. The three big readout digits with an outline 1 px thicker; everything else the normal outline.
+6. Approach lights: the centre line at half brightness (low intensity), CAT I first, then the generic ones at every airport too.
+7. Check every airport for CAT I / CAT II approach lights and draw each runway's real system.
+8. Reset the mileage multiplier to 1.0 on every occasion.
+9. CGK: CAT I ILS on 07L/25R and 07R/25L only; 06/24 has a localizer / RNP approach.
+10. Add a RWY24 approach at CGK.
 
 **Done**
 - **Speed and altitude tapes (`src/hud.js`, `tape()`):** no dark plate and no frame. A spine line runs along the tick edge; ticks, labels, speed and ground bands, bug brackets and target-range fills, the readout box (now clear inside) and its digits keep their colours and all get the HUD's thin dark outline (one dark stroke under each). The spine and all ticks are drawn as one path, so the outline costs one extra stroke per tape. Ticks and labels behind the clear readout box are left out so the digits stay clean.
 - **Heading tape (`headingTape()`):** no dark strip and no dark readout fill; a baseline along its foot, ticks, labels, the magenta waypoint pointer and the readout box are outlined. It moved from the top of the screen down to just above the bank arc (its foot about 6 px·s above the 0° tick), centred over the bank pointer; the heading readout box now sits on top of the tape. The HUD stays conformal; the colours are unchanged.
 - **All green:** the speed and altitude tapes' ticks, labels, readout boxes and digits, the IAS KT / ALT FT captions and the heading readout digits are now HUD green (they were white), like the rest of the HUD; the night palette's dimmer green after dark. Shot: `after-green-sky.png`.
+- **Thicker outline on the readouts only:** the digits of the three big readouts (speed, altitude, heading; `readoutText`, `owBig`) have a dark outline 1 px thicker on each side than the rest of the HUD; their boxes, the tapes, captions and everything else keep the normal outline. (Asked first for the whole tapes, then narrowed to the digits.) Shot: `after-thick-readouts-sky.png`.
+- **Approach centre line at low intensity (`src/airport-mesh.js`, `AL_CL`):** the centre-line lights of every approach-light system are drawn at half brightness; crossbars stay at full (at the generic 300 m crossbar the centre is part of the bar).
+- **Real approach-light systems per runway end (`src/approach-lights.js`, `APPROACH_LIGHTS`):** each runway end now gets its own type: `cat2` (the CAT I layout plus red side-row barrettes, three lights from 9 to 12 m off the centre line, every 30 m over the inner 270 m), `cat1` (barrettes every 30 m to 900 m, crossbars every 150 m), `simple` (single lights every 60 m to 420 m, one crossbar at 300 m) or `none`. Changi: CAT II on 02L, 02C, 20C, 02R, 20L, CAT I on 20R (AIP WSSS AD 2.14). CGK 07L/25R and 07R/25L, KNO 05/23, UPG 03/21: CAT I 900 m; CGK 06/24 simple (no CAT I ILS there); CAT I also on Bengkulu 13, Tanjung Pandan 36, Halim 24, Semarang 13, Kertajati 14, Adisutjipto 09; simple on Batam 04 (420 m), Padang 15, Pangkalpinang 34, Bandung 29, Semarang 31, Adisutjipto 27; none on Jambi 13, Banda Aceh 35, Tanjung Pandan 18, UPG 31. Penang (its own `approachLights`, AIP Malaysia): 04 CAT I now 918.5 m, 22 simple now 420 m (was 300). Ends with no usable source keep the generic pattern: YIA, PKU, PLM, TKG, DTB, TNJ, LLJ, PCB, SOC, and the other end of BTH, PDG, JMB, PGK, BTJ, BKS, BDO, KJT, HLP, UPG 13. Night shots (PEN 04 CAT I, KNO 05, WSSS 02C CAT II): `preview/v1.14/approach-lights/`.
 - **ILS:** the localizer scale and PAPI row, which sat under the old tape, are placed above the heading readout instead (`this.hdgTop`).
-- **Minimap (`src/minimap.js`):** only the next box and the two after it are drawn; boxes already flown are left out. The dashed route line runs from the aircraft through those boxes (and to the runway threshold once the last box is among them). Box rectangles are about a third smaller (next box 6–8 px, was 9–12; others 5.5 px, was 8).
+- **Minimap (`src/minimap.js`):** every box and the whole route line are drawn, as before, but the box rectangles are about a third smaller (next box 6–8 px, was 9–12; others 5.5 px, was 8), and only the next box and the one after it carry a name (enroute boxes further on were named too). Runways are drawn again on top of the route line and box icons, and an airport is culled by its farthest runway end instead of its centre, so a runway in view always shows. (A first try that showed only the next three boxes was reverted at the user's request.)
 
 **Verified**
 - `node build.mjs` succeeds.
-- In the game (KNO landing stage, Cloudy): before and after shots against bright cloud at noon, dark oil-palm ground and at night, plus the minimap at 24 NM, in `preview/v1.14/hud-tapes/` (`before-*.png`, `after-*.png`, `after-minimap-next3.png`).
+- In the game (KNO landing stage, Cloudy): before and after shots against bright cloud at noon, dark oil-palm ground and at night, plus the minimap at 24 NM, in `preview/v1.14/hud-tapes/` (`before-*.png`, `after-*.png`, `after-minimap.png`).
+
+- **CGK 06/24 is a localizer / RNP runway, not an ILS (`NON_ILS` in `src/approach-lights.js`; `approachInfo().nav`):** only 07L/25R and 07R/25L have a CAT I ILS. On 06 and 24 the game keeps the same 3° vertical path (an RNP vertical path, so scoring and the autopilot work unchanged), but the HUD scale is labelled VPATH instead of GS, the approach call reads "LOC / RNP runway 06 · … follow the 3° vertical path", there is no GLIDESLOPE warning, and the approach lights are a simple system instead of CAT I. Every other runway end stays an ILS. Shot: `preview/v1.14/approach-lights/cgk-06-loc-rnp-vpath.jpg`.
+- **CGK RWY24 arrival (`data/procedures/airchart/WIII_airchart.json` "APCH RWY24", `data/procedures/airnav/WIII.csv`):** 24 had no charted arrival, so it could not be flown (the Airport scenario fell back to 25R). The new tree shares the charted 25L / 25R arrivals from the east and north (ALAMO / ABILO / GETES → GASPA … ESALA → TEGAR → LEFTA; BIDAK / BOSLO → BUNIK → RAMAL → NOKTA; AMBOY → DENDY → DENOK; → RAMBU → PRIOK) and joins the 24 final at a new fix, KEBUN, on the extended centreline 9.1 NM from the threshold (fictional, marked so in WIII.csv, as LOMBA is for 25L): LEFTA → KEBUN turns 17°, PRIOK → KEBUN 26°. Landing on 24 flies as the LOC / RNP approach above. City-pair routes keep their runways: a route whose wanted runway has no procedure picks one at random, and 24 is left out of that pick (`NOT_RANDOM_ARR`), so KNO→CGK and PKU→CGK stay on 25R (adding 24 to the pool had moved them to 06). Shot: `preview/v1.14/approach-lights/cgk-24-final-cockpit-hud.jpg`.
+- **Mileage multiplier 1.0 everywhere (`src/career.js`, `mileageMultiplier`):** every completed flight now earns its route distance × 1.0, weekday or weekend, whatever the score (was 75% score = 100%, up to 120%, weekends up to 175%). A crash still earns nothing. The results line now reads "NM × 1.0"; the Pilot Mode intro and `PROMPT.md` say the same.
 
 **Known limits**
+- The Indonesian AIP AD 2.14 is not public: the WI/WA approach-light types come from secondary sources (old AIP copies, operator training reports, KNKT reports, Jeppesen excerpts); flightplandatabase-only entries were left out (it lists ALSF-II on every CGK end, which the 2023 operator report contradicts). Changi's 20R distance-coded centre line is drawn as plain CAT I.
 - A waypoint's off-screen edge arrow and its label can fall on the heading tape when the box is almost straight above the nose (rare: steep climb).
 - Green tape graphics over the brightest cloud depend on the outline alone; they read, but less strongly than on the old dark plate.
 
@@ -666,6 +734,204 @@ Instances include the storm cells and the wisps. The frame times come from one s
 - The SIN → PKU KUALA arrival (`14_WSSS_WIBB.json` route 02) uses the northern KUALA on purpose and is unchanged.
 - No route arrives over UGEBO yet (it lies south-east of Singapore, on the way in from Pontianak and Makassar); the arrivals are in the chart, ready for a route that ends at UGEBO.
 - From 02L the planner would fly ANITO 7E as far as VANBU and go direct to TAROS; the runway choice was not changed (the game chose 02C for route 01 here).
+
+### v1.14 (twenty-sixth round) — Changi's parallel taxiways run straight
+
+**Asked for:** at WSSS the taxiways alongside the runways zig-zagged; line up their intersection and junction nodes and overwrite the JSON.
+
+- **Data (`data/airports/v2/WSSS_SIN_Aerodrome_Graph.json`, by `tools/straighten-wsss-taxiways.mjs`):** every chain of taxiway-to-taxiway edges within 25° of the runways (17 lines: W, V, M and the S lane by 02L/20R; D, T, U with the L leg, P8, C and the L west leg by 02C/20C; A, B, MY and J12 by 02R/20L) gets a line parallel to its runway through the mean of its nodes. Each node moves onto it square to the runway, keeping its position along it. Nodes more than 15 m off the line are curves away from it and stay put: A_A7_1, D6_1, L_C12_2, K_P8_N5 and C_C3_1. Runway nodes, node ids and every edge are unchanged, so runway links and apron connectors stay attached. Lat/lon, canvas positions and the distance and azimuth of the 372 edges at a moved node are recomputed. Running the tool again changes nothing.
+- **How far:** 168 taxiway nodes changed. The largest moves are on W: 12.7 m (W_W6_1), 10.1 m (W_W7_1) and 9.8 m (W_V6); W spread over 22.5 m across the runway and now sits on one line 190.4 m from 02L/20R. B14_3 (the start of B's turn at the 02R end) moved 5.6 m and the U / L east leg up to 5.3 m. Of the 60 nodes that moved 0.5 m or more, the median is 1.4 m. Over all moved nodes the median is 0.3 m and 90 % moved under 2.1 m: the A, B, D, T, MY, M and J12 lines were already within about 1 m.
+- **Pictures:** `preview/v1.14/wsss-taxiways/`, five top-down views before and after from the same camera (W by 02L/20R at W6 and at V5, U by 02C/20C at U9 and at the 02C end, A / B / MY at the 02R end).
+
+**Verified:** `node build.mjs` succeeds. `node tools/test-ground-routing.mjs`: 111,944 assertions pass, 0 fail (111,963 before). The count is lower because some checks run once per runway edge on a route, and a few WSSS routes now take slightly different paths. Every airport finds and rejects the same number of routes as before, and WSSS taxi turns are a degree or two smaller.
+
+### v1.14 (twenty-seventh round) — North Sulawesi: Manado (MDC / WAMM) and the island fields Melonguane (MNA / WAMN), Naha (NAH / WAMH), Siau (BRG / WAMO) and Miangas (IAX / WAMS); the archipelago's reefs and beaches
+
+**Asked for:** add WAMN, WAMH, WAPS and WAMS, each connected to Manado (WAMM), built from real imagery (scale, runway length and heading, surroundings) as v2 graphs. Where there is no parallel taxiway, aircraft backtrack and turn on a pad at the runway end. Each field gets a simple localizer, PAPI and its approach lights, and is narrow-body only. SIDs and STARs come from the supplied `<ICAO>_procedures.json`, made-up fixes from the supplied imaginary-waypoint CSV, and real fixes from the supplied MDC export (DELETED rows left out); made-up fixes are marked FICTIONAL. Cruise stays below FL200 and every flight is under 2 hours. Then: "exaggerate the archipelago beauty": terrain and shorelines in beautiful colours. Then: the Miangas apron is on the north side, near the RWY 21 mark.
+
+- **Airports (`tools/sulut-airports.mjs` → `data/airports/v2/WAM{M,N,H,O,S}_Aerodrome_Graph.json` and `.structures.json`, `sulut-thresholds.json`):**
+  - Measured on Esri World Imagery and OpenStreetMap in a runway frame (metres along / right of the runway), written in exact WGS84 (scale 1:1).
+  - MDC 18/36: 2,650 × 45 m, 264 ft. Parallel taxiway 180 m west; passenger apron with 12 stands, terminal, cargo, tower and the air force hangars to the east.
+  - MNA 18/36: 1,557 × 30 m, the whole pavement; the thresholds are displaced.
+  - NAH 15/33: 1,494 × 30 m.
+  - BRG 02/20: 1,312 m between the painted thresholds (1,410 m declared).
+  - IAX 03/21: 1,362 m between the thresholds. The apron is north-east of the RWY 21 end, as on the photos; its only link now joins the runway at the 21 pad's inner node (about 30 m in), so RWY 21 lines up straight from it.
+  - The islands have no parallel taxiway. Departures backtrack and turn on a cul-de-sac pad at each end (`cds_twy`, `entries` per half, as at BDO). Apron taxilanes are `sec_twy` and apron exits `pri_twy`.
+  - `NARROW_BODY_ONLY` and `NON_ILS` (localizer, VPATH) for the four islands, with simple approach lights on the procedure end and PAPI (removed in the twenty-ninth round). Manado: ILS 18 (CAT I lights), LOC 36. All five are in the Airport scenario (`CUSTOM_AIRPORTS`) and in `ourairports_extract.json`.
+  - WAPS is Saumlaki (Maluku), not in North Sulawesi. The supplied Siau procedures and the Siau runway were built as WAMO (BRG).
+- **Procedures:**
+  - `data/procedures/airnav/WAMN/WAMH/WAMO/WAMS.csv` and the aircharts hold the supplied SIDs and STARs; every fix is FICTIONAL.
+  - `WAMM.csv` holds the 89 active rows of the supplied MDC export (DELETED rows left out; BIARO there is a deleted row, so only the supplied fictional BIARO is used). On those real fixes, Manado gets its own game procedures, as there is no airchart: `DEPT RWY36` via ALGIV GUPKA to VIKOP RUMUL RISTA / SAVDA, and `APCH RWY18` via RISTA / SAVDA … GUPKA PUPAG PALVI.
+  - AWU1B, in the NAH STAR, is taken as a fix name.
+  - SU341 (Siau) was moved onto the RWY 02 final at 2,000 ft.
+- **Routes:**
+  - Enroute files 21–24 (MDC ⇄ MNA / NAH / BRG / IAX) and 8 rows in `extra_flight_routes.csv`, built by `tools/real-routes.mjs` with `maxFt: 19000`.
+  - The board: MDC-MNA 201 NM 45 min FL190 · MNA-MDC 243 NM FL180 · MDC-NAH 149 NM 40 min · NAH-MDC 130 NM · MDC-BRG 95 NM 30 min FL150 · BRG-MDC 71 NM FL120 · MDC-IAX 266 NM 60 min FL190 · IAX-MDC 261 NM FL180.
+  - WAMN and WAMO STARs end on a base leg (`"base_leg": true` in 21 and 23).
+- **Terrain:**
+  - `data/terrain/east-sulut.dem.json` (200 m).
+  - 20 m ground canvases `data/airports/landcover/WAM{M,N,H,O,S}.landcover.json`.
+  - OSM coastlines for North Sulawesi in `data/coast-detail.json`.
+- **The archipelago look (`src/field.js`, `src/chunks.js`, `src/landcover.js`):**
+  - `TerrainField.archipelago()` defines the box, lat 0.35–6.2 / lon 123.6–127.6.
+  - Coral-sand beaches with a few mangrove bays.
+  - A fringing reef drawn over the sea (`reefColor`), exaggerated on purpose to read from cruise height: coral sand → inner lagoon → lagoon → reef crest with coral heads → drop-off, 0.35–1.7 km wide.
+  - The reef surface is a plane sloping 4 m/km through the water line at the crest, so the water plane cuts it smoothly at any grid spacing. The low shore (< 3 m) that the terrain model has as land but the coastline as sea is drawn as reef too.
+  - Reef vertices carry `aReef`. The airport land-cover canvases leave them alone: they paint their sea cells opaque, which the water plane hid until something was drawn over it.
+  - Sea tiles near the reef are built (`reefNear`); open sea still has no mesh.
+  - Physics heights are unchanged.
+- **Code fixes found while flying:**
+  - **`src/main.js` buildParked:** no type has a minimum runway this short (1,300–1,560 m), so the parked pool was empty and the game failed to boot. Narrow-bodies park there instead, as `assignAircraft` falls back to the 737-800.
+  - **`src/routes.js` baseIntercept:** keeps the fixes near the centreline between the base fix and the intercept. On WAMN 18 the STAR was otherwise cut to a box 10 NM to the side, and the autopilot descended into the terrain east of the field.
+  - **`src/autopilot.js`:** a route box slower than the clean speed (a STAR base leg, 180 / 160 kt) is flown with flaps 1, or flaps 2 under 165 kt. It used to stall clean there.
+  - **`src/ground-routing.js`:**
+    - Arrival: `padTurn`. When no exit ahead reaches the gate, the route rolls on, turns on the end pad and backtracks (`airport.js` tries it before the plain fallback). The taxi-in used to start 137 m behind the aircraft and U-turn on the 30 m runway.
+    - Departure: a backtrack turns round on the end pad (off the runway onto the pad and back onto it) instead of a 180° turn on the runway before the line-up. At MNA the 737 used to sit in LINEUP for good, 22 m off the centreline.
+    - The departure change also applies at BDO 29 (3 stands) and UPG 13 (20 stands): line-up turn 89° instead of 179°, 53 / 90 m less backtrack. Every other route at every other airport is unchanged (4,786 routes compared with the HEAD router).
+  - **`tools/extract-coast-detail.mjs`:** Douglas–Peucker collapsed every coastline drawn as a single closed ring (a small island) to one repeated point, as the distance to a zero-length chord was 0. It now measures from the point. `--fix-box` drops the collapsed rings in the box being re-added. Re-run for North Sulawesi only: 342 collapsed rings dropped, Miangas and the islets back. 1,308 such rings from earlier rounds (Riau, Batam, Penang, Kedah, Makassar, Jayapura) are still in the file.
+- **Tests:** `tools/test-ground-routing.mjs` allows the pad excursion in a departure: pad edges and the link from the pad back onto the runway, between departure-runway edges.
+- **Pictures:**
+  - `preview/v1.14/sulawesi-utara/game/`: Manado and the Bunaken reefs from FL150, Siau, Naha, Melonguane and Miangas from about 1,500 m.
+  - `preview/v1.14/sulawesi-utara/landcover/`: the five ground canvases.
+
+**Verified:**
+- `node build.mjs` succeeds.
+- `node tools/test-ground-routing.mjs`: 114,595 assertions pass, 0 fail.
+- `node tools/procedures/resolve.mjs` resolves all 8 pairs, with every SID and STAR fix found.
+- Autopilot, gate to gate, 737-800: MDC-MNA, MNA-MDC, MDC-NAH, NAH-MDC, MDC-BRG, BRG-MDC, IAX-MDC; A320neo: MDC-IAX. All complete, with every route and approach box passed except one on MDC-BRG ("4 NM: missed", 1 NM after the base turn at SU341), touchdowns 262–265 fpm on the marks, perfect stops at the stands, no penalties and no stalls.
+- UPG-CGK (737-800) after the router change: complete, no penalties.
+
+### v1.14 (twenty-eighth round) — single-ring islands back in the detailed coast outside North Sulawesi
+
+- **`data/coast-detail.json`:** the 1,308 islands the old simplify had collapsed to one point (Riau / Batam / Bintan 1,020, Penang / Kedah / Langkawi 216, Makassar 60, Jayapura 12) are drawn again from a fresh OSM coastline fetch: 1,256 rings. The other 52 are rocks under the 15 m tolerance. Degenerate lines: 1,308 → 0. These islets now have beaches, and the coast distance reads them as land.
+- **`tools/extract-coast-detail.mjs`:** new `--rings-only` flag (with `--add --fix-box s,w,n,e`) re-adds only the closed ways in the box, DETAIL_BBOX included, and leaves the open ways as they are. Run per region with the fix boxes `0.7,98,4.3,105` · `4.3,99.4,6.9,100.9` · `-5.75,119.2,-4.4,119.9` · `-3.0,140.0,-2.2,141.3`.
+- **Verified:** `node build.mjs` succeeds; `node tools/test-ground-routing.mjs` 114,595 pass, 0 fail. In the game, the islets south of Batam and Pulau Jerejak off Penang show their shores, and `fineD` is positive (land) at their centres.
+
+### v1.14 (twenty-ninth round) — North Sulawesi islands: PAPI and runway lights only
+
+**Asked for:** remove all CAT I ILS lighting at WAMS, WAMN, WAMH and WAMO; only basic PAPI and simple runway lights.
+
+- **Bug:** an aerodrome's `approachLights` entry of type `"none"` was read as `cat1` in `src/airport-mesh.js`, so the islands' unlit ends (MNA 36, NAH 15, BRG 20, IAX 21) got a full 900 m CAT I approach-light system. `"none"` is now kept. No other v2 aerodrome uses `"none"`, so nothing else changes.
+- **Islands:** every runway end at MNA, NAH, BRG and IAX is now `"none"` (`tools/sulut-airports.mjs`, regenerated structures files; graphs unchanged). They keep PAPI (four units, both ends) and the runway edge and threshold lights. The approaches stay localizer / RNP (`NON_ILS`, no glide slope, no ILS). Manado is unchanged (CAT I lights on 18).
+- **Verified:** `node build.mjs` succeeds; `node tools/test-ground-routing.mjs` 114,595 passed, 0 failed. In the game: no light points past either runway end at the four islands, 8 PAPI units each; Manado still has its 900 m system.
+
+### v1.14 (thirtieth round) — Manado's new SIDs and STARs; Manado ⇄ the islands, Makassar and Jakarta with runway variants and fixed schedules
+
+**Asked for:** load the new WAMM arrival and departure chart, then create the flights and enroutes, with alternatives varying the runway combination: WAMM ⇄ WAMH (30), WAMN (31), WAMO (32) and WAMS (33) on Wednesdays and Sundays only; WAMM ⇄ WAAA (22) twice a day at noon and night; WIII ⇄ WAMM (21) twice a day at morning and sunset. Wide-bodies are allowed on the last two. FIR fixes from the supplied `WAFF.csv`, `WAFW.csv` and `WAMG.csv` (no WAWS file found).
+
+- **Chart:** `data/procedures/airchart/WAMM_airchart.json` is the user's `WAMM_airchart_new.json`: 10 named SIDs and 10 STARs on each runway (ARITO, DIANI, GONTA, GOTSA, HALMO, LUANG, NITIP, PEDNO, RUMBO, SOSOK). All 79 of its fixes were already in `WAMM.csv`.
+- **Fixes:** `data/procedures/airnav/WAFF.csv` (31), `WAMG.csv` (7) and `WAFW.csv` (LIGLA), with the DELETED rows left out.
+- **Islands (30–33, both ways, `maxFt` 19,000):** the island end stays on its one charted runway (NAH arr 33 / dep 15, MNA arr 18 / dep 36, BRG arr 02 / dep 20, IAX arr 03 / dep 21); Manado's runway varies.
+  - Outbound: 01 is PEDNO 1B from RWY 36, cut at GUPKA (10,000 ft); 02 is PEDNO 1A from RWY 18, cut at MIMUS (FL150), or at GUSNA (7,500 ft) for the 11,000 ft Siau hop. The SIDs' FL230–240 fixes are never reached, so the cruise stays below FL200.
+  - Inbound: 01 joins PEDNO 1C (VIKOP, or NOBES from Siau) to RWY 18; 02 joins PEDNO/NITIP 1D at ALGIV to RWY 36.
+  - Siau from RWY 36 goes GUPKA direct SU344. Through SITAR it was a 107° turn.
+  - A route whose departure and arrival runways share a number (MDC 18 → MNA 18) names its arrival node `RW18`. Two `RWY18` keys collided.
+- **Makassar (22):** LUANG 1H / 1J, W32 by ENTEG to LIGLA, then KANIP 1D to RWY 21 or ZELDY 1C to RWY 03. The return flies KANIP 1A (RWY 21) or RUDAL 1A (RWY 03), LIGLA, ENTEG, then LUANG 1K to RWY 18 or 1L to RWY 36. Four variants each way.
+- **Jakarta (21):** RW25L / RW07L to ABILO, then BUTNU, ELAPA, UDEVA, then ARITO 1C to RWY 18 or 1D to RWY 36. The return flies GONTA 1J / 1K, OBDEX, BIKPI, BUTNU, then ALAMO to RW25L or RW07L. Four variants each way.
+  - ABILO → BUTNU is a direct leg, because no T9 / T14 fixes west of BUTNU were supplied.
+- **Schedule (`src/config.js` FIXED_DEPARTURES, `src/routes.js` scheduleFor, `src/career.js`, `src/main.js`):**
+  - A fixed departure can be `only` (never drawn for the ordinary slots).
+  - It can name `days` (weekdays, from the career date): the board badge reads "Sun · Wed" instead of "daily".
+  - It can carry a `pool` of types, drawn per day through assignAircraft's runway check.
+  - The early "no routes" return no longer hides fixed flights.
+- **Timetable:**
+
+  | Flights | Times |
+  |---|---|
+  | CGK ⇄ MDC (JL 740–743) | 08:30 and 18:10 (sunset sky) |
+  | MDC ⇄ UPG (JL 620–623) | 12:00 and 20:30 |
+  | MDC → BRG / NAH / MNA / IAX | 09:00 / 10:00 / 13:00 / 14:00, Sundays and Wednesdays |
+  | Returns from the islands | 10:30 / 12:00 / 15:00 / 16:30 |
+
+  - Wide-bodies: CGK and UPG pools include the 787-8 and L-1011, the only wide-bodies Manado's 2,650 m runway takes. The A350-900 and 777-200 stay in the CGK pool but are filtered out by that check.
+- **Route table:** `tools/real-routes.mjs` entries for the 12 routes; `data/extra_flight_routes.csv` rows for UPG and CGK. The island rows now have weekly 2.
+- **Verified:**
+  - Every variant of the 12 enroute files plans a charted SID and STAR with join 0 and no turn over 120° (the planProcedures check).
+  - `node build.mjs` succeeds; `node tools/test-ground-routing.mjs` 114,595 passed, 0 failed.
+  - Board check over a week: the island flights show only on Sun / Wed.
+  - Autopilot gate-to-gate flights, all landed and stopped with no crash:
+
+    | Flight | Aircraft | Runways | Time | Peak |
+    |---|---|---|---|---|
+    | MDC→BRG | | 18→02 | 38 min | 9,200 ft |
+    | BRG→MDC | | 20→18 | 29 min | 10,900 ft |
+    | MDC→NAH | | 36→33 | 43 min | 11,500 ft |
+    | NAH→MDC | | 15→36 | 54 min | 18,000 ft |
+    | MDC→MNA | | 18→18 | 62 min | 17,200 ft |
+    | MNA→MDC | | 36→18 | 59 min | 18,000 ft |
+    | MDC→IAX | | 36→03 | 65 min | 11,500 ft |
+    | IAX→MDC | | 21→36 | 72 min | 18,000 ft |
+    | MDC→UPG | L-1011 | 36→21 | 108 min | |
+    | UPG→MDC | 787-8 | 03→18 | 113 min | |
+    | CGK→MDC | 787-8 | 25L→36 | 190 min | |
+    | MDC→CGK | A320neo | 18→25L | 193 min | |
+
+### v1.14 (thirty-first round) — GOLAG, IKETA and BOKIT moved: no zigzag on Manado's RWY 36 departures
+
+**Asked for:** relocate GOLAG (26.7 NM, 210° from ASEPA), IKETA (14.5 NM, 210° from GOLAG) and BOKIT (18 NM, 181° from IKETA). Before this, GONTA 1K and LUANG 1J turned 73° left at GOLAG and 66° right at IKETA.
+
+- **`data/procedures/airnav/WAMM.csv`:** new positions, computed on the great circle from the bearings (true) and distances given:
+
+  | Fix | Position | Moved by |
+  |---|---|---|
+  | GOLAG | 1.41292 N, 123.98842 E | 0.2 NM |
+  | IKETA | 1.20377 N, 123.86764 E | 14 NM, onto the 210° line |
+  | BOKIT | 0.90402 N, 123.86241 E | 0.4 NM |
+
+  The References column records the old positions.
+- **Departures affected:** GONTA 1K, LUANG 1J, ARITO 1B and GOTSA 1K. The leg ASEPA–GOLAG–IKETA is now straight, and IKETA → BOKIT turns 29° left. GONTA 1K keeps a 79° right turn at BOKIT towards GONTA, which follows from the chart's BOKIT → GONTA leg.
+- **Verified:**
+  - Every Manado departure still plans with join 0.
+  - `node build.mjs` succeeds.
+  - Autopilot gate to gate, both landed and stopped with no crash:
+
+    | Flight | Aircraft | Runways | Time |
+    |---|---|---|---|
+    | MDC→CGK | 787-8 | 36→25L | 196 min |
+    | MDC→UPG | 737-900 | 36→21 | 107 min |
+
+- **KNO → CGK over DAKAR into RWY 06 (asked; `data/procedures/enroute/05_WIMM_WIII.json`):** the route ended at DOLTA, and the planner flew direct to BUNIK, the STAR fix nearest DOLTA, with an 81° left turn at DOLTA and an 86° right turn at BUNIK (runways 06, 25R and 24). It now goes DOLTA (FL240, 280 kt) → DAKAR (6,000 ft, 210 kt; AIP AD 2.24-9C) → SEPAT → RWY 06: 7° at DOLTA and 13° at DAKAR, 225 NM from PLB instead of 280–303 NM. The descent from DOLTA to DAKAR is about 300 ft/NM. The charted BUNIK–LUVAX–OSCAR–KAKAP part of the RWY06 STAR is left out. DAKAR and SEPAT appear only in `WIII.csv`. Checks: `node build.mjs` succeeds; `node tools/test-ground-routing.mjs`: 114,595 passed, 0 failed; autopilot gate to gate on the 737-800, RWY 05 → 06, every box passed, touchdown at 267 fpm, perfect stop, no penalties.
+
+### v1.14 (thirty-second round) — Changi's new SIDs and STARs; alternative routes SIN ⇄ CGK, UPG, PKU and KNO
+
+**Asked for:** add the user's new Singapore Changi procedures (three STARs: KARTO 2A, ARAMA 1A, KARTO 2B; eight SIDs: VOVOS 1B, TOMAN 5F, TOMAN 1D, TAROS 1D, MIBEL 1D, MASBO 3A, MASBO 3E, KIRDA 1F) and use them for alternative routes between SIN and CGK, UPG, PKU and KNO.
+
+- **`data/procedures/airchart/WSSS_airchart.json`:** ten new trees in the existing format. MASBO 3A was already in the chart, identical, and is not duplicated. Every fix is in `airnav/WSSS.csv`, except **VIDUT** (TAROS 1D, 2,500 ft), which is in no fix file. It is entered as **VIGUD**, the fix MIBEL 1D charts at the same place in the same sequence (UKIBO → VIGUD 2,500 → SAMKO 4,000). Check this against the chart.
+- **New route variants** (`data/procedures/enroute/`; the planner joins each SID or STAR on the chart, join 0):
+
+  | Pair | New route | Procedure | Distance in the game |
+  |---|---|---|---|
+  | SIN → CGK | 02 ANITO PKP BOSLO BUNIK | ANITO 7E / 8F (02C: TAROS 1A part way) | 519 NM |
+  | SIN → CGK | 03 RW20R KIRDA PKP BOSLO BUNIK | KIRDA 1F (9° at KIRDA) | 509 NM |
+  | SIN → KNO | 03 RW20L MIBEL AKPAG MOZES | MIBEL 1D | 404 NM |
+  | SIN → KNO | 04 RW02L MASBO … PUGER | MASBO 3E | 362 NM |
+  | KNO → SIN | 04 … VKL ARAMA → 02R | ARAMA 1A (BOBAG BOKIP SAMKO) | 360 NM |
+  | SIN → PKU | 02 RW20C VOVOS TAROS | VOVOS 1B | 178 NM |
+  | SIN → PKU | 03 RW20L TAROS | TAROS 1D | 182 NM |
+  | SIN → UPG | 03 RW20L TOMAN OBDOS … GURNI | TOMAN 1D (41° at TOMAN) | 1,080 NM |
+  | SIN → UPG | 04 RW20R TOMAN OBDOS … KEVOK | TOMAN 5F | 1,086 NM |
+  | UPG → SIN | 03 / 04 … OBDOS KARTO → 20R | KARTO 2B | 1,043 / 1,049 NM |
+
+  SIN → PKU stays inside the v1.15 15 % rule: route 01 is 183 NM.
+- **SIN → CGK route 02:** this block sat outside `route` in `03_WSSS_WIII.json`, so it was never read; it has been moved inside. Route 01 (WSSS PKP …) is now left out of the game by the v1.12 rule: once a route meets a SID on the chart, a route whose nearest SID join is over 30 NM is dropped. Its nearest join is 137 NM, ANITO to PKP. Route 02 flies the same fixes with ANITO added.
+- **Pairs not given a new variant:**
+  - CGK → SIN over KARTO is about 22 % longer: KARTO lies east of the CGK–SIN line, and the arrival turns 82° at KARTO.
+  - PKU → SIN over ARAMA would turn 104° at ARAMA, back onto the arrival. ARAMA lies north of R469.
+  - KARTO 2A ends at SAMKO with no runway, as supplied, so the planner cannot use it as a STAR. Only KARTO 2B is used.
+- **Side effect on the 20C routes:** 20C now has a SID (VOVOS 1B), so SIN → KNO routes 01 and 02 and SIN → UPG routes 01 and 02 leave from 20C, their filed runway, instead of a random runway.
+  - KNO: VOVOS 1B to VOVOS, then direct MIBEL or MASBO.
+  - UPG: VOVOS 1B as far as IBIVA, then direct TPG.
+- **Verified:**
+  - `node build.mjs` succeeds.
+  - `node tools/procedures/resolve.mjs` for every new route: every SID and STAR is joined on the chart, with no fix lacking a position.
+  - Autopilot gate to gate on the 737-800:
+
+    | Flight | Runways | Boxes | Touchdown | Penalties |
+    |---|---|---|---|---|
+    | SIN→PKU route 02 (VOVOS 1B) | 20C → 18 | every box passed | 265 and 267 fpm, on the marks | "Left the pavement" on the PKU taxi-in, 7 s after leaving runway 18 |
+    | KNO→SIN route 04 (ARAMA 1A) | 05 → 02R | every box passed | 267 fpm, on the marks | none; perfect stop |
+
+    SIN→PKU route 02 was flown twice; the PKU penalty is on the Pekanbaru ground, not the route.
 
 ---
 

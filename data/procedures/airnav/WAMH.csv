@@ -1,0 +1,11 @@
+Name,ICARD Status,Latitude,Longitude,new_latitude,new_longitude,Purpose,,FIR,Aerodrome,References,Status
+NH151,ALLOCATED,033812.00N,1253324.00E,3.6366670,125.5566670,TA,,WAAF,WAMH,"FICTIONAL (game simulation 2026-12-21): SID fix of the game's TAHUN 1A (RWY15), from the supplied sulawesi_utara_imaginary_waypoints.csv",ACTIVE
+NH152,ALLOCATED,033260.00N,1253630.00E,3.5500000,125.6083330,TA,,WAAF,WAMH,"FICTIONAL (game simulation 2026-12-21): SID fix of the game's TAHUN 1A (RWY15), from the supplied sulawesi_utara_imaginary_waypoints.csv",ACTIVE
+MAROR,ALLOCATED,032530.00N,1253760.00E,3.4250000,125.6333330,TA,,WAAF,WAMH,"FICTIONAL (game simulation 2026-12-21): SID fix of the game's TAHUN 1A (RWY15), from the supplied sulawesi_utara_imaginary_waypoints.csv",ACTIVE
+KALON,ALLOCATED,031600.00N,1253430.00E,3.2666670,125.5750000,TA,,WAAF,WAMH,"FICTIONAL (game simulation 2026-12-21): SID fix of the game's TAHUN 1A (RWY15), from the supplied sulawesi_utara_imaginary_waypoints.csv",ACTIVE
+TAHUN,ALLOCATED,030460.00N,1253000.00E,3.0833330,125.5000000,TA,,WAAF,WAMH,"FICTIONAL (game simulation 2026-12-21): SID fix of the game's TAHUN 1A (RWY15), from the supplied sulawesi_utara_imaginary_waypoints.csv",ACTIVE
+AWU1B,ALLOCATED,030600.00N,1254760.00E,3.1000000,125.8000000,TA,,WAAF,WAMH,"FICTIONAL (game simulation 2026-12-21): STAR fix of the game's AWU1B (RWY33), from the supplied sulawesi_utara_imaginary_waypoints.csv",ACTIVE
+NH334,ALLOCATED,031630.00N,1254312.00E,3.2750000,125.7200000,TA,,WAAF,WAMH,"FICTIONAL (game simulation 2026-12-21): STAR fix of the game's AWU1B (RWY33), from the supplied sulawesi_utara_imaginary_waypoints.csv",ACTIVE
+NH333,ALLOCATED,032648.00N,1253854.00E,3.4466670,125.6483330,TA,,WAAF,WAMH,"FICTIONAL (game simulation 2026-12-21): STAR fix of the game's AWU1B (RWY33), from the supplied sulawesi_utara_imaginary_waypoints.csv",ACTIVE
+NH332,ALLOCATED,033224.00N,1253606.00E,3.5400000,125.6016670,TA,,WAAF,WAMH,"FICTIONAL (game simulation 2026-12-21): STAR fix of the game's AWU1B (RWY33), from the supplied sulawesi_utara_imaginary_waypoints.csv",ACTIVE
+NH331,ALLOCATED,033648.00N,1253348.00E,3.6133330,125.5633330,TA,,WAAF,WAMH,"FICTIONAL (game simulation 2026-12-21): STAR fix of the game's AWU1B (RWY33), from the supplied sulawesi_utara_imaginary_waypoints.csv",ACTIVE

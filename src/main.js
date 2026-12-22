@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { AIRCRAFT, LIVERIES, AIRPORTS, STAGES, WORLD_SEED, GAME_TITLE, GAME_SUBTITLE, TIMES_OF_DAY, TOD, WEATHERS, weatherId, seatCount, aircraftAllowed } from './config.js';
+import { AIRCRAFT, LIVERIES, AIRPORTS, STAGES, WORLD_SEED, GAME_TITLE, GAME_SUBTITLE, TIMES_OF_DAY, TOD, WEATHERS, weatherId, seatCount, aircraftAllowed, WEEKDAY_SHORT } from './config.js';
 import { buildRoutes, prepareStages, scenarioProfiles, buildCustomStage, customOptions, CUSTOM_AIRPORTS } from './routes.js';
 import { ROUTEMAP } from './gen/routemap-data.js';
 import { WEST } from './geo.js';
@@ -281,7 +281,11 @@ class Game {
       const n = Math.min(10, Math.round(ap.stands.length * (share[ap.id] || 0.25)));
       const pick = ap.stands.map((st, i) => ({ i, h: hash01(ap.id.charCodeAt(0) * 131 + ap.id.charCodeAt(2) * 7 + i * 17) })).sort((p, q) => p.h - q.h).slice(0, n);
       const hub = ap.id === 'CGK' || ap.id === 'SIN';
-      const pool = this.parkedTpl.filter((t) => (hub || t.spec.geo.fusR < 2.5) && ap.length >= t.spec.minRunway && aircraftAllowed(t.spec, ap.id));
+      let pool = this.parkedTpl.filter((t) => (hub || t.spec.geo.fusR < 2.5) && ap.length >= t.spec.minRunway && aircraftAllowed(t.spec, ap.id));
+      // v1.14 (twenty-seventh round): no type is long-runway enough (the North Sulawesi islands, 1,300-1,560 m):
+      // narrow-bodies park there, as assignAircraft falls back to the 737-800
+      if (!pool.length) pool = this.parkedTpl.filter((t) => t.spec.geo.fusR < 2.5 && aircraftAllowed(t.spec, ap.id));
+      if (!pool.length) continue;
       for (const { i } of pick) {
         const tpl = pool[(k++ * 3 + 1) % pool.length];
         const root = tpl.root.clone();
@@ -902,7 +906,7 @@ class Game {
       if (agl < 600 && !ac.gearDown && vs < -200 && ias < 220) W.push({ text: 'TOO LOW · GEAR', level: 'red' });
       if (agl < 300 && ac.gearDown && ac.flapSel < 3 && vs < -200) W.push({ text: 'TOO LOW · FLAPS', level: 'amber' }); // v1.12 (second round): land with flap 3
       if (Math.abs(ac.phi) > 35 * DEG) W.push({ text: 'BANK ANGLE', level: 'amber' });
-      if (m && m.phase === 'APPROACH' && m.ils && m.onIls() && agl < 1000 && agl > 100 && m.ils.gsDots < -1.3) W.push({ text: 'GLIDESLOPE', level: 'amber' });
+      if (m && m.phase === 'APPROACH' && m.ils && m.onIls() && agl < 1000 && agl > 100 && m.ils.nav !== 'LOC' && m.ils.gsDots < -1.3) W.push({ text: 'GLIDESLOPE', level: 'amber' });
     } else {
       if (ac.throttle > 0.7 && !ac.flapsDown && ac.V < s.vr * KT) W.push({ text: 'TAKEOFF CONFIG · FLAPS', level: 'red' });
       if (m && (m.phase === 'TAXI_OUT' || m.phase === 'TAXI_IN' || m.phase === 'PARKING') && ias > 30) W.push({ text: 'TAXI SPEED', level: 'amber' });
@@ -982,7 +986,7 @@ class Game {
     if (this.stage.pilot) {
       const e = this.stage.pilot;
       const c = this.records.completeFlight(e, r, false);
-      mi.innerHTML = `<b>+${c.miles} mi</b> mileage · ${e.route.distNm} NM × ${Math.round(c.mult * 100)}% <small>(75% score = 100%, max ${c.weekend ? '175% · weekend' : '120%'})</small><br>${e.flightNo} ${e.route.from} → ${e.route.to} · departed ${fmtClock(e.dep)} · arrived ${fmtClock(c.arrival)} · total ${this.records.career.miles.toLocaleString()} mi · ${rankFor(this.records.career.miles)}`;
+      mi.innerHTML = `<b>+${c.miles} mi</b> mileage · ${e.route.distNm} NM × ${c.mult.toFixed(1)}<br>${e.flightNo} ${e.route.from} → ${e.route.to} · departed ${fmtClock(e.dep)} · arrived ${fmtClock(c.arrival)} · total ${this.records.career.miles.toLocaleString()} mi · ${rankFor(this.records.career.miles)}`;
       mi.classList.remove('hidden');
       this.lastMiles = c;
     } else mi.classList.add('hidden');
@@ -1656,7 +1660,7 @@ class Game {
         const B = this.airport(f.route.to);
         return `<button class="flight ${f.open ? '' : 'gone'}" data-i="${i}" ${f.open ? '' : 'disabled'} style="--a:${f.tod.sky.hor};--b:${f.tod.sky.top}">
           <span class="tm">${fmtClock(f.dep)}</span><span class="sl">${f.tod.name}</span>
-          <span class="fn">${f.flightNo}${f.fixed ? ' <em class="fx" title="Fixed daily departure">daily</em>' : ''}</span><span class="to">→ ${B.id} ${escapeHtml(B.name)}</span>
+          <span class="fn">${f.flightNo}${f.fixed ? (f.days ? ` <em class="fx" title="Fixed departure on these days only">${f.days.map((d) => WEEKDAY_SHORT[d]).join(' · ')}</em>` : ' <em class="fx" title="Fixed daily departure">daily</em>') : ''}</span><span class="to">→ ${B.id} ${escapeHtml(B.name)}</span>
           <span class="ac">${AIRCRAFT[f.aircraft] ? `${AIRCRAFT[f.aircraft].maker} ${AIRCRAFT[f.aircraft].name}` : ''}</span>
           <span class="ds" title="${escapeHtml(f.route.routeString)} · ${escapeHtml(f.route.source)}">RWY ${f.route.depRwy}→${f.route.arrRwy} · ${escapeHtml(f.route.variantLabel)} · ${f.route.distNm} NM · FL${f.route.cruise / 100} · ~${f.route.blockMin} min${f.open ? '' : ' · departed'}</span>
           <span class="df" title="Difficulty ${f.route.difficulty}/5 — hardest change: ${f.route.hardest.kind} (${escapeHtml(f.route.hardest.from)} → ${escapeHtml(f.route.hardest.to)})">${'<i class="on"></i>'.repeat(f.route.difficulty)}${'<i></i>'.repeat(5 - f.route.difficulty)}</span></button>`;

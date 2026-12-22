@@ -1,4 +1,5 @@
 {
+  "note": "SIN to CGK. Route 01: WSSS PKP BOSLO BUNIK (no SID ends at PKP; the game keeps it only while no other route meets a SID on the chart). Route 02: the ANITO departure (7E from 02L, 8F from 20R) to ANITO, then PKP BOSLO BUNIK; this block sat outside \"route\" before v1.14 (thirty-second round) and was never read. Route 03 (v1.14, thirty-second round): the KIRDA 1F departure from 20R (LEDOX LETGO ISNOM ASOMI UPTEL IDKIV GIXEM VASTI VIRET GURES IKIRO KIRDA), then KIRDA direct PKP (9 deg turn) and on as route 01; 486 NM great-circle fix to fix, the same as route 01. v1.16: BUNIK 2H to 25R (route 02) and BUNIK 2F to 07R (route 03).",
   "route": {
     "01": {
       "WSSS": {
@@ -24,36 +25,70 @@
       "WIII": {
         "next": []
       }
-    }
-  },
-  "02": {
-    "WSSS": {
-      "next": [
-        "ANITO"
-      ]
     },
-    "ANITO": {
-      "next": [
-        "PKP"
-      ]
+    "02": {
+      "WSSS": {
+        "next": [
+          "ANITO"
+        ]
+      },
+      "ANITO": {
+        "next": [
+          "PKP"
+        ]
+      },
+      "PKP": {
+        "next": [
+          "BOSLO"
+        ]
+      },
+      "BOSLO": {
+        "next": [
+          "BUNIK"
+        ]
+      },
+      "BUNIK": {
+        "next": [
+          "WIII"
+        ]
+      },
+      "WIII": {
+        "next": [
+          "RW25R"
+        ]
+      }
     },
-    "PKP": {
-      "next": [
-        "BOSLO"
-      ]
-    },
-    "BOSLO": {
-      "next": [
-        "BUNIK"
-      ]
-    },
-    "BUNIK": {
-      "next": [
-        "WIII"
-      ]
-    },
-    "WIII": {
-      "next": []
+    "03": {
+      "RW20R": {
+        "next": [
+          "KIRDA"
+        ]
+      },
+      "KIRDA": {
+        "next": [
+          "PKP"
+        ]
+      },
+      "PKP": {
+        "next": [
+          "BOSLO"
+        ]
+      },
+      "BOSLO": {
+        "next": [
+          "BUNIK"
+        ]
+      },
+      "BUNIK": {
+        "next": [
+          "WIII"
+        ]
+      },
+      "WIII": {
+        "next": [
+          "RW07R"
+        ]
+      }
     }
   },
   "waypoints": [

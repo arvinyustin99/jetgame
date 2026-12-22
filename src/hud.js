@@ -272,6 +272,9 @@ export class Hud {
     }
 
     // -------- speed tape --------
+    // v1.14 (twenty-fourth round): the three big readouts (speed, altitude, heading digits) get a dark outline 1 px
+    // thicker on each side than the rest of the HUD (lineWidth is scaled by LINE_K, hence 2 / LINE_K); see readoutText
+    this.owBig = this.ow + 2 / LINE_K;
     const tapeH = 340 * s, tapeW = 100 * s;
     const sx = cx - 390 * s, ty = cy - tapeH / 2;
     const vs1g = ac.stallIas() / KT;
@@ -454,8 +457,16 @@ export class Hud {
     x.closePath(); x.stroke();
     x.fillStyle = GREEN; x.font = `800 ${Math.round(28 * s)}px "SF Mono", Consolas, Menlo, monospace`;
     x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillText(String(readout), bx + bw / 2, cy + 1);
+    this.readoutText(String(readout), bx + bw / 2, cy + 1);
     x.restore();
+  }
+
+  // a big readout's digits, with the thicker outline (owBig) instead of the HUD's normal one
+  readoutText(t, X, Y) {
+    const ow = this.ow;
+    this.ow = this.owBig || ow;
+    this.x.fillText(t, X, Y);
+    this.ow = ow;
   }
 
   labelBox(px, py, lines, col, valign) {
@@ -521,7 +532,7 @@ export class Hud {
     x.strokeStyle = GREEN; x.lineWidth = 2 * s;
     x.beginPath(); x.rect(cx - 26 * s, by, 52 * s, 24 * s); x.stroke();
     x.fillStyle = GREEN; x.font = `700 ${Math.round(16 * s)}px "SF Mono", Consolas, Menlo, monospace`; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillText(String(Math.round(hdg) % 360).padStart(3, '0'), cx, by + 12 * s);
+    this.readoutText(String(Math.round(hdg) % 360).padStart(3, '0'), cx, by + 12 * s);
     this.hdgTop = by;
   }
 
@@ -554,7 +565,7 @@ export class Hud {
     const gd = clamp(-info.gsDots, -2.3, 2.3);
     this.diamond(gx, cy - gd * 28 * s, 8 * s, MAGENTA, Math.abs(info.gsDots) > 2.3);
     x.fillStyle = '#ffffff'; x.font = `600 ${Math.round(11 * s)}px monospace`; x.textAlign = 'center'; x.textBaseline = 'bottom';
-    x.fillText('GS', gx, cy - 66 * s);
+    x.fillText(info.nav === 'LOC' ? 'VPATH' : 'GS', gx, cy - 66 * s); // v1.14: no glide slope on a LOC / RNP runway
     // localizer scale (top, above the heading readout since v1.14 twenty-fourth round moved the tape down)
     const ly = (this.hdgTop ?? 160 * s) - 54 * s;
     for (let i = -2; i <= 2; i++) {

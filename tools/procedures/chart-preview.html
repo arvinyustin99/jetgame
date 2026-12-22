@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ICAO}} departures and arrivals</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1a21;--panel:#13242d;--line:#26404c;--ink:#e6eef0;--dim:#93a9b1;--sid:#ffb347;--star:#5fd4e8;--sel:#fff}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.4 "Avenir Next","Segoe UI",system-ui,sans-serif;display:grid;grid-template:auto 1fr/320px 1fr;height:100vh}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;padding:12px 16px 0;border-bottom:1px solid var(--line)}
+h1{font-size:17px;font-weight:600;margin:0 0 12px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--star);outline-offset:1px}
+.tabs button{padding:6px 14px 8px;border-radius:6px 6px 0 0;color:var(--dim);text-align:left;line-height:1.2}
+.tabs b{display:block;font-size:17px;font-variant-numeric:tabular-nums}.tabs span{font-size:12px;font-variant-numeric:tabular-nums}
+.tabs [aria-selected=true]{background:var(--panel);color:var(--ink)}
+aside{background:var(--panel);overflow:auto;padding:12px 14px 24px;border-right:1px solid var(--line)}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:10px}
+.seg button{flex:auto;padding:6px 4px;font-size:13px;white-space:nowrap;color:var(--dim)}.seg [aria-pressed=true]{background:var(--line);color:var(--ink)}
+h2{font-size:13px;font-weight:600;margin:14px 0 2px;display:flex;justify-content:space-between}h2 span{color:var(--dim);font-weight:400}
+.p{display:flex;width:100%;gap:8px;align-items:center;padding:4px 6px;border-radius:5px;text-align:left}
+.p:hover{background:#1b323d}.p[aria-pressed=true]{background:var(--line)}
+.p i{width:14px;height:3px;border-radius:2px;background:var(--c);flex:none}.p em{margin-left:auto;font-style:normal;color:var(--dim);font-size:12px;font-variant-numeric:tabular-nums}
+.note{color:var(--dim);font-size:12.5px;margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}td,th{padding:3px 6px 3px 0;text-align:left;border-bottom:1px solid var(--line)}th{color:var(--dim);font-weight:400}
+#det{border-bottom:1px solid var(--line);padding-bottom:10px}
+main{position:relative;overflow:hidden;min-height:0}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.view{position:absolute;right:12px;top:12px;display:flex;gap:4px}.view button{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 11px}
+.key{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--ink);background:#0d1a21cc;padding:4px 8px;border-radius:5px}
+.key i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin:0 5px 0 10px}
+@media(max-width:760px){body{grid-template:auto 55vh auto/1fr;height:auto}main{order:1}aside{order:2;border:0}header{order:0}}
+</style></head><body>
+<header><h1>{{ICAO}} departures and arrivals</h1><div class="tabs" role="tablist" id="tabs"></div></header>
+<aside><div class="seg" id="seg"></div><div id="det"></div><div id="list"></div></aside>
+<main><canvas id="c"></canvas><div class="view"><button data-v="all">Whole chart</button><button data-v="near">Near airport</button><button data-v="rwy">Thresholds</button></div>
+<div class="key"><i style="background:var(--sid);margin-left:0"></i>Departure<i style="background:var(--star)"></i>Arrival<i style="background:#fff"></i>Runway</div></main>
+<script>
+const D=/*DATA*/null,$=s=>document.querySelector(s),cv=$('#c'),cx=cv.getContext('2d');
+const K=Math.cos(D.arp[1]*Math.PI/180),X=l=>(l-D.arp[0])*K*60,Y=l=>-(l-D.arp[1])*60; // NM from the airport, y down
+const SEC=['North','North-east','East','South-east','South','South-west','West','North-west'],sec=b=>Math.round(b/45)%8;
+const col=q=>q.k==='SID'?'#ffb347':'#5fd4e8',f3=n=>String(n%360||360).padStart(3,'0')+'°';
+let rw=Object.keys(D.R).sort()[0],kind='all',sel=null,hov=null,view={x:0,y:0,s:1},dpr=1;
+const alt=a=>a?a.replace(/([≥≤])(\d{4,5})$/,(m,s,n)=>s+(+n).toLocaleString('en')+' ft'):'';
+// terrain triangles
+const T=[],vx=i=>[X(D.V[i*3]/1000),Y(D.V[i*3+1]/1000),D.V[i*3+2]];
+const ramp=[[0,[62,92,70]],[150,[78,106,72]],[500,[106,116,74]],[1200,[128,112,80]],[2200,[146,128,108]],[3200,[190,182,172]]];
+const hue=h=>{for(let i=1;i<ramp.length;i++)if(h<=ramp[i][0]){const[a,p]=ramp[i-1],[b,q]=ramp[i],t=(h-a)/(b-a);return p.map((v,k)=>v+(q[k]-v)*t)}return ramp.at(-1)[1]};
+for(let j=0;j<D.ny-1;j++)for(let i=0;i<D.nx-1;i++){const a=j*D.nx+i,b=a+1,c=a+D.nx,d=c+1;for(const t of j%2?[[a,b,d],[a,d,c]]:[[a,b,c],[b,d,c]]){const[p,q,r]=t.map(vx),e=.0011,
+ u=[q[0]-p[0],q[1]-p[1],(q[2]-p[2])*e*2.2],w=[r[0]-p[0],r[1]-p[1],(r[2]-p[2])*e*2.2];let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];if(n[2]<0)n=n.map(v=>-v);
+ const L=Math.hypot(...n)||1,l=(-.5*n[0]-.55*n[1]+.67*n[2])/L,k=.45+.82*Math.max(0,l),jit=((a*7919+t[2]*31)%17)/17,c=hue((p[2]+q[2]+r[2])/3).map(v=>Math.min(255,v*k*(.97+jit*.06))|0),s=20+jit*7;
+ T.push({p,q,r,land:`rgb(${c})`,sea:`rgb(${s*.95|0},${s*2.35+6|0},${s*2.8+10|0})`})}}
+const coast=new Path2D();for(const r of D.coast){for(let i=0;i<r.length;i+=2)coast[i?'lineTo':'moveTo'](X(r[i]/D.q),Y(r[i+1]/D.q));coast.closePath()}
+const shown=()=>D.P.filter(q=>q.rw===rw&&(kind==='all'||q.k===kind));
+const line=q=>{const t=D.R[q.rw].p,r=[X(t[0]),Y(t[1])],f=q.pts.map(s=>[X(s.p[0]),Y(s.p[1])]);return q.k==='SID'?[r,...f]:[...f,r]};
+function fit(ps,m=60){const xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]),w=cv.clientWidth,h=cv.clientHeight,a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),d=Math.max(...ys);view.s=Math.min((w-2*m)/Math.max(.1,b-a),(h-2*m)/Math.max(.1,d-c));view.x=w/2-(a+b)/2*view.s;view.y=h/2-(c+d)/2*view.s;draw()}
+const name=q=>q.l+(q.via?q.via==='direct'?', direct':', via '+q.via:'');
+let last='all';function go(v){last=v;if(v==='all')fit([[0,0],...shown().flatMap(line)]);else if(v==='sel')fit(line(sel),80);else if(v==='near')fit([[-32,-24],[32,24]],10);else fit(Object.values(D.R).map(r=>[X(r.p[0]),Y(r.p[1])]),110)}
+function draw(){const w=cv.clientWidth,h=cv.clientHeight;dpr=devicePixelRatio||1;if(cv.width!==w*dpr||cv.height!==h*dpr){cv.width=w*dpr;cv.height=h*dpr}
+ const S=view.s,P=([x,y])=>[x*S+view.x,y*S+view.y];cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle='#142f3a';cx.fillRect(0,0,w,h);
+ const vis=t=>{const a=P(t.p),b=P(t.q),c=P(t.r);return Math.max(a[0],b[0],c[0])>=0&&Math.min(a[0],b[0],c[0])<=w&&Math.max(a[1],b[1],c[1])>=0&&Math.min(a[1],b[1],c[1])<=h},vt=T.filter(vis);
+ const tri=(t,f)=>{cx.fillStyle=cx.strokeStyle=f;cx.beginPath();cx.moveTo(...t.p);cx.lineTo(...t.q);cx.lineTo(...t.r);cx.closePath();cx.fill();cx.stroke()};
+ cx.save();cx.setTransform(S*dpr,0,0,S*dpr,view.x*dpr,view.y*dpr);cx.lineWidth=.8/S;for(const t of vt)tri(t,t.sea);cx.save();cx.clip(coast);for(const t of vt)tri(t,t.land);cx.restore();cx.lineWidth=1.2/S;cx.strokeStyle='#b9d3cc88';cx.stroke(coast);cx.restore();
+ cx.font='11px "Avenir Next","Segoe UI",sans-serif';cx.textBaseline='middle';
+ for(const n of [25,50,100,150]){const r=n*S;if(r<60||r>Math.max(w,h)*1.4)continue;cx.strokeStyle='#ffffff2b';cx.lineWidth=1;cx.setLineDash([3,5]);cx.beginPath();cx.arc(view.x,view.y,r,0,7);cx.stroke();cx.setLineDash([]);cx.fillStyle='#ffffff99';cx.fillText(n+' NM',view.x+4,view.y+r-8)}
+ // runways: strip, threshold bar, ident
+ const box=[],drawn=[],hit=(b)=>box.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);
+ const opp=id=>{const n=(+id.slice(0,2)+17)%36+1;return String(n).padStart(2,'0')+({L:'R',R:'L',C:'C'}[id[2]]||'')};
+ const text=(s,x,y,c,o={})=>{const f=(o.b?'600 ':'')+(o.z||11.5)+'px "Avenir Next","Segoe UI",sans-serif';cx.font=f;const tw=cx.measureText(s).width,cand=o.at?[[x,y]]:[[x+8,y],[x-8-tw,y],[x-tw/2,y-13],[x-tw/2,y+13],[x+7,y-11],[x+7,y+11],[x-7-tw,y-11],[x-7-tw,y+11]];for(const[a,b]of cand){const r=[a-2,b-7,a+tw+2,b+7];if(!o.force&&hit(r))continue;box.push(r);drawn.push([s,a,b,c,f]);cx.lineWidth=3.2;cx.strokeStyle='#0d1a21dd';cx.lineJoin='round';cx.strokeText(s,a,b);cx.fillStyle=c;cx.fillText(s,a,b);return true}return false};
+ for(const[id,r]of Object.entries(D.R)){const o=D.R[opp(id)];if(!o)continue;const a=P([X(r.p[0]),Y(r.p[1])]),b=P([X(o.p[0]),Y(o.p[1])]);if(id<opp(id)){cx.lineCap='butt';cx.strokeStyle='#11181c';cx.lineWidth=Math.max(4,S*.034+2);cx.beginPath();cx.moveTo(...a);cx.lineTo(...b);cx.stroke();cx.strokeStyle='#e9eef0';cx.lineWidth=Math.max(2,S*.03);cx.beginPath();cx.moveTo(...a);cx.lineTo(...b);cx.stroke()}}
+ const near=S>70;
+ for(const[id,r]of Object.entries(D.R)){const a=P([X(r.p[0]),Y(r.p[1])]),t=r.h*Math.PI/180,ux=Math.sin(t),uy=-Math.cos(t),on=id===rw,hw=Math.max(5,S*.03);
+  if(S>12||on){cx.strokeStyle=on?'#ff5d5d':'#e9eef0';cx.lineWidth=on?4:2.5;cx.beginPath();cx.moveTo(a[0]-uy*hw,a[1]+ux*hw);cx.lineTo(a[0]+uy*hw,a[1]-ux*hw);cx.stroke()}
+  if(near){const k=24+(r.h>180?8:0),s=id+'  '+f3(r.h);cx.font='600 13px sans-serif';const tw=cx.measureText(s).width;text(s,a[0]-ux*k-(ux>0?tw:0),a[1]-uy*k,on?'#ff8d8d':'#fff',{at:1,force:1,b:1,z:13});if(on)text('THR '+r.p[1].toFixed(5)+', '+r.p[0].toFixed(5),a[0]-ux*k-(ux>0?tw+40:0),a[1]-uy*k+(uy<0?17:-17),'#ff8d8d',{at:1,force:1})}
+  else if(on)text('RWY '+id,a[0],a[1],'#ff8d8d',{b:1,z:13})}
+ const rwText=drawn.slice();
+ const qs=shown(),act=hov||sel,ord=qs.filter(q=>q!==act).concat(qs.includes(act)?[act]:[]);
+ for(const q of ord){const on=q===act,pt=line(q).map(P);cx.lineJoin=cx.lineCap='round';for(const[c,lw]of on?[['#0d1a21',7],[col(q),3.6]]:[[col(q)+(act?'44':'cc'),1.7]]){cx.strokeStyle=c;cx.lineWidth=lw;cx.beginPath();pt.forEach((p,i)=>cx[i?'lineTo':'moveTo'](...p));cx.stroke()}
+  if(on)for(let i=1;i<pt.length;i++){const a=pt[i-1],b=pt[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<34)continue;const g=Math.atan2(b[1]-a[1],b[0]-a[0]);cx.save();cx.translate((a[0]+b[0])/2,(a[1]+b[1])/2);cx.rotate(g);cx.fillStyle='#fff';cx.beginPath();cx.moveTo(6,0);cx.lineTo(-4,-5);cx.lineTo(-4,5);cx.fill();cx.restore()}}
+ for(const[t,a,b,c,f]of rwText){cx.font=f;cx.lineWidth=3.2;cx.strokeStyle='#0d1a21';cx.lineJoin='round';cx.strokeText(t,a,b);cx.fillStyle=c;cx.fillText(t,a,b)}
+ const seen=new Set(),dot=(s,q,on)=>{const p=P([X(s.p[0]),Y(s.p[1])]);cx.fillStyle=on?'#fff':col(q);cx.beginPath();cx.moveTo(p[0],p[1]-4);cx.lineTo(p[0]+4,p[1]+3);cx.lineTo(p[0]-4,p[1]+3);cx.fill();return p};
+ if(act&&qs.includes(act))for(const s of act.pts){seen.add(s.n);const p=dot(s,act,1);text(s.n+(s.a?' '+s.a:''),p[0],p[1],'#fff',{b:1})}
+ const ends=qs.map(q=>[q.k==='SID'?q.pts.at(-1):q.pts[0],q]);for(const[s,q]of [...ends,...qs.flatMap(q=>q.pts.map(s=>[s,q]))]){if(seen.has(s.n))continue;seen.add(s.n);if(act&&!ends.some(e=>e[0].n===s.n))continue;const p=dot(s,q);if(p[0]<0||p[1]<0||p[0]>w||p[1]>h)continue;text(s.n,p[0],p[1],act?'#ffffff88':'#f3ead8')}}
+function ui(){const ids=Object.keys(D.R).sort();$('#tabs').innerHTML=ids.map(i=>`<button role="tab" data-r="${i}" aria-selected="${i===rw}"><b>${i}</b><span>${f3(D.R[i].h)}</span></button>`).join('');
+ const n=k=>D.P.filter(q=>q.rw===rw&&(k==='all'||q.k===k)).length;$('#seg').innerHTML=[['all','Both'],['SID','Departures'],['STAR','Arrivals']].map(([k,l])=>`<button data-k="${k}" aria-pressed="${k===kind}">${l} ${n(k)}</button>`).join('');
+ const qs=shown(),r=D.R[rw];$('#det').innerHTML=sel?`<h2>${name(sel)}<span>${sel.k==='SID'?'departure from':'arrival to'} ${sel.rw}</span></h2><table><tr><th>Fix</th><th>Level</th><th>Speed</th></tr>${sel.pts.map(s=>`<tr><td>${s.n}</td><td>${alt(s.a)}</td><td>${s.s?s.s.replace('kt',' kt'):''}</td></tr>`).join('')}</table>`:`<p class="note">Runway ${rw}, heading ${f3(r.h)}, ${r.len?r.len.toLocaleString('en')+' m. ':''}Threshold ${r.p[1].toFixed(5)}, ${r.p[0].toFixed(5)}. Pick a procedure to see its fixes and limits.</p>`+(qs.length?'':'<p class="note">No charted '+(kind==='SID'?'departures':kind==='STAR'?'arrivals':'procedures')+' for this runway.</p>');
+ let h='';for(let s=0;s<8;s++){const g=qs.filter(q=>sec(q.brg)===s).sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:a.l<b.l?-1:1);if(!g.length)continue;h+=`<h2>${SEC[s]}<span>${f3((s*45+338)%360)} to ${f3(s*45+22)}</span></h2>`+g.map(q=>`<button class="p" style="--c:${col(q)}" data-i="${D.P.indexOf(q)}" aria-pressed="${q===sel}"><i></i>${name(q)}<em>${f3(q.brg)} ${q.nm} NM</em></button>`).join('')}$('#list').innerHTML=h}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){rw=b.dataset.r;sel=null;if(!shown().length)kind='all';ui();go('all')}};
+$('#seg').onclick=e=>{const b=e.target.closest('button');if(b){kind=b.dataset.k;sel=null;ui();go('all')}};
+$('#list').onclick=e=>{const b=e.target.closest('.p');if(b){const q=D.P[b.dataset.i];sel=sel===q?null:q;hov=null;ui();sel?go('sel'):go('all')}};
+$('#list').onmouseover=e=>{const b=e.target.closest('.p'),q=b?D.P[b.dataset.i]:null;if(q!==hov){hov=q;draw()}};$('#list').onmouseleave=()=>{hov=null;draw()};
+$('.view').onclick=e=>{const v=e.target.dataset.v;if(v)go(v)};
+cv.onwheel=e=>{e.preventDefault();const k=Math.exp(-e.deltaY*.0016),s=Math.min(900,Math.max(1,view.s*k)),f=s/view.s;view.x=e.offsetX-(e.offsetX-view.x)*f;view.y=e.offsetY-(e.offsetY-view.y)*f;view.s=s;draw()};
+let dg=null;cv.onpointerdown=e=>{dg=[e.clientX-view.x,e.clientY-view.y];cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(dg){view.x=e.clientX-dg[0];view.y=e.clientY-dg[1];draw()}};cv.onpointerup=cv.onpointercancel=()=>dg=null;
+ui();new ResizeObserver(()=>go(last)).observe(cv);
+</script></body></html>

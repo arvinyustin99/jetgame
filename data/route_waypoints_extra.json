@@ -290,7 +290,7 @@
    "source": {
     "type": "extrapolated",
     "reference": "data/procedures/enroute/09_WAHI_WIII.json",
-    "note": "RWY 29 departure CLP 2A (PAWON SERMO BRAMA) to Cilacap VOR, then DAGUM, ADJIS and the Soekarno-Hatta arrival to RWY 25R"
+    "note": "RWY 29 departure CLP 2A (PAWON SERMO BRAMA) to Cilacap VOR, then Indramayu VOR (IMU) and the Soekarno-Hatta arrival to RWY 25L or 06"
    },
    "waypoints": [
     {
@@ -1396,7 +1396,7 @@
    "source": {
     "type": "extrapolated",
     "reference": "data/procedures/enroute/11_WICC_WIII.json",
-    "note": "Departure out of the Bandung basin to DAGUM, then ADJIS and the Soekarno-Hatta arrival"
+    "note": "Departure out of the Bandung basin to DAGUM, then the Soekarno-Hatta arrival at UBNUX (25L) or ONILI (06)"
    },
    "waypoints": [
     {
@@ -1834,7 +1834,7 @@
    "source": {
     "type": "airway route (generated)",
     "reference": "data/procedures/enroute/12_WAAA_WIII.json",
-    "note": "RWY 03 departure TABIS 1A (AULIA LUHAK PONGE TABIS), W52 to SIPUT, W13 / M766 to Indramayu VOR, then the Soekarno-Hatta arrival to RWY 25L (flightplandatabase.com plan 4294499)"
+    "note": "RWY 03 departure TABIS 1A (AULIA LUHAK PONGE TABIS), W52 to SIPUT, W13 / M766 to Indramayu VOR, then the Soekarno-Hatta arrival to RWY 25L or 06 (flightplandatabase.com plan 4294499)"
    },
    "waypoints": [
     {
@@ -3633,7 +3633,7 @@
    "source": {
     "type": "airway route (generated)",
     "reference": "data/procedures/enroute/19_WMKP_WIII.json",
-    "note": "R325 south to Johor, B469 by Tanjung Pinang and Bangka, then the Soekarno-Hatta arrival from BIKAL (flightplandatabase.com plan 9212089)"
+    "note": "R325 south to Johor, B469 by Tanjung Pinang and Bangka, then the Soekarno-Hatta arrival from BIDAK (flightplandatabase.com plan 9212089)"
    },
    "waypoints": [
     {
@@ -4911,6 +4911,1223 @@
      },
      "altitude_ft": 100,
      "flight_level": "100 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "MDC-MNA",
+   "corridor": "Manado - Melonguane",
+   "origin": {
+    "iata": "MDC",
+    "icao": "WAMM",
+    "airport": "Sam Ratulangi International Airport",
+    "city": "Manado"
+   },
+   "destination": {
+    "iata": "MNA",
+    "icao": "WAMN",
+    "airport": "Melangguane Airport",
+    "city": "Melonguane, Talaud"
+   },
+   "distance_nm": 181,
+   "path_nm": 185,
+   "est_flight_duration_min": 45,
+   "daily_flights_avg": 0.3,
+   "ats_airway": "direct",
+   "departure_runway": "36",
+   "arrival_runway": "36",
+   "cruise_level": "FL190",
+   "route_string": "WAMM/36 WAMN/36",
+   "source": {
+    "type": "game procedures (v1.14)",
+    "reference": "data/procedures/enroute/31_WAMM_WAMN.json",
+    "note": "PEDNO 1B (RWY 36) to GUPKA or PEDNO 1A (RWY 18) to MIMUS, then the SANGI 1B arrival to RWY 18"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WAMM",
+     "description": "Sam Ratulangi International Airport (Departure, runway 36)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 1.5493,
+      "longitude": 124.92633
+     },
+     "altitude_ft": 300,
+     "flight_level": "300 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "MDC36D",
+     "description": "Departure fix, runway 36 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 1.69438,
+      "longitude": 124.93115
+     },
+     "altitude_ft": 3100,
+     "flight_level": "3100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "MNA36",
+     "description": "Initial approach fix, 12 NM final runway 36 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 3.80344,
+      "longitude": 126.67681
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WAMN",
+     "description": "Melangguane Airport (Arrival, runway 36)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": 4.01027,
+      "longitude": 126.67319
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "MNA-MDC",
+   "corridor": "Manado - Melonguane",
+   "origin": {
+    "iata": "MNA",
+    "icao": "WAMN",
+    "airport": "Melangguane Airport",
+    "city": "Melonguane, Talaud"
+   },
+   "destination": {
+    "iata": "MDC",
+    "icao": "WAMM",
+    "airport": "Sam Ratulangi International Airport",
+    "city": "Manado"
+   },
+   "distance_nm": 181,
+   "path_nm": 185,
+   "est_flight_duration_min": 45,
+   "daily_flights_avg": 0.3,
+   "ats_airway": "direct",
+   "departure_runway": "18",
+   "arrival_runway": "18",
+   "cruise_level": "FL180",
+   "route_string": "WAMN/18 WAMM/18",
+   "source": {
+    "type": "game procedures (v1.14)",
+    "reference": "data/procedures/enroute/31_WAMN_WAMM.json",
+    "note": "MELOS 1A departure from RWY 36, then the PEDNO 1C arrival to RWY 18 or PEDNO 1D to RWY 36"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WAMN",
+     "description": "Melangguane Airport (Departure, runway 18)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 4.01027,
+      "longitude": 126.67319
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "MNA18D",
+     "description": "Departure fix, runway 18 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 3.87005,
+      "longitude": 126.67565
+     },
+     "altitude_ft": 2800,
+     "flight_level": "2800 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "MDC18",
+     "description": "Initial approach fix, 12 NM final runway 18 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 1.76096,
+      "longitude": 124.93336
+     },
+     "altitude_ft": 3800,
+     "flight_level": "3800 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WAMM",
+     "description": "Sam Ratulangi International Airport (Arrival, runway 18)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": 1.5493,
+      "longitude": 124.92633
+     },
+     "altitude_ft": 300,
+     "flight_level": "300 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "MDC-NAH",
+   "corridor": "Manado - Naha",
+   "origin": {
+    "iata": "MDC",
+    "icao": "WAMM",
+    "airport": "Sam Ratulangi International Airport",
+    "city": "Manado"
+   },
+   "destination": {
+    "iata": "NAH",
+    "icao": "WAMH",
+    "airport": "Naha Airport",
+    "city": "Tahuna, Sangihe"
+   },
+   "distance_nm": 133,
+   "path_nm": 138,
+   "est_flight_duration_min": 40,
+   "daily_flights_avg": 0.3,
+   "ats_airway": "direct",
+   "departure_runway": "36",
+   "arrival_runway": "33",
+   "cruise_level": "FL190",
+   "route_string": "WAMM/36 WAMH/33",
+   "source": {
+    "type": "game procedures (v1.14)",
+    "reference": "data/procedures/enroute/30_WAMM_WAMH.json",
+    "note": "PEDNO 1B (RWY 36) to GUPKA or PEDNO 1A (RWY 18) to MIMUS, then the AWU1B arrival to RWY 33"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WAMM",
+     "description": "Sam Ratulangi International Airport (Departure, runway 36)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 1.5493,
+      "longitude": 124.92633
+     },
+     "altitude_ft": 300,
+     "flight_level": "300 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "MDC36D",
+     "description": "Departure fix, runway 36 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 1.69438,
+      "longitude": 124.93115
+     },
+     "altitude_ft": 3100,
+     "flight_level": "3100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "NAH33",
+     "description": "Initial approach fix, 12 NM final runway 33 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 3.50455,
+      "longitude": 125.62819
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WAMH",
+     "description": "Naha Airport (Arrival, runway 33)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": 3.68489,
+      "longitude": 125.52722
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "NAH-MDC",
+   "corridor": "Manado - Naha",
+   "origin": {
+    "iata": "NAH",
+    "icao": "WAMH",
+    "airport": "Naha Airport",
+    "city": "Tahuna, Sangihe"
+   },
+   "destination": {
+    "iata": "MDC",
+    "icao": "WAMM",
+    "airport": "Sam Ratulangi International Airport",
+    "city": "Manado"
+   },
+   "distance_nm": 133,
+   "path_nm": 136,
+   "est_flight_duration_min": 40,
+   "daily_flights_avg": 0.3,
+   "ats_airway": "direct",
+   "departure_runway": "15",
+   "arrival_runway": "18",
+   "cruise_level": "FL180",
+   "route_string": "WAMH/15 WAMM/18",
+   "source": {
+    "type": "game procedures (v1.14)",
+    "reference": "data/procedures/enroute/30_WAMH_WAMM.json",
+    "note": "TAHUN 1A departure from RWY 15, then the PEDNO 1C arrival to RWY 18 or PEDNO 1D to RWY 36"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WAMH",
+     "description": "Naha Airport (Departure, runway 15)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 3.68489,
+      "longitude": 125.52722
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "NAH15D",
+     "description": "Departure fix, runway 15 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 3.56271,
+      "longitude": 125.59564
+     },
+     "altitude_ft": 2800,
+     "flight_level": "2800 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "MDC18",
+     "description": "Initial approach fix, 12 NM final runway 18 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 1.76096,
+      "longitude": 124.93336
+     },
+     "altitude_ft": 3800,
+     "flight_level": "3800 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WAMM",
+     "description": "Sam Ratulangi International Airport (Arrival, runway 18)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": 1.5493,
+      "longitude": 124.92633
+     },
+     "altitude_ft": 300,
+     "flight_level": "300 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "MDC-BRG",
+   "corridor": "Manado - Siau",
+   "origin": {
+    "iata": "MDC",
+    "icao": "WAMM",
+    "airport": "Sam Ratulangi International Airport",
+    "city": "Manado"
+   },
+   "destination": {
+    "iata": "BRG",
+    "icao": "WAMO",
+    "airport": "Siau Airport",
+    "city": "Ondong, Siau"
+   },
+   "distance_nm": 72,
+   "path_nm": 73,
+   "est_flight_duration_min": 30,
+   "daily_flights_avg": 0.3,
+   "ats_airway": "direct",
+   "departure_runway": "36",
+   "arrival_runway": "02",
+   "cruise_level": "FL110",
+   "route_string": "WAMM/36 WAMO/02",
+   "source": {
+    "type": "game procedures (v1.14)",
+    "reference": "data/procedures/enroute/32_WAMM_WAMO.json",
+    "note": "PEDNO 1B (RWY 36) to GUPKA or PEDNO 1A (RWY 18) to MIMUS, then the SITAR 1B arrival to RWY 02"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WAMM",
+     "description": "Sam Ratulangi International Airport (Departure, runway 36)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 1.5493,
+      "longitude": 124.92633
+     },
+     "altitude_ft": 300,
+     "flight_level": "300 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "MDC36D",
+     "description": "Departure fix, runway 36 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 1.69438,
+      "longitude": 124.93115
+     },
+     "altitude_ft": 3100,
+     "flight_level": "3100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "BRG02",
+     "description": "Initial approach fix, 12 NM final runway 02 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 2.45541,
+      "longitude": 125.35297
+     },
+     "altitude_ft": 3700,
+     "flight_level": "3700 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WAMO",
+     "description": "Siau Airport (Arrival, runway 02)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": 2.64876,
+      "longitude": 125.42341
+     },
+     "altitude_ft": 200,
+     "flight_level": "200 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "BRG-MDC",
+   "corridor": "Manado - Siau",
+   "origin": {
+    "iata": "BRG",
+    "icao": "WAMO",
+    "airport": "Siau Airport",
+    "city": "Ondong, Siau"
+   },
+   "destination": {
+    "iata": "MDC",
+    "icao": "WAMM",
+    "airport": "Sam Ratulangi International Airport",
+    "city": "Manado"
+   },
+   "distance_nm": 72,
+   "path_nm": 74,
+   "est_flight_duration_min": 30,
+   "daily_flights_avg": 0.3,
+   "ats_airway": "direct",
+   "departure_runway": "20",
+   "arrival_runway": "18",
+   "cruise_level": "FL110",
+   "route_string": "WAMO/20 WAMM/18",
+   "source": {
+    "type": "game procedures (v1.14)",
+    "reference": "data/procedures/enroute/32_WAMO_WAMM.json",
+    "note": "KARAQ 1A departure from RWY 20, then the PEDNO 1C arrival to RWY 18 or PEDNO 1D to RWY 36"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WAMO",
+     "description": "Siau Airport (Departure, runway 20)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 2.64876,
+      "longitude": 125.42341
+     },
+     "altitude_ft": 200,
+     "flight_level": "200 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "BRG20D",
+     "description": "Departure fix, runway 20 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 2.51801,
+      "longitude": 125.37577
+     },
+     "altitude_ft": 2900,
+     "flight_level": "2900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "MDC18",
+     "description": "Initial approach fix, 12 NM final runway 18 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 1.76096,
+      "longitude": 124.93336
+     },
+     "altitude_ft": 3800,
+     "flight_level": "3800 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WAMM",
+     "description": "Sam Ratulangi International Airport (Arrival, runway 18)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": 1.5493,
+      "longitude": 124.92633
+     },
+     "altitude_ft": 300,
+     "flight_level": "300 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "MDC-IAX",
+   "corridor": "Manado - Miangas",
+   "origin": {
+    "iata": "MDC",
+    "icao": "WAMM",
+    "airport": "Sam Ratulangi International Airport",
+    "city": "Manado"
+   },
+   "destination": {
+    "iata": "IAX",
+    "icao": "WAMS",
+    "airport": "Miangas Airport",
+    "city": "Miangas"
+   },
+   "distance_nm": 260,
+   "path_nm": 261,
+   "est_flight_duration_min": 60,
+   "daily_flights_avg": 0.3,
+   "ats_airway": "direct",
+   "departure_runway": "36",
+   "arrival_runway": "03",
+   "cruise_level": "FL190",
+   "route_string": "WAMM/36 WAMS/03",
+   "source": {
+    "type": "game procedures (v1.14)",
+    "reference": "data/procedures/enroute/33_WAMM_WAMS.json",
+    "note": "PEDNO 1B (RWY 36) to GUPKA or PEDNO 1A (RWY 18) to MIMUS, then the BORDR 1B arrival to RWY 03"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WAMM",
+     "description": "Sam Ratulangi International Airport (Departure, runway 36)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 1.5493,
+      "longitude": 124.92633
+     },
+     "altitude_ft": 300,
+     "flight_level": "300 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "MDC36D",
+     "description": "Departure fix, runway 36 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 1.69438,
+      "longitude": 124.93115
+     },
+     "altitude_ft": 3100,
+     "flight_level": "3100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "IAX03",
+     "description": "Initial approach fix, 12 NM final runway 03 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 5.38046,
+      "longitude": 126.47856
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WAMS",
+     "description": "Miangas Airport (Arrival, runway 03)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": 5.5601,
+      "longitude": 126.57981
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "IAX-MDC",
+   "corridor": "Manado - Miangas",
+   "origin": {
+    "iata": "IAX",
+    "icao": "WAMS",
+    "airport": "Miangas Airport",
+    "city": "Miangas"
+   },
+   "destination": {
+    "iata": "MDC",
+    "icao": "WAMM",
+    "airport": "Sam Ratulangi International Airport",
+    "city": "Manado"
+   },
+   "distance_nm": 260,
+   "path_nm": 261,
+   "est_flight_duration_min": 60,
+   "daily_flights_avg": 0.3,
+   "ats_airway": "direct",
+   "departure_runway": "21",
+   "arrival_runway": "18",
+   "cruise_level": "FL180",
+   "route_string": "WAMS/21 WAMM/18",
+   "source": {
+    "type": "game procedures (v1.14)",
+    "reference": "data/procedures/enroute/33_WAMS_WAMM.json",
+    "note": "MNGAS 1A departure from RWY 21, then the PEDNO 1C arrival to RWY 18 or PEDNO 1D to RWY 36"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WAMS",
+     "description": "Miangas Airport (Departure, runway 21)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 5.5601,
+      "longitude": 126.57981
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "IAX21D",
+     "description": "Departure fix, runway 21 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 5.43856,
+      "longitude": 126.5113
+     },
+     "altitude_ft": 2800,
+     "flight_level": "2800 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "MDC18",
+     "description": "Initial approach fix, 12 NM final runway 18 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 1.76096,
+      "longitude": 124.93336
+     },
+     "altitude_ft": 3800,
+     "flight_level": "3800 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WAMM",
+     "description": "Sam Ratulangi International Airport (Arrival, runway 18)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": 1.5493,
+      "longitude": 124.92633
+     },
+     "altitude_ft": 300,
+     "flight_level": "300 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "MDC-UPG",
+   "corridor": "Manado - Makassar",
+   "origin": {
+    "iata": "MDC",
+    "icao": "WAMM",
+    "airport": "Sam Ratulangi International Airport",
+    "city": "Manado"
+   },
+   "destination": {
+    "iata": "UPG",
+    "icao": "WAAA",
+    "airport": "Sultan Hasanuddin International Airport",
+    "city": "Makassar / Maros"
+   },
+   "distance_nm": 511,
+   "path_nm": 514,
+   "est_flight_duration_min": 105,
+   "daily_flights_avg": 2,
+   "ats_airway": "W32",
+   "departure_runway": "18",
+   "arrival_runway": "21",
+   "cruise_level": "FL360",
+   "route_string": "WAMM/18 WAAA/21",
+   "source": {
+    "type": "game procedures (v1.14)",
+    "reference": "data/procedures/enroute/22_WAMM_WAAA.json",
+    "note": "LUANG 1H / 1J departure, W32 by ENTEG to LIGLA (Luwuk), then KANIP 1D to RWY 21 or ZELDY 1C to RWY 03"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WAMM",
+     "description": "Sam Ratulangi International Airport (Departure, runway 18)",
+     "phase": "SID / Initial Climb",
+     "airway": "W32",
+     "position": {
+      "latitude": 1.5493,
+      "longitude": 124.92633
+     },
+     "altitude_ft": 300,
+     "flight_level": "300 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "MDC18D",
+     "description": "Departure fix, runway 18 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 1.40422,
+      "longitude": 124.92152
+     },
+     "altitude_ft": 3100,
+     "flight_level": "3100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "UPG21",
+     "description": "Initial approach fix, 12 NM final runway 21 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -4.8948,
+      "longitude": 119.65797
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WAAA",
+     "description": "Sultan Hasanuddin International Airport (Arrival, runway 21)",
+     "phase": "Final Approach",
+     "airway": "W32",
+     "position": {
+      "latitude": -5.08016,
+      "longitude": 119.551
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "UPG-MDC",
+   "corridor": "Manado - Makassar",
+   "origin": {
+    "iata": "UPG",
+    "icao": "WAAA",
+    "airport": "Sultan Hasanuddin International Airport",
+    "city": "Makassar / Maros"
+   },
+   "destination": {
+    "iata": "MDC",
+    "icao": "WAMM",
+    "airport": "Sam Ratulangi International Airport",
+    "city": "Manado"
+   },
+   "distance_nm": 511,
+   "path_nm": 515,
+   "est_flight_duration_min": 105,
+   "daily_flights_avg": 2,
+   "ats_airway": "W32",
+   "departure_runway": "03",
+   "arrival_runway": "36",
+   "cruise_level": "FL370",
+   "route_string": "WAAA/03 WAMM/36",
+   "source": {
+    "type": "game procedures (v1.14)",
+    "reference": "data/procedures/enroute/22_WAAA_WAMM.json",
+    "note": "KANIP 1A (RWY 21) or RUDAL 1A (RWY 03) departure, LIGLA, W32 by ENTEG to LUANG, then LUANG 1K to RWY 18 or LUANG 1L to RWY 36"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WAAA",
+     "description": "Sultan Hasanuddin International Airport (Departure, runway 03)",
+     "phase": "SID / Initial Climb",
+     "airway": "W32",
+     "position": {
+      "latitude": -5.08016,
+      "longitude": 119.551
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "UPG03D",
+     "description": "Departure fix, runway 03 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -4.95256,
+      "longitude": 119.62464
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "MDC36",
+     "description": "Initial approach fix, 12 NM final runway 36 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 1.33763,
+      "longitude": 124.91931
+     },
+     "altitude_ft": 3800,
+     "flight_level": "3800 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WAMM",
+     "description": "Sam Ratulangi International Airport (Arrival, runway 36)",
+     "phase": "Final Approach",
+     "airway": "W32",
+     "position": {
+      "latitude": 1.5493,
+      "longitude": 124.92633
+     },
+     "altitude_ft": 300,
+     "flight_level": "300 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "MDC-CGK",
+   "corridor": "Jakarta - Manado",
+   "origin": {
+    "iata": "MDC",
+    "icao": "WAMM",
+    "airport": "Sam Ratulangi International Airport",
+    "city": "Manado"
+   },
+   "destination": {
+    "iata": "CGK",
+    "icao": "WIII",
+    "airport": "Soekarno-Hatta International Airport",
+    "city": "Jakarta / Tangerang"
+   },
+   "distance_nm": 1188,
+   "path_nm": 1193,
+   "est_flight_duration_min": 200,
+   "daily_flights_avg": 2,
+   "ats_airway": "T14",
+   "departure_runway": "18",
+   "arrival_runway": "25L",
+   "cruise_level": "FL360",
+   "route_string": "WAMM/18 WIII/25L",
+   "source": {
+    "type": "game procedures (v1.14)",
+    "reference": "data/procedures/enroute/21_WAMM_WIII.json",
+    "note": "GONTA 1J / 1K departure, T14 by OBDEX and BIKPI, BUTNU, then the Soekarno-Hatta arrival from AKSOX to RWY 25L or 06"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WAMM",
+     "description": "Sam Ratulangi International Airport (Departure, runway 18)",
+     "phase": "SID / Initial Climb",
+     "airway": "T14",
+     "position": {
+      "latitude": 1.5493,
+      "longitude": 124.92633
+     },
+     "altitude_ft": 300,
+     "flight_level": "300 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "MDC18D",
+     "description": "Departure fix, runway 18 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 1.40422,
+      "longitude": 124.92152
+     },
+     "altitude_ft": 3100,
+     "flight_level": "3100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "CGK25L",
+     "description": "Initial approach fix, 12 NM final runway 25L (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -6.05399,
+      "longitude": 106.86012
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WIII",
+     "description": "Soekarno-Hatta International Airport (Arrival, runway 25L)",
+     "phase": "Final Approach",
+     "airway": "T14",
+     "position": {
+      "latitude": -6.13646,
+      "longitude": 106.659
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "CGK-MDC",
+   "corridor": "Jakarta - Manado",
+   "origin": {
+    "iata": "CGK",
+    "icao": "WIII",
+    "airport": "Soekarno-Hatta International Airport",
+    "city": "Jakarta / Tangerang"
+   },
+   "destination": {
+    "iata": "MDC",
+    "icao": "WAMM",
+    "airport": "Sam Ratulangi International Airport",
+    "city": "Manado"
+   },
+   "distance_nm": 1188,
+   "path_nm": 1197,
+   "est_flight_duration_min": 200,
+   "daily_flights_avg": 2,
+   "ats_airway": "T9",
+   "departure_runway": "07R",
+   "arrival_runway": "36",
+   "cruise_level": "FL370",
+   "route_string": "WIII/07R WAMM/36",
+   "source": {
+    "type": "game procedures (v1.14)",
+    "reference": "data/procedures/enroute/21_WIII_WAMM.json",
+    "note": "Soekarno-Hatta departure to ABILO, T9 by BUTNU, ELAPA and UDEVA, then ARITO 1C to RWY 18 or ARITO 1D to RWY 36"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIII",
+     "description": "Soekarno-Hatta International Airport (Departure, runway 07R)",
+     "phase": "SID / Initial Climb",
+     "airway": "T9",
+     "position": {
+      "latitude": -6.13646,
+      "longitude": 106.659
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "CGK07RD",
+     "description": "Departure fix, runway 07R heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -6.0794,
+      "longitude": 106.79819
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "MDC36J",
+     "description": "Arrival join point, 30° intercept to the runway 36 final (extrapolated)",
+     "phase": "STAR / Descent",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 1.26693,
+      "longitude": 124.87529
+     },
+     "altitude_ft": 5400,
+     "flight_level": "5400 FT",
+     "recommended_airspeed_kts": 220,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "MDC36",
+     "description": "Initial approach fix, 12 NM final runway 36 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 1.33763,
+      "longitude": 124.91931
+     },
+     "altitude_ft": 3800,
+     "flight_level": "3800 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 5,
+     "code": "WAMM",
+     "description": "Sam Ratulangi International Airport (Arrival, runway 36)",
+     "phase": "Final Approach",
+     "airway": "T9",
+     "position": {
+      "latitude": 1.5493,
+      "longitude": 124.92633
+     },
+     "altitude_ft": 300,
+     "flight_level": "300 FT",
      "recommended_airspeed_kts": 145,
      "airspeed_type": "IAS",
      "verified": true,

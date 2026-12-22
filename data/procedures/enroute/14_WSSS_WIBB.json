@@ -1,8 +1,8 @@
 {
-    "note": "SIN to PKU (v1.14). Route 01 (twenty-fifth round): the TAROS departure to its end, TAROS (1F from runway 20R, 1A from 02C), then the Pekanbaru arrival; this is the Flight Plan Database routing WSSS R469 TAROS WIBB (18 of 20 plans). Before, route 01 left 20R direct to ASUNA (an arrival fix). Route 02: the MIBEL departure to its end, MIBEL, then KUALA (the arrival fix north of Pekanbaru) and the KUALA arrival (1A to 18, 1B to 36). Route 02 leaves on MIBEL 1F (runway 20R, on chart to MIBEL; it was pinned to 02C, where only MASBO 3A and a 59 NM direct leg reach MIBEL, so the game dropped it once route 01 joined the TAROS departure on chart) and lands on runway 18 (the KUALA 1B arrival to 36 has fixes without positions: BB510, BB511, BB512, SIAK).",
+    "note": "SIN to PKU (v1.15). One route: the Flight Plan Database routing WSSS ASUNA R469 TAROS WIBB (38 of 40 plans, 162 NM), flown as the TAROS 1F departure from runway 20R (LEDOX LETGO SAMKO VIBOG ISGIL BISOV TAROS, south of and parallel to R469), then TAROS and the Pekanbaru arrival: 183 NM in the game. Dropped in v1.15 as more than 15 % longer: TAROS 1A from 02C (loops east to VANBU first, 238 NM, +30 %) and the old route 02 north via MIBEL and the KUALA fix north of Pekanbaru with the ROKAN arrival (254 NM, +39 %). No plan flies MIBEL or KUALA. v1.14 (thirty-second round): route 02, the VOVOS 1B departure from 20C (IBIXU IBIVA SAMKO BOKIP ATLEX VOVOS), then VOVOS direct TAROS (76.6 NM, 75 deg turn at VOVOS, VOVOS lies 20 NM north-east of ASUNA, 16 deg off the R469 line), 174 NM fix to fix; route 03, the TAROS 1D departure from 20L (UKIBO VIGUD SAMKO VIBOG ISGIL BISOV TAROS), 179 NM; both within the 15 % rule (route 01 178 NM fix to fix).",
     "route": {
         "01": {
-            "WSSS": {
+            "RW20R": {
                 "next": [
                     "TAROS"
                 ]
@@ -17,25 +17,38 @@
             }
         },
         "02": {
-            "WSSS": {
+            "RW20C": {
                 "next": [
-                    "MIBEL"
+                    "VOVOS"
                 ]
             },
-            "MIBEL": {
+            "VOVOS": {
                 "next": [
-                    "KUALA"
+                    "TAROS"
                 ]
             },
-            "KUALA": {
+            "TAROS": {
                 "next": [
                     "WIBB"
                 ]
             },
             "WIBB": {
+                "next": []
+            }
+        },
+        "03": {
+            "RW20L": {
                 "next": [
-                    "RWY18"
+                    "TAROS"
                 ]
+            },
+            "TAROS": {
+                "next": [
+                    "WIBB"
+                ]
+            },
+            "WIBB": {
+                "next": []
             }
         }
     },

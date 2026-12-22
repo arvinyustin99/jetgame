@@ -108,10 +108,15 @@ for (const gate of gates) {
     const lastE = edgeById.get(res.edges[res.edges.length - 1]);
     // runway edges on the departure runway: only toward the THR, only at the end
     const depRwyEdges = res.edges.map((id, i) => [edgeById.get(id), i]).filter(([e]) => e.type === 'runway' && e.runway === half.runway);
+    // v1.14 (twenty-seventh round): a backtrack may turn round on the end pad (pad edges, then the link from the pad
+    // back onto the runway) between departure-runway edges; nothing else follows the first one
+    const padNode = new Set(graph.edges.filter((x) => x.pad).flatMap((x) => [x.from, x.to]));
+    const padHop = (e) => e.pad || (padNode.has(e.from) && R.nodes.get(e.from).type !== 'runway') || (padNode.has(e.to) && R.nodes.get(e.to).type !== 'runway');
+    const firstDep = depRwyEdges.length ? depRwyEdges[0][1] : res.edges.length;
     for (const [e, i] of depRwyEdges) {
       check(turn(heading(res.nodes[i], res.nodes[i + 1]), (half.bearingDeg + 180) % 360) < 60, `${tag}: runway edge ${e.id} not toward THR`);
-      check(i >= res.edges.length - depRwyEdges.length, `${tag}: departure runway used before the end`);
     }
+    check(res.edges.slice(firstDep).every((id) => { const e = edgeById.get(id); return (e.type === 'runway' && e.runway === half.runway) || padHop(e); }), `${tag}: departure runway used before the end`);
     // entered at an entry node (first departure-runway node in path)
     const firstRwyNode = res.nodes.find((n) => R.nodes.get(n).type === 'runway' && R.nodes.get(n).runway === half.runway);
     check(half.entryNodeIds.includes(firstRwyNode) || firstRwyNode === half.thrNodeId, `${tag}: entered departure runway at ${firstRwyNode}`);

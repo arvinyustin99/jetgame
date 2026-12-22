@@ -1,0 +1,115 @@
+{
+ "note": "v1.14 (twenty-seventh round): Siau (WAMO) from tools/sulut-airports.mjs: buildings, aprons and the tower measured on Esri World Imagery and OpenStreetMap, in metres east / north of the ARP (\"en\"). Runway 02/20 1312 m x 30 m; narrow-body types only.",
+ "noseAlongLead": true,
+ "runwayWidthM": {
+  "all": 30
+ },
+ "stands": {
+  "G-1": {
+   "terminal": "TERMINAL",
+   "apron": "A"
+  },
+  "G-2": {
+   "terminal": "TERMINAL",
+   "apron": "A"
+  }
+ },
+ "aprons": [
+  {
+   "name": "APRON",
+   "en": [
+    [
+     78.1,
+     440
+    ],
+    [
+     116.7,
+     545.1
+    ],
+    [
+     24.6,
+     578.9
+    ],
+    [
+     -13.9,
+     473.7
+    ]
+   ]
+  }
+ ],
+ "buildings": [
+  {
+   "name": "TERMINAL",
+   "style": "bdo-terminal",
+   "height": 8,
+   "en": [
+    [
+     39.6,
+     422.1
+    ],
+    [
+     56.2,
+     467.2
+    ],
+    [
+     16.7,
+     481.6
+    ],
+    [
+     0.2,
+     436.6
+    ]
+   ]
+  },
+  {
+   "name": "OFFICE",
+   "style": "bdo-shed",
+   "height": 6,
+   "en": [
+    [
+     -8.7,
+     412.2
+    ],
+    [
+     -1.9,
+     430.9
+    ],
+    [
+     -15.9,
+     436.1
+    ],
+    [
+     -22.8,
+     417.3
+    ]
+   ]
+  }
+ ],
+ "tower": {
+  "en": [
+   -15.6,
+   457.3
+  ],
+  "heightM": 16
+ },
+ "approachLights": {
+  "20": {
+   "type": "none"
+  },
+  "02": {
+   "type": "none"
+  }
+ },
+ "entries": {
+  "RWY02": [
+   "RWY02_20_1",
+   "RWY02_20_2",
+   "RWY02_20_3"
+  ],
+  "RWY20": [
+   "RWY02_20_5",
+   "RWY02_20_4",
+   "RWY02_20_3"
+  ]
+ }
+}

@@ -1,5 +1,6 @@
 {
-    "note": "Route 01: the supplied file had LUTKI with no next and a loose \"PW \u2192 DAGUM\"; joined as LUTKI \u2192 DAGUM (PW, the Purwakarta NDB, lies 15 NM east of LUTKI and would have forced a 160\u00b0 reversal) (game simulation 2026-12-14)",
+    "note": "Route 01: the supplied file had LUTKI with no next and a loose \"PW \u2192 DAGUM\"; joined as LUTKI \u2192 DAGUM (PW, the Purwakarta NDB, lies 15 NM east of LUTKI and would have forced a 160\u00b0 reversal) (game simulation 2026-12-14) v1.16: base_leg keeps the charted base turn to RWY 29, DARIP then NIBAS (8.4 NM), both within 9 NM of the threshold; without it the path ran back along the final and turned about 180 deg onto it.",
+    "base_leg": true,
     "route": {
         "01": {
             "WIII": {

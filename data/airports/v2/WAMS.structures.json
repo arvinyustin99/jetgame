@@ -1,0 +1,140 @@
+{
+ "note": "v1.14 (twenty-seventh round): Miangas (WAMS) from tools/sulut-airports.mjs: buildings, aprons and the tower measured on Esri World Imagery and OpenStreetMap, in metres east / north of the ARP (\"en\"). Runway 03/21 1362 m x 30 m; narrow-body types only.",
+ "noseAlongLead": true,
+ "runwayWidthM": {
+  "all": 30
+ },
+ "stands": {
+  "G-1": {
+   "terminal": "TERMINAL",
+   "apron": "A"
+  },
+  "G-2": {
+   "terminal": "TERMINAL",
+   "apron": "A"
+  }
+ },
+ "aprons": [
+  {
+   "name": "APRON",
+   "en": [
+    [
+     371.8,
+     427.3
+    ],
+    [
+     436.6,
+     542.2
+    ],
+    [
+     499.4,
+     506.9
+    ],
+    [
+     434.5,
+     391.9
+    ]
+   ]
+  }
+ ],
+ "buildings": [
+  {
+   "name": "TERMINAL",
+   "style": "bdo-terminal",
+   "height": 8,
+   "en": [
+    [
+     454.3,
+     402.6
+    ],
+    [
+     488.7,
+     463.5
+    ],
+    [
+     509.6,
+     451.7
+    ],
+    [
+     475.2,
+     390.8
+    ]
+   ]
+  },
+  {
+   "name": "ARCH GATE",
+   "style": "bdo-shed",
+   "height": 9,
+   "en": [
+    [
+     439.8,
+     372.8
+    ],
+    [
+     449.7,
+     390.2
+    ],
+    [
+     461.9,
+     383.4
+    ],
+    [
+     452,
+     366
+    ]
+   ]
+  },
+  {
+   "name": "FIRE STATION",
+   "style": "bdo-hangar",
+   "height": 8,
+   "roof": {
+    "door": 0
+   },
+   "en": [
+    [
+     491.9,
+     473.2
+    ],
+    [
+     504.1,
+     495
+    ],
+    [
+     521.6,
+     485.2
+    ],
+    [
+     509.3,
+     463.4
+    ]
+   ]
+  }
+ ],
+ "tower": {
+  "en": [
+   528.1,
+   464.3
+  ],
+  "heightM": 22
+ },
+ "approachLights": {
+  "21": {
+   "type": "none"
+  },
+  "03": {
+   "type": "none"
+  }
+ },
+ "entries": {
+  "RWY03": [
+   "RWY03_21_1",
+   "RWY03_21_2",
+   "RWY03_21_4"
+  ],
+  "RWY21": [
+   "RWY03_21_4",
+   "RWY03_21_3"
+  ]
+ }
+}

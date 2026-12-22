@@ -84,8 +84,13 @@ export class Autopilot {
     } else if (!ac.onGround && (ph === 'TAKEOFF' || ph === 'ENROUTE' || ph === 'APPROACH' || ph === 'LANDING')) {
       const agl = ac.agl / FT;
       if (ac.gearDown && agl > 80 && ph !== 'APPROACH' && ph !== 'LANDING') ac.toggleGear();
-      if (ac.flapsDown && ((agl > 700 && ias > Math.min(172, s.vfe - 12)) || ias > s.vfe - 6) && ph !== 'APPROACH' && ph !== 'LANDING') ac.setFlaps(false);
       const b = m.boxes[m.boxIdx];
+      // v1.14 (twenty-seventh round): a route box slower than the clean speed (a STAR base leg onto a close final, WAMO
+      // SU342 180 kt / SU341 160 kt) is flown with flaps 1, or 2 under 165 kt; it stalled clean at 150-170 kt
+      const boxKt = b && b.spd && ph === 'ENROUTE' ? (b.spd[0] + b.spd[1]) / 2 : Infinity;
+      const boxFlap = boxKt < 165 ? 2 : boxKt < (s.flapsUpSpeed || 185) + 15 ? 1 : 0;
+      if (boxFlap > ac.flapSel && ias < s.vfe + (3 - (ac.flapSel + 1)) * 20 - 5) ac.setFlapSel(ac.flapSel + 1);
+      if (ac.flapsDown && ac.flapSel > boxFlap && ((agl > 700 && ias > Math.min(172, s.vfe - 12)) || ias > s.vfe - 6) && ph !== 'APPROACH' && ph !== 'LANDING') ac.setFlaps(false);
       if (ph === 'APPROACH' || ph === 'LANDING' || (b && b.kind === 'approach')) {
         const info = m.arr.approachInfo(m.arrDir, ac.x, ac.y + 1, ac.z);
         // v1.12 (second round): flaps 1 / 2 / 3 at 11 / 8 / 6 NM, each under its limit

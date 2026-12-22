@@ -1,5 +1,5 @@
 {
-    "note": "PEN to CGK (v1.14). Route 01: the Flight Plan Database routing WMKP ANSOM R325 VJB G579 SJ B469 BIKAL WIII (26 of 50 plans, FL350, 802 NM; plan 9212089). Route 02: plan 1421266 (818 NM): VIH, A464 by DAKUS, VBA, VKL and the Johor fixes to SJ (Sinjon NDB, Singapore), then B469 as route 01. Both leave on a WMKP RWY 22 departure: route 01 by KABOT 1B (KABOT, then ANSOM), route 02 by BOGUK 1B (BOGUK, then VIH).",
+    "note": "PEN to CGK (v1.14). Route 01: the Flight Plan Database routing WMKP ANSOM R325 VJB G579 SJ B469 BIKAL WIII (26 of 50 plans, FL350, 802 NM; plan 9212089). Route 02: plan 1421266 (818 NM): VIH, A464 by DAKUS, VBA, VKL and the Johor fixes to SJ (Sinjon NDB, Singapore), then B469 as route 01. Both leave on a WMKP RWY 22 departure: route 01 by KABOT 1B (KABOT, then ANSOM), route 02 by BOGUK 1B (BOGUK, then VIH). v1.16: BIDAK, then BIDAK 1C to 25R (01) or BIDAK 1A to 07R (02), in place of BIKAL.",
     "route": {
         "01": {
             "WMKP": {
@@ -74,16 +74,13 @@
             },
             "BIDAK": {
                 "next": [
-                    "BIKAL"
-                ]
-            },
-            "BIKAL": {
-                "next": [
                     "WIII"
                 ]
             },
             "WIII": {
-                "next": []
+                "next": [
+                    "RW25R"
+                ]
             }
         },
         "02": {
@@ -184,16 +181,13 @@
             },
             "BIDAK": {
                 "next": [
-                    "BIKAL"
-                ]
-            },
-            "BIKAL": {
-                "next": [
                     "WIII"
                 ]
             },
             "WIII": {
-                "next": []
+                "next": [
+                    "RW07R"
+                ]
             }
         }
     },

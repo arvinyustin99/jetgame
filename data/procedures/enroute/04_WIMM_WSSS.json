@@ -1,4 +1,5 @@
 {
+  "note": "KNO to SIN. Route 01 MOZES AKPAG MIBEL ASUNA; routes 02 and 03 PUGER VESIS INTOT VKL ARAMA, then the TEBUN or LELIB arrival. v1.14 (thirty-second round): route 04 the same fixes to ARAMA, then the ARAMA 1A arrival (BOBAG BOKIP SAMKO) to runway 02R, the third runway (ARAMA in WSSS.csv matches the waypoint below).",
   "route": {
     "01": {
       "WIMM": {
@@ -100,6 +101,44 @@
       },
       "LELIB": {
         "next": []
+      }
+    },
+    "04": {
+      "WIMM": {
+        "next": [
+          "PUGER"
+        ]
+      },
+      "PUGER": {
+        "next": [
+          "VESIS"
+        ]
+      },
+      "VESIS": {
+        "next": [
+          "INTOT"
+        ]
+      },
+      "INTOT": {
+        "next": [
+          "VKL"
+        ]
+      },
+      "VKL": {
+        "altitude": "FL250",
+        "next": [
+          "ARAMA"
+        ]
+      },
+      "ARAMA": {
+        "next": [
+          "WSSS"
+        ]
+      },
+      "WSSS": {
+        "next": [
+          "RWY02R"
+        ]
       }
     }
   },

@@ -464,11 +464,11 @@
  },
  "approachLights": {
   "22": {
-   "lengthM": 300,
+   "lengthM": 420,
    "type": "simple"
   },
   "04": {
-   "lengthM": 900,
+   "lengthM": 918.5,
    "type": "cat1"
   }
  },

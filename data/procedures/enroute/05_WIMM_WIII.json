@@ -1,4 +1,5 @@
 {
+    "note": "v1.14 (2026-12-22): DOLTA → DAKAR → RWY06 replaces DOLTA → BUNIK. The game flew direct to BUNIK (the nearest STAR fix to DOLTA) with an 81° turn at DOLTA and 86° at BUNIK; DAKAR (AIP AD 2.24-9C, APCH RWY06) lies 60 NM on 157° from DOLTA, turns 7° at DOLTA and 13° at DAKAR. DOLTA at FL240 / 280 kt so the descent to DAKAR 6,000 ft is about 300 ft/NM. v1.16: the new charts bring the north in over BIDAK: PLB BORAS BIDAK, then BIDAK 1A to 07R (01) or BIDAK 1C to 25R (02). DOLTA is a departure fix only; the DOLTA DAKAR shortcut to 06 is gone, as 06 has arrivals from the east and south only.",
     "route": {
         "01": {
             "WIMM": {
@@ -23,21 +24,65 @@
             },
             "PLB": {
                 "next": [
-                    "DOMIL"
+                    "BORAS"
                 ]
             },
-            "DOMIL": {
+            "BORAS": {
                 "next": [
-                    "DOLTA"
+                    "BIDAK"
                 ]
             },
-            "DOLTA": {
+            "BIDAK": {
                 "next": [
                     "WIII"
                 ]
             },
             "WIII": {
-                "next": []
+                "next": [
+                    "RW07R"
+                ]
+            }
+        },
+        "02": {
+            "WIMM": {
+                "next": [
+                    "MEDIA"
+                ]
+            },
+            "MEDIA": {
+                "next": [
+                    "PKU"
+                ]
+            },
+            "PKU": {
+                "next": [
+                    "JATAM"
+                ]
+            },
+            "JATAM": {
+                "next": [
+                    "PLB"
+                ]
+            },
+            "PLB": {
+                "next": [
+                    "BORAS"
+                ]
+            },
+            "BORAS": {
+                "next": [
+                    "BIDAK"
+                ]
+            },
+            "BIDAK": {
+                "next": [
+                    "WIII"
+                ]
+            },
+            "WIII": {
+                "next": [
+                    "RW25R"
+                ]
             }
         }
     },
@@ -66,6 +111,16 @@
             "name": "DOMIL",
             "latitude": "S03 55.14",
             "longitude": " E105 14.28"
+        },
+        {
+            "name": "BORAS",
+            "latitude": "S03 36.38",
+            "longitude": "E105 31.16"
+        },
+        {
+            "name": "BIDAK",
+            "latitude": "S04 02.29",
+            "longitude": "E106 01.55"
         }
     ]
 }

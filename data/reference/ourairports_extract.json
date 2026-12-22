@@ -657,6 +657,121 @@
     }
    ],
    "source_v114": "OurAirports airports.csv / runways.csv (fetched 2026-12-20): WMKP 04/22 10,997 x 150 ft; THR 04 agrees with the RWY 04 point of the WMKP waypoint table within 33 m"
+  },
+  "IAX": {
+   "iata": "IAX",
+   "ourairports_ident": "WAMS",
+   "gps_code": "WAMS",
+   "name": "Miangas Airport",
+   "lat": 5.560103,
+   "lon": 126.579811,
+   "elevation_ft": 9,
+   "runways": [
+    {
+     "le": "03",
+     "he": "21",
+     "length_ft": 4469,
+     "width_ft": 98,
+     "le_lat": 5.554737,
+     "le_lon": 126.576791,
+     "he_lat": 5.565468,
+     "he_lon": 126.582831,
+     "surface": "ASP"
+    }
+   ],
+   "source_v114": "v1.14 (twenty-seventh round): OurAirports airports.csv (fetched 2026-12-21) for name and elevation; thresholds: painted thresholds measured on Esri World Imagery (no OurAirports runway) (tools/sulut-airports.mjs)"
+  },
+  "MNA": {
+   "iata": "MNA",
+   "ourairports_ident": "WAMN",
+   "gps_code": "WAMN",
+   "name": "Melangguane Airport",
+   "lat": 4.01027,
+   "lon": 126.673193,
+   "elevation_ft": 3,
+   "runways": [
+    {
+     "le": "18",
+     "he": "36",
+     "length_ft": 5108,
+     "width_ft": 98,
+     "le_lat": 4.017309,
+     "le_lon": 126.673069,
+     "he_lat": 4.003231,
+     "he_lon": 126.673316,
+     "surface": "ASP"
+    }
+   ],
+   "source_v114": "v1.14 (twenty-seventh round): OurAirports airports.csv (fetched 2026-12-21) for name and elevation; thresholds: paved runway ends measured on Esri World Imagery (OurAirports has no threshold points) (tools/sulut-airports.mjs)"
+  },
+  "NAH": {
+   "iata": "NAH",
+   "ourairports_ident": "WAMH",
+   "gps_code": "WAMH",
+   "name": "Naha Airport",
+   "lat": 3.684888,
+   "lon": 125.527222,
+   "elevation_ft": 16,
+   "runways": [
+    {
+     "le": "15",
+     "he": "33",
+     "length_ft": 4902,
+     "width_ft": 98,
+     "le_lat": 3.690778,
+     "le_lon": 125.523929,
+     "he_lat": 3.678999,
+     "he_lon": 125.530516,
+     "surface": "ASP"
+    }
+   ],
+   "source_v114": "v1.14 (twenty-seventh round): OurAirports airports.csv (fetched 2026-12-21) for name and elevation; thresholds: paved runway ends measured on Esri World Imagery (OurAirports points within 40 m) (tools/sulut-airports.mjs)"
+  },
+  "BRG": {
+   "iata": "BRG",
+   "ourairports_ident": "WAMO",
+   "gps_code": "WAMO",
+   "name": "Siau Airport",
+   "lat": 2.648762,
+   "lon": 125.423405,
+   "elevation_ft": 155,
+   "runways": [
+    {
+     "le": "02",
+     "he": "20",
+     "length_ft": 4304,
+     "width_ft": 98,
+     "le_lat": 2.643192,
+     "le_lon": 125.421376,
+     "he_lat": 2.654333,
+     "he_lon": 125.425435,
+     "surface": "ASP"
+    }
+   ],
+   "source_v114": "v1.14 (twenty-seventh round): OurAirports airports.csv (fetched 2026-12-21) for name and elevation; thresholds: paved runway ends measured on Esri World Imagery (OurAirports points within 15 m; 1,410 m declared) (tools/sulut-airports.mjs)"
+  },
+  "MDC": {
+   "iata": "MDC",
+   "ourairports_ident": "WAMM",
+   "gps_code": "WAMM",
+   "name": "Sam Ratulangi International Airport",
+   "lat": 1.549296,
+   "lon": 124.926332,
+   "elevation_ft": 264,
+   "runways": [
+    {
+     "le": "18",
+     "he": "36",
+     "length_ft": 8694,
+     "width_ft": 148,
+     "le_lat": 1.561273,
+     "le_lon": 124.92672,
+     "he_lat": 1.53732,
+     "he_lon": 124.925943,
+     "surface": "ASP"
+    }
+   ],
+   "source_v114": "v1.14 (twenty-seventh round): OurAirports airports.csv (fetched 2026-12-21) for name and elevation; thresholds: OSM runway way 28888120 checked on Esri World Imagery; thresholds 2,650 m apart as published (the OurAirports points lie 70-95 m west of the pavement) (tools/sulut-airports.mjs)"
   }
  }
 }

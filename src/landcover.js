@@ -189,7 +189,7 @@ export class LandcoverSlots {
 export function applyLandcover(material, slots) {
   if (!slots || (!slots.lc.list.length && !slots.lc.world)) return;
   const K = [...Array(SLOTS).keys()];
-  const decl = K.map((k) => `uniform sampler2D uLcMap${k}; uniform vec4 uLcBox${k};`).join('\n') + '\nuniform sampler2D uLcWorld; uniform vec4 uLcWorldBox; uniform sampler2D uLcEast; uniform vec4 uLcEastBox;\nvarying vec2 vLcW;\nfloat lcHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }';
+  const decl = K.map((k) => `uniform sampler2D uLcMap${k}; uniform vec4 uLcBox${k};`).join('\n') + '\nuniform sampler2D uLcWorld; uniform vec4 uLcWorldBox; uniform sampler2D uLcEast; uniform vec4 uLcEastBox;\nvarying vec2 vLcW; varying float vLcR;\nfloat lcHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }';
   const inBox = (b) => `vec2 u = (vLcW - ${b}.xy) / max(${b}.zw, vec2(1.0)); if (u.x > 0.0 && u.x < 1.0 && u.y > 0.0 && u.y < 1.0)`;
   const edge = (b, m) => `clamp(min(min(u.x, 1.0 - u.x) * ${b}.z, min(u.y, 1.0 - u.y) * ${b}.w) / ${m.toFixed(1)}, 0.0, 1.0)`;
   const cover = K.map((k) => `{ ${inBox('uLcBox' + k)} lcCov = max(lcCov, ${edge('uLcBox' + k, FADE_M)}); }`).join('\n');
@@ -200,12 +200,15 @@ export function applyLandcover(material, slots) {
       vec3 col = wc.rgb * (0.9 + 0.2 * f) * (0.94 + 0.12 * n);
       diffuseColor.rgb = mix(diffuseColor.rgb, col, wc.a * 0.88 * ${edge(m + 'Box', WORLD_FADE_M)} * (1.0 - lcCov));
     } } }`).join('\n');
-  const slotsBody = K.map((k) => `{ ${inBox('uLcBox' + k)} { vec4 lc = texture2D(uLcMap${k}, vec2(u.x, 1.0 - u.y)); diffuseColor.rgb = mix(diffuseColor.rgb, lc.rgb, lc.a); } }`).join('\n');
+  // v1.14 (twenty-seventh round): not on a reef (the aReef vertices of src/chunks.js), which keeps its colours (the
+  // airport grids paint their sea cells opaque, which the water plane hid until reefs were drawn over it)
+  const slotsBody = K.map((k) => `{ ${inBox('uLcBox' + k)} { vec4 lc = texture2D(uLcMap${k}, vec2(u.x, 1.0 - u.y)); diffuseColor.rgb = mix(diffuseColor.rgb, lc.rgb, lc.a * (1.0 - vLcR)); } }`).join('\n');
   const prev = material.onBeforeCompile;
   material.onBeforeCompile = (sh, r) => {
     if (prev) prev(sh, r);
     Object.assign(sh.uniforms, slots.uni);
-    sh.vertexShader = 'varying vec2 vLcW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vLcW = (modelMatrix * vec4(transformed, 1.0)).xz;');
+    // aReef: tiles without it (the far terrain) read the default 0
+    sh.vertexShader = 'attribute float aReef; varying vec2 vLcW; varying float vLcR;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vLcW = (modelMatrix * vec4(transformed, 1.0)).xz; vLcR = aReef;');
     sh.fragmentShader = decl + '\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n float lcCov = 0.0;\n' + cover + '\n' + world + '\n' + slotsBody);
   };
   // v1.12 (second round): the key must name the shader edit this wraps (prev). three.js keys a program by the

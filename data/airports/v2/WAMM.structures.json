@@ -1,0 +1,231 @@
+{
+ "note": "v1.14 (twenty-seventh round): Sam Ratulangi (WAMM) from tools/sulut-airports.mjs: buildings, aprons and the tower measured on Esri World Imagery and OpenStreetMap, in metres east / north of the ARP (\"en\"). Runway 18/36 2650 m x 45 m; narrow-body types only.",
+ "noseAlongLead": true,
+ "runwayWidthM": {
+  "all": 45
+ },
+ "stands": {
+  "G-1": {
+   "terminal": "REMOTE",
+   "apron": "A"
+  },
+  "G-2": {
+   "terminal": "REMOTE",
+   "apron": "A"
+  },
+  "G-3": {
+   "terminal": "TERMINAL",
+   "apron": "A"
+  },
+  "G-4": {
+   "terminal": "TERMINAL",
+   "apron": "A"
+  },
+  "G-5": {
+   "terminal": "TERMINAL",
+   "apron": "A"
+  },
+  "G-6": {
+   "terminal": "TERMINAL",
+   "apron": "A"
+  },
+  "G-7": {
+   "terminal": "TERMINAL",
+   "apron": "A"
+  },
+  "G-8": {
+   "terminal": "TERMINAL",
+   "apron": "A"
+  },
+  "G-9": {
+   "terminal": "TERMINAL",
+   "apron": "A"
+  },
+  "G-10": {
+   "terminal": "REMOTE",
+   "apron": "A"
+  },
+  "G-11": {
+   "terminal": "REMOTE",
+   "apron": "A"
+  },
+  "G-12": {
+   "terminal": "REMOTE",
+   "apron": "A"
+  }
+ },
+ "aprons": [
+  {
+   "name": "APRON",
+   "en": [
+    [
+     -189.7,
+     -447.1
+    ],
+    [
+     -217,
+     -1285.6
+    ],
+    [
+     -377,
+     -1280.4
+    ],
+    [
+     -370.4,
+     -1080.5
+    ],
+    [
+     -325.3,
+     -1077
+    ],
+    [
+     -344.6,
+     -442
+    ]
+   ]
+  }
+ ],
+ "buildings": [
+  {
+   "name": "TERMINAL",
+   "style": "bdo-terminal",
+   "height": 16,
+   "en": [
+    [
+     -348.3,
+     -555.9
+    ],
+    [
+     -359.5,
+     -897.8
+    ],
+    [
+     -457.4,
+     -894.6
+    ],
+    [
+     -446.3,
+     -552.7
+    ]
+   ]
+  },
+  {
+   "name": "CARGO",
+   "style": "warehouse",
+   "height": 10,
+   "en": [
+    [
+     -382.1,
+     -915
+    ],
+    [
+     -385.4,
+     -1017
+    ],
+    [
+     -429.4,
+     -1015.5
+    ],
+    [
+     -426,
+     -913.6
+    ]
+   ]
+  },
+  {
+   "name": "AF HANGAR 1",
+   "style": "bdo-hangar",
+   "height": 18,
+   "roof": {
+    "door": 0
+   },
+   "en": [
+    [
+     287.9,
+     -866.9
+    ],
+    [
+     286.7,
+     -902.8
+    ],
+    [
+     320.7,
+     -903.9
+    ],
+    [
+     321.9,
+     -868
+    ]
+   ]
+  },
+  {
+   "name": "AF HANGAR 2",
+   "style": "bdo-hangar",
+   "height": 18,
+   "roof": {
+    "door": 0
+   },
+   "en": [
+    [
+     289.3,
+     -822.9
+    ],
+    [
+     288,
+     -862.9
+    ],
+    [
+     322,
+     -864
+    ],
+    [
+     323.3,
+     -824
+    ]
+   ]
+  },
+  {
+   "name": "GA HANGAR",
+   "style": "bdo-hangar",
+   "height": 14,
+   "roof": {
+    "door": 0
+   },
+   "en": [
+    [
+     299.7,
+     -196.9
+    ],
+    [
+     297,
+     -280.8
+    ],
+    [
+     327,
+     -281.8
+    ],
+    [
+     329.7,
+     -197.9
+    ]
+   ]
+  }
+ ],
+ "tower": {
+  "en": [
+   -377.2,
+   -397.9
+  ],
+  "heightM": 40
+ },
+ "approachLights": {
+  "18": {
+   "type": "cat1",
+   "lengthM": 900
+  },
+  "36": {
+   "type": "simple",
+   "lengthM": 420
+  }
+ }
+}

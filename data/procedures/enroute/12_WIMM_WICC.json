@@ -1,5 +1,6 @@
 {
-    "note": "KNO to BDO (v1.14). Route 01: the Flight Plan Database routing WIMM MDN A585 PLB G461 BIDAK B469 BIKAL W12E DKI WICC (all 20 plans on page 1, FL350, 849 NM): MEDIA, PKU, JATAM, PLB, BORAS, BIDAK, BIKAL, Jakarta VOR (DKI), then the CC500 arrival into the Bandung basin. Route 02: B469 down the east side of Sumatra (GOBAS DUMOK TOPOR BONSU BAVAL FIR07 NE TODAK BIDAK BIKAL), KIMON, then the MASET arrival from the east. DKI and KIMON from Flight Plan Database. Route 02 joins B469 from PUGER, where the RWY 05 departure (KURDE GOVDO PUGER) ends.",
+    "note": "KNO to BDO (v1.14). Route 01: the Flight Plan Database routing WIMM MDN A585 PLB G461 BIDAK B469 BIKAL W12E DKI WICC (all 20 plans on page 1, FL350, 849 NM): MEDIA, PKU, JATAM, PLB, BORAS, BIDAK, BIKAL, Jakarta VOR (DKI), then the CC500 arrival into the Bandung basin. Route 02: B469 down the east side of Sumatra (GOBAS DUMOK TOPOR BONSU BAVAL FIR07 NE TODAK BIDAK BIKAL), KIMON, then the MASET arrival from the east. DKI and KIMON from Flight Plan Database. Route 02 joins B469 from PUGER, where the RWY 05 departure (KURDE GOVDO PUGER) ends. v1.16: base_leg keeps the charted base turn to RWY 29, DARIP then NIBAS (8.4 NM), both within 9 NM of the threshold; without it the path ran back along the final and turned about 180 deg onto it.",
+    "base_leg": true,
     "route": {
         "01": {
             "WIMM": {

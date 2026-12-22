@@ -1,0 +1,134 @@
+{
+    "note": "UPG to MDC (v1.14 thirtieth round). No public plan: the KANIP 1A departure (RWY 21) or the RUDAL 1A departure (RWY 03), direct LIGLA (Luwuk, WAFW), W32 by ENTEG to LUANG, then the LUANG 1K arrival to RWY 18 or LUANG 1L to RWY 36. Four runway combinations: 01 21→18, 02 21→36, 03 03→18, 04 03→36.",
+    "route": {
+        "01": {
+            "RWY21": {
+                "next": [
+                    "KANIP"
+                ]
+            },
+            "KANIP": {
+                "next": [
+                    "LIGLA"
+                ]
+            },
+            "LIGLA": {
+                "next": [
+                    "ENTEG"
+                ]
+            },
+            "ENTEG": {
+                "next": [
+                    "LUANG"
+                ]
+            },
+            "LUANG": {
+                "next": [
+                    "WAMM"
+                ]
+            },
+            "WAMM": {
+                "next": [
+                    "RWY18"
+                ]
+            }
+        },
+        "02": {
+            "RWY21": {
+                "next": [
+                    "KANIP"
+                ]
+            },
+            "KANIP": {
+                "next": [
+                    "LIGLA"
+                ]
+            },
+            "LIGLA": {
+                "next": [
+                    "ENTEG"
+                ]
+            },
+            "ENTEG": {
+                "next": [
+                    "LUANG"
+                ]
+            },
+            "LUANG": {
+                "next": [
+                    "WAMM"
+                ]
+            },
+            "WAMM": {
+                "next": [
+                    "RWY36"
+                ]
+            }
+        },
+        "03": {
+            "RWY03": {
+                "next": [
+                    "RUDAL"
+                ]
+            },
+            "RUDAL": {
+                "next": [
+                    "LIGLA"
+                ]
+            },
+            "LIGLA": {
+                "next": [
+                    "ENTEG"
+                ]
+            },
+            "ENTEG": {
+                "next": [
+                    "LUANG"
+                ]
+            },
+            "LUANG": {
+                "next": [
+                    "WAMM"
+                ]
+            },
+            "WAMM": {
+                "next": [
+                    "RWY18"
+                ]
+            }
+        },
+        "04": {
+            "RWY03": {
+                "next": [
+                    "RUDAL"
+                ]
+            },
+            "RUDAL": {
+                "next": [
+                    "LIGLA"
+                ]
+            },
+            "LIGLA": {
+                "next": [
+                    "ENTEG"
+                ]
+            },
+            "ENTEG": {
+                "next": [
+                    "LUANG"
+                ]
+            },
+            "LUANG": {
+                "next": [
+                    "WAMM"
+                ]
+            },
+            "WAMM": {
+                "next": [
+                    "RWY36"
+                ]
+            }
+        }
+    },
+    "waypoints": []
+}

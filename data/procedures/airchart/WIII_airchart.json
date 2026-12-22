@@ -1,140 +1,63 @@
 {
-  "APCH RW07L": {
-    "ALAMO": {
+  "APCH EGUKO_2L": {
+    "EGUKO": {
       "altitude": null,
       "airspeed": null,
       "next": [
-        "GASPA"
+        "OLDUN"
       ]
     },
-    "GASPA": {
+    "OLDUN": {
       "altitude": "FL310",
-      "airspeed": "290kt",
-      "next": [
-        "GAPRI"
-      ]
-    },
-    "ABILO": {
-      "altitude": null,
       "airspeed": null,
       "next": [
-        "GASPA"
+        "IGUNA"
       ]
     },
-    "GETES": {
+    "IGUNA": {
       "altitude": "FL310",
-      "airspeed": "290kt",
+      "airspeed": null,
       "next": [
-        "GAPRI"
+        "SAGAS"
       ]
     },
-    "GAPRI": {
-      "altitude": "FL310",
-      "airspeed": "290kt",
-      "next": [
-        "WETES"
-      ]
-    },
-    "WETES": {
+    "SAGAS": {
       "altitude": "FL250",
-      "airspeed": "280kt",
+      "airspeed": null,
       "next": [
-        "ESALA"
+        "UBNUX"
       ]
     },
-    "ESALA": {
+    "UBNUX": {
       "altitude": "FL190",
-      "airspeed": "270kt",
+      "airspeed": null,
       "next": [
-        "INDIA"
+        "ONILI"
       ]
     },
-    "INDIA": {
+    "ONILI": {
       "altitude": "10000",
       "airspeed": "240kt",
       "next": [
-        "SAMBA"
+        "PAPAF"
       ]
     },
-    "SAMBA": {
+    "PAPAF": {
       "altitude": "6000",
       "airspeed": "220kt",
       "next": [
-        "LIMAU"
+        "ELKIT"
       ]
     },
-    "LIMAU": {
+    "ELKIT": {
       "altitude": "3000",
-      "airspeed": "210kt",
-      "next": [
-        "BILIS"
-      ]
-    },
-    "BILIS": {
-      "altitude": "2000",
-      "airspeed": "200kt",
-      "next": [
-        "BANDO"
-      ]
-    },
-    "BANDO": {
-      "altitude": null,
       "airspeed": "190kt",
       "next": [
-        "BINAM"
+        "NININ"
       ]
     },
-    "BINAM": {
-      "altitude": null,
-      "airspeed": null,
-      "next": [
-        "RW07L"
-      ]
-    },
-    "RW07L": {
-      "altitude": null,
-      "airspeed": null,
-      "next": []
-    }
-  },
-  "APCH RWY06": {
-    "BUNIK": {
-      "altitude": "FL290",
-      "airspeed": null,
-      "next": [
-        "LUVAX"
-      ]
-    },
-    "LUVAX": {
-      "altitude": "FL210",
-      "airspeed": null,
-      "next": [
-        "OSCAR"
-      ]
-    },
-    "OSCAR": {
-      "altitude": "FL130",
-      "airspeed": "250kt",
-      "next": [
-        "KAKAP"
-      ]
-    },
-    "KAKAP": {
-      "altitude": "FL100",
-      "airspeed": "230kt",
-      "next": [
-        "DAKAR"
-      ]
-    },
-    "DAKAR": {
-      "altitude": "6000",
-      "airspeed": "210kt",
-      "next": [
-        "SEPAT"
-      ]
-    },
-    "SEPAT": {
-      "altitude": null,
+    "NININ": {
+      "altitude": "2000",
       "airspeed": null,
       "next": [
         "RWY06"
@@ -146,7 +69,448 @@
       "next": []
     }
   },
-  "APCH RW25R": {
+  "APCH AKSOX_2L": {
+    "AKSOX": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "OLDUN"
+      ]
+    },
+    "OLDUN": {
+      "altitude": "FL310",
+      "airspeed": null,
+      "next": [
+        "IGUNA"
+      ]
+    },
+    "IGUNA": {
+      "altitude": "FL310",
+      "airspeed": null,
+      "next": [
+        "SAGAS"
+      ]
+    },
+    "SAGAS": {
+      "altitude": "FL250",
+      "airspeed": null,
+      "next": [
+        "UBNUX"
+      ]
+    },
+    "UBNUX": {
+      "altitude": "FL190",
+      "airspeed": null,
+      "next": [
+        "ONILI"
+      ]
+    },
+    "ONILI": {
+      "altitude": "10000",
+      "airspeed": "240kt",
+      "next": [
+        "PAPAF"
+      ]
+    },
+    "PAPAF": {
+      "altitude": "6000",
+      "airspeed": "220kt",
+      "next": [
+        "ELKIT"
+      ]
+    },
+    "ELKIT": {
+      "altitude": "3000",
+      "airspeed": "190kt",
+      "next": [
+        "NININ"
+      ]
+    },
+    "NININ": {
+      "altitude": "2000",
+      "airspeed": null,
+      "next": [
+        "RWY06"
+      ]
+    },
+    "RWY06": {
+      "altitude": null,
+      "airspeed": null,
+      "next": []
+    }
+  },
+  "APCH KURUS_2L": {
+    "KURUS": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "IGUNA"
+      ]
+    },
+    "IGUNA": {
+      "altitude": "FL310",
+      "airspeed": null,
+      "next": [
+        "SAGAS"
+      ]
+    },
+    "SAGAS": {
+      "altitude": "FL250",
+      "airspeed": null,
+      "next": [
+        "UBNUX"
+      ]
+    },
+    "UBNUX": {
+      "altitude": "FL190",
+      "airspeed": null,
+      "next": [
+        "ONILI"
+      ]
+    },
+    "ONILI": {
+      "altitude": "10000",
+      "airspeed": "240kt",
+      "next": [
+        "PAPAF"
+      ]
+    },
+    "PAPAF": {
+      "altitude": "6000",
+      "airspeed": "220kt",
+      "next": [
+        "ELKIT"
+      ]
+    },
+    "ELKIT": {
+      "altitude": "3000",
+      "airspeed": "190kt",
+      "next": [
+        "NININ"
+      ]
+    },
+    "NININ": {
+      "altitude": "2000",
+      "airspeed": null,
+      "next": [
+        "RWY06"
+      ]
+    },
+    "RWY06": {
+      "altitude": null,
+      "airspeed": null,
+      "next": []
+    }
+  },
+  "APCH IMU_2L": {
+    "IMU": {
+      "altitude": "FL310",
+      "airspeed": null,
+      "next": [
+        "IGUNA"
+      ]
+    },
+    "IGUNA": {
+      "altitude": "FL270",
+      "airspeed": null,
+      "next": [
+        "SAGAS"
+      ]
+    },
+    "SAGAS": {
+      "altitude": "FL250",
+      "airspeed": null,
+      "next": [
+        "UBNUX"
+      ]
+    },
+    "UBNUX": {
+      "altitude": "FL190",
+      "airspeed": null,
+      "next": [
+        "ONILI"
+      ]
+    },
+    "ONILI": {
+      "altitude": "10000",
+      "airspeed": "240kt",
+      "next": [
+        "PAPAF"
+      ]
+    },
+    "PAPAF": {
+      "altitude": "6000",
+      "airspeed": "220kt",
+      "next": [
+        "ELKIT"
+      ]
+    },
+    "ELKIT": {
+      "altitude": "3000",
+      "airspeed": "190kt",
+      "next": [
+        "NININ"
+      ]
+    },
+    "NININ": {
+      "altitude": "2000",
+      "airspeed": null,
+      "next": [
+        "RWY06"
+      ]
+    },
+    "RWY06": {
+      "altitude": null,
+      "airspeed": null,
+      "next": []
+    }
+  },
+  "APCH IPKON_2L": {
+    "IPKON": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "ASORI"
+      ]
+    },
+    "ASORI": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "IMU"
+      ]
+    },
+    "IMU": {
+      "altitude": "FL310",
+      "airspeed": null,
+      "next": [
+        "IGUNA"
+      ]
+    },
+    "IGUNA": {
+      "altitude": "FL270",
+      "airspeed": null,
+      "next": [
+        "SAGAS"
+      ]
+    },
+    "SAGAS": {
+      "altitude": "FL250",
+      "airspeed": null,
+      "next": [
+        "UBNUX"
+      ]
+    },
+    "UBNUX": {
+      "altitude": "FL190",
+      "airspeed": null,
+      "next": [
+        "ONILI"
+      ]
+    },
+    "ONILI": {
+      "altitude": "10000",
+      "airspeed": "240kt",
+      "next": [
+        "PAPAF"
+      ]
+    },
+    "PAPAF": {
+      "altitude": "6000",
+      "airspeed": "220kt",
+      "next": [
+        "ELKIT"
+      ]
+    },
+    "ELKIT": {
+      "altitude": "3000",
+      "airspeed": "190kt",
+      "next": [
+        "NININ"
+      ]
+    },
+    "NININ": {
+      "altitude": "2000",
+      "airspeed": null,
+      "next": [
+        "RWY06"
+      ]
+    },
+    "RWY06": {
+      "altitude": null,
+      "airspeed": null,
+      "next": []
+    }
+  },
+  "APCH LADIR_1A": {
+    "LADIR": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "DONLI"
+      ]
+    },
+    "DONLI": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "ASORI"
+      ]
+    },
+    "ASORI": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "IMU"
+      ]
+    },
+    "IMU": {
+      "altitude": "FL310",
+      "airspeed": null,
+      "next": [
+        "IGUNA"
+      ]
+    },
+    "IGUNA": {
+      "altitude": "FL270",
+      "airspeed": null,
+      "next": [
+        "SAGAS"
+      ]
+    },
+    "SAGAS": {
+      "altitude": "FL250",
+      "airspeed": null,
+      "next": [
+        "UBNUX"
+      ]
+    },
+    "UBNUX": {
+      "altitude": "FL190",
+      "airspeed": null,
+      "next": [
+        "ONILI"
+      ]
+    },
+    "ONILI": {
+      "altitude": "10000",
+      "airspeed": "240kt",
+      "next": [
+        "PAPAF"
+      ]
+    },
+    "PAPAF": {
+      "altitude": "6000",
+      "airspeed": "220kt",
+      "next": [
+        "ELKIT"
+      ]
+    },
+    "ELKIT": {
+      "altitude": "3000",
+      "airspeed": "190kt",
+      "next": [
+        "NININ"
+      ]
+    },
+    "NININ": {
+      "altitude": "2000",
+      "airspeed": null,
+      "next": [
+        "RWY06"
+      ]
+    },
+    "RWY06": {
+      "altitude": null,
+      "airspeed": null,
+      "next": []
+    }
+  },
+  "APCH TOPAR_1A": {
+    "TOPAR": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "IDKUR"
+      ]
+    },
+    "IDKUR": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "ASORI"
+      ]
+    },
+    "ASORI": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "IMU"
+      ]
+    },
+    "IMU": {
+      "altitude": "FL310",
+      "airspeed": null,
+      "next": [
+        "IGUNA"
+      ]
+    },
+    "IGUNA": {
+      "altitude": "FL270",
+      "airspeed": null,
+      "next": [
+        "SAGAS"
+      ]
+    },
+    "SAGAS": {
+      "altitude": "FL250",
+      "airspeed": null,
+      "next": [
+        "UBNUX"
+      ]
+    },
+    "UBNUX": {
+      "altitude": "FL190",
+      "airspeed": null,
+      "next": [
+        "ONILI"
+      ]
+    },
+    "ONILI": {
+      "altitude": "10000",
+      "airspeed": "240kt",
+      "next": [
+        "PAPAF"
+      ]
+    },
+    "PAPAF": {
+      "altitude": "6000",
+      "airspeed": "220kt",
+      "next": [
+        "ELKIT"
+      ]
+    },
+    "ELKIT": {
+      "altitude": "3000",
+      "airspeed": "190kt",
+      "next": [
+        "NININ"
+      ]
+    },
+    "NININ": {
+      "altitude": "2000",
+      "airspeed": null,
+      "next": [
+        "RWY06"
+      ]
+    },
+    "RWY06": {
+      "altitude": null,
+      "airspeed": null,
+      "next": []
+    }
+  },
+  "APCH BIDAK_1C": {
     "BIDAK": {
       "altitude": null,
       "airspeed": null,
@@ -161,110 +525,21 @@
         "RAMAL"
       ]
     },
-    "BOSLO": {
-      "altitude": null,
-      "airspeed": null,
-      "next": [
-        "BUNIK"
-      ]
-    },
-    "LEPAS": {
-      "altitude": "FL140",
-      "airspeed": null,
-      "next": [
-        "ESALA"
-      ]
-    },
-    "ESALA": {
-      "altitude": "FL110",
-      "airspeed": "220kt",
-      "next": [
-        "TEGAR"
-      ]
-    },
-    "TEGAR": {
-      "altitude": "7000",
-      "airspeed": "220kt",
-      "next": [
-        "LEFTA"
-      ]
-    },
-    "LEFTA": {
-      "altitude": "3000",
-      "airspeed": null,
-      "next": [
-        "LOMBA"
-      ]
-    },
-    "LOMBA": {
-      "altitude": null,
-      "airspeed": null,
-      "next": [
-        "RW25R"
-      ]
-    },
-    "SPADA": {
-      "altitude": "FL140",
-      "airspeed": null,
-      "next": [
-        "ESALA"
-      ]
-    },
     "RAMAL": {
       "altitude": "FL170",
       "airspeed": null,
       "next": [
-        "NOKTA"
+        "LUVAX"
       ]
     },
-    "NOKTA": {
-      "altitude": "FL110",
-      "airspeed": null,
+    "LUVAX": {
+      "altitude": "FL120",
+      "airspeed": "240kt",
       "next": [
-        "RAMBU"
+        "BIBMI"
       ]
     },
-    "DORCE": {
-      "altitude": "FL160",
-      "airspeed": null,
-      "next": [
-        "CARLI"
-      ]
-    },
-    "CARLI": {
-      "altitude": "FL140",
-      "airspeed": null,
-      "next": [
-        "CARTA"
-      ]
-    },
-    "CARTA": {
-      "altitude": "FL110",
-      "airspeed": null,
-      "next": []
-    },
-    "AMBOY": {
-      "altitude": "FL240",
-      "airspeed": null,
-      "next": [
-        "DENDY"
-      ]
-    },
-    "DENDY": {
-      "altitude": "FL240",
-      "airspeed": null,
-      "next": [
-        "DENOK"
-      ]
-    },
-    "DENOK": {
-      "altitude": "FL140",
-      "airspeed": null,
-      "next": [
-        "NOKTA"
-      ]
-    },
-    "RAMBU": {
+    "BIBMI": {
       "altitude": "7000",
       "airspeed": null,
       "next": [
@@ -272,22 +547,8 @@
       ]
     },
     "PRIOK": {
-      "altitude": "2000",
-      "airspeed": null,
-      "next": [
-        "PAKAR"
-      ]
-    },
-    "PAKAR": {
-      "altitude": null,
-      "airspeed": null,
-      "next": [
-        "PILAR"
-      ]
-    },
-    "PILAR": {
-      "altitude": null,
-      "airspeed": null,
+      "altitude": "3000",
+      "airspeed": "190kt",
       "next": [
         "RW25R"
       ]
@@ -298,78 +559,841 @@
       "next": []
     }
   },
-  "APCH RW25L": {
-    "ALAMO": {
-      "altitude": null,
+  "APCH BUNIK_2H": {
+    "BUNIK": {
+      "altitude": "FL220",
       "airspeed": null,
       "next": [
-        "GASPA"
+        "RAMAL"
       ]
     },
-    "GASPA": {
-      "altitude": "FL280",
-      "airspeed": "265kt",
-      "next": [
-        "GAPRI"
-      ]
-    },
-    "ABILO": {
-      "altitude": null,
-      "airspeed": null,
-      "next": [
-        "GASPA"
-      ]
-    },
-    "GAPRI": {
-      "altitude": "FL230",
-      "airspeed": "265kt",
-      "next": [
-        "WETES"
-      ]
-    },
-    "GETES": {
-      "altitude": "FL260",
-      "airspeed": "265kt",
-      "next": [
-        "GAPRI"
-      ]
-    },
-    "WETES": {
+    "RAMAL": {
       "altitude": "FL170",
+      "airspeed": null,
+      "next": [
+        "LUVAX"
+      ]
+    },
+    "LUVAX": {
+      "altitude": "FL120",
+      "airspeed": "240kt",
+      "next": [
+        "BIBMI"
+      ]
+    },
+    "BIBMI": {
+      "altitude": "7000",
+      "airspeed": null,
+      "next": [
+        "PRIOK"
+      ]
+    },
+    "PRIOK": {
+      "altitude": "3000",
+      "airspeed": "190kt",
+      "next": [
+        "RW25R"
+      ]
+    },
+    "RW25R": {
+      "altitude": null,
+      "airspeed": null,
+      "next": []
+    }
+  },
+  "APCH TKG_2H": {
+    "TKG": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "BAMNI"
+      ]
+    },
+    "BAMNI": {
+      "altitude": "FL260",
       "airspeed": "250kt",
       "next": [
-        "ESALA"
+        "BIDOV"
       ]
     },
-    "ESALA": {
-      "altitude": "FL110",
-      "airspeed": "220kt",
-      "next": [
-        "TEGAR"
-      ]
-    },
-    "TEGAR": {
-      "altitude": "7000",
-      "airspeed": "220kt",
-      "next": [
-        "LEFTA"
-      ]
-    },
-    "LEFTA": {
-      "altitude": "3000",
-      "airspeed": null,
-      "next": [
-        "LOMBA"
-      ]
-    },
-    "LOMBA": {
+    "BIDOV": {
       "altitude": null,
       "airspeed": null,
       "next": [
-        "RW25L"
+        "CARTA"
       ]
     },
-    "RW25L": {
+    "CARTA": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "LUVAX"
+      ]
+    },
+    "LUVAX": {
+      "altitude": "FL120",
+      "airspeed": "240kt",
+      "next": [
+        "BIBMI"
+      ]
+    },
+    "BIBMI": {
+      "altitude": "7000",
+      "airspeed": null,
+      "next": [
+        "PRIOK"
+      ]
+    },
+    "PRIOK": {
+      "altitude": "3000",
+      "airspeed": "190kt",
+      "next": [
+        "RW25R"
+      ]
+    },
+    "RW25R": {
+      "altitude": null,
+      "airspeed": null,
+      "next": []
+    }
+  },
+  "APCH AMBOY_2H": {
+    "AMBOY": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "DENDY"
+      ]
+    },
+    "DENDY": {
+      "altitude": "FL240",
+      "airspeed": null,
+      "next": [
+        "BORPO"
+      ]
+    },
+    "BORPO": {
+      "altitude": "FL180",
+      "airspeed": null,
+      "next": [
+        "LUVAX"
+      ]
+    },
+    "LUVAX": {
+      "altitude": "FL120",
+      "airspeed": null,
+      "next": [
+        "BIBMI"
+      ]
+    },
+    "BIBMI": {
+      "altitude": "7000",
+      "airspeed": null,
+      "next": [
+        "PRIOK"
+      ]
+    },
+    "PRIOK": {
+      "altitude": "3000",
+      "airspeed": "190kt",
+      "next": [
+        "RW25R"
+      ]
+    },
+    "RW25R": {
+      "altitude": null,
+      "airspeed": null,
+      "next": []
+    }
+  },
+  "APCH EGUKO_2G": {
+    "EGUKO": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "OLDUN"
+      ]
+    },
+    "OLDUN": {
+      "altitude": "FL280",
+      "airspeed": null,
+      "next": [
+        "IGUNA"
+      ]
+    },
+    "IGUNA": {
+      "altitude": "FL230",
+      "airspeed": null,
+      "next": [
+        "SAGAS"
+      ]
+    },
+    "SAGAS": {
+      "altitude": "FL170",
+      "airspeed": null,
+      "next": [
+        "UBNUX"
+      ]
+    },
+    "UBNUX": {
+      "altitude": "FL110",
+      "airspeed": null,
+      "next": [
+        "RUTGU"
+      ]
+    },
+    "RUTGU": {
+      "altitude": "7000",
+      "airspeed": "210kt",
+      "next": [
+        "OBGEG"
+      ]
+    },
+    "OBGEG": {
+      "altitude": "4000",
+      "airspeed": "190kt",
+      "next": [
+        "RWY25L"
+      ]
+    },
+    "RWY25L": {
+      "altitude": null,
+      "airspeed": null,
+      "next": []
+    }
+  },
+  "APCH AKSOX_2G": {
+    "AKSOX": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "OLDUN"
+      ]
+    },
+    "OLDUN": {
+      "altitude": "FL280",
+      "airspeed": null,
+      "next": [
+        "IGUNA"
+      ]
+    },
+    "IGUNA": {
+      "altitude": "FL230",
+      "airspeed": null,
+      "next": [
+        "SAGAS"
+      ]
+    },
+    "SAGAS": {
+      "altitude": "FL170",
+      "airspeed": null,
+      "next": [
+        "UBNUX"
+      ]
+    },
+    "UBNUX": {
+      "altitude": "FL110",
+      "airspeed": null,
+      "next": [
+        "RUTGU"
+      ]
+    },
+    "RUTGU": {
+      "altitude": "7000",
+      "airspeed": "210kt",
+      "next": [
+        "OBGEG"
+      ]
+    },
+    "OBGEG": {
+      "altitude": "4000",
+      "airspeed": "190kt",
+      "next": [
+        "RWY25L"
+      ]
+    },
+    "RWY25L": {
+      "altitude": null,
+      "airspeed": null,
+      "next": []
+    }
+  },
+  "APCH KURUS_2G": {
+    "KURUS": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "IGUNA"
+      ]
+    },
+    "IGUNA": {
+      "altitude": "FL230",
+      "airspeed": null,
+      "next": [
+        "SAGAS"
+      ]
+    },
+    "SAGAS": {
+      "altitude": "FL170",
+      "airspeed": null,
+      "next": [
+        "UBNUX"
+      ]
+    },
+    "UBNUX": {
+      "altitude": "FL110",
+      "airspeed": null,
+      "next": [
+        "RUTGU"
+      ]
+    },
+    "RUTGU": {
+      "altitude": "7000",
+      "airspeed": "210kt",
+      "next": [
+        "OBGEG"
+      ]
+    },
+    "OBGEG": {
+      "altitude": "4000",
+      "airspeed": "190kt",
+      "next": [
+        "RWY25L"
+      ]
+    },
+    "RWY25L": {
+      "altitude": null,
+      "airspeed": null,
+      "next": []
+    }
+  },
+  "APCH IMU_2G": {
+    "IMU": {
+      "altitude": "FL280",
+      "airspeed": null,
+      "next": [
+        "TESAP"
+      ]
+    },
+    "TESAP": {
+      "altitude": "FL260",
+      "airspeed": null,
+      "next": [
+        "IGUNA"
+      ]
+    },
+    "IGUNA": {
+      "altitude": "FL230",
+      "airspeed": null,
+      "next": [
+        "SAGAS"
+      ]
+    },
+    "SAGAS": {
+      "altitude": "FL170",
+      "airspeed": null,
+      "next": [
+        "UBNUX"
+      ]
+    },
+    "UBNUX": {
+      "altitude": "FL110",
+      "airspeed": null,
+      "next": [
+        "RUTGU"
+      ]
+    },
+    "RUTGU": {
+      "altitude": "7000",
+      "airspeed": "210kt",
+      "next": [
+        "OBGEG"
+      ]
+    },
+    "OBGEG": {
+      "altitude": "4000",
+      "airspeed": "190kt",
+      "next": [
+        "RWY25L"
+      ]
+    },
+    "RWY25L": {
+      "altitude": null,
+      "airspeed": null,
+      "next": []
+    }
+  },
+  "APCH IPKON_2G": {
+    "IPKON": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "ASORI"
+      ]
+    },
+    "ASORI": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "IMU"
+      ]
+    },
+    "IMU": {
+      "altitude": "FL280",
+      "airspeed": null,
+      "next": [
+        "TESAP"
+      ]
+    },
+    "TESAP": {
+      "altitude": "FL260",
+      "airspeed": null,
+      "next": [
+        "IGUNA"
+      ]
+    },
+    "IGUNA": {
+      "altitude": "FL230",
+      "airspeed": null,
+      "next": [
+        "SAGAS"
+      ]
+    },
+    "SAGAS": {
+      "altitude": "FL170",
+      "airspeed": null,
+      "next": [
+        "UBNUX"
+      ]
+    },
+    "UBNUX": {
+      "altitude": "FL110",
+      "airspeed": null,
+      "next": [
+        "RUTGU"
+      ]
+    },
+    "RUTGU": {
+      "altitude": "7000",
+      "airspeed": "210kt",
+      "next": [
+        "OBGEG"
+      ]
+    },
+    "OBGEG": {
+      "altitude": "4000",
+      "airspeed": "190kt",
+      "next": [
+        "RWY25L"
+      ]
+    },
+    "RWY25L": {
+      "altitude": null,
+      "airspeed": null,
+      "next": []
+    }
+  },
+  "APCH LADIR_1C": {
+    "LADIR": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "DONLI"
+      ]
+    },
+    "DONLI": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "ASORI"
+      ]
+    },
+    "ASORI": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "IMU"
+      ]
+    },
+    "IMU": {
+      "altitude": "FL280",
+      "airspeed": null,
+      "next": [
+        "TESAP"
+      ]
+    },
+    "TESAP": {
+      "altitude": "FL260",
+      "airspeed": null,
+      "next": [
+        "IGUNA"
+      ]
+    },
+    "IGUNA": {
+      "altitude": "FL230",
+      "airspeed": null,
+      "next": [
+        "SAGAS"
+      ]
+    },
+    "SAGAS": {
+      "altitude": "FL170",
+      "airspeed": null,
+      "next": [
+        "UBNUX"
+      ]
+    },
+    "UBNUX": {
+      "altitude": "FL110",
+      "airspeed": null,
+      "next": [
+        "RUTGU"
+      ]
+    },
+    "RUTGU": {
+      "altitude": "7000",
+      "airspeed": "210kt",
+      "next": [
+        "OBGEG"
+      ]
+    },
+    "OBGEG": {
+      "altitude": "4000",
+      "airspeed": "190kt",
+      "next": [
+        "RWY25L"
+      ]
+    },
+    "RWY25L": {
+      "altitude": null,
+      "airspeed": null,
+      "next": []
+    }
+  },
+  "APCH TOPAR_1C": {
+    "TOPAR": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "IDKUR"
+      ]
+    },
+    "IDKUR": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "ASORI"
+      ]
+    },
+    "ASORI": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "IMU"
+      ]
+    },
+    "IMU": {
+      "altitude": "FL280",
+      "airspeed": null,
+      "next": [
+        "TESAP"
+      ]
+    },
+    "TESAP": {
+      "altitude": "FL260",
+      "airspeed": null,
+      "next": [
+        "IGUNA"
+      ]
+    },
+    "IGUNA": {
+      "altitude": "FL230",
+      "airspeed": null,
+      "next": [
+        "SAGAS"
+      ]
+    },
+    "SAGAS": {
+      "altitude": "FL170",
+      "airspeed": null,
+      "next": [
+        "UBNUX"
+      ]
+    },
+    "UBNUX": {
+      "altitude": "FL110",
+      "airspeed": null,
+      "next": [
+        "RUTGU"
+      ]
+    },
+    "RUTGU": {
+      "altitude": "7000",
+      "airspeed": "210kt",
+      "next": [
+        "OBGEG"
+      ]
+    },
+    "OBGEG": {
+      "altitude": "4000",
+      "airspeed": "190kt",
+      "next": [
+        "RWY25L"
+      ]
+    },
+    "RWY25L": {
+      "altitude": null,
+      "airspeed": null,
+      "next": []
+    }
+  },
+  "APCH TKG_2F": {
+    "TKG": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "BAMNI"
+      ]
+    },
+    "BAMNI": {
+      "altitude": "FL290",
+      "airspeed": null,
+      "next": [
+        "BIDOV"
+      ]
+    },
+    "BIDOV": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "CARTA"
+      ]
+    },
+    "CARTA": {
+      "altitude": "FL250",
+      "airspeed": null,
+      "next": [
+        "LUVAX"
+      ]
+    },
+    "LUVAX": {
+      "altitude": "FL210",
+      "airspeed": null,
+      "next": [
+        "EMSEN"
+      ]
+    },
+    "EMSEN": {
+      "altitude": "FL130",
+      "airspeed": null,
+      "next": [
+        "KAKAP"
+      ]
+    },
+    "KAKAP": {
+      "altitude": "10000",
+      "airspeed": "240kt",
+      "next": [
+        "DAKAR"
+      ]
+    },
+    "DAKAR": {
+      "altitude": "7000",
+      "airspeed": "210kt",
+      "next": [
+        "OLPAS"
+      ]
+    },
+    "OLPAS": {
+      "altitude": "5000",
+      "airspeed": "190kt",
+      "next": [
+        "RWY07R"
+      ]
+    },
+    "RWY07R": {
+      "altitude": null,
+      "airspeed": null,
+      "next": []
+    }
+  },
+  "APCH BUNIK_2F": {
+    "BUNIK": {
+      "altitude": "FL290",
+      "airspeed": null,
+      "next": [
+        "RAMAL"
+      ]
+    },
+    "RAMAL": {
+      "altitude": "FL250",
+      "airspeed": null,
+      "next": [
+        "LUVAX"
+      ]
+    },
+    "LUVAX": {
+      "altitude": "FL210",
+      "airspeed": null,
+      "next": [
+        "EMSEN"
+      ]
+    },
+    "EMSEN": {
+      "altitude": "FL130",
+      "airspeed": null,
+      "next": [
+        "KAKAP"
+      ]
+    },
+    "KAKAP": {
+      "altitude": "10000",
+      "airspeed": "240kt",
+      "next": [
+        "DAKAR"
+      ]
+    },
+    "DAKAR": {
+      "altitude": "7000",
+      "airspeed": "210kt",
+      "next": [
+        "OLPAS"
+      ]
+    },
+    "OLPAS": {
+      "altitude": "5000",
+      "airspeed": "190kt",
+      "next": [
+        "RWY07R"
+      ]
+    },
+    "RWY07R": {
+      "altitude": null,
+      "airspeed": null,
+      "next": []
+    }
+  },
+  "APCH AMBOY_2F": {
+    "AMBOY": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "DENDY"
+      ]
+    },
+    "DENDY": {
+      "altitude": "FL310",
+      "airspeed": null,
+      "next": [
+        "BORPO"
+      ]
+    },
+    "BORPO": {
+      "altitude": "FL250",
+      "airspeed": null,
+      "next": [
+        "LUVAX"
+      ]
+    },
+    "LUVAX": {
+      "altitude": "FL210",
+      "airspeed": null,
+      "next": [
+        "EMSEN"
+      ]
+    },
+    "EMSEN": {
+      "altitude": "FL130",
+      "airspeed": null,
+      "next": [
+        "KAKAP"
+      ]
+    },
+    "KAKAP": {
+      "altitude": "10000",
+      "airspeed": "240kt",
+      "next": [
+        "DAKAR"
+      ]
+    },
+    "DAKAR": {
+      "altitude": "7000",
+      "airspeed": "210kt",
+      "next": [
+        "OLPAS"
+      ]
+    },
+    "OLPAS": {
+      "altitude": "5000",
+      "airspeed": "190kt",
+      "next": [
+        "RWY07R"
+      ]
+    },
+    "RWY07R": {
+      "altitude": null,
+      "airspeed": null,
+      "next": []
+    }
+  },
+  "APCH BIDAK_1A": {
+    "BIDAK": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "BUNIK"
+      ]
+    },
+    "BUNIK": {
+      "altitude": "FL290",
+      "airspeed": null,
+      "next": [
+        "RAMAL"
+      ]
+    },
+    "RAMAL": {
+      "altitude": "FL250",
+      "airspeed": null,
+      "next": [
+        "LUVAX"
+      ]
+    },
+    "LUVAX": {
+      "altitude": "FL210",
+      "airspeed": null,
+      "next": [
+        "EMSEN"
+      ]
+    },
+    "EMSEN": {
+      "altitude": "FL130",
+      "airspeed": null,
+      "next": [
+        "KAKAP"
+      ]
+    },
+    "KAKAP": {
+      "altitude": "10000",
+      "airspeed": "240kt",
+      "next": [
+        "DAKAR"
+      ]
+    },
+    "DAKAR": {
+      "altitude": "7000",
+      "airspeed": "210kt",
+      "next": [
+        "OLPAS"
+      ]
+    },
+    "OLPAS": {
+      "altitude": "5000",
+      "airspeed": "190kt",
+      "next": [
+        "RWY07R"
+      ]
+    },
+    "RWY07R": {
       "altitude": null,
       "airspeed": null,
       "next": []

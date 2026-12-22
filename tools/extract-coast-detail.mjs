@@ -10,6 +10,9 @@
 // v1.14: --add keeps the lines already in data/coast-detail.json and appends the ways of the given files that do not
 // touch DETAIL_BBOX (those are in the file). Added this way, for the airports to come (one query per box):
 //   Penang, Kedah, Langkawi (4.3,99.4,6.9,100.9) · Makassar (-5.75,119.2,-4.4,119.9) · Jayapura (-3.0,140.0,-2.2,141.3)
+// v1.14 (twenty-eighth round): --add --fix-box s,w,n,e --rings-only re-adds only the closed ways (islands in one ring) inside
+// that box, DETAIL_BBOX included: the old simplify collapsed every one of them, while the open ways it kept are left as
+// they are (a fresh fetch of those would add near-copies wherever OSM has moved a node since).
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -35,19 +38,23 @@ function simplify(pts, tol) {
   const stack = [[0, pts.length - 1]];
   while (stack.length) {
     const [a, b] = stack.pop();
-    const [ax, ay] = P[a], [bx, by] = P[b], dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1e-9;
+    const [ax, ay] = P[a], [bx, by] = P[b], dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy);
     let best = -1, bi = -1;
     for (let i = a + 1; i < b; i++) {
-      const d = Math.abs((P[i][0] - ax) * dy - (P[i][1] - ay) * dx) / L;
+      // v1.14 (twenty-seventh round): a closed way (an island in one ring) starts and ends on the same point, where the
+      // distance to the chord was 0 everywhere and the ring fell to its two end points: the distance to that point then
+      const d = L > 1e-6 ? Math.abs((P[i][0] - ax) * dy - (P[i][1] - ay) * dx) / L : Math.hypot(P[i][0] - ax, P[i][1] - ay);
       if (d > best) { best = d; bi = i; }
     }
     if (best > tol) { keep[bi] = 1; stack.push([a, bi], [bi, b]); }
   }
-  return pts.filter((_, i) => keep[i]);
+  const out = pts.filter((_, i) => keep[i]);
+  // a ring smaller than the tolerance (a rock) is left out
+  return out.length < 4 && out[0][0] === out[out.length - 1][0] && out[0][1] === out[out.length - 1][1] ? [] : out;
 }
 
-const ADD = process.argv.includes('--add');
-const args = process.argv.slice(2).filter((a) => a !== '--add');
+const ADD = process.argv.includes('--add'), RINGS = process.argv.includes('--rings-only');
+const args = process.argv.slice(2).filter((a, i, A) => a !== '--add' && a !== '--rings-only' && a !== '--fix-box' && A[i - 1] !== '--fix-box');
 if (!args.length) { console.error('usage: node tools/extract-coast-detail.mjs DIR|FILE ...'); process.exit(1); }
 const ways = new Map();
 for (const f of files(args)) {
@@ -57,10 +64,25 @@ for (const f of files(args)) {
 let nIn = 0, nOut = 0;
 const file = new URL('../data/coast-detail.json', import.meta.url);
 const lines = ADD ? JSON.parse(fs.readFileSync(file, 'utf8')).lines : [];
+// v1.14 (twenty-seventh round): with --add, the islands that the old simplify collapsed to one repeated point are dropped
+// where the files given now carry the coast again (--fix-box s,w,n,e: only inside that box)
+const FIX = (() => { const i = process.argv.indexOf('--fix-box'); return i > 0 ? process.argv[i + 1].split(',').map(Number) : null; })();
+if (FIX) {
+  const [fs_, fw, fn, fe] = FIX, n0 = lines.length;
+  for (let k = lines.length - 1; k >= 0; k--) {
+    const e = lines[k]; let x = 0, y = 0; const p = new Set();
+    for (let q = 0; q < e.length; q += 2) { x += e[q]; y += e[q + 1]; p.add(x + ',' + y); }
+    if (p.size === 1 && y / Q >= fs_ && y / Q <= fn && x / Q >= fw && x / Q <= fe) lines.splice(k, 1);
+  }
+  console.log(`--fix-box: ${n0 - lines.length} collapsed rings dropped`);
+}
 const seen = new Set(lines.map((l) => l.join()));
 const B = DETAIL_BBOX, inBox = ([lon, lat]) => lon >= B.w && lon <= B.e && lat >= B.s && lat <= B.n;
 for (const g of ways.values()) {
-  if (ADD && g.some(inBox)) continue;
+  if (RINGS) {
+    const closed = g.length > 3 && g[0][0] === g[g.length - 1][0] && g[0][1] === g[g.length - 1][1];
+    if (!closed || !FIX || !(g[0][1] >= FIX[0] && g[0][1] <= FIX[2] && g[0][0] >= FIX[1] && g[0][0] <= FIX[3])) continue;
+  } else if (ADD && g.some(inBox)) continue;
   nIn += g.length;
   const s = simplify(g, TOL_M);
   if (s.length < 2) continue;

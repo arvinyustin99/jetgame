@@ -190,8 +190,12 @@ export class Minimap {
     }
     // airports
     const viewR = Math.hypot(W, H) / 2 / scale + 6000;
+    const shownAps = [];
     for (const ap of g.airports) {
-      if (Math.hypot(ap.x - ac.x, ap.z - ac.z) > viewR) continue;
+      // v1.14 (twenty-fourth round): culled by the farthest runway end, so a runway in view always shows
+      if (ap._mmReach == null) ap._mmReach = Math.max(0, ...ap.runways.map((rw) => Math.hypot(rw.ca, rw.cb) + rw.L2));
+      if (Math.hypot(ap.x - ac.x, ap.z - ac.z) > viewR + ap._mmReach) continue;
+      shownAps.push(ap);
       // real layout: every runway, taxiways, aprons (oriented boxes in the airport frame)
       const order = ['poly', 'disc', 'apron', 'jpoly', 'lane', 'taxiway', 'pad', 'runway'];
       for (const kind of order) for (const r of ap.paved) {
@@ -263,19 +267,15 @@ export class Minimap {
     }
     const m = g.mission;
     if (m) {
-      // v1.14 (twenty-fourth round): only the next three boxes (and the route line through them, from the aircraft)
-      // are drawn, so the map stays readable; boxes already flown are left out
-      const SHOW = 3, i0 = Math.max(0, m.boxIdx), i1 = Math.min(m.boxes.length, i0 + SHOW);
-      const pts = m.boxes.slice(i0, i1).map((b) => P(b.x, b.z));
-      if (pts.length && !onGround) pts.unshift(P(ac.x, ac.z));
-      if (m.stage.approach && i1 === m.boxes.length) { const ap = m.arr; const e = ap.rwyEnd(m.arrDir); const t = ap.toWorld(e.thrA, 0); pts.push(P(t.x, t.z)); }
+      // route line
+      const pts = m.boxes.map((b) => P(b.x, b.z));
+      if (m.stage.approach) { const ap = m.arr; const e = ap.rwyEnd(m.arrDir); const t = ap.toWorld(e.thrA, 0); pts.push(P(t.x, t.z)); }
       x.strokeStyle = 'rgba(255,92,225,0.85)'; x.lineWidth = 2;
       x.setLineDash([6, 4]);
       x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.stroke();
       x.setLineDash([]);
       const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 180);
       m.boxes.forEach((b, i) => {
-        if (i < i0 || i >= i1) return;
         const c0 = P(b.x, b.z);
         const next = i === m.boxIdx;
         if (b.kind === 'approach' && !next && !b.done && Math.abs(i - m.boxIdx) > 1 && this.zoom > 0 && !onGround) {
@@ -294,13 +294,24 @@ export class Minimap {
         x.strokeRect(-r, -r * 0.65, 2 * r, 1.3 * r);
         if (next) { x.fillStyle = col; x.fillRect(-2, -2, 4, 4); }
         x.restore();
-        if ((b.kind === 'enroute' || next) && !onGround) {
+        // v1.14 (twenty-fourth round): a name only on the next box and the one after it, so the map stays readable
+        if (!b.done && (i === m.boxIdx || i === m.boxIdx + 1) && !onGround) {
           x.font = `800 ${next ? 12 : 11}px system-ui, sans-serif`; x.textAlign = 'left'; x.textBaseline = 'middle';
           const tw = x.measureText(b.name).width;
           x.fillStyle = 'rgba(0,0,0,0.6)'; x.fillRect(c0[0] + r + 4, c0[1] - 8, tw + 6, 16);
           x.fillStyle = col; x.fillText(b.name, c0[0] + r + 7, c0[1]);
         }
       });
+      // runways stay on top of the route line and box icons (v1.14 twenty-fourth round)
+      if (!onGround) {
+        x.lineWidth = Math.max(1, 2 * Math.min(1, scale * 20));
+        for (const ap of shownAps) for (const rw of ap.runways) {
+          const p0 = ap.rwPoint(rw, -rw.L2), p1 = ap.rwPoint(rw, rw.L2);
+          const a = ap.toWorld(p0.a, p0.b), b = ap.toWorld(p1.a, p1.b);
+          x.strokeStyle = rw.main ? '#fff' : 'rgba(255,255,255,0.55)';
+          x.beginPath(); x.moveTo(...P(a.x, a.z)); x.lineTo(...P(b.x, b.z)); x.stroke();
+        }
+      }
       // taxi path
       if (m.taxi && (m.phase === 'TAXI_OUT' || m.phase === 'TAXI_IN' || m.phase === 'PARKING' || m.phase === 'LINEUP')) {
         const cps = m.taxi.cps;

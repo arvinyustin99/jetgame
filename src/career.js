@@ -16,12 +16,10 @@ export function rankFor(miles) {
   return 'Senior Captain';
 }
 
-// mileage multiplier: 75% of max score = 100%, linear, capped at 120%.
-// v1.6: weekend flights (Saturday/Sunday on the career calendar) scale the same curve up to a 175% cap.
-export const WEEKDAY_CAP = 1.2, WEEKEND_CAP = 1.75;
-export function mileageMultiplier(pct, weekend = false) {
-  const m = Math.max(0, Math.min(WEEKDAY_CAP, pct / 0.75));
-  return weekend ? Math.min(WEEKEND_CAP, (m * WEEKEND_CAP) / WEEKDAY_CAP) : m;
+// mileage multiplier: v1.14 (twenty-fourth round): 1.0 on every flight, weekday or weekend, whatever the score
+// (was: 75% of max score = 100%, linear, capped at 120%; weekends up to 175%). A crash still earns no mileage.
+export function mileageMultiplier(pct, weekend = false) { // eslint-disable-line no-unused-vars
+  return 1;
 }
 // Career calendar: day 1 is the date the career was created; each rest moves to the next date.
 export function careerDate(c) {
@@ -68,10 +66,10 @@ export class Records {
   board() {
     const c = this.career;
     if (!c) return [];
-    return scheduleFor(this.routes, c.location, c.day).map((d) => {
+    return scheduleFor(this.routes, c.location, c.day, careerDate(c).getDay()).map((d) => {
       const t = TOD[d.slot];
       const dep = d.dep ?? t.clock;
-      return { route: d.route, slot: d.slot, tod: t, dep, flightNo: d.flightNo, aircraft: d.aircraft, fixed: !!d.fixed, open: dep >= c.minutes, weekend: isWeekend(careerDate(c)) };
+      return { route: d.route, slot: d.slot, tod: t, dep, flightNo: d.flightNo, aircraft: d.aircraft, fixed: !!d.fixed, days: d.days || null, open: dep >= c.minutes, weekend: isWeekend(careerDate(c)) };
     }).sort((a, b) => a.dep - b.dep);
   }
   restUntilTomorrow() { const c = this.career; c.day += 1; c.minutes = DAY_START; this.save(); }

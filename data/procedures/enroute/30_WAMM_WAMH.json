@@ -1,0 +1,50 @@
+{
+    "note": "MDC to Naha (NAH, v1.14 thirtieth round). Two runway combinations at Manado: 01 the RWY 36 departure PEDNO 1B (TANEG PUPAG) to GUPKA, 02 the RWY 18 departure PEDNO 1A (OLBET YUCHE GUSNA) to MIMUS; both stop short of the FL230/FL240 fixes (cruise below FL200), then direct AWU1B and the fictional AWU1B arrival (NH334 NH333 NH332 NH331) to RWY 33. Manado SIDs: the user's WAMM chart (2026-12-21); island procedures fictional.",
+    "route": {
+        "01": {
+            "RWY36": {
+                "next": [
+                    "GUPKA"
+                ]
+            },
+            "GUPKA": {
+                "next": [
+                    "AWU1B"
+                ]
+            },
+            "AWU1B": {
+                "next": [
+                    "WAMH"
+                ]
+            },
+            "WAMH": {
+                "next": [
+                    "RWY33"
+                ]
+            }
+        },
+        "02": {
+            "RWY18": {
+                "next": [
+                    "MIMUS"
+                ]
+            },
+            "MIMUS": {
+                "next": [
+                    "AWU1B"
+                ]
+            },
+            "AWU1B": {
+                "next": [
+                    "WAMH"
+                ]
+            },
+            "WAMH": {
+                "next": [
+                    "RWY33"
+                ]
+            }
+        }
+    },
+    "waypoints": []
+}

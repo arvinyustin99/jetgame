@@ -1,0 +1,86 @@
+{
+    "APCH RWY03": {
+        "BORDR": {
+            "altitude": "FL100",
+            "airspeed": "250kt",
+            "next": [
+                "MS034"
+            ]
+        },
+        "MS034": {
+            "altitude": "6500",
+            "airspeed": "220kt",
+            "next": [
+                "MS033"
+            ]
+        },
+        "MS033": {
+            "altitude": "4000",
+            "airspeed": "200kt",
+            "next": [
+                "MS032"
+            ]
+        },
+        "MS032": {
+            "altitude": "2500",
+            "airspeed": "180kt",
+            "next": [
+                "MS031"
+            ]
+        },
+        "MS031": {
+            "altitude": "1200",
+            "airspeed": "160kt",
+            "next": [
+                "RWY03"
+            ]
+        },
+        "RWY03": {
+            "altitude": null,
+            "airspeed": null,
+            "next": []
+        }
+    },
+    "DEPT RWY21": {
+        "RWY21": {
+            "altitude": null,
+            "airspeed": null,
+            "next": [
+                "MS211"
+            ]
+        },
+        "MS211": {
+            "altitude": "1000",
+            "airspeed": "170kt",
+            "next": [
+                "MS212"
+            ]
+        },
+        "MS212": {
+            "altitude": "3000",
+            "airspeed": "200kt",
+            "next": [
+                "NORTH"
+            ]
+        },
+        "NORTH": {
+            "altitude": "5500",
+            "airspeed": "220kt",
+            "next": [
+                "NANSA"
+            ]
+        },
+        "NANSA": {
+            "altitude": "8000",
+            "airspeed": "240kt",
+            "next": [
+                "MNGAS"
+            ]
+        },
+        "MNGAS": {
+            "altitude": "FL110",
+            "airspeed": "250kt",
+            "next": []
+        }
+    }
+}

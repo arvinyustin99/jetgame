@@ -13,7 +13,7 @@
   }
  },
  "verbal_description": "Terminal 1 covers gate A and B. Terminal 3 covers gates C and D. Terminal 2 covers gates E and F. Terminal covers gates G. Need another aerial view to set the building boundaries. The rooftop usually covered with solar panel. The terminals has glass walls and jetbridges on each gates in A, B, C, D, E, F and G. Except for gate F11.",
- "normalised": "v1.12: copy of data/original/WSSS_Aerodrome_Graph_1_23400.json with runway ids low-number first (RW02L_20R, RW02C_20C, RW02R_20L: the third runway was labelled RW20L_20R, its south threshold THR_20L and north THR20L), stand labels with their terminal (G-A-01 -> G-T1-A01; A,B T3, C,D T1 as at the real Changi, E,F T2, G T4), the second G-N4-3 relabelled G-N4-7, edge type cds_twy -> cul_de_sac; stand G-C-04 moved 20 m back along its lead-in (clear of the T1 C pier head)",
+ "normalised": "v1.12: copy of data/original/WSSS_Aerodrome_Graph_1_23400.json with runway ids low-number first (RW02L_20R, RW02C_20C, RW02R_20L: the third runway was labelled RW20L_20R, its south threshold THR_20L and north THR20L), stand labels with their terminal (G-A-01 -> G-T1-A01; A,B T3, C,D T1 as at the real Changi, E,F T2, G T4), the second G-N4-3 relabelled G-N4-7, edge type cds_twy -> cul_de_sac; stand G-C-04 moved 20 m back along its lead-in (clear of the T1 C pier head); v1.14: the taxiways parallel to the runways straightened (tools/straighten-wsss-taxiways.mjs: junction nodes moved square to the runway onto one line per taxiway)",
  "nodes": [
   {
    "id": "ARP-1",
@@ -815,9 +815,9 @@
    "type": "taxiway",
    "label": "A_B1_A1",
    "latitude": 1.357362,
-   "longitude": 104.01232,
+   "longitude": 104.0123209,
    "delta_from_arp_m": {
-    "east_m": 2561.2,
+    "east_m": 2561.3,
     "north_m": -205.5
    },
    "canvas_normalized": {
@@ -829,11 +829,11 @@
    "id": "A_B2_A2",
    "type": "taxiway",
    "label": "A_B2_A2",
-   "latitude": 1.356244,
-   "longitude": 104.011843,
+   "latitude": 1.3562422,
+   "longitude": 104.0118466,
    "delta_from_arp_m": {
-    "east_m": 2508.1,
-    "north_m": -329.7
+    "east_m": 2508.5,
+    "north_m": -329.9
    },
    "canvas_normalized": {
     "x": 0.6926,
@@ -844,11 +844,11 @@
    "id": "A_B3_A3",
    "type": "taxiway",
    "label": "A_B3_A3",
-   "latitude": 1.355208,
-   "longitude": 104.011411,
+   "latitude": 1.3552089,
+   "longitude": 104.0114092,
    "delta_from_arp_m": {
-    "east_m": 2459.9,
-    "north_m": -444.9
+    "east_m": 2459.7,
+    "north_m": -444.8
    },
    "canvas_normalized": {
     "x": 0.6877,
@@ -859,11 +859,11 @@
    "id": "A_B4",
    "type": "taxiway",
    "label": "A_B4",
-   "latitude": 1.353684,
-   "longitude": 104.010767,
+   "latitude": 1.3536858,
+   "longitude": 104.0107634,
    "delta_from_arp_m": {
-    "east_m": 2388.2,
-    "north_m": -614.3
+    "east_m": 2387.8,
+    "north_m": -614.1
    },
    "canvas_normalized": {
     "x": 0.6804,
@@ -874,11 +874,11 @@
    "id": "A_A4_1",
    "type": "taxiway",
    "label": "A_A4_1",
-   "latitude": 1.351093,
-   "longitude": 104.009664,
+   "latitude": 1.3510921,
+   "longitude": 104.0096649,
    "delta_from_arp_m": {
-    "east_m": 2265.4,
-    "north_m": -902.2
+    "east_m": 2265.5,
+    "north_m": -902.3
    },
    "canvas_normalized": {
     "x": 0.6679,
@@ -890,9 +890,9 @@
    "type": "taxiway",
    "label": "A_B5",
    "latitude": 1.350128,
-   "longitude": 104.009258,
+   "longitude": 104.0092571,
    "delta_from_arp_m": {
-    "east_m": 2220.1,
+    "east_m": 2220,
     "north_m": -1009.5
    },
    "canvas_normalized": {
@@ -934,11 +934,11 @@
    "id": "A_H",
    "type": "taxiway",
    "label": "A_H",
-   "latitude": 1.348218,
-   "longitude": 104.008446,
+   "latitude": 1.3482171,
+   "longitude": 104.0084478,
    "delta_from_arp_m": {
-    "east_m": 2129.7,
-    "north_m": -1221.7
+    "east_m": 2129.9,
+    "north_m": -1221.8
    },
    "canvas_normalized": {
     "x": 0.6541,
@@ -950,9 +950,9 @@
    "type": "taxiway",
    "label": "A_G",
    "latitude": 1.347405,
-   "longitude": 104.008102,
+   "longitude": 104.0081029,
    "delta_from_arp_m": {
-    "east_m": 2091.4,
+    "east_m": 2091.5,
     "north_m": -1312.1
    },
    "canvas_normalized": {
@@ -964,11 +964,11 @@
    "id": "A_A5_1",
    "type": "taxiway",
    "label": "A_A5_1",
-   "latitude": 1.346826,
-   "longitude": 104.007855,
+   "latitude": 1.3468251,
+   "longitude": 104.0078577,
    "delta_from_arp_m": {
-    "east_m": 2063.9,
-    "north_m": -1376.4
+    "east_m": 2064.2,
+    "north_m": -1376.5
    },
    "canvas_normalized": {
     "x": 0.6474,
@@ -980,9 +980,9 @@
    "type": "taxiway",
    "label": "A_A5_2",
    "latitude": 1.345759,
-   "longitude": 104.007405,
+   "longitude": 104.0074059,
    "delta_from_arp_m": {
-    "east_m": 2013.8,
+    "east_m": 2013.9,
     "north_m": -1495
    },
    "canvas_normalized": {
@@ -1010,9 +1010,9 @@
    "type": "taxiway",
    "label": "A_B6",
    "latitude": 1.343737,
-   "longitude": 104.006549,
+   "longitude": 104.0065499,
    "delta_from_arp_m": {
-    "east_m": 1918.4,
+    "east_m": 1918.5,
     "north_m": -1719.7
    },
    "canvas_normalized": {
@@ -1024,11 +1024,11 @@
    "id": "A_A6_1",
    "type": "taxiway",
    "label": "A_A6_1",
-   "latitude": 1.342894,
-   "longitude": 104.006196,
+   "latitude": 1.3428949,
+   "longitude": 104.0061933,
    "delta_from_arp_m": {
-    "east_m": 1879.1,
-    "north_m": -1813.4
+    "east_m": 1878.8,
+    "north_m": -1813.3
    },
    "canvas_normalized": {
     "x": 0.6286,
@@ -1039,11 +1039,11 @@
    "id": "A_A6_2",
    "type": "taxiway",
    "label": "A_A6_2",
-   "latitude": 1.341928,
-   "longitude": 104.005781,
+   "latitude": 1.3419271,
+   "longitude": 104.0057828,
    "delta_from_arp_m": {
-    "east_m": 1832.9,
-    "north_m": -1920.7
+    "east_m": 1833.1,
+    "north_m": -1920.8
    },
    "canvas_normalized": {
     "x": 0.6239,
@@ -1069,11 +1069,11 @@
    "id": "A_F",
    "type": "taxiway",
    "label": "A_F",
-   "latitude": 1.340079,
-   "longitude": 104.004996,
+   "latitude": 1.3400772,
+   "longitude": 104.0049996,
    "delta_from_arp_m": {
-    "east_m": 1745.5,
-    "north_m": -2126.2
+    "east_m": 1745.9,
+    "north_m": -2126.4
    },
    "canvas_normalized": {
     "x": 0.615,
@@ -1084,11 +1084,11 @@
    "id": "A_E",
    "type": "taxiway",
    "label": "A_E",
-   "latitude": 1.339226,
-   "longitude": 104.004643,
+   "latitude": 1.3392278,
+   "longitude": 104.0046394,
    "delta_from_arp_m": {
-    "east_m": 1706.1,
-    "north_m": -2221
+    "east_m": 1705.7,
+    "north_m": -2220.8
    },
    "canvas_normalized": {
     "x": 0.611,
@@ -1129,11 +1129,11 @@
    "id": "A_E7_2",
    "type": "taxiway",
    "label": "A_E7_2",
-   "latitude": 1.338179,
-   "longitude": 104.004193,
+   "latitude": 1.3381781,
+   "longitude": 104.0041957,
    "delta_from_arp_m": {
-    "east_m": 1656,
-    "north_m": -2337.3
+    "east_m": 1656.3,
+    "north_m": -2337.4
    },
    "canvas_normalized": {
     "x": 0.6059,
@@ -1144,11 +1144,11 @@
    "id": "A_B7",
    "type": "taxiway",
    "label": "A_B7",
-   "latitude": 1.337316,
-   "longitude": 104.003831,
+   "latitude": 1.3373169,
+   "longitude": 104.0038301,
    "delta_from_arp_m": {
-    "east_m": 1615.7,
-    "north_m": -2433.3
+    "east_m": 1615.6,
+    "north_m": -2433.2
    },
    "canvas_normalized": {
     "x": 0.6018,
@@ -1159,11 +1159,11 @@
    "id": "A_A8_1",
    "type": "taxiway",
    "label": "A_A8_1",
-   "latitude": 1.335741,
-   "longitude": 104.003161,
+   "latitude": 1.3357401,
+   "longitude": 104.0031628,
    "delta_from_arp_m": {
-    "east_m": 1541,
-    "north_m": -2608.3
+    "east_m": 1541.2,
+    "north_m": -2608.4
    },
    "canvas_normalized": {
     "x": 0.5942,
@@ -1204,11 +1204,11 @@
    "id": "A_A8_3",
    "type": "taxiway",
    "label": "A_A8_3",
-   "latitude": 1.334664,
-   "longitude": 104.002711,
+   "latitude": 1.3346658,
+   "longitude": 104.0027074,
    "delta_from_arp_m": {
-    "east_m": 1490.9,
-    "north_m": -2728
+    "east_m": 1490.5,
+    "north_m": -2727.8
    },
    "canvas_normalized": {
     "x": 0.5891,
@@ -1219,11 +1219,11 @@
    "id": "A_B8",
    "type": "taxiway",
    "label": "A_B8",
-   "latitude": 1.333556,
-   "longitude": 104.002234,
+   "latitude": 1.3335551,
+   "longitude": 104.0022367,
    "delta_from_arp_m": {
-    "east_m": 1437.8,
-    "north_m": -2851.1
+    "east_m": 1438.1,
+    "north_m": -2851.2
    },
    "canvas_normalized": {
     "x": 0.5837,
@@ -1234,11 +1234,11 @@
    "id": "A_B9",
    "type": "taxiway",
    "label": "A_B9",
-   "latitude": 1.331829,
-   "longitude": 104.001511,
+   "latitude": 1.3318308,
+   "longitude": 104.0015074,
    "delta_from_arp_m": {
-    "east_m": 1357.2,
-    "north_m": -3043
+    "east_m": 1356.8,
+    "north_m": -3042.8
    },
    "canvas_normalized": {
     "x": 0.5755,
@@ -1279,11 +1279,11 @@
    "id": "A_B11",
    "type": "taxiway",
    "label": "A_B11",
-   "latitude": 1.327999,
-   "longitude": 103.999887,
+   "latitude": 1.3279999,
+   "longitude": 103.9998843,
    "delta_from_arp_m": {
-    "east_m": 1176.4,
-    "north_m": -3468.7
+    "east_m": 1176.1,
+    "north_m": -3468.6
    },
    "canvas_normalized": {
     "x": 0.5571,
@@ -1295,9 +1295,9 @@
    "type": "taxiway",
    "label": "A_B12_A10",
    "latitude": 1.325032,
-   "longitude": 103.998625,
+   "longitude": 103.9986259,
    "delta_from_arp_m": {
-    "east_m": 1035.9,
+    "east_m": 1036,
     "north_m": -3798.4
    },
    "canvas_normalized": {
@@ -1309,11 +1309,11 @@
    "id": "A_B13_A11",
    "type": "taxiway",
    "label": "A_B13_A11",
-   "latitude": 1.324016,
-   "longitude": 103.998193,
+   "latitude": 1.3240151,
+   "longitude": 103.9981957,
    "delta_from_arp_m": {
-    "east_m": 987.7,
-    "north_m": -3911.3
+    "east_m": 988,
+    "north_m": -3911.4
    },
    "canvas_normalized": {
     "x": 0.5379,
@@ -1339,14 +1339,14 @@
    "id": "A_B14_A12",
    "type": "taxiway",
    "label": "A_B14_A12",
-   "latitude": 1.322888,
-   "longitude": 103.997725,
+   "latitude": 1.3228907,
+   "longitude": 103.9977196,
    "delta_from_arp_m": {
-    "east_m": 935.6,
-    "north_m": -4036.7
+    "east_m": 935,
+    "north_m": -4036.4
    },
    "canvas_normalized": {
-    "x": 0.5326,
+    "x": 0.5325,
     "y": 0.8125
    }
   },
@@ -1369,29 +1369,29 @@
    "id": "B14_3",
    "type": "taxiway",
    "label": "B14_3",
-   "latitude": 1.323538,
-   "longitude": 103.997037,
+   "latitude": 1.3235579,
+   "longitude": 103.9969903,
    "delta_from_arp_m": {
-    "east_m": 859,
-    "north_m": -3964.4
+    "east_m": 853.8,
+    "north_m": -3962.2
    },
    "canvas_normalized": {
-    "x": 0.5248,
-    "y": 0.8061
+    "x": 0.5243,
+    "y": 0.8059
    }
   },
   {
    "id": "B_B13",
    "type": "taxiway",
    "label": "B_B13",
-   "latitude": 1.324382,
-   "longitude": 103.997328,
+   "latitude": 1.3243775,
+   "longitude": 103.9973379,
    "delta_from_arp_m": {
-    "east_m": 891.4,
-    "north_m": -3870.7
+    "east_m": 892.5,
+    "north_m": -3871.2
    },
    "canvas_normalized": {
-    "x": 0.5281,
+    "x": 0.5282,
     "y": 0.7978
    }
   },
@@ -1400,9 +1400,9 @@
    "type": "taxiway",
    "label": "B_B12",
    "latitude": 1.325398,
-   "longitude": 103.997769,
+   "longitude": 103.9977699,
    "delta_from_arp_m": {
-    "east_m": 940.5,
+    "east_m": 940.6,
     "north_m": -3757.8
    },
    "canvas_normalized": {
@@ -1430,9 +1430,9 @@
    "type": "taxiway",
    "label": "MY_MY9",
    "latitude": 1.327166,
-   "longitude": 104.003214,
+   "longitude": 104.0032149,
    "delta_from_arp_m": {
-    "east_m": 1546.9,
+    "east_m": 1547,
     "north_m": -3561.3
    },
    "canvas_normalized": {
@@ -1444,11 +1444,11 @@
    "id": "MY_MY8",
    "type": "taxiway",
    "label": "MY_MY8",
-   "latitude": 1.329421,
-   "longitude": 104.004167,
+   "latitude": 1.3294201,
+   "longitude": 104.0041697,
    "delta_from_arp_m": {
-    "east_m": 1653.1,
-    "north_m": -3310.6
+    "east_m": 1653.4,
+    "north_m": -3310.7
    },
    "canvas_normalized": {
     "x": 0.6056,
@@ -1459,11 +1459,11 @@
    "id": "MY_MY7",
    "type": "taxiway",
    "label": "MY_MY7",
-   "latitude": 1.334095,
-   "longitude": 104.006152,
+   "latitude": 1.3340959,
+   "longitude": 104.0061502,
    "delta_from_arp_m": {
-    "east_m": 1874.2,
-    "north_m": -2791.2
+    "east_m": 1874,
+    "north_m": -2791.1
    },
    "canvas_normalized": {
     "x": 0.6281,
@@ -1474,11 +1474,11 @@
    "id": "MY_MY6",
    "type": "taxiway",
    "label": "MY_MY6",
-   "latitude": 1.335192,
-   "longitude": 104.00662,
+   "latitude": 1.3351938,
+   "longitude": 104.0066155,
    "delta_from_arp_m": {
-    "east_m": 1926.3,
-    "north_m": -2669.3
+    "east_m": 1925.8,
+    "north_m": -2669.1
    },
    "canvas_normalized": {
     "x": 0.6334,
@@ -1489,11 +1489,11 @@
    "id": "MY_MY5",
    "type": "taxiway",
    "label": "MY_MY5",
-   "latitude": 1.338647,
-   "longitude": 104.008075,
+   "latitude": 1.3386461,
+   "longitude": 104.0080768,
    "delta_from_arp_m": {
-    "east_m": 2088.5,
-    "north_m": -2285.4
+    "east_m": 2088.7,
+    "north_m": -2285.5
    },
    "canvas_normalized": {
     "x": 0.6499,
@@ -1504,11 +1504,11 @@
    "id": "MY_MY4",
    "type": "taxiway",
    "label": "MY_MY4",
-   "latitude": 1.343879,
-   "longitude": 104.01029,
+   "latitude": 1.3438772,
+   "longitude": 104.0102936,
    "delta_from_arp_m": {
-    "east_m": 2335.1,
-    "north_m": -1703.9
+    "east_m": 2335.5,
+    "north_m": -1704.1
    },
    "canvas_normalized": {
     "x": 0.675,
@@ -1519,11 +1519,11 @@
    "id": "MY_MY3",
    "type": "taxiway",
    "label": "MY_MY3",
-   "latitude": 1.346755,
-   "longitude": 104.011517,
+   "latitude": 1.3467568,
+   "longitude": 104.0115134,
    "delta_from_arp_m": {
-    "east_m": 2471.7,
-    "north_m": -1384.3
+    "east_m": 2471.3,
+    "north_m": -1384.1
    },
    "canvas_normalized": {
     "x": 0.6889,
@@ -1549,11 +1549,11 @@
    "id": "MY_MY1",
    "type": "taxiway",
    "label": "MY_MY1",
-   "latitude": 1.354913,
-   "longitude": 104.014967,
+   "latitude": 1.3549121,
+   "longitude": 104.0149679,
    "delta_from_arp_m": {
-    "east_m": 2856,
-    "north_m": -477.6
+    "east_m": 2856.1,
+    "north_m": -477.7
    },
    "canvas_normalized": {
     "x": 0.728,
@@ -1580,9 +1580,9 @@
    "type": "taxiway",
    "label": "B_J110_B1",
    "latitude": 1.357728,
-   "longitude": 104.011464,
+   "longitude": 104.0114649,
    "delta_from_arp_m": {
-    "east_m": 2465.8,
+    "east_m": 2465.9,
     "north_m": -164.9
    },
    "canvas_normalized": {
@@ -1594,11 +1594,11 @@
    "id": "J12_J10",
    "type": "taxiway",
    "label": "J12_J10",
-   "latitude": 1.358083,
-   "longitude": 104.010634,
+   "latitude": 1.3580821,
+   "longitude": 104.0106358,
    "delta_from_arp_m": {
-    "east_m": 2373.5,
-    "north_m": -125.3
+    "east_m": 2373.7,
+    "north_m": -125.4
    },
    "canvas_normalized": {
     "x": 0.6789,
@@ -1610,9 +1610,9 @@
    "type": "taxiway",
    "label": "J12_J9",
    "latitude": 1.356183,
-   "longitude": 104.009831,
+   "longitude": 104.0098319,
    "delta_from_arp_m": {
-    "east_m": 2284,
+    "east_m": 2284.1,
     "north_m": -336.5
    },
    "canvas_normalized": {
@@ -1624,11 +1624,11 @@
    "id": "B_B2",
    "type": "taxiway",
    "label": "B_B2",
-   "latitude": 1.35661,
-   "longitude": 104.010987,
+   "latitude": 1.3566091,
+   "longitude": 104.0109897,
    "delta_from_arp_m": {
-    "east_m": 2412.8,
-    "north_m": -289.1
+    "east_m": 2413.1,
+    "north_m": -289.2
    },
    "canvas_normalized": {
     "x": 0.6829,
@@ -1639,14 +1639,14 @@
    "id": "B_J9",
    "type": "taxiway",
    "label": "B_J9",
-   "latitude": 1.355828,
-   "longitude": 104.01067,
+   "latitude": 1.3558316,
+   "longitude": 104.0106619,
    "delta_from_arp_m": {
-    "east_m": 2377.4,
-    "north_m": -376
+    "east_m": 2376.5,
+    "north_m": -375.6
    },
    "canvas_normalized": {
-    "x": 0.6793,
+    "x": 0.6792,
     "y": 0.4883
    }
   },
@@ -1654,14 +1654,14 @@
    "id": "B_B3",
    "type": "taxiway",
    "label": "B_B3",
-   "latitude": 1.355574,
-   "longitude": 104.010546,
+   "latitude": 1.3555722,
+   "longitude": 104.0105514,
    "delta_from_arp_m": {
-    "east_m": 2363.6,
-    "north_m": -404.2
+    "east_m": 2364.2,
+    "north_m": -404.4
    },
    "canvas_normalized": {
-    "x": 0.6779,
+    "x": 0.678,
     "y": 0.4908
    }
   },
@@ -1669,11 +1669,11 @@
    "id": "J12_J8",
    "type": "taxiway",
    "label": "J12_J8",
-   "latitude": 1.354405,
-   "longitude": 104.009081,
+   "latitude": 1.3544059,
+   "longitude": 104.0090792,
    "delta_from_arp_m": {
-    "east_m": 2200.5,
-    "north_m": -534.1
+    "east_m": 2200.3,
+    "north_m": -534
    },
    "canvas_normalized": {
     "x": 0.6613,
@@ -1684,11 +1684,11 @@
    "id": "B_J8_B4",
    "type": "taxiway",
    "label": "B_J8_B4",
-   "latitude": 1.35405,
-   "longitude": 104.009902,
+   "latitude": 1.3540482,
+   "longitude": 104.0099056,
    "delta_from_arp_m": {
-    "east_m": 2291.9,
-    "north_m": -573.6
+    "east_m": 2292.3,
+    "north_m": -573.8
    },
    "canvas_normalized": {
     "x": 0.6706,
@@ -1714,14 +1714,14 @@
    "id": "B_B5",
    "type": "taxiway",
    "label": "B_B5",
-   "latitude": 1.350494,
-   "longitude": 104.008393,
+   "latitude": 1.3504913,
+   "longitude": 104.0083993,
    "delta_from_arp_m": {
-    "east_m": 2123.8,
-    "north_m": -968.8
+    "east_m": 2124.5,
+    "north_m": -969.1
    },
    "canvas_normalized": {
-    "x": 0.6535,
+    "x": 0.6536,
     "y": 0.5408
    }
   },
@@ -1730,9 +1730,9 @@
    "type": "taxiway",
    "label": "B_H",
    "latitude": 1.348583,
-   "longitude": 104.00759,
+   "longitude": 104.0075909,
    "delta_from_arp_m": {
-    "east_m": 2034.4,
+    "east_m": 2034.5,
     "north_m": -1181.1
    },
    "canvas_normalized": {
@@ -1744,14 +1744,14 @@
    "id": "B_G",
    "type": "taxiway",
    "label": "B_G",
-   "latitude": 1.347771,
-   "longitude": 104.007237,
+   "latitude": 1.3477674,
+   "longitude": 104.0072451,
    "delta_from_arp_m": {
-    "east_m": 1995.1,
-    "north_m": -1271.4
+    "east_m": 1996,
+    "north_m": -1271.8
    },
    "canvas_normalized": {
-    "x": 0.6404,
+    "x": 0.6405,
     "y": 0.5676
    }
   },
@@ -1759,14 +1759,14 @@
    "id": "B_B6",
    "type": "taxiway",
    "label": "B_B6",
-   "latitude": 1.344103,
-   "longitude": 104.005684,
+   "latitude": 1.3440994,
+   "longitude": 104.0056921,
    "delta_from_arp_m": {
-    "east_m": 1822.1,
-    "north_m": -1679
+    "east_m": 1823,
+    "north_m": -1679.4
    },
    "canvas_normalized": {
-    "x": 0.6228,
+    "x": 0.6229,
     "y": 0.6037
    }
   },
@@ -1774,11 +1774,11 @@
    "id": "B_F",
    "type": "taxiway",
    "label": "B_F",
-   "latitude": 1.340445,
-   "longitude": 104.00414,
+   "latitude": 1.3404432,
+   "longitude": 104.0041436,
    "delta_from_arp_m": {
-    "east_m": 1650.1,
-    "north_m": -2085.5
+    "east_m": 1650.5,
+    "north_m": -2085.7
    },
    "canvas_normalized": {
     "x": 0.6053,
@@ -1789,11 +1789,11 @@
    "id": "B_E",
    "type": "taxiway",
    "label": "B_E",
-   "latitude": 1.339592,
-   "longitude": 104.003778,
+   "latitude": 1.3395902,
+   "longitude": 104.0037816,
    "delta_from_arp_m": {
-    "east_m": 1609.8,
-    "north_m": -2180.4
+    "east_m": 1610.2,
+    "north_m": -2180.6
    },
    "canvas_normalized": {
     "x": 0.6012,
@@ -1804,11 +1804,11 @@
    "id": "B_B7",
    "type": "taxiway",
    "label": "B_B7",
-   "latitude": 1.337681,
-   "longitude": 104.002975,
+   "latitude": 1.3376819,
+   "longitude": 104.0029732,
    "delta_from_arp_m": {
-    "east_m": 1520.4,
-    "north_m": -2392.6
+    "east_m": 1520.2,
+    "north_m": -2392.5
    },
    "canvas_normalized": {
     "x": 0.5921,
@@ -1819,14 +1819,14 @@
    "id": "B_B8",
    "type": "taxiway",
    "label": "B_B8",
-   "latitude": 1.333922,
-   "longitude": 104.001387,
+   "latitude": 1.3339247,
+   "longitude": 104.0013816,
    "delta_from_arp_m": {
-    "east_m": 1343.5,
-    "north_m": -2810.4
+    "east_m": 1342.9,
+    "north_m": -2810.1
    },
    "canvas_normalized": {
-    "x": 0.5741,
+    "x": 0.574,
     "y": 0.7039
    }
   },
@@ -1834,11 +1834,11 @@
    "id": "B_B9",
    "type": "taxiway",
    "label": "B_B9",
-   "latitude": 1.332195,
-   "longitude": 104.000646,
+   "latitude": 1.3321941,
+   "longitude": 104.0006487,
    "delta_from_arp_m": {
-    "east_m": 1260.9,
-    "north_m": -3002.4
+    "east_m": 1261.2,
+    "north_m": -3002.5
    },
    "canvas_normalized": {
     "x": 0.5657,
@@ -1850,9 +1850,9 @@
    "type": "taxiway",
    "label": "B_B10",
    "latitude": 1.331372,
-   "longitude": 104.000302,
+   "longitude": 104.0003011,
    "delta_from_arp_m": {
-    "east_m": 1222.6,
+    "east_m": 1222.5,
     "north_m": -3093.8
    },
    "canvas_normalized": {
@@ -1864,11 +1864,11 @@
    "id": "B_B11",
    "type": "taxiway",
    "label": "B_B11",
-   "latitude": 1.328364,
-   "longitude": 103.999022,
+   "latitude": 1.3283622,
+   "longitude": 103.9990256,
    "delta_from_arp_m": {
-    "east_m": 1080.1,
-    "north_m": -3428.1
+    "east_m": 1080.5,
+    "north_m": -3428.3
    },
    "canvas_normalized": {
     "x": 0.5473,
@@ -1879,11 +1879,11 @@
    "id": "B_J11",
    "type": "taxiway",
    "label": "B_J11",
-   "latitude": 1.360898,
-   "longitude": 104.012805,
+   "latitude": 1.3608971,
+   "longitude": 104.0128068,
    "delta_from_arp_m": {
-    "east_m": 2615.2,
-    "north_m": 187.4
+    "east_m": 2615.4,
+    "north_m": 187.3
    },
    "canvas_normalized": {
     "x": 0.7035,
@@ -1925,9 +1925,9 @@
    "type": "taxiway",
    "label": "J11_1",
    "latitude": 1.362157,
-   "longitude": 104.012364,
+   "longitude": 104.0123631,
    "delta_from_arp_m": {
-    "east_m": 2566.1,
+    "east_m": 2566,
     "north_m": 327.5
    },
    "canvas_normalized": {
@@ -1939,11 +1939,11 @@
    "id": "B0_1",
    "type": "taxiway",
    "label": "B0_1",
-   "latitude": 1.363712,
-   "longitude": 104.013996,
+   "latitude": 1.3637111,
+   "longitude": 104.0139987,
    "delta_from_arp_m": {
-    "east_m": 2747.9,
-    "north_m": 500.2
+    "east_m": 2748.2,
+    "north_m": 500.1
    },
    "canvas_normalized": {
     "x": 0.717,
@@ -2014,11 +2014,11 @@
    "id": "D_D6_G",
    "type": "taxiway",
    "label": "D_D6_G",
-   "latitude": 1.352272,
-   "longitude": 103.996675,
+   "latitude": 1.3522738,
+   "longitude": 103.9966714,
    "delta_from_arp_m": {
-    "east_m": 818.7,
-    "north_m": -771.2
+    "east_m": 818.3,
+    "north_m": -771
    },
    "canvas_normalized": {
     "x": 0.5207,
@@ -2044,11 +2044,11 @@
    "id": "L_C12_1",
    "type": "taxiway",
    "label": "L_C12_1",
-   "latitude": 1.329157,
-   "longitude": 103.987825,
+   "latitude": 1.3291588,
+   "longitude": 103.9878214,
    "delta_from_arp_m": {
-    "east_m": -167.1,
-    "north_m": -3340
+    "east_m": -167.5,
+    "north_m": -3339.8
    },
    "canvas_normalized": {
     "x": 0.4204,
@@ -2074,11 +2074,11 @@
    "id": "D_D12_C12",
    "type": "taxiway",
    "label": "D_D12_C12",
-   "latitude": 1.329889,
-   "longitude": 103.98719,
+   "latitude": 1.3298881,
+   "longitude": 103.9871909,
    "delta_from_arp_m": {
-    "east_m": -237.8,
-    "north_m": -3258.7
+    "east_m": -237.7,
+    "north_m": -3258.8
    },
    "canvas_normalized": {
     "x": 0.4132,
@@ -2104,14 +2104,14 @@
    "id": "L_C13",
    "type": "taxiway",
    "label": "L_C13",
-   "latitude": 1.328527,
-   "longitude": 103.98756,
+   "latitude": 1.3285288,
+   "longitude": 103.9875546,
    "delta_from_arp_m": {
-    "east_m": -196.6,
-    "north_m": -3410
+    "east_m": -197.2,
+    "north_m": -3409.8
    },
    "canvas_normalized": {
-    "x": 0.4174,
+    "x": 0.4173,
     "y": 0.757
    }
   },
@@ -2119,14 +2119,14 @@
    "id": "L_C14",
    "type": "taxiway",
    "label": "L_C14",
-   "latitude": 1.327409,
-   "longitude": 103.987075,
+   "latitude": 1.3274072,
+   "longitude": 103.9870795,
    "delta_from_arp_m": {
-    "east_m": -250.6,
-    "north_m": -3534.2
+    "east_m": -250.1,
+    "north_m": -3534.4
    },
    "canvas_normalized": {
-    "x": 0.4119,
+    "x": 0.412,
     "y": 0.768
    }
   },
@@ -2134,14 +2134,14 @@
    "id": "D_D14_C14",
    "type": "taxiway",
    "label": "D_D14_C14",
-   "latitude": 1.327735,
-   "longitude": 103.986272,
+   "latitude": 1.3277323,
+   "longitude": 103.9862774,
    "delta_from_arp_m": {
-    "east_m": -340,
-    "north_m": -3498.1
+    "east_m": -339.4,
+    "north_m": -3498.4
    },
    "canvas_normalized": {
-    "x": 0.4028,
+    "x": 0.4029,
     "y": 0.7648
    }
   },
@@ -2164,11 +2164,11 @@
    "id": "L_1",
    "type": "taxiway",
    "label": "L_1",
-   "latitude": 1.32176,
-   "longitude": 103.984684,
+   "latitude": 1.3217582,
+   "longitude": 103.9846876,
    "delta_from_arp_m": {
-    "east_m": -517,
-    "north_m": -4162
+    "east_m": -516.6,
+    "north_m": -4162.2
    },
    "canvas_normalized": {
     "x": 0.3848,
@@ -2209,30 +2209,30 @@
    "id": "L_4",
    "type": "taxiway",
    "label": "L_4",
-   "latitude": 1.323803,
-   "longitude": 103.979892,
+   "latitude": 1.3238211,
+   "longitude": 103.9798507,
    "delta_from_arp_m": {
-    "east_m": -1050.6,
-    "north_m": -3935
+    "east_m": -1055.2,
+    "north_m": -3933
    },
    "canvas_normalized": {
-    "x": 0.3305,
-    "y": 0.8035
+    "x": 0.33,
+    "y": 0.8033
    }
   },
   {
    "id": "L_U_U13",
    "type": "taxiway",
    "label": "L_U_U13",
-   "latitude": 1.329441,
-   "longitude": 103.982284,
+   "latitude": 1.32946,
+   "longitude": 103.98224,
    "delta_from_arp_m": {
-    "east_m": -784.3,
-    "north_m": -3308.4
+    "east_m": -789.2,
+    "north_m": -3306.3
    },
    "canvas_normalized": {
-    "x": 0.3576,
-    "y": 0.748
+    "x": 0.3571,
+    "y": 0.7478
    }
   },
   {
@@ -2240,9 +2240,9 @@
    "type": "taxiway",
    "label": "T_U13_T13",
    "latitude": 1.329106,
-   "longitude": 103.98306,
+   "longitude": 103.9830591,
    "delta_from_arp_m": {
-    "east_m": -697.8,
+    "east_m": -697.9,
     "north_m": -3345.6
    },
    "canvas_normalized": {
@@ -2284,11 +2284,11 @@
    "id": "T_U11_T11",
    "type": "taxiway",
    "label": "T_U11_T11",
-   "latitude": 1.33126,
-   "longitude": 103.983969,
+   "latitude": 1.3312591,
+   "longitude": 103.9839708,
    "delta_from_arp_m": {
-    "east_m": -596.6,
-    "north_m": -3106.3
+    "east_m": -596.4,
+    "north_m": -3106.4
    },
    "canvas_normalized": {
     "x": 0.3767,
@@ -2299,41 +2299,41 @@
    "id": "U_U12",
    "type": "taxiway",
    "label": "U_U12",
-   "latitude": 1.33059,
-   "longitude": 103.982698,
+   "latitude": 1.3305828,
+   "longitude": 103.9827142,
    "delta_from_arp_m": {
-    "east_m": -738.1,
-    "north_m": -3180.8
+    "east_m": -736.3,
+    "north_m": -3181.6
    },
    "canvas_normalized": {
-    "x": 0.3623,
-    "y": 0.7367
+    "x": 0.3625,
+    "y": 0.7368
    }
   },
   {
    "id": "U_U11",
    "type": "taxiway",
    "label": "U_U11",
-   "latitude": 1.331606,
-   "longitude": 103.983166,
+   "latitude": 1.3316123,
+   "longitude": 103.9831507,
    "delta_from_arp_m": {
-    "east_m": -686,
-    "north_m": -3067.9
+    "east_m": -687.7,
+    "north_m": -3067.2
    },
    "canvas_normalized": {
-    "x": 0.3676,
-    "y": 0.7267
+    "x": 0.3674,
+    "y": 0.7266
    }
   },
   {
    "id": "D_D11",
    "type": "taxiway",
    "label": "D_D11",
-   "latitude": 1.332825,
-   "longitude": 103.988434,
+   "latitude": 1.3328241,
+   "longitude": 103.9884349,
    "delta_from_arp_m": {
-    "east_m": -99.3,
-    "north_m": -2932.4
+    "east_m": -99.2,
+    "north_m": -2932.5
    },
    "canvas_normalized": {
     "x": 0.4273,
@@ -2345,9 +2345,9 @@
    "type": "taxiway",
    "label": "D_D10_1",
    "latitude": 1.335466,
-   "longitude": 103.989554,
+   "longitude": 103.9895531,
    "delta_from_arp_m": {
-    "east_m": 25.6,
+    "east_m": 25.5,
     "north_m": -2638.8
    },
    "canvas_normalized": {
@@ -2374,11 +2374,11 @@
    "id": "D_D10_2",
    "type": "taxiway",
    "label": "D_D10_2",
-   "latitude": 1.336828,
-   "longitude": 103.990128,
+   "latitude": 1.3368271,
+   "longitude": 103.9901298,
    "delta_from_arp_m": {
-    "east_m": 89.4,
-    "north_m": -2487.5
+    "east_m": 89.6,
+    "north_m": -2487.6
    },
    "canvas_normalized": {
     "x": 0.4465,
@@ -2419,11 +2419,11 @@
    "id": "D_D9_2",
    "type": "taxiway",
    "label": "D_D9_2",
-   "latitude": 1.340536,
-   "longitude": 103.991699,
+   "latitude": 1.3405351,
+   "longitude": 103.9917008,
    "delta_from_arp_m": {
-    "east_m": 264.4,
-    "north_m": -2075.4
+    "east_m": 264.6,
+    "north_m": -2075.5
    },
    "canvas_normalized": {
     "x": 0.4643,
@@ -2464,11 +2464,11 @@
    "id": "D_D8_2",
    "type": "taxiway",
    "label": "D_D8_2",
-   "latitude": 1.344245,
-   "longitude": 103.993269,
+   "latitude": 1.3442441,
+   "longitude": 103.9932708,
    "delta_from_arp_m": {
-    "east_m": 439.3,
-    "north_m": -1663.2
+    "east_m": 439.5,
+    "north_m": -1663.3
    },
    "canvas_normalized": {
     "x": 0.4821,
@@ -2494,14 +2494,14 @@
    "id": "D_D7_1",
    "type": "taxiway",
    "label": "D_D7_1",
-   "latitude": 1.347872,
-   "longitude": 103.994813,
+   "latitude": 1.3478738,
+   "longitude": 103.9948085,
    "delta_from_arp_m": {
-    "east_m": 611.3,
-    "north_m": -1260.1
+    "east_m": 610.8,
+    "north_m": -1259.9
    },
    "canvas_normalized": {
-    "x": 0.4996,
+    "x": 0.4995,
     "y": 0.5666
    }
   },
@@ -2509,11 +2509,11 @@
    "id": "D_D7_2",
    "type": "taxiway",
    "label": "D_D7_2",
-   "latitude": 1.346704,
-   "longitude": 103.99431,
+   "latitude": 1.3467031,
+   "longitude": 103.9943118,
    "delta_from_arp_m": {
-    "east_m": 555.3,
-    "north_m": -1390
+    "east_m": 555.5,
+    "north_m": -1390.1
    },
    "canvas_normalized": {
     "x": 0.4939,
@@ -2539,11 +2539,11 @@
    "id": "D_D6_1",
    "type": "taxiway",
    "label": "D_D6_1",
-   "latitude": 1.350626,
-   "longitude": 103.995969,
+   "latitude": 1.3506242,
+   "longitude": 103.9959735,
    "delta_from_arp_m": {
-    "east_m": 740,
-    "north_m": -954.1
+    "east_m": 740.5,
+    "north_m": -954.3
    },
    "canvas_normalized": {
     "x": 0.5127,
@@ -2569,11 +2569,11 @@
    "id": "D_D5_1",
    "type": "taxiway",
    "label": "D_D5_1",
-   "latitude": 1.354507,
-   "longitude": 103.997619,
+   "latitude": 1.3545079,
+   "longitude": 103.9976181,
    "delta_from_arp_m": {
-    "east_m": 923.8,
-    "north_m": -522.8
+    "east_m": 923.7,
+    "north_m": -522.7
    },
    "canvas_normalized": {
     "x": 0.5314,
@@ -2585,9 +2585,9 @@
    "type": "taxiway",
    "label": "D_D5_2",
    "latitude": 1.355635,
-   "longitude": 103.998096,
+   "longitude": 103.9980951,
    "delta_from_arp_m": {
-    "east_m": 976.9,
+    "east_m": 976.8,
     "north_m": -397.5
    },
    "canvas_normalized": {
@@ -2599,11 +2599,11 @@
    "id": "D_D4",
    "type": "taxiway",
    "label": "D_D4",
-   "latitude": 1.357331,
-   "longitude": 103.998819,
+   "latitude": 1.3573328,
+   "longitude": 103.9988145,
    "delta_from_arp_m": {
-    "east_m": 1057.5,
-    "north_m": -208.9
+    "east_m": 1057,
+    "north_m": -208.7
    },
    "canvas_normalized": {
     "x": 0.545,
@@ -2614,11 +2614,11 @@
    "id": "D_D3_C3",
    "type": "taxiway",
    "label": "D_D3_C3",
-   "latitude": 1.360064,
-   "longitude": 103.999975,
+   "latitude": 1.3600658,
+   "longitude": 103.9999714,
    "delta_from_arp_m": {
-    "east_m": 1186.2,
-    "north_m": 94.8
+    "east_m": 1185.8,
+    "north_m": 95
    },
    "canvas_normalized": {
     "x": 0.5581,
@@ -2644,11 +2644,11 @@
    "id": "C_C3_2",
    "type": "taxiway",
    "label": "C_C3_2",
-   "latitude": 1.360075,
-   "longitude": 104.000981,
+   "latitude": 1.3600759,
+   "longitude": 104.0009792,
    "delta_from_arp_m": {
-    "east_m": 1298.3,
-    "north_m": 96
+    "east_m": 1298.1,
+    "north_m": 96.1
    },
    "canvas_normalized": {
     "x": 0.5695,
@@ -2660,9 +2660,9 @@
    "type": "taxiway",
    "label": "C_C2",
    "latitude": 1.360786,
-   "longitude": 104.001281,
+   "longitude": 104.0012801,
    "delta_from_arp_m": {
-    "east_m": 1331.7,
+    "east_m": 1331.6,
     "north_m": 175
    },
    "canvas_normalized": {
@@ -2689,11 +2689,11 @@
    "id": "D_D2_C2",
    "type": "taxiway",
    "label": "D_D2_C2",
-   "latitude": 1.361141,
-   "longitude": 104.000425,
+   "latitude": 1.3611401,
+   "longitude": 104.0004268,
    "delta_from_arp_m": {
-    "east_m": 1236.4,
-    "north_m": 214.5
+    "east_m": 1236.6,
+    "north_m": 214.4
    },
    "canvas_normalized": {
     "x": 0.5632,
@@ -2705,9 +2705,9 @@
    "type": "taxiway",
    "label": "D_D1_C1",
    "latitude": 1.362279,
-   "longitude": 104.000911,
+   "longitude": 104.0009101,
    "delta_from_arp_m": {
-    "east_m": 1290.4,
+    "east_m": 1290.3,
     "north_m": 341
    },
    "canvas_normalized": {
@@ -2734,11 +2734,11 @@
    "id": "C_1",
    "type": "taxiway",
    "label": "C_1",
-   "latitude": 1.367563,
-   "longitude": 104.004149,
+   "latitude": 1.3675621,
+   "longitude": 104.0041508,
    "delta_from_arp_m": {
-    "east_m": 1651.1,
-    "north_m": 928.2
+    "east_m": 1651.3,
+    "north_m": 928.1
    },
    "canvas_normalized": {
     "x": 0.6054,
@@ -2809,11 +2809,11 @@
    "id": "N_P8",
    "type": "taxiway",
    "label": "N_P8",
-   "latitude": 1.366973,
-   "longitude": 103.99814,
+   "latitude": 1.3669739,
+   "longitude": 103.9981373,
    "delta_from_arp_m": {
-    "east_m": 981.8,
-    "north_m": 862.7
+    "east_m": 981.5,
+    "north_m": 862.8
    },
    "canvas_normalized": {
     "x": 0.5373,
@@ -2824,14 +2824,14 @@
    "id": "P_P8",
    "type": "taxiway",
    "label": "P_P8",
-   "latitude": 1.365968,
-   "longitude": 103.997716,
+   "latitude": 1.3659698,
+   "longitude": 103.9977106,
    "delta_from_arp_m": {
-    "east_m": 934.6,
-    "north_m": 750.9
+    "east_m": 934,
+    "north_m": 751.1
    },
    "canvas_normalized": {
-    "x": 0.5325,
+    "x": 0.5324,
     "y": 0.3885
    }
   },
@@ -2839,11 +2839,11 @@
    "id": "P_T",
    "type": "taxiway",
    "label": "P_T",
-   "latitude": 1.365622,
-   "longitude": 103.998528,
+   "latitude": 1.3656238,
+   "longitude": 103.9985244,
    "delta_from_arp_m": {
-    "east_m": 1025.1,
-    "north_m": 712.5
+    "east_m": 1024.7,
+    "north_m": 712.7
    },
    "canvas_normalized": {
     "x": 0.5417,
@@ -2869,11 +2869,11 @@
    "id": "T_Q_T1",
    "type": "taxiway",
    "label": "T_Q_T1",
-   "latitude": 1.364017,
-   "longitude": 103.99784,
+   "latitude": 1.3640152,
+   "longitude": 103.9978436,
    "delta_from_arp_m": {
-    "east_m": 948.4,
-    "north_m": 534.1
+    "east_m": 948.8,
+    "north_m": 533.9
    },
    "canvas_normalized": {
     "x": 0.5339,
@@ -2884,14 +2884,14 @@
    "id": "T_P2_T2",
    "type": "taxiway",
    "label": "T_P2_T2",
-   "latitude": 1.362513,
-   "longitude": 103.997213,
+   "latitude": 1.3625148,
+   "longitude": 103.9972076,
    "delta_from_arp_m": {
-    "east_m": 878.6,
-    "north_m": 367
+    "east_m": 878,
+    "north_m": 367.2
    },
    "canvas_normalized": {
-    "x": 0.5268,
+    "x": 0.5267,
     "y": 0.4225
    }
   },
@@ -2899,11 +2899,11 @@
    "id": "T_P3_T3",
    "type": "taxiway",
    "label": "T_P3_T3",
-   "latitude": 1.361436,
-   "longitude": 103.996755,
+   "latitude": 1.3614369,
+   "longitude": 103.9967523,
    "delta_from_arp_m": {
-    "east_m": 827.5,
-    "north_m": 247.3
+    "east_m": 827.2,
+    "north_m": 247.4
    },
    "canvas_normalized": {
     "x": 0.5216,
@@ -2914,14 +2914,14 @@
    "id": "P8_P3",
    "type": "taxiway",
    "label": "P8_P3",
-   "latitude": 1.361782,
-   "longitude": 103.995943,
+   "latitude": 1.3617838,
+   "longitude": 103.9959385,
    "delta_from_arp_m": {
-    "east_m": 737.1,
-    "north_m": 285.7
+    "east_m": 736.6,
+    "north_m": 285.9
    },
    "canvas_normalized": {
-    "x": 0.5124,
+    "x": 0.5123,
     "y": 0.4297
    }
   },
@@ -2930,9 +2930,9 @@
    "type": "taxiway",
    "label": "P8_P2",
    "latitude": 1.362859,
-   "longitude": 103.996393,
+   "longitude": 103.9963939,
    "delta_from_arp_m": {
-    "east_m": 787.2,
+    "east_m": 787.3,
     "north_m": 405.4
    },
    "canvas_normalized": {
@@ -2944,11 +2944,11 @@
    "id": "P8_Q",
    "type": "taxiway",
    "label": "P8_Q",
-   "latitude": 1.364362,
-   "longitude": 103.997028,
+   "latitude": 1.3643611,
+   "longitude": 103.9970298,
    "delta_from_arp_m": {
-    "east_m": 858,
-    "north_m": 572.5
+    "east_m": 858.2,
+    "north_m": 572.4
    },
    "canvas_normalized": {
     "x": 0.5247,
@@ -3004,11 +3004,11 @@
    "id": "T_T4",
    "type": "taxiway",
    "label": "T_T4",
-   "latitude": 1.360349,
-   "longitude": 103.996287,
+   "latitude": 1.3603472,
+   "longitude": 103.9962906,
    "delta_from_arp_m": {
-    "east_m": 775.4,
-    "north_m": 126.5
+    "east_m": 775.8,
+    "north_m": 126.3
    },
    "canvas_normalized": {
     "x": 0.5163,
@@ -3019,14 +3019,14 @@
    "id": "T_P4_T4",
    "type": "taxiway",
    "label": "T_P4_T4",
-   "latitude": 1.35912,
-   "longitude": 103.995775,
+   "latitude": 1.3591218,
+   "longitude": 103.9957705,
    "delta_from_arp_m": {
-    "east_m": 718.4,
-    "north_m": -10.2
+    "east_m": 717.9,
+    "north_m": -10
    },
    "canvas_normalized": {
-    "x": 0.5105,
+    "x": 0.5104,
     "y": 0.4559
    }
   },
@@ -3035,9 +3035,9 @@
    "type": "taxiway",
    "label": "T_P5",
    "latitude": 1.358297,
-   "longitude": 103.995422,
+   "longitude": 103.9954211,
    "delta_from_arp_m": {
-    "east_m": 679.1,
+    "east_m": 679,
     "north_m": -101.6
    },
    "canvas_normalized": {
@@ -3049,14 +3049,14 @@
    "id": "P8_P4",
    "type": "taxiway",
    "label": "P8_P4",
-   "latitude": 1.359475,
-   "longitude": 103.994946,
+   "latitude": 1.3594696,
+   "longitude": 103.9949586,
    "delta_from_arp_m": {
-    "east_m": 626,
-    "north_m": 29.4
+    "east_m": 627.4,
+    "north_m": 28.8
    },
    "canvas_normalized": {
-    "x": 0.5011,
+    "x": 0.5012,
     "y": 0.4524
    }
   },
@@ -3064,11 +3064,11 @@
    "id": "P8_P5",
    "type": "taxiway",
    "label": "P8_P5",
-   "latitude": 1.358642,
-   "longitude": 103.99461,
+   "latitude": 1.3586429,
+   "longitude": 103.9946073,
    "delta_from_arp_m": {
-    "east_m": 588.7,
-    "north_m": -63.2
+    "east_m": 588.4,
+    "north_m": -63.1
    },
    "canvas_normalized": {
     "x": 0.4973,
@@ -3079,26 +3079,26 @@
    "id": "T_R2_T5",
    "type": "taxiway",
    "label": "T_R2_T5",
-   "latitude": 1.353572,
-   "longitude": 103.993402,
+   "latitude": 1.3535657,
+   "longitude": 103.9934173,
    "delta_from_arp_m": {
-    "east_m": 454.1,
-    "north_m": -626.7
+    "east_m": 455.8,
+    "north_m": -627.4
    },
    "canvas_normalized": {
-    "x": 0.4836,
-    "y": 0.5105
+    "x": 0.4838,
+    "y": 0.5106
    }
   },
   {
    "id": "T_R1_T5",
    "type": "taxiway",
    "label": "T_R1_T5",
-   "latitude": 1.3547,
-   "longitude": 103.993896,
+   "latitude": 1.3546991,
+   "longitude": 103.9938978,
    "delta_from_arp_m": {
-    "east_m": 509.1,
-    "north_m": -501.3
+    "east_m": 509.3,
+    "north_m": -501.4
    },
    "canvas_normalized": {
     "x": 0.4892,
@@ -3124,11 +3124,11 @@
    "id": "T_R3",
    "type": "taxiway",
    "label": "T_R3",
-   "latitude": 1.351398,
-   "longitude": 103.992502,
+   "latitude": 1.3513989,
+   "longitude": 103.9925002,
    "delta_from_arp_m": {
-    "east_m": 353.8,
-    "north_m": -868.3
+    "east_m": 353.6,
+    "north_m": -868.2
    },
    "canvas_normalized": {
     "x": 0.4734,
@@ -3184,11 +3184,11 @@
    "id": "T_R4",
    "type": "taxiway",
    "label": "T_R4",
-   "latitude": 1.348482,
-   "longitude": 103.991266,
+   "latitude": 1.3484829,
+   "longitude": 103.9912651,
    "delta_from_arp_m": {
-    "east_m": 216.2,
-    "north_m": -1192.4
+    "east_m": 216.1,
+    "north_m": -1192.3
    },
    "canvas_normalized": {
     "x": 0.4594,
@@ -3199,11 +3199,11 @@
    "id": "T_R5",
    "type": "taxiway",
    "label": "T_R5",
-   "latitude": 1.347638,
-   "longitude": 103.990904,
+   "latitude": 1.3476371,
+   "longitude": 103.9909067,
    "delta_from_arp_m": {
-    "east_m": 175.9,
-    "north_m": -1286.1
+    "east_m": 176.2,
+    "north_m": -1286.2
    },
    "canvas_normalized": {
     "x": 0.4553,
@@ -3229,11 +3229,11 @@
    "id": "T_R_T7",
    "type": "taxiway",
    "label": "T_R_T7",
-   "latitude": 1.344265,
-   "longitude": 103.989484,
+   "latitude": 1.3442668,
+   "longitude": 103.9894795,
    "delta_from_arp_m": {
-    "east_m": 17.7,
-    "north_m": -1661
+    "east_m": 17.2,
+    "north_m": -1660.8
    },
    "canvas_normalized": {
     "x": 0.4392,
@@ -3274,11 +3274,11 @@
    "id": "T_U7_T8",
    "type": "taxiway",
    "label": "T_U7_T8",
-   "latitude": 1.340638,
-   "longitude": 103.98794,
+   "latitude": 1.3406371,
+   "longitude": 103.9879427,
    "delta_from_arp_m": {
-    "east_m": -154.3,
-    "north_m": -2064.1
+    "east_m": -154,
+    "north_m": -2064.2
    },
    "canvas_normalized": {
     "x": 0.4217,
@@ -3289,11 +3289,11 @@
    "id": "T_T8",
    "type": "taxiway",
    "label": "T_T8",
-   "latitude": 1.3395,
-   "longitude": 103.987463,
+   "latitude": 1.3395009,
+   "longitude": 103.9874612,
    "delta_from_arp_m": {
-    "east_m": -207.4,
-    "north_m": -2190.5
+    "east_m": -207.6,
+    "north_m": -2190.4
    },
    "canvas_normalized": {
     "x": 0.4163,
@@ -3304,11 +3304,11 @@
    "id": "T_U8",
    "type": "taxiway",
    "label": "T_U8",
-   "latitude": 1.337366,
-   "longitude": 103.986554,
+   "latitude": 1.3373651,
+   "longitude": 103.9865567,
    "delta_from_arp_m": {
-    "east_m": -308.6,
-    "north_m": -2427.6
+    "east_m": -308.3,
+    "north_m": -2427.7
    },
    "canvas_normalized": {
     "x": 0.406,
@@ -3320,9 +3320,9 @@
    "type": "taxiway",
    "label": "T_U9_T9",
    "latitude": 1.336503,
-   "longitude": 103.986193,
+   "longitude": 103.9861921,
    "delta_from_arp_m": {
-    "east_m": -348.9,
+    "east_m": -349,
     "north_m": -2523.6
    },
    "canvas_normalized": {
@@ -3334,11 +3334,11 @@
    "id": "T_T10",
    "type": "taxiway",
    "label": "T_T10",
-   "latitude": 1.335497,
-   "longitude": 103.985769,
+   "latitude": 1.3354979,
+   "longitude": 103.9857663,
    "delta_from_arp_m": {
-    "east_m": -396.1,
-    "north_m": -2635.4
+    "east_m": -396.4,
+    "north_m": -2635.3
    },
    "canvas_normalized": {
     "x": 0.3971,
@@ -3350,9 +3350,9 @@
    "type": "taxiway",
    "label": "T_U10",
    "latitude": 1.334298,
-   "longitude": 103.985257,
+   "longitude": 103.9852579,
    "delta_from_arp_m": {
-    "east_m": -453.1,
+    "east_m": -453,
     "north_m": -2768.6
    },
    "canvas_normalized": {
@@ -3364,59 +3364,59 @@
    "id": "U_U10",
    "type": "taxiway",
    "label": "U_U10",
-   "latitude": 1.334654,
-   "longitude": 103.984419,
+   "latitude": 1.3346468,
+   "longitude": 103.9844361,
    "delta_from_arp_m": {
-    "east_m": -546.4,
-    "north_m": -2729.1
+    "east_m": -544.5,
+    "north_m": -2729.9
    },
    "canvas_normalized": {
-    "x": 0.3818,
-    "y": 0.6967
+    "x": 0.382,
+    "y": 0.6968
    }
   },
   {
    "id": "U_U9",
    "type": "taxiway",
    "label": "U_U9",
-   "latitude": 1.336848,
-   "longitude": 103.98539,
+   "latitude": 1.3368561,
+   "longitude": 103.985372,
    "delta_from_arp_m": {
-    "east_m": -438.3,
-    "north_m": -2485.2
+    "east_m": -440.3,
+    "north_m": -2484.3
    },
    "canvas_normalized": {
-    "x": 0.3928,
-    "y": 0.6751
+    "x": 0.3926,
+    "y": 0.675
    }
   },
   {
    "id": "U_U8",
    "type": "taxiway",
    "label": "U_U8",
-   "latitude": 1.337722,
-   "longitude": 103.985725,
+   "latitude": 1.3377166,
+   "longitude": 103.9857367,
    "delta_from_arp_m": {
-    "east_m": -401,
-    "north_m": -2388.1
+    "east_m": -399.7,
+    "north_m": -2388.7
    },
    "canvas_normalized": {
-    "x": 0.3966,
-    "y": 0.6665
+    "x": 0.3967,
+    "y": 0.6666
    }
   },
   {
    "id": "U_U7",
    "type": "taxiway",
    "label": "U_U7",
-   "latitude": 1.340984,
-   "longitude": 103.987128,
+   "latitude": 1.3409867,
+   "longitude": 103.9871208,
    "delta_from_arp_m": {
-    "east_m": -244.7,
-    "north_m": -2025.7
+    "east_m": -245.5,
+    "north_m": -2025.4
    },
    "canvas_normalized": {
-    "x": 0.4125,
+    "x": 0.4124,
     "y": 0.6344
    }
   },
@@ -3424,30 +3424,30 @@
    "id": "U_S",
    "type": "taxiway",
    "label": "U_S",
-   "latitude": 1.343757,
-   "longitude": 103.988275,
+   "latitude": 1.3437498,
+   "longitude": 103.9882921,
    "delta_from_arp_m": {
-    "east_m": -117,
-    "north_m": -1717.4
+    "east_m": -115.1,
+    "north_m": -1718.2
    },
    "canvas_normalized": {
-    "x": 0.4255,
-    "y": 0.6071
+    "x": 0.4257,
+    "y": 0.6072
    }
   },
   {
    "id": "U_R",
    "type": "taxiway",
    "label": "U_R",
-   "latitude": 1.344631,
-   "longitude": 103.988637,
+   "latitude": 1.3446211,
+   "longitude": 103.9886613,
    "delta_from_arp_m": {
-    "east_m": -76.7,
-    "north_m": -1620.3
+    "east_m": -74,
+    "north_m": -1621.4
    },
    "canvas_normalized": {
-    "x": 0.4296,
-    "y": 0.5985
+    "x": 0.4299,
+    "y": 0.5986
    }
   },
   {
@@ -4159,30 +4159,30 @@
    "id": "R8_R5",
    "type": "taxiway",
    "label": "R8_R5",
-   "latitude": 1.347994,
-   "longitude": 103.990066,
+   "latitude": 1.3479859,
+   "longitude": 103.9900849,
    "delta_from_arp_m": {
-    "east_m": 82.6,
-    "north_m": -1246.6
+    "east_m": 84.7,
+    "north_m": -1247.5
    },
    "canvas_normalized": {
-    "x": 0.4458,
-    "y": 0.5654
+    "x": 0.446,
+    "y": 0.5655
    }
   },
   {
    "id": "R8_R4",
    "type": "taxiway",
    "label": "R8_R4",
-   "latitude": 1.348837,
-   "longitude": 103.990419,
+   "latitude": 1.3488271,
+   "longitude": 103.9904415,
    "delta_from_arp_m": {
-    "east_m": 121.9,
-    "north_m": -1152.9
+    "east_m": 124.4,
+    "north_m": -1154
    },
    "canvas_normalized": {
-    "x": 0.4498,
-    "y": 0.5571
+    "x": 0.4501,
+    "y": 0.5572
    }
   },
   {
@@ -4384,11 +4384,11 @@
    "id": "S_V10",
    "type": "taxiway",
    "label": "S_V10",
-   "latitude": 1.347039,
-   "longitude": 103.980563,
+   "latitude": 1.3470399,
+   "longitude": 103.9805603,
    "delta_from_arp_m": {
-    "east_m": -975.9,
-    "north_m": -1352.7
+    "east_m": -976.2,
+    "north_m": -1352.6
    },
    "canvas_normalized": {
     "x": 0.3381,
@@ -4400,9 +4400,9 @@
    "type": "taxiway",
    "label": "R_V10",
    "latitude": 1.347903,
-   "longitude": 103.980925,
+   "longitude": 103.9809259,
    "delta_from_arp_m": {
-    "east_m": -935.6,
+    "east_m": -935.5,
     "north_m": -1256.7
    },
    "canvas_normalized": {
@@ -4414,11 +4414,11 @@
    "id": "S_V",
    "type": "taxiway",
    "label": "S_V",
-   "latitude": 1.347354,
-   "longitude": 103.979822,
+   "latitude": 1.3473549,
+   "longitude": 103.9798202,
    "delta_from_arp_m": {
-    "east_m": -1058.5,
-    "north_m": -1317.7
+    "east_m": -1058.7,
+    "north_m": -1317.6
    },
    "canvas_normalized": {
     "x": 0.3297,
@@ -4429,11 +4429,11 @@
    "id": "R_V",
    "type": "taxiway",
    "label": "R_V",
-   "latitude": 1.348218,
-   "longitude": 103.980184,
+   "latitude": 1.3482171,
+   "longitude": 103.9801858,
    "delta_from_arp_m": {
-    "east_m": -1018.2,
-    "north_m": -1221.7
+    "east_m": -1018,
+    "north_m": -1221.8
    },
    "canvas_normalized": {
     "x": 0.3338,
@@ -4444,11 +4444,11 @@
    "id": "V_V9",
    "type": "taxiway",
    "label": "V_V9",
-   "latitude": 1.349356,
-   "longitude": 103.980669,
+   "latitude": 1.3493569,
+   "longitude": 103.9806672,
    "delta_from_arp_m": {
-    "east_m": -964.1,
-    "north_m": -1095.3
+    "east_m": -964.3,
+    "north_m": -1095.2
    },
    "canvas_normalized": {
     "x": 0.3393,
@@ -4489,26 +4489,26 @@
    "id": "W_S",
    "type": "taxiway",
    "label": "W_S",
-   "latitude": 1.34774,
-   "longitude": 103.978922,
+   "latitude": 1.3477319,
+   "longitude": 103.9789409,
    "delta_from_arp_m": {
-    "east_m": -1158.7,
-    "north_m": -1274.8
+    "east_m": -1156.6,
+    "north_m": -1275.7
    },
    "canvas_normalized": {
-    "x": 0.3195,
-    "y": 0.5679
+    "x": 0.3197,
+    "y": 0.568
    }
   },
   {
    "id": "S2_W10",
    "type": "taxiway",
    "label": "S2_W10",
-   "latitude": 1.346694,
-   "longitude": 103.979028,
+   "latitude": 1.3466958,
+   "longitude": 103.9790244,
    "delta_from_arp_m": {
-    "east_m": -1146.9,
-    "north_m": -1391.1
+    "east_m": -1147.3,
+    "north_m": -1390.9
    },
    "canvas_normalized": {
     "x": 0.3207,
@@ -4534,30 +4534,30 @@
    "id": "W_W9_R",
    "type": "taxiway",
    "label": "W_W9_R",
-   "latitude": 1.348604,
-   "longitude": 103.979292,
+   "latitude": 1.3485977,
+   "longitude": 103.9793073,
    "delta_from_arp_m": {
-    "east_m": -1117.4,
-    "north_m": -1178.8
+    "east_m": -1115.7,
+    "north_m": -1179.5
    },
    "canvas_normalized": {
-    "x": 0.3237,
-    "y": 0.5594
+    "x": 0.3239,
+    "y": 0.5595
    }
   },
   {
    "id": "W_W8_V9",
    "type": "taxiway",
    "label": "W_W8_V9",
-   "latitude": 1.349711,
-   "longitude": 103.97976,
+   "latitude": 1.3497038,
+   "longitude": 103.9797771,
    "delta_from_arp_m": {
-    "east_m": -1065.4,
-    "north_m": -1055.7
+    "east_m": -1063.5,
+    "north_m": -1056.5
    },
    "canvas_normalized": {
-    "x": 0.329,
-    "y": 0.5485
+    "x": 0.3292,
+    "y": 0.5486
    }
   },
   {
@@ -4579,11 +4579,11 @@
    "id": "V_S2",
    "type": "taxiway",
    "label": "V_S2",
-   "latitude": 1.346511,
-   "longitude": 103.97946,
+   "latitude": 1.3465101,
+   "longitude": 103.9794618,
    "delta_from_arp_m": {
-    "east_m": -1098.8,
-    "north_m": -1411.4
+    "east_m": -1098.6,
+    "north_m": -1411.5
    },
    "canvas_normalized": {
     "x": 0.3256,
@@ -4609,11 +4609,11 @@
    "id": "S1_V10",
    "type": "taxiway",
    "label": "S1_V10",
-   "latitude": 1.346196,
-   "longitude": 103.980201,
+   "latitude": 1.3461951,
+   "longitude": 103.9802028,
    "delta_from_arp_m": {
-    "east_m": -1016.2,
-    "north_m": -1446.4
+    "east_m": -1016,
+    "north_m": -1446.5
    },
    "canvas_normalized": {
     "x": 0.334,
@@ -4655,9 +4655,9 @@
    "type": "taxiway",
    "label": "S2_S4",
    "latitude": 1.343493,
-   "longitude": 103.977669,
+   "longitude": 103.9776681,
    "delta_from_arp_m": {
-    "east_m": -1298.3,
+    "east_m": -1298.4,
     "north_m": -1746.8
    },
    "canvas_normalized": {
@@ -4714,11 +4714,11 @@
    "id": "S6_S4_S2",
    "type": "taxiway",
    "label": "S6_S4_S2",
-   "latitude": 1.342904,
-   "longitude": 103.977413,
+   "latitude": 1.3429022,
+   "longitude": 103.9774175,
    "delta_from_arp_m": {
-    "east_m": -1326.8,
-    "north_m": -1812.3
+    "east_m": -1326.3,
+    "north_m": -1812.5
    },
    "canvas_normalized": {
     "x": 0.3024,
@@ -5089,11 +5089,11 @@
    "id": "V_V13_2",
    "type": "taxiway",
    "label": "V_V13_2",
-   "latitude": 1.366801,
-   "longitude": 103.988028,
+   "latitude": 1.3668028,
+   "longitude": 103.9880244,
    "delta_from_arp_m": {
-    "east_m": -144.5,
-    "north_m": 843.5
+    "east_m": -144.9,
+    "north_m": 843.7
    },
    "canvas_normalized": {
     "x": 0.4227,
@@ -5119,11 +5119,11 @@
    "id": "V_V5",
    "type": "taxiway",
    "label": "V_V5",
-   "latitude": 1.363996,
-   "longitude": 103.986837,
+   "latitude": 1.3639969,
+   "longitude": 103.9868361,
    "delta_from_arp_m": {
-    "east_m": -277.1,
-    "north_m": 531.8
+    "east_m": -277.2,
+    "north_m": 531.9
    },
    "canvas_normalized": {
     "x": 0.4092,
@@ -5134,11 +5134,11 @@
    "id": "V_V6_V13",
    "type": "taxiway",
    "label": "V_V6_V13",
-   "latitude": 1.360887,
-   "longitude": 103.985522,
+   "latitude": 1.3608879,
+   "longitude": 103.9855193,
    "delta_from_arp_m": {
-    "east_m": -423.6,
-    "north_m": 186.3
+    "east_m": -423.9,
+    "north_m": 186.4
    },
    "canvas_normalized": {
     "x": 0.3943,
@@ -5149,56 +5149,56 @@
    "id": "W_V7",
    "type": "taxiway",
    "label": "W_V7",
-   "latitude": 1.357362,
-   "longitude": 103.98306,
+   "latitude": 1.3573765,
+   "longitude": 103.9830259,
    "delta_from_arp_m": {
-    "east_m": -697.8,
-    "north_m": -205.5
+    "east_m": -701.6,
+    "north_m": -203.9
    },
    "canvas_normalized": {
-    "x": 0.3664,
-    "y": 0.4732
+    "x": 0.366,
+    "y": 0.4731
    }
   },
   {
    "id": "W_V8",
    "type": "taxiway",
    "label": "W_V8",
-   "latitude": 1.353379,
-   "longitude": 103.981313,
+   "latitude": 1.3533718,
+   "longitude": 103.9813301,
    "delta_from_arp_m": {
-    "east_m": -892.4,
-    "north_m": -648.1
+    "east_m": -890.5,
+    "north_m": -648.9
    },
    "canvas_normalized": {
-    "x": 0.3466,
-    "y": 0.5124
+    "x": 0.3468,
+    "y": 0.5125
    }
   },
   {
    "id": "W_W7_1",
    "type": "taxiway",
    "label": "W_W7_1",
-   "latitude": 1.354131,
-   "longitude": 103.981551,
+   "latitude": 1.3540948,
+   "longitude": 103.9816355,
    "delta_from_arp_m": {
-    "east_m": -865.8,
-    "north_m": -564.6
+    "east_m": -856.4,
+    "north_m": -568.6
    },
    "canvas_normalized": {
-    "x": 0.3493,
-    "y": 0.505
+    "x": 0.3503,
+    "y": 0.5054
    }
   },
   {
    "id": "W_W7_2",
    "type": "taxiway",
    "label": "W_W7_2",
-   "latitude": 1.355299,
-   "longitude": 103.982142,
+   "latitude": 1.3552981,
+   "longitude": 103.9821447,
    "delta_from_arp_m": {
-    "east_m": -800,
-    "north_m": -434.7
+    "east_m": -799.7,
+    "north_m": -434.8
    },
    "canvas_normalized": {
     "x": 0.356,
@@ -5224,15 +5224,15 @@
    "id": "W_W6_1",
    "type": "taxiway",
    "label": "W_W6_1",
-   "latitude": 1.358083,
-   "longitude": 103.983201,
+   "latitude": 1.3580378,
+   "longitude": 103.9833061,
    "delta_from_arp_m": {
-    "east_m": -682.1,
-    "north_m": -125.3
+    "east_m": -670.4,
+    "north_m": -130.3
    },
    "canvas_normalized": {
-    "x": 0.368,
-    "y": 0.4661
+    "x": 0.3692,
+    "y": 0.4665
    }
   },
   {
@@ -5254,59 +5254,59 @@
    "id": "W_W6_2",
    "type": "taxiway",
    "label": "W_W6_2",
-   "latitude": 1.359201,
-   "longitude": 103.983784,
+   "latitude": 1.3591956,
+   "longitude": 103.9837966,
    "delta_from_arp_m": {
-    "east_m": -617.2,
-    "north_m": -1.1
+    "east_m": -615.8,
+    "north_m": -1.7
    },
    "canvas_normalized": {
-    "x": 0.3746,
-    "y": 0.4551
+    "x": 0.3747,
+    "y": 0.4552
    }
   },
   {
    "id": "W_V6",
    "type": "taxiway",
    "label": "W_V6",
-   "latitude": 1.361213,
-   "longitude": 103.984745,
+   "latitude": 1.3612474,
+   "longitude": 103.984665,
    "delta_from_arp_m": {
-    "east_m": -510.1,
-    "north_m": 222.4
+    "east_m": -519,
+    "north_m": 226.2
    },
    "canvas_normalized": {
-    "x": 0.3855,
-    "y": 0.4353
+    "x": 0.3846,
+    "y": 0.435
    }
   },
   {
    "id": "W_V5",
    "type": "taxiway",
    "label": "W_V5",
-   "latitude": 1.364352,
-   "longitude": 103.985998,
+   "latitude": 1.3643583,
+   "longitude": 103.9859827,
    "delta_from_arp_m": {
-    "east_m": -370.5,
-    "north_m": 571.3
+    "east_m": -372.2,
+    "north_m": 572
    },
    "canvas_normalized": {
-    "x": 0.3997,
-    "y": 0.4044
+    "x": 0.3995,
+    "y": 0.4043
    }
   },
   {
    "id": "W_W5_1",
    "type": "taxiway",
    "label": "W_W5_1",
-   "latitude": 1.367004,
-   "longitude": 103.987119,
+   "latitude": 1.3670094,
+   "longitude": 103.9871055,
    "delta_from_arp_m": {
-    "east_m": -245.7,
-    "north_m": 866
+    "east_m": -247.2,
+    "north_m": 866.6
    },
    "canvas_normalized": {
-    "x": 0.4124,
+    "x": 0.4122,
     "y": 0.3783
    }
   },
@@ -5329,29 +5329,29 @@
    "id": "W_Q",
    "type": "taxiway",
    "label": "W_Q",
-   "latitude": 1.368335,
-   "longitude": 103.987684,
+   "latitude": 1.3683413,
+   "longitude": 103.9876696,
    "delta_from_arp_m": {
-    "east_m": -182.8,
-    "north_m": 1014
+    "east_m": -184.4,
+    "north_m": 1014.7
    },
    "canvas_normalized": {
-    "x": 0.4188,
-    "y": 0.3652
+    "x": 0.4186,
+    "y": 0.3651
    }
   },
   {
    "id": "V_Q",
    "type": "taxiway",
    "label": "V_Q",
-   "latitude": 1.367989,
-   "longitude": 103.988513,
+   "latitude": 1.3679845,
+   "longitude": 103.9885247,
    "delta_from_arp_m": {
-    "east_m": -90.4,
-    "north_m": 975.6
+    "east_m": -89.1,
+    "north_m": 975.1
    },
    "canvas_normalized": {
-    "x": 0.4282,
+    "x": 0.4283,
     "y": 0.3686
    }
   },
@@ -5404,11 +5404,11 @@
    "id": "T_R1",
    "type": "taxiway",
    "label": "T_R1",
-   "latitude": 1.355645,
-   "longitude": 103.994302,
+   "latitude": 1.3556459,
+   "longitude": 103.9942993,
    "delta_from_arp_m": {
-    "east_m": 554.3,
-    "north_m": -396.3
+    "east_m": 554,
+    "north_m": -396.2
    },
    "canvas_normalized": {
     "x": 0.4938,
@@ -5449,11 +5449,11 @@
    "id": "R3_2",
    "type": "taxiway",
    "label": "R3_2",
-   "latitude": 1.35215,
-   "longitude": 103.992819,
+   "latitude": 1.3521509,
+   "longitude": 103.9928181,
    "delta_from_arp_m": {
-    "east_m": 389.2,
-    "north_m": -784.8
+    "east_m": 389.1,
+    "north_m": -784.7
    },
    "canvas_normalized": {
     "x": 0.477,
@@ -5929,30 +5929,30 @@
    "id": "P_V",
    "type": "taxiway",
    "label": "P_V",
-   "latitude": 1.369595,
-   "longitude": 103.989193,
+   "latitude": 1.3695896,
+   "longitude": 103.9892047,
    "delta_from_arp_m": {
-    "east_m": -14.7,
-    "north_m": 1154
+    "east_m": -13.4,
+    "north_m": 1153.4
    },
    "canvas_normalized": {
-    "x": 0.4359,
-    "y": 0.3528
+    "x": 0.436,
+    "y": 0.3529
    }
   },
   {
    "id": "P_W",
    "type": "taxiway",
    "label": "P_W",
-   "latitude": 1.36995,
-   "longitude": 103.988372,
+   "latitude": 1.3699572,
+   "longitude": 103.988354,
    "delta_from_arp_m": {
-    "east_m": -106.1,
-    "north_m": 1193.5
+    "east_m": -108.1,
+    "north_m": 1194.3
    },
    "canvas_normalized": {
-    "x": 0.4266,
-    "y": 0.3493
+    "x": 0.4264,
+    "y": 0.3492
    }
   },
   {
@@ -6199,29 +6199,29 @@
    "id": "V_N",
    "type": "taxiway",
    "label": "V_N",
-   "latitude": 1.37058,
-   "longitude": 103.989643,
+   "latitude": 1.3705863,
+   "longitude": 103.9896268,
    "delta_from_arp_m": {
-    "east_m": 35.4,
-    "north_m": 1263.5
+    "east_m": 33.6,
+    "north_m": 1264.2
    },
    "canvas_normalized": {
-    "x": 0.441,
-    "y": 0.3431
+    "x": 0.4408,
+    "y": 0.343
    }
   },
   {
    "id": "W_N",
    "type": "taxiway",
    "label": "W_N",
-   "latitude": 1.370946,
-   "longitude": 103.988787,
+   "latitude": 1.3709505,
+   "longitude": 103.9887762,
    "delta_from_arp_m": {
-    "east_m": -60,
-    "north_m": 1304.2
+    "east_m": -61.2,
+    "north_m": 1304.7
    },
    "canvas_normalized": {
-    "x": 0.4313,
+    "x": 0.4312,
     "y": 0.3395
    }
   },
@@ -6289,14 +6289,14 @@
    "id": "W4_3",
    "type": "taxiway",
    "label": "W4_3",
-   "latitude": 1.371678,
-   "longitude": 103.989096,
+   "latitude": 1.3716825,
+   "longitude": 103.9890861,
    "delta_from_arp_m": {
-    "east_m": -25.6,
-    "north_m": 1385.5
+    "east_m": -26.7,
+    "north_m": 1386
    },
    "canvas_normalized": {
-    "x": 0.4348,
+    "x": 0.4347,
     "y": 0.3323
    }
   },
@@ -6304,14 +6304,14 @@
    "id": "W_V4",
    "type": "taxiway",
    "label": "W_V4",
-   "latitude": 1.372287,
-   "longitude": 103.989351,
+   "latitude": 1.3722906,
+   "longitude": 103.9893429,
    "delta_from_arp_m": {
-    "east_m": 2.9,
-    "north_m": 1453.2
+    "east_m": 2,
+    "north_m": 1453.6
    },
    "canvas_normalized": {
-    "x": 0.4377,
+    "x": 0.4376,
     "y": 0.3263
    }
   },
@@ -6394,14 +6394,14 @@
    "id": "W_W3_1",
    "type": "taxiway",
    "label": "W_W3_1",
-   "latitude": 1.374258,
-   "longitude": 103.99019,
+   "latitude": 1.3742625,
+   "longitude": 103.9901783,
    "delta_from_arp_m": {
-    "east_m": 96.3,
-    "north_m": 1672.3
+    "east_m": 95,
+    "north_m": 1672.8
    },
    "canvas_normalized": {
-    "x": 0.4472,
+    "x": 0.4471,
     "y": 0.3069
    }
   },
@@ -6409,15 +6409,15 @@
    "id": "W_W3_2",
    "type": "taxiway",
    "label": "W_W3_2",
-   "latitude": 1.37564,
-   "longitude": 103.990781,
+   "latitude": 1.3756472,
+   "longitude": 103.9907639,
    "delta_from_arp_m": {
-    "east_m": 162.2,
-    "north_m": 1825.8
+    "east_m": 160.3,
+    "north_m": 1826.6
    },
    "canvas_normalized": {
-    "x": 0.4539,
-    "y": 0.2933
+    "x": 0.4537,
+    "y": 0.2932
    }
   },
   {
@@ -6454,29 +6454,29 @@
    "id": "W_W3_3",
    "type": "taxiway",
    "label": "W_W3_3",
-   "latitude": 1.376514,
-   "longitude": 103.991152,
+   "latitude": 1.3765212,
+   "longitude": 103.9911349,
    "delta_from_arp_m": {
-    "east_m": 203.4,
-    "north_m": 1922.9
+    "east_m": 201.5,
+    "north_m": 1923.7
    },
    "canvas_normalized": {
-    "x": 0.4581,
-    "y": 0.2847
+    "x": 0.4579,
+    "y": 0.2846
    }
   },
   {
    "id": "W_W2_V2",
    "type": "taxiway",
    "label": "W_W2_V2",
-   "latitude": 1.379907,
-   "longitude": 103.992581,
+   "latitude": 1.3799115,
+   "longitude": 103.9925702,
    "delta_from_arp_m": {
-    "east_m": 362.7,
-    "north_m": 2300.1
+    "east_m": 361.5,
+    "north_m": 2300.6
    },
    "canvas_normalized": {
-    "x": 0.4743,
+    "x": 0.4742,
     "y": 0.2513
    }
   },
@@ -6499,15 +6499,15 @@
    "id": "V1_W1",
    "type": "taxiway",
    "label": "V1_W1",
-   "latitude": 1.380923,
-   "longitude": 103.993013,
+   "latitude": 1.3809284,
+   "longitude": 103.9930013,
    "delta_from_arp_m": {
-    "east_m": 410.8,
-    "north_m": 2413
+    "east_m": 409.5,
+    "north_m": 2413.6
    },
    "canvas_normalized": {
-    "x": 0.4792,
-    "y": 0.2413
+    "x": 0.4791,
+    "y": 0.2412
    }
   },
   {
@@ -6919,11 +6919,11 @@
    "id": "M_M3",
    "type": "taxiway",
    "label": "M_M3",
-   "latitude": 1.377438,
-   "longitude": 103.987878,
+   "latitude": 1.3774371,
+   "longitude": 103.9878807,
    "delta_from_arp_m": {
-    "east_m": -161.2,
-    "north_m": 2025.7
+    "east_m": -160.9,
+    "north_m": 2025.6
    },
    "canvas_normalized": {
     "x": 0.421,
@@ -6934,11 +6934,11 @@
    "id": "M_M3_1",
    "type": "taxiway",
    "label": "M_M3_1",
-   "latitude": 1.378343,
-   "longitude": 103.988266,
+   "latitude": 1.3783439,
+   "longitude": 103.9882642,
    "delta_from_arp_m": {
-    "east_m": -117.9,
-    "north_m": 2126.2
+    "east_m": -118.1,
+    "north_m": 2126.3
    },
    "canvas_normalized": {
     "x": 0.4254,
@@ -6949,11 +6949,11 @@
    "id": "M_M4",
    "type": "taxiway",
    "label": "M_M4",
-   "latitude": 1.374959,
-   "longitude": 103.986828,
+   "latitude": 1.3749581,
+   "longitude": 103.9868307,
    "delta_from_arp_m": {
-    "east_m": -278.1,
-    "north_m": 1750.2
+    "east_m": -277.8,
+    "north_m": 1750.1
    },
    "canvas_normalized": {
     "x": 0.4091,
@@ -6964,11 +6964,11 @@
    "id": "M_M5",
    "type": "taxiway",
    "label": "M_M5",
-   "latitude": 1.372135,
-   "longitude": 103.985637,
+   "latitude": 1.3721359,
+   "longitude": 103.9856352,
    "delta_from_arp_m": {
-    "east_m": -410.8,
-    "north_m": 1436.3
+    "east_m": -411,
+    "north_m": 1436.4
    },
    "canvas_normalized": {
     "x": 0.3956,
@@ -6980,9 +6980,9 @@
    "type": "taxiway",
    "label": "M_M5X",
    "latitude": 1.369178,
-   "longitude": 103.984384,
+   "longitude": 103.9843831,
    "delta_from_arp_m": {
-    "east_m": -550.4,
+    "east_m": -550.5,
     "north_m": 1107.7
    },
    "canvas_normalized": {
@@ -7009,11 +7009,11 @@
    "id": "M_M7",
    "type": "taxiway",
    "label": "M_M7",
-   "latitude": 1.360115,
-   "longitude": 103.980545,
+   "latitude": 1.3601159,
+   "longitude": 103.9805441,
    "delta_from_arp_m": {
-    "east_m": -977.9,
-    "north_m": 100.5
+    "east_m": -978,
+    "north_m": 100.6
    },
    "canvas_normalized": {
     "x": 0.3379,
@@ -8036,8 +8036,8 @@
    "destination_node": "MY_MY1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 256.49,
-   "azimuth_deg": 203.02
+   "distance_m": 256.48,
+   "azimuth_deg": 203
   },
   {
    "id": "E-054",
@@ -8045,7 +8045,7 @@
    "destination_node": "RW02R_20L_N1",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 186.23,
+   "distance_m": 186.67,
    "azimuth_deg": 292.79
   },
   {
@@ -8054,8 +8054,8 @@
    "destination_node": "MY_MY2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 531.14,
-   "azimuth_deg": 202.98
+   "distance_m": 531.02,
+   "azimuth_deg": 203
   },
   {
    "id": "E-056",
@@ -8063,8 +8063,8 @@
    "destination_node": "MY_MY2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 453.73,
-   "azimuth_deg": 22.95
+   "distance_m": 453.68,
+   "azimuth_deg": 23
   },
   {
    "id": "E-057",
@@ -8072,8 +8072,8 @@
    "destination_node": "MY_MY4",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 347.67,
-   "azimuth_deg": 203.15
+   "distance_m": 347.62,
+   "azimuth_deg": 203
   },
   {
    "id": "E-058",
@@ -8081,8 +8081,8 @@
    "destination_node": "MY_MY4",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 631.73,
-   "azimuth_deg": 22.99
+   "distance_m": 631.61,
+   "azimuth_deg": 23
   },
   {
    "id": "E-059",
@@ -8090,8 +8090,8 @@
    "destination_node": "MY_MY6",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 416.84,
-   "azimuth_deg": 202.9
+   "distance_m": 416.76,
+   "azimuth_deg": 203.01
   },
   {
    "id": "E-060",
@@ -8099,8 +8099,8 @@
    "destination_node": "MY_MY6",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 132.61,
-   "azimuth_deg": 23.13
+   "distance_m": 132.54,
+   "azimuth_deg": 23.01
   },
   {
    "id": "E-061",
@@ -8108,8 +8108,8 @@
    "destination_node": "MY_MY8",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 564.63,
-   "azimuth_deg": 203.06
+   "distance_m": 564.49,
+   "azimuth_deg": 203
   },
   {
    "id": "E-062",
@@ -8117,8 +8117,8 @@
    "destination_node": "MY_MY8",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 272.21,
-   "azimuth_deg": 22.95
+   "distance_m": 272.25,
+   "azimuth_deg": 23.01
   },
   {
    "id": "E-063",
@@ -8126,8 +8126,8 @@
    "destination_node": "MY_MY10",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 541.1,
-   "azimuth_deg": 202.99
+   "distance_m": 541.01,
+   "azimuth_deg": 203
   },
   {
    "id": "E-065",
@@ -8135,8 +8135,8 @@
    "destination_node": "RW02R_20L_S3",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 185.83,
-   "azimuth_deg": 293.99
+   "distance_m": 186.14,
+   "azimuth_deg": 293.96
   },
   {
    "id": "E-066",
@@ -8144,8 +8144,8 @@
    "destination_node": "RW02R_20L_S4",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 370.05,
-   "azimuth_deg": 352.83
+   "distance_m": 369.93,
+   "azimuth_deg": 352.78
   },
   {
    "id": "E-067",
@@ -8153,8 +8153,8 @@
    "destination_node": "RW02R_20L_S5",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 186.24,
-   "azimuth_deg": 292.79
+   "distance_m": 186.32,
+   "azimuth_deg": 292.77
   },
   {
    "id": "E-068",
@@ -8162,8 +8162,8 @@
    "destination_node": "RW02R_20L_S7",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 373.47,
-   "azimuth_deg": 352.89
+   "distance_m": 373.01,
+   "azimuth_deg": 352.96
   },
   {
    "id": "E-069",
@@ -8171,8 +8171,8 @@
    "destination_node": "RW02R_20L_N7",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 365.77,
-   "azimuth_deg": 352.43
+   "distance_m": 365.82,
+   "azimuth_deg": 352.4
   },
   {
    "id": "E-070",
@@ -8180,8 +8180,8 @@
    "destination_node": "RW02R_20L_N7",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 366.9,
-   "azimuth_deg": 233.39
+   "distance_m": 367.45,
+   "azimuth_deg": 233.45
   },
   {
    "id": "E-071",
@@ -8189,8 +8189,8 @@
    "destination_node": "RW02R_20L_N5",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 391.44,
-   "azimuth_deg": 231.5
+   "distance_m": 391.59,
+   "azimuth_deg": 231.44
   },
   {
    "id": "E-072",
@@ -8198,8 +8198,8 @@
    "destination_node": "RW02R_20L_N3",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 389.21,
-   "azimuth_deg": 231.67
+   "distance_m": 389.63,
+   "azimuth_deg": 231.66
   },
   {
    "id": "E-073",
@@ -8225,8 +8225,8 @@
    "destination_node": "RW02R_20L_S1",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 186.24,
-   "azimuth_deg": 292.79
+   "distance_m": 186.58,
+   "azimuth_deg": 292.8
   },
   {
    "id": "E-076",
@@ -8234,8 +8234,8 @@
    "destination_node": "RW02R_20L_S1",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 191.17,
-   "azimuth_deg": 113.27
+   "distance_m": 191.18,
+   "azimuth_deg": 113.29
   },
   {
    "id": "E-077",
@@ -8252,8 +8252,8 @@
    "destination_node": "RW02R_20L_S2",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 190.83,
-   "azimuth_deg": 112.96
+   "distance_m": 190.93,
+   "azimuth_deg": 112.97
   },
   {
    "id": "E-079",
@@ -8315,8 +8315,8 @@
    "destination_node": "A_B3_A3",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 190.73,
-   "azimuth_deg": 292.96
+   "distance_m": 191.34,
+   "azimuth_deg": 292.95
   },
   {
    "id": "E-086",
@@ -8324,8 +8324,8 @@
    "destination_node": "A_B2_A2",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 191.27,
-   "azimuth_deg": 293.27
+   "distance_m": 191.05,
+   "azimuth_deg": 293.28
   },
   {
    "id": "E-087",
@@ -8342,8 +8342,8 @@
    "destination_node": "A1_1",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 96.73,
-   "azimuth_deg": 112.62
+   "distance_m": 96.78,
+   "azimuth_deg": 112.67
   },
   {
    "id": "E-089",
@@ -8351,8 +8351,8 @@
    "destination_node": "A_B14_A12",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 87.34,
-   "azimuth_deg": 292.8
+   "distance_m": 88.07,
+   "azimuth_deg": 292.78
   },
   {
    "id": "E-090",
@@ -8360,8 +8360,8 @@
    "destination_node": "A_B14_A12",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 135.79,
-   "azimuth_deg": 202.57
+   "distance_m": 135.77,
+   "azimuth_deg": 202.98
   },
   {
    "id": "E-092",
@@ -8369,8 +8369,8 @@
    "destination_node": "B14_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 70.59,
-   "azimuth_deg": 293.52
+   "distance_m": 70.04,
+   "azimuth_deg": 293.56
   },
   {
    "id": "E-093",
@@ -8378,8 +8378,8 @@
    "destination_node": "B14_3",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 45.58,
-   "azimuth_deg": 345.01
+   "distance_m": 49.23,
+   "azimuth_deg": 339.8
   },
   {
    "id": "E-094",
@@ -8387,8 +8387,8 @@
    "destination_node": "B14_3",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 99.27,
-   "azimuth_deg": 199.09
+   "distance_m": 98.89,
+   "azimuth_deg": 203.04
   },
   {
    "id": "E-095",
@@ -8396,8 +8396,8 @@
    "destination_node": "A_B13_A11",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 104.42,
-   "azimuth_deg": 112.88
+   "distance_m": 103.62,
+   "azimuth_deg": 112.83
   },
   {
    "id": "E-096",
@@ -8405,8 +8405,8 @@
    "destination_node": "B_B12",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 123.15,
-   "azimuth_deg": 23.52
+   "distance_m": 123.18,
+   "azimuth_deg": 22.98
   },
   {
    "id": "E-097",
@@ -8414,8 +8414,8 @@
    "destination_node": "B_B12",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 103.49,
-   "azimuth_deg": 293.09
+   "distance_m": 103.68,
+   "azimuth_deg": 293.05
   },
   {
    "id": "E-098",
@@ -8423,8 +8423,8 @@
    "destination_node": "A_B12_A10",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 122.76,
-   "azimuth_deg": 23.1
+   "distance_m": 122.77,
+   "azimuth_deg": 23.01
   },
   {
    "id": "E-099",
@@ -8432,8 +8432,8 @@
    "destination_node": "A_B12_A10",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 358.5,
-   "azimuth_deg": 203.09
+   "distance_m": 358.32,
+   "azimuth_deg": 203.02
   },
   {
    "id": "E-100",
@@ -8441,8 +8441,8 @@
    "destination_node": "B_B11",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 104.37,
-   "azimuth_deg": 292.88
+   "distance_m": 103.75,
+   "azimuth_deg": 292.86
   },
   {
    "id": "E-101",
@@ -8450,8 +8450,8 @@
    "destination_node": "B_B11",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 358.01,
-   "azimuth_deg": 22.94
+   "distance_m": 357.97,
+   "azimuth_deg": 23.01
   },
   {
    "id": "E-102",
@@ -8459,8 +8459,8 @@
    "destination_node": "B_B11",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 363.48,
-   "azimuth_deg": 203.09
+   "distance_m": 363.39,
+   "azimuth_deg": 203
   },
   {
    "id": "E-103",
@@ -8468,8 +8468,8 @@
    "destination_node": "B_B9",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 99.18,
-   "azimuth_deg": 22.74
+   "distance_m": 99.16,
+   "azimuth_deg": 22.97
   },
   {
    "id": "E-104",
@@ -8477,8 +8477,8 @@
    "destination_node": "B_B9",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 208.96,
-   "azimuth_deg": 203.27
+   "distance_m": 209.03,
+   "azimuth_deg": 203.01
   },
   {
    "id": "E-105",
@@ -8486,8 +8486,8 @@
    "destination_node": "B_B7",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 453.73,
-   "azimuth_deg": 22.95
+   "distance_m": 453.68,
+   "azimuth_deg": 23
   },
   {
    "id": "E-106",
@@ -8495,8 +8495,8 @@
    "destination_node": "B_B7",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 230.48,
-   "azimuth_deg": 202.85
+   "distance_m": 230.22,
+   "azimuth_deg": 203.01
   },
   {
    "id": "E-107",
@@ -8504,8 +8504,8 @@
    "destination_node": "B_F",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 103.03,
-   "azimuth_deg": 23.02
+   "distance_m": 103.1,
+   "azimuth_deg": 23.01
   },
   {
    "id": "E-108",
@@ -8513,8 +8513,8 @@
    "destination_node": "B_F",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 441.48,
-   "azimuth_deg": 202.93
+   "distance_m": 441.4,
+   "azimuth_deg": 203
   },
   {
    "id": "E-109",
@@ -8522,8 +8522,8 @@
    "destination_node": "B_G",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 442.9,
-   "azimuth_deg": 22.99
+   "distance_m": 442.79,
+   "azimuth_deg": 23
   },
   {
    "id": "E-110",
@@ -8531,8 +8531,8 @@
    "destination_node": "B_G",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 98.45,
-   "azimuth_deg": 203.52
+   "distance_m": 98.53,
+   "azimuth_deg": 203
   },
   {
    "id": "E-111",
@@ -8540,8 +8540,8 @@
    "destination_node": "B_B5",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 230.48,
-   "azimuth_deg": 22.85
+   "distance_m": 230.31,
+   "azimuth_deg": 23
   },
   {
    "id": "E-112",
@@ -8549,8 +8549,8 @@
    "destination_node": "B_B5",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 429.52,
-   "azimuth_deg": 203.04
+   "distance_m": 429.44,
+   "azimuth_deg": 203
   },
   {
    "id": "E-113",
@@ -8558,8 +8558,8 @@
    "destination_node": "B_B3",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 183.96,
-   "azimuth_deg": 22.96
+   "distance_m": 184.03,
+   "azimuth_deg": 23
   },
   {
    "id": "E-114",
@@ -8567,8 +8567,8 @@
    "destination_node": "B_B3",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 31.43,
-   "azimuth_deg": 205.99
+   "distance_m": 31.32,
+   "azimuth_deg": 203.13
   },
   {
    "id": "E-115",
@@ -8576,8 +8576,8 @@
    "destination_node": "B_B2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 93.82,
-   "azimuth_deg": 22.14
+   "distance_m": 93.83,
+   "azimuth_deg": 22.96
   },
   {
    "id": "E-116",
@@ -8585,8 +8585,8 @@
    "destination_node": "B_B2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 135.15,
-   "azimuth_deg": 203.14
+   "distance_m": 135.05,
+   "azimuth_deg": 203.01
   },
   {
    "id": "E-117",
@@ -8594,8 +8594,8 @@
    "destination_node": "B_J11",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 382.71,
-   "azimuth_deg": 22.98
+   "distance_m": 382.62,
+   "azimuth_deg": 23
   },
   {
    "id": "E-118",
@@ -8603,8 +8603,8 @@
    "destination_node": "B0_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 339.76,
-   "azimuth_deg": 22.99
+   "distance_m": 339.82,
+   "azimuth_deg": 23
   },
   {
    "id": "E-119",
@@ -8612,8 +8612,8 @@
    "destination_node": "J12_J11",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 108.01,
-   "azimuth_deg": 203.04
+   "distance_m": 107.99,
+   "azimuth_deg": 203
   },
   {
    "id": "E-120",
@@ -8621,8 +8621,8 @@
    "destination_node": "J12_J10",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 384.13,
-   "azimuth_deg": 203.05
+   "distance_m": 384.05,
+   "azimuth_deg": 203.01
   },
   {
    "id": "E-121",
@@ -8630,8 +8630,8 @@
    "destination_node": "J12_J10",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 229.35,
-   "azimuth_deg": 22.96
+   "distance_m": 229.33,
+   "azimuth_deg": 23
   },
   {
    "id": "E-122",
@@ -8639,8 +8639,8 @@
    "destination_node": "J12_J8",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 214.56,
-   "azimuth_deg": 202.92
+   "distance_m": 214.54,
+   "azimuth_deg": 202.99
   },
   {
    "id": "E-123",
@@ -8648,8 +8648,8 @@
    "destination_node": "J12_J8",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 99.44,
-   "azimuth_deg": 293.38
+   "distance_m": 100.24,
+   "azimuth_deg": 293.39
   },
   {
    "id": "E-124",
@@ -8657,7 +8657,7 @@
    "destination_node": "J12_J8",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 203.85,
+   "distance_m": 203.89,
    "azimuth_deg": 293.13
   },
   {
@@ -8666,8 +8666,8 @@
    "destination_node": "A_B3_A3",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 183.96,
-   "azimuth_deg": 22.96
+   "distance_m": 183.94,
+   "azimuth_deg": 23.01
   },
   {
    "id": "E-126",
@@ -8675,8 +8675,8 @@
    "destination_node": "A_B3_A3",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 104.41,
-   "azimuth_deg": 112.88
+   "distance_m": 103.69,
+   "azimuth_deg": 112.93
   },
   {
    "id": "E-127",
@@ -8684,8 +8684,8 @@
    "destination_node": "A_B2_A2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 124.81,
-   "azimuth_deg": 22.69
+   "distance_m": 124.83,
+   "azimuth_deg": 23.01
   },
   {
    "id": "E-128",
@@ -8693,8 +8693,8 @@
    "destination_node": "A_B2_A2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 103.49,
-   "azimuth_deg": 113.09
+   "distance_m": 103.72,
+   "azimuth_deg": 113.1
   },
   {
    "id": "E-129",
@@ -8702,8 +8702,8 @@
    "destination_node": "A_B2_A2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 135.15,
-   "azimuth_deg": 203.14
+   "distance_m": 135.14,
+   "azimuth_deg": 203
   },
   {
    "id": "E-130",
@@ -8711,8 +8711,8 @@
    "destination_node": "B_J110_B1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 103.49,
-   "azimuth_deg": 293.09
+   "distance_m": 103.68,
+   "azimuth_deg": 293.05
   },
   {
    "id": "E-131",
@@ -8720,7 +8720,7 @@
    "destination_node": "J12_J9",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 101.28,
+   "distance_m": 100.33,
    "azimuth_deg": 292.94
   },
   {
@@ -8729,8 +8729,8 @@
    "destination_node": "B_J11",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 99.88,
-   "azimuth_deg": 113.98
+   "distance_m": 100.28,
+   "azimuth_deg": 114.01
   },
   {
    "id": "E-133",
@@ -8738,8 +8738,8 @@
    "destination_node": "A_A4_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 313.11,
-   "azimuth_deg": 203.11
+   "distance_m": 313.08,
+   "azimuth_deg": 202.99
   },
   {
    "id": "E-134",
@@ -8747,8 +8747,8 @@
    "destination_node": "A4_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 172.15,
-   "azimuth_deg": 175.74
+   "distance_m": 171.96,
+   "azimuth_deg": 175.8
   },
   {
    "id": "E-135",
@@ -8756,7 +8756,7 @@
    "destination_node": "A4_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 81.15,
+   "distance_m": 81.39,
    "azimuth_deg": 97.98
   },
   {
@@ -8765,8 +8765,8 @@
    "destination_node": "A_B5",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 57.74,
-   "azimuth_deg": 23.07
+   "distance_m": 57.58,
+   "azimuth_deg": 23
   },
   {
    "id": "E-137",
@@ -8774,8 +8774,8 @@
    "destination_node": "A_B5",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 116.41,
-   "azimuth_deg": 202.85
+   "distance_m": 116.46,
+   "azimuth_deg": 203
   },
   {
    "id": "E-138",
@@ -8783,8 +8783,8 @@
    "destination_node": "B_B5",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 104.41,
-   "azimuth_deg": 292.88
+   "distance_m": 103.69,
+   "azimuth_deg": 292.93
   },
   {
    "id": "E-139",
@@ -8792,8 +8792,8 @@
    "destination_node": "A_H",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 103.45,
-   "azimuth_deg": 113.09
+   "distance_m": 103.72,
+   "azimuth_deg": 113.1
   },
   {
    "id": "E-140",
@@ -8801,8 +8801,8 @@
    "destination_node": "A_H",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 173.03,
-   "azimuth_deg": 203.07
+   "distance_m": 173.05,
+   "azimuth_deg": 202.99
   },
   {
    "id": "E-141",
@@ -8810,8 +8810,8 @@
    "destination_node": "A_H",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 98.16,
-   "azimuth_deg": 22.99
+   "distance_m": 98.13,
+   "azimuth_deg": 23.04
   },
   {
    "id": "E-142",
@@ -8819,7 +8819,7 @@
    "destination_node": "B_G",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 104.41,
+   "distance_m": 103.65,
    "azimuth_deg": 292.88
   },
   {
@@ -8828,8 +8828,8 @@
    "destination_node": "A4_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 86.52,
-   "azimuth_deg": 137.98
+   "distance_m": 86.66,
+   "azimuth_deg": 137.9
   },
   {
    "id": "E-144",
@@ -8837,8 +8837,8 @@
    "destination_node": "A_A5_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 69.99,
-   "azimuth_deg": 203.15
+   "distance_m": 69.95,
+   "azimuth_deg": 202.97
   },
   {
    "id": "E-145",
@@ -8846,8 +8846,8 @@
    "destination_node": "A_A5_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 91.78,
-   "azimuth_deg": 343.82
+   "distance_m": 91.54,
+   "azimuth_deg": 344.02
   },
   {
    "id": "E-146",
@@ -8855,8 +8855,8 @@
    "destination_node": "A_A5_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 81.4,
-   "azimuth_deg": 248.06
+   "distance_m": 81.43,
+   "azimuth_deg": 248
   },
   {
    "id": "E-147",
@@ -8864,8 +8864,8 @@
    "destination_node": "A_A5_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 128.76,
-   "azimuth_deg": 202.92
+   "distance_m": 128.73,
+   "azimuth_deg": 203
   },
   {
    "id": "E-148",
@@ -8873,8 +8873,8 @@
    "destination_node": "A_B6",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 244.14,
-   "azimuth_deg": 202.99
+   "distance_m": 244.11,
+   "azimuth_deg": 203
   },
   {
    "id": "E-149",
@@ -8882,7 +8882,7 @@
    "destination_node": "A_B6",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 104.41,
+   "distance_m": 103.65,
    "azimuth_deg": 112.88
   },
   {
@@ -8891,8 +8891,8 @@
    "destination_node": "A_A6_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 101.62,
-   "azimuth_deg": 202.76
+   "distance_m": 101.67,
+   "azimuth_deg": 202.98
   },
   {
    "id": "E-152",
@@ -8900,8 +8900,8 @@
    "destination_node": "A_A6_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 128.97,
-   "azimuth_deg": 344.52
+   "distance_m": 129.05,
+   "azimuth_deg": 344.4
   },
   {
    "id": "E-153",
@@ -8909,8 +8909,8 @@
    "destination_node": "A_A6_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 82.24,
-   "azimuth_deg": 281.87
+   "distance_m": 82.14,
+   "azimuth_deg": 281.8
   },
   {
    "id": "E-154",
@@ -8918,8 +8918,8 @@
    "destination_node": "A_A6_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 116.9,
-   "azimuth_deg": 203.3
+   "distance_m": 116.81,
+   "azimuth_deg": 203.03
   },
   {
    "id": "E-155",
@@ -8927,8 +8927,8 @@
    "destination_node": "A_F",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 223.35,
-   "azimuth_deg": 203.06
+   "distance_m": 223.33,
+   "azimuth_deg": 202.98
   },
   {
    "id": "E-156",
@@ -8936,8 +8936,8 @@
    "destination_node": "A_E",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 326,
-   "azimuth_deg": 202.89
+   "distance_m": 325.93,
+   "azimuth_deg": 203.01
   },
   {
    "id": "E-157",
@@ -8945,8 +8945,8 @@
    "destination_node": "A_E",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 40.89,
-   "azimuth_deg": 315.85
+   "distance_m": 41.37,
+   "azimuth_deg": 315.69
   },
   {
    "id": "E-158",
@@ -8963,8 +8963,8 @@
    "destination_node": "B_F",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 103.49,
-   "azimuth_deg": 293.09
+   "distance_m": 103.72,
+   "azimuth_deg": 293.1
   },
   {
    "id": "E-160",
@@ -8972,8 +8972,8 @@
    "destination_node": "B_E",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 104.42,
-   "azimuth_deg": 292.88
+   "distance_m": 103.62,
+   "azimuth_deg": 292.83
   },
   {
    "id": "E-161",
@@ -8981,8 +8981,8 @@
    "destination_node": "A_E7_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 126.71,
-   "azimuth_deg": 203.31
+   "distance_m": 126.63,
+   "azimuth_deg": 202.96
   },
   {
    "id": "E-162",
@@ -8990,8 +8990,8 @@
    "destination_node": "A_E7_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 104.06,
-   "azimuth_deg": 22.77
+   "distance_m": 104.09,
+   "azimuth_deg": 23.02
   },
   {
    "id": "E-163",
@@ -8999,8 +8999,8 @@
    "destination_node": "B_B7",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 103.45,
-   "azimuth_deg": 293.09
+   "distance_m": 103.72,
+   "azimuth_deg": 293.1
   },
   {
    "id": "E-164",
@@ -9008,8 +9008,8 @@
    "destination_node": "A_E7_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 117.22,
-   "azimuth_deg": 222.12
+   "distance_m": 117.05,
+   "azimuth_deg": 221.99
   },
   {
    "id": "E-165",
@@ -9017,8 +9017,8 @@
    "destination_node": "A_A8_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 190.31,
-   "azimuth_deg": 203.11
+   "distance_m": 190.34,
+   "azimuth_deg": 203.01
   },
   {
    "id": "E-166",
@@ -9026,8 +9026,8 @@
    "destination_node": "A_A8_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 50.98,
-   "azimuth_deg": 338.51
+   "distance_m": 50.79,
+   "azimuth_deg": 338.64
   },
   {
    "id": "E-168",
@@ -9044,8 +9044,8 @@
    "destination_node": "A8_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 159.08,
-   "azimuth_deg": 61.18
+   "distance_m": 159.59,
+   "azimuth_deg": 61.32
   },
   {
    "id": "E-171",
@@ -9053,8 +9053,8 @@
    "destination_node": "A_A8_3",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 129.78,
-   "azimuth_deg": 202.72
+   "distance_m": 129.72,
+   "azimuth_deg": 203.01
   },
   {
    "id": "E-172",
@@ -9062,8 +9062,8 @@
    "destination_node": "A_B8",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 134.13,
-   "azimuth_deg": 203.33
+   "distance_m": 134.06,
+   "azimuth_deg": 203.01
   },
   {
    "id": "E-173",
@@ -9071,8 +9071,8 @@
    "destination_node": "B_B8",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 102.58,
-   "azimuth_deg": 293.31
+   "distance_m": 103.69,
+   "azimuth_deg": 293.35
   },
   {
    "id": "E-174",
@@ -9080,8 +9080,8 @@
    "destination_node": "A_B9",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 208.17,
-   "azimuth_deg": 202.77
+   "distance_m": 208.14,
+   "azimuth_deg": 202.99
   },
   {
    "id": "E-175",
@@ -9089,8 +9089,8 @@
    "destination_node": "A_B9",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 104.42,
-   "azimuth_deg": 112.88
+   "distance_m": 103.75,
+   "azimuth_deg": 112.86
   },
   {
    "id": "E-177",
@@ -9098,8 +9098,8 @@
    "destination_node": "A_B9",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 99.57,
-   "azimuth_deg": 23.26
+   "distance_m": 99.61,
+   "azimuth_deg": 22.99
   },
   {
    "id": "E-178",
@@ -9107,8 +9107,8 @@
    "destination_node": "B_B10",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 103.49,
-   "azimuth_deg": 293.09
+   "distance_m": 103.72,
+   "azimuth_deg": 293.1
   },
   {
    "id": "E-180",
@@ -9116,8 +9116,8 @@
    "destination_node": "A_B10",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 119.12,
-   "azimuth_deg": 239.89
+   "distance_m": 119.32,
+   "azimuth_deg": 239.87
   },
   {
    "id": "E-181",
@@ -9125,8 +9125,8 @@
    "destination_node": "A_B9",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 71.1,
-   "azimuth_deg": 296.33
+   "distance_m": 71.73,
+   "azimuth_deg": 296.32
   },
   {
    "id": "E-182",
@@ -9134,8 +9134,8 @@
    "destination_node": "A_B11",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 362.99,
-   "azimuth_deg": 202.95
+   "distance_m": 362.95,
+   "azimuth_deg": 203
   },
   {
    "id": "E-183",
@@ -9143,7 +9143,7 @@
    "destination_node": "H_G3",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 541.18,
+   "distance_m": 542.22,
    "azimuth_deg": 292.92
   },
   {
@@ -9152,7 +9152,7 @@
    "destination_node": "G_G3",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 540.69,
+   "distance_m": 542.63,
    "azimuth_deg": 293.08
   },
   {
@@ -9197,7 +9197,7 @@
    "destination_node": "D_D6_G",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 629.43,
+   "distance_m": 630.78,
    "azimuth_deg": 293.1
   },
   {
@@ -9206,7 +9206,7 @@
    "destination_node": "D_H",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 629.44,
+   "distance_m": 630.45,
    "azimuth_deg": 292.87
   },
   {
@@ -9215,8 +9215,8 @@
    "destination_node": "D_D6_G",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 96.64,
-   "azimuth_deg": 202.72
+   "distance_m": 96.66,
+   "azimuth_deg": 202.96
   },
   {
    "id": "E-192",
@@ -9224,8 +9224,8 @@
    "destination_node": "D_D14_C14",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 96.35,
-   "azimuth_deg": 292
+   "distance_m": 96.28,
+   "azimuth_deg": 291.96
   },
   {
    "id": "E-193",
@@ -9233,8 +9233,8 @@
    "destination_node": "D_D14_C14",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 84.53,
-   "azimuth_deg": 113.57
+   "distance_m": 85.44,
+   "azimuth_deg": 113.59
   },
   {
    "id": "E-194",
@@ -9260,8 +9260,8 @@
    "destination_node": "T_U13_T13",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 92.71,
-   "azimuth_deg": 292.91
+   "distance_m": 92.94,
+   "azimuth_deg": 292.92
   },
   {
    "id": "E-197",
@@ -9269,8 +9269,8 @@
    "destination_node": "D_D13_C13",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 195.18,
-   "azimuth_deg": 113.12
+   "distance_m": 195.48,
+   "azimuth_deg": 113.1
   },
   {
    "id": "E-198",
@@ -9278,8 +9278,8 @@
    "destination_node": "T_U12_T12",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 193.93,
-   "azimuth_deg": 292.93
+   "distance_m": 194.26,
+   "azimuth_deg": 292.94
   },
   {
    "id": "E-199",
@@ -9287,8 +9287,8 @@
    "destination_node": "D_D12_C12",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 195.24,
-   "azimuth_deg": 113.12
+   "distance_m": 195.74,
+   "azimuth_deg": 113.13
   },
   {
    "id": "E-200",
@@ -9296,8 +9296,8 @@
    "destination_node": "T_U11_T11",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 193.93,
-   "azimuth_deg": 292.93
+   "distance_m": 193.99,
+   "azimuth_deg": 292.9
   },
   {
    "id": "E-201",
@@ -9305,8 +9305,8 @@
    "destination_node": "D_D13_C13",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 123.93,
-   "azimuth_deg": 202.89
+   "distance_m": 123.72,
+   "azimuth_deg": 202.98
   },
   {
    "id": "E-202",
@@ -9314,8 +9314,8 @@
    "destination_node": "D_D13_C13",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 136.42,
-   "azimuth_deg": 23.33
+   "distance_m": 136.57,
+   "azimuth_deg": 23.02
   },
   {
    "id": "E-203",
@@ -9323,8 +9323,8 @@
    "destination_node": "L_C12_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 77.85,
-   "azimuth_deg": 113.02
+   "distance_m": 77.79,
+   "azimuth_deg": 113.01
   },
   {
    "id": "E-204",
@@ -9332,8 +9332,8 @@
    "destination_node": "L_C12_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 50.83,
-   "azimuth_deg": 1.11
+   "distance_m": 50.62,
+   "azimuth_deg": 1.58
   },
   {
    "id": "E-205",
@@ -9341,8 +9341,8 @@
    "destination_node": "L_C13",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 75.99,
-   "azimuth_deg": 202.84
+   "distance_m": 76.04,
+   "azimuth_deg": 202.99
   },
   {
    "id": "E-206",
@@ -9350,8 +9350,8 @@
    "destination_node": "L_C14",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 135.5,
-   "azimuth_deg": 203.52
+   "distance_m": 135.36,
+   "azimuth_deg": 203
   },
   {
    "id": "E-207",
@@ -9359,8 +9359,8 @@
    "destination_node": "D_D13_C13",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 96.73,
-   "azimuth_deg": 292.62
+   "distance_m": 96.24,
+   "azimuth_deg": 292.67
   },
   {
    "id": "E-208",
@@ -9368,8 +9368,8 @@
    "destination_node": "L_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 682.06,
-   "azimuth_deg": 202.99
+   "distance_m": 682.02,
+   "azimuth_deg": 203
   },
   {
    "id": "E-209",
@@ -9377,8 +9377,8 @@
    "destination_node": "L_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 67.73,
-   "azimuth_deg": 62.19
+   "distance_m": 67.99,
+   "azimuth_deg": 62.49
   },
   {
    "id": "E-210",
@@ -9395,8 +9395,8 @@
    "destination_node": "L_3",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 67.94,
-   "azimuth_deg": 164.88
+   "distance_m": 71.09,
+   "azimuth_deg": 161.72
   },
   {
    "id": "E-212",
@@ -9404,8 +9404,8 @@
    "destination_node": "L_U_U13",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 680.98,
-   "azimuth_deg": 23.03
+   "distance_m": 680.81,
+   "azimuth_deg": 23
   },
   {
    "id": "E-213",
@@ -9413,8 +9413,8 @@
    "destination_node": "L_U_U13",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 93.96,
-   "azimuth_deg": 293.31
+   "distance_m": 99.4,
+   "azimuth_deg": 293.29
   },
   {
    "id": "E-214",
@@ -9422,8 +9422,8 @@
    "destination_node": "U_U12",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 135.8,
-   "azimuth_deg": 19.9
+   "distance_m": 135.46,
+   "azimuth_deg": 22.99
   },
   {
    "id": "E-215",
@@ -9431,8 +9431,8 @@
    "destination_node": "U_U12",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 124.38,
-   "azimuth_deg": 204.76
+   "distance_m": 124.3,
+   "azimuth_deg": 203.02
   },
   {
    "id": "E-216",
@@ -9440,8 +9440,8 @@
    "destination_node": "T_U11_T11",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 97.2,
-   "azimuth_deg": 113.23
+   "distance_m": 99.36,
+   "azimuth_deg": 113.24
   },
   {
    "id": "E-217",
@@ -9449,8 +9449,8 @@
    "destination_node": "T_U11_T11",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 123.78,
-   "azimuth_deg": 22.89
+   "distance_m": 123.72,
+   "azimuth_deg": 22.98
   },
   {
    "id": "E-218",
@@ -9458,8 +9458,8 @@
    "destination_node": "T_U13_T13",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 136.18,
-   "azimuth_deg": 202.95
+   "distance_m": 136.13,
+   "azimuth_deg": 203.01
   },
   {
    "id": "E-219",
@@ -9467,8 +9467,8 @@
    "destination_node": "T_U12_T12",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 101.32,
-   "azimuth_deg": 112.94
+   "distance_m": 99.44,
+   "azimuth_deg": 112.9
   },
   {
    "id": "E-220",
@@ -9476,8 +9476,8 @@
    "destination_node": "T_U10",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 366.9,
-   "azimuth_deg": 23.03
+   "distance_m": 366.98,
+   "azimuth_deg": 23
   },
   {
    "id": "E-221",
@@ -9485,8 +9485,8 @@
    "destination_node": "T_U10",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 144.96,
-   "azimuth_deg": 203.16
+   "distance_m": 144.82,
+   "azimuth_deg": 203.01
   },
   {
    "id": "E-222",
@@ -9494,8 +9494,8 @@
    "destination_node": "T_U9_T9",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 121.39,
-   "azimuth_deg": 22.88
+   "distance_m": 121.34,
+   "azimuth_deg": 22.99
   },
   {
    "id": "E-223",
@@ -9503,8 +9503,8 @@
    "destination_node": "T_U9_T9",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 104.01,
-   "azimuth_deg": 202.77
+   "distance_m": 104.18,
+   "azimuth_deg": 203
   },
   {
    "id": "E-226",
@@ -9512,8 +9512,8 @@
    "destination_node": "T_U7_T8",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 333.86,
-   "azimuth_deg": 203.05
+   "distance_m": 333.82,
+   "azimuth_deg": 202.99
   },
   {
    "id": "E-227",
@@ -9521,8 +9521,8 @@
    "destination_node": "T_R_T7",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 104.45,
-   "azimuth_deg": 23.27
+   "distance_m": 104.4,
+   "azimuth_deg": 23
   },
   {
    "id": "E-228",
@@ -9530,8 +9530,8 @@
    "destination_node": "T_R5",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 406.93,
-   "azimuth_deg": 22.88
+   "distance_m": 406.95,
+   "azimuth_deg": 23
   },
   {
    "id": "E-229",
@@ -9539,8 +9539,8 @@
    "destination_node": "T_R5",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 102.11,
-   "azimuth_deg": 203.27
+   "distance_m": 102.03,
+   "azimuth_deg": 203.02
   },
   {
    "id": "E-230",
@@ -9549,7 +9549,7 @@
    "type": "twy_twy",
    "leads_directly_to_runway": false,
    "distance_m": 85.81,
-   "azimuth_deg": 22.92
+   "azimuth_deg": 22.98
   },
   {
    "id": "E-231",
@@ -9558,7 +9558,7 @@
    "type": "twy_twy",
    "leads_directly_to_runway": false,
    "distance_m": 141.01,
-   "azimuth_deg": 202.97
+   "azimuth_deg": 203
   },
   {
    "id": "E-232",
@@ -9566,8 +9566,8 @@
    "destination_node": "T_R3",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 125.34,
-   "azimuth_deg": 23.11
+   "distance_m": 125.24,
+   "azimuth_deg": 22.98
   },
   {
    "id": "E-234",
@@ -9575,8 +9575,8 @@
    "destination_node": "T_R2_T5",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 136.92,
-   "azimuth_deg": 203.71
+   "distance_m": 136.89,
+   "azimuth_deg": 203.01
   },
   {
    "id": "E-236",
@@ -9584,8 +9584,8 @@
    "destination_node": "T_P5",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 99.57,
-   "azimuth_deg": 203.26
+   "distance_m": 99.52,
+   "azimuth_deg": 203.01
   },
   {
    "id": "E-237",
@@ -9593,8 +9593,8 @@
    "destination_node": "T_T4",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 148.04,
-   "azimuth_deg": 22.65
+   "distance_m": 148.09,
+   "azimuth_deg": 23.02
   },
   {
    "id": "E-238",
@@ -9602,8 +9602,8 @@
    "destination_node": "T_T4",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 131.59,
-   "azimuth_deg": 203.32
+   "distance_m": 131.56,
+   "azimuth_deg": 203
   },
   {
    "id": "E-239",
@@ -9612,7 +9612,7 @@
    "type": "twy_twy",
    "leads_directly_to_runway": false,
    "distance_m": 130.13,
-   "azimuth_deg": 23.12
+   "azimuth_deg": 22.98
   },
   {
    "id": "E-240",
@@ -9620,8 +9620,8 @@
    "destination_node": "T_P2_T2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 181.18,
-   "azimuth_deg": 202.66
+   "distance_m": 181.11,
+   "azimuth_deg": 203.01
   },
   {
    "id": "E-241",
@@ -9629,8 +9629,8 @@
    "destination_node": "P_T",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 194.16,
-   "azimuth_deg": 23.25
+   "distance_m": 194.24,
+   "azimuth_deg": 23
   },
   {
    "id": "E-242",
@@ -9638,8 +9638,8 @@
    "destination_node": "P8_P4",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 99.87,
-   "azimuth_deg": 21.97
+   "distance_m": 99.83,
+   "azimuth_deg": 23
   },
   {
    "id": "E-243",
@@ -9647,8 +9647,8 @@
    "destination_node": "T_P5",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 98.08,
-   "azimuth_deg": 113.01
+   "distance_m": 98.44,
+   "azimuth_deg": 113.02
   },
   {
    "id": "E-244",
@@ -9656,8 +9656,8 @@
    "destination_node": "P8_P4",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 100.25,
-   "azimuth_deg": 293.16
+   "distance_m": 98.47,
+   "azimuth_deg": 293.21
   },
   {
    "id": "E-245",
@@ -9665,8 +9665,8 @@
    "destination_node": "P8_P4",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 279.44,
-   "azimuth_deg": 203.43
+   "distance_m": 279.33,
+   "azimuth_deg": 203.01
   },
   {
    "id": "E-246",
@@ -9674,8 +9674,8 @@
    "destination_node": "T_P3_T3",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 98.12,
-   "azimuth_deg": 113.01
+   "distance_m": 98.44,
+   "azimuth_deg": 113.02
   },
   {
    "id": "E-247",
@@ -9683,8 +9683,8 @@
    "destination_node": "P8_P2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 129.78,
-   "azimuth_deg": 22.72
+   "distance_m": 129.81,
+   "azimuth_deg": 22.99
   },
   {
    "id": "E-248",
@@ -9692,8 +9692,8 @@
    "destination_node": "P8_P2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 98.94,
-   "azimuth_deg": 292.78
+   "distance_m": 98.42,
+   "azimuth_deg": 292.84
   },
   {
    "id": "E-249",
@@ -9701,8 +9701,8 @@
    "destination_node": "P_P8",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 121.28,
-   "azimuth_deg": 202.88
+   "distance_m": 121.38,
+   "azimuth_deg": 203.04
   },
   {
    "id": "E-250",
@@ -9710,8 +9710,8 @@
    "destination_node": "P_P8",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 194.27,
-   "azimuth_deg": 23.25
+   "distance_m": 194.11,
+   "azimuth_deg": 22.99
   },
   {
    "id": "E-251",
@@ -9719,8 +9719,8 @@
    "destination_node": "P8_P2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 181.42,
-   "azimuth_deg": 202.95
+   "distance_m": 181.43,
+   "azimuth_deg": 203
   },
   {
    "id": "E-252",
@@ -9728,8 +9728,8 @@
    "destination_node": "T_Q_T1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 98.08,
-   "azimuth_deg": 113.01
+   "distance_m": 98.44,
+   "azimuth_deg": 113.02
   },
   {
    "id": "E-253",
@@ -9746,8 +9746,8 @@
    "destination_node": "Q_P7",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 105.67,
-   "azimuth_deg": 293.24
+   "distance_m": 106.12,
+   "azimuth_deg": 293.26
   },
   {
    "id": "E-255",
@@ -9755,8 +9755,8 @@
    "destination_node": "P_P8",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 106.54,
-   "azimuth_deg": 113.03
+   "distance_m": 106.1,
+   "azimuth_deg": 113.09
   },
   {
    "id": "E-256",
@@ -9764,8 +9764,8 @@
    "destination_node": "P_T",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 98.12,
-   "azimuth_deg": 113.01
+   "distance_m": 98.49,
+   "azimuth_deg": 112.95
   },
   {
    "id": "E-257",
@@ -9773,8 +9773,8 @@
    "destination_node": "T4_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 153.09,
-   "azimuth_deg": 168.89
+   "distance_m": 152.8,
+   "azimuth_deg": 169.02
   },
   {
    "id": "E-258",
@@ -9782,8 +9782,8 @@
    "destination_node": "T4_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 87.43,
-   "azimuth_deg": 98.9
+   "distance_m": 88.07,
+   "azimuth_deg": 98.95
   },
   {
    "id": "E-259",
@@ -9791,8 +9791,8 @@
    "destination_node": "T5_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 83.28,
-   "azimuth_deg": 116.51
+   "distance_m": 81.53,
+   "azimuth_deg": 116.6
   },
   {
    "id": "E-260",
@@ -9800,8 +9800,8 @@
    "destination_node": "T5_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 163.85,
-   "azimuth_deg": 173.11
+   "distance_m": 163.65,
+   "azimuth_deg": 173.19
   },
   {
    "id": "E-261",
@@ -9809,8 +9809,8 @@
    "destination_node": "T_T6_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 87.56,
-   "azimuth_deg": 273.69
+   "distance_m": 87.69,
+   "azimuth_deg": 273.73
   },
   {
    "id": "E-262",
@@ -9818,8 +9818,8 @@
    "destination_node": "T6_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 139.38,
-   "azimuth_deg": 166.54
+   "distance_m": 139.32,
+   "azimuth_deg": 166.55
   },
   {
    "id": "E-263",
@@ -9827,7 +9827,7 @@
    "destination_node": "T7_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 89.51,
+   "distance_m": 90.16,
    "azimuth_deg": 112.98
   },
   {
@@ -9836,8 +9836,8 @@
    "destination_node": "T7_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 137.82,
-   "azimuth_deg": 63.79
+   "distance_m": 137.97,
+   "azimuth_deg": 63.81
   },
   {
    "id": "E-265",
@@ -9845,8 +9845,8 @@
    "destination_node": "T_U7_T8",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 77.8,
-   "azimuth_deg": 293.02
+   "distance_m": 77.6,
+   "azimuth_deg": 293.06
   },
   {
    "id": "E-266",
@@ -9854,8 +9854,8 @@
    "destination_node": "T_T8",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 157.35,
-   "azimuth_deg": 232.44
+   "distance_m": 157.49,
+   "azimuth_deg": 232.53
   },
   {
    "id": "E-267",
@@ -9863,8 +9863,8 @@
    "destination_node": "T_T8",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 137.2,
-   "azimuth_deg": 202.77
+   "distance_m": 137.11,
+   "azimuth_deg": 203.01
   },
   {
    "id": "E-268",
@@ -9872,8 +9872,8 @@
    "destination_node": "T_T8",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 257.91,
-   "azimuth_deg": 23.12
+   "distance_m": 257.78,
+   "azimuth_deg": 22.99
   },
   {
    "id": "E-269",
@@ -9881,8 +9881,8 @@
    "destination_node": "U_U10",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 366.43,
-   "azimuth_deg": 22.39
+   "distance_m": 366.44,
+   "azimuth_deg": 23
   },
   {
    "id": "E-270",
@@ -9890,8 +9890,8 @@
    "destination_node": "U_U10",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 101.22,
-   "azimuth_deg": 292.94
+   "distance_m": 99.35,
+   "azimuth_deg": 292.93
   },
   {
    "id": "E-272",
@@ -9899,8 +9899,8 @@
    "destination_node": "U_U9",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 97.16,
-   "azimuth_deg": 293.23
+   "distance_m": 99.4,
+   "azimuth_deg": 293.29
   },
   {
    "id": "E-273",
@@ -9908,8 +9908,8 @@
    "destination_node": "U_U9",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 266.77,
-   "azimuth_deg": 23.91
+   "distance_m": 266.79,
+   "azimuth_deg": 22.99
   },
   {
    "id": "E-274",
@@ -9917,8 +9917,8 @@
    "destination_node": "U_U8",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 104.08,
-   "azimuth_deg": 21.04
+   "distance_m": 103.86,
+   "azimuth_deg": 23.01
   },
   {
    "id": "E-275",
@@ -9926,8 +9926,8 @@
    "destination_node": "U_U8",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 394.83,
-   "azimuth_deg": 203.32
+   "distance_m": 394.67,
+   "azimuth_deg": 203
   },
   {
    "id": "E-276",
@@ -9935,8 +9935,8 @@
    "destination_node": "T_U7_T8",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 98.12,
-   "azimuth_deg": 113.01
+   "distance_m": 99.39,
+   "azimuth_deg": 112.98
   },
   {
    "id": "E-277",
@@ -9944,8 +9944,8 @@
    "destination_node": "U_S",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 333.67,
-   "azimuth_deg": 22.51
+   "distance_m": 333.73,
+   "azimuth_deg": 23
   },
   {
    "id": "E-278",
@@ -9953,8 +9953,8 @@
    "destination_node": "U_S",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 105.19,
-   "azimuth_deg": 202.54
+   "distance_m": 105.16,
+   "azimuth_deg": 203.01
   },
   {
    "id": "E-279",
@@ -9962,8 +9962,8 @@
    "destination_node": "U_S",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 101.17,
-   "azimuth_deg": 292.94
+   "distance_m": 99.35,
+   "azimuth_deg": 292.93
   },
   {
    "id": "E-280",
@@ -9971,8 +9971,8 @@
    "destination_node": "T_R_T7",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 102.58,
-   "azimuth_deg": 113.31
+   "distance_m": 99.35,
+   "azimuth_deg": 113.37
   },
   {
    "id": "E-281",
@@ -9980,8 +9980,8 @@
    "destination_node": "K_P8_N5",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 376.17,
-   "azimuth_deg": 26.54
+   "distance_m": 376.11,
+   "azimuth_deg": 26.6
   },
   {
    "id": "E-282",
@@ -9998,8 +9998,8 @@
    "destination_node": "C_K",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 67.58,
-   "azimuth_deg": 345.69
+   "distance_m": 67.65,
+   "azimuth_deg": 345.53
   },
   {
    "id": "E-284",
@@ -10007,8 +10007,8 @@
    "destination_node": "C_C1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 682.06,
-   "azimuth_deg": 202.99
+   "distance_m": 681.93,
+   "azimuth_deg": 203
   },
   {
    "id": "E-285",
@@ -10016,8 +10016,8 @@
    "destination_node": "D_D1_C1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 102.53,
-   "azimuth_deg": 293.31
+   "distance_m": 102.85,
+   "azimuth_deg": 293.25
   },
   {
    "id": "E-286",
@@ -10025,8 +10025,8 @@
    "destination_node": "D_D2_C2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 137.59,
-   "azimuth_deg": 203.14
+   "distance_m": 137.52,
+   "azimuth_deg": 202.99
   },
   {
    "id": "E-287",
@@ -10034,8 +10034,8 @@
    "destination_node": "D_D2_C2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 129.78,
-   "azimuth_deg": 22.72
+   "distance_m": 129.76,
+   "azimuth_deg": 23.05
   },
   {
    "id": "E-288",
@@ -10043,8 +10043,8 @@
    "destination_node": "C_C3_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 81.92,
-   "azimuth_deg": 112.67
+   "distance_m": 82.48,
+   "azimuth_deg": 112.68
   },
   {
    "id": "E-289",
@@ -10052,8 +10052,8 @@
    "destination_node": "C_C3_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 48.88,
-   "azimuth_deg": 48
+   "distance_m": 48.92,
+   "azimuth_deg": 47.73
   },
   {
    "id": "E-290",
@@ -10061,8 +10061,8 @@
    "destination_node": "C_C3_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 85.81,
-   "azimuth_deg": 202.92
+   "distance_m": 85.72,
+   "azimuth_deg": 203.01
   },
   {
    "id": "E-291",
@@ -10070,8 +10070,8 @@
    "destination_node": "C_C1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 136.18,
-   "azimuth_deg": 22.95
+   "distance_m": 136.22,
+   "azimuth_deg": 22.99
   },
   {
    "id": "E-292",
@@ -10079,8 +10079,8 @@
    "destination_node": "D_D2_C2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 103.02,
-   "azimuth_deg": 292.52
+   "distance_m": 102.85,
+   "azimuth_deg": 292.53
   },
   {
    "id": "E-293",
@@ -10088,8 +10088,8 @@
    "destination_node": "D_D4",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 329.95,
-   "azimuth_deg": 202.97
+   "distance_m": 329.88,
+   "azimuth_deg": 202.98
   },
   {
    "id": "E-294",
@@ -10097,8 +10097,8 @@
    "destination_node": "D_D4",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 205,
-   "azimuth_deg": 23.14
+   "distance_m": 205.13,
+   "azimuth_deg": 23.02
   },
   {
    "id": "E-295",
@@ -10106,8 +10106,8 @@
    "destination_node": "D_D5_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 136.18,
-   "azimuth_deg": 202.95
+   "distance_m": 136,
+   "azimuth_deg": 202.98
   },
   {
    "id": "E-296",
@@ -10115,8 +10115,8 @@
    "destination_node": "D_D5_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 80.69,
-   "azimuth_deg": 131.05
+   "distance_m": 80.66,
+   "azimuth_deg": 131.08
   },
   {
    "id": "E-297",
@@ -10124,7 +10124,7 @@
    "destination_node": "D_D5_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 134.9,
+   "distance_m": 134.86,
    "azimuth_deg": 57.63
   },
   {
@@ -10133,8 +10133,8 @@
    "destination_node": "D_H",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 173.13,
-   "azimuth_deg": 203.07
+   "distance_m": 173.09,
+   "azimuth_deg": 203.02
   },
   {
    "id": "E-299",
@@ -10142,8 +10142,8 @@
    "destination_node": "D_D6_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 199.14,
-   "azimuth_deg": 203.26
+   "distance_m": 199.13,
+   "azimuth_deg": 203
   },
   {
    "id": "E-300",
@@ -10151,8 +10151,8 @@
    "destination_node": "D_D6_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 83.27,
-   "azimuth_deg": 125.6
+   "distance_m": 83.88,
+   "azimuth_deg": 125.49
   },
   {
    "id": "E-301",
@@ -10160,8 +10160,8 @@
    "destination_node": "D_D6_G",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 198.67,
-   "azimuth_deg": 47.46
+   "distance_m": 198.65,
+   "azimuth_deg": 47.35
   },
   {
    "id": "E-302",
@@ -10169,8 +10169,8 @@
    "destination_node": "D_D7_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 332.1,
-   "azimuth_deg": 202.82
+   "distance_m": 331.98,
+   "azimuth_deg": 203
   },
   {
    "id": "E-303",
@@ -10178,8 +10178,8 @@
    "destination_node": "D_D7_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 142.9,
-   "azimuth_deg": 59.14
+   "distance_m": 142.74,
+   "azimuth_deg": 58.96
   },
   {
    "id": "E-304",
@@ -10187,7 +10187,7 @@
    "destination_node": "D_D7_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 87.4,
+   "distance_m": 87.71,
    "azimuth_deg": 130.19
   },
   {
@@ -10196,8 +10196,8 @@
    "destination_node": "D_D7_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 141.4,
-   "azimuth_deg": 203.34
+   "distance_m": 141.46,
+   "azimuth_deg": 203.01
   },
   {
    "id": "E-306",
@@ -10205,8 +10205,8 @@
    "destination_node": "D_D8_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 296.91,
-   "azimuth_deg": 203
+   "distance_m": 296.81,
+   "azimuth_deg": 203.01
   },
   {
    "id": "E-307",
@@ -10214,8 +10214,8 @@
    "destination_node": "D_D8_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 86.87,
-   "azimuth_deg": 115.36
+   "distance_m": 87.18,
+   "azimuth_deg": 115.33
   },
   {
    "id": "E-308",
@@ -10223,8 +10223,8 @@
    "destination_node": "D_D8_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 150.41,
-   "azimuth_deg": 167.54
+   "distance_m": 150.24,
+   "azimuth_deg": 167.55
   },
   {
    "id": "E-309",
@@ -10232,8 +10232,8 @@
    "destination_node": "D_D8_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 118.95,
-   "azimuth_deg": 202.87
+   "distance_m": 118.83,
+   "azimuth_deg": 202.98
   },
   {
    "id": "E-310",
@@ -10241,8 +10241,8 @@
    "destination_node": "D_D9_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 328.88,
-   "azimuth_deg": 203.05
+   "distance_m": 328.94,
+   "azimuth_deg": 203
   },
   {
    "id": "E-311",
@@ -10250,8 +10250,8 @@
    "destination_node": "D_D9_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 84.58,
-   "azimuth_deg": 105.47
+   "distance_m": 84.89,
+   "azimuth_deg": 105.51
   },
   {
    "id": "E-312",
@@ -10259,7 +10259,7 @@
    "destination_node": "D_D9_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 140.78,
+   "distance_m": 140.62,
    "azimuth_deg": 166.26
   },
   {
@@ -10268,8 +10268,8 @@
    "destination_node": "D_D9_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 123.82,
-   "azimuth_deg": 22.89
+   "distance_m": 123.76,
+   "azimuth_deg": 23.02
   },
   {
    "id": "E-314",
@@ -10277,8 +10277,8 @@
    "destination_node": "D_D10_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 323.95,
-   "azimuth_deg": 203.04
+   "distance_m": 323.96,
+   "azimuth_deg": 203
   },
   {
    "id": "E-315",
@@ -10286,8 +10286,8 @@
    "destination_node": "D_D10_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 88.62,
-   "azimuth_deg": 84.89
+   "distance_m": 88.94,
+   "azimuth_deg": 84.97
   },
   {
    "id": "E-316",
@@ -10295,8 +10295,8 @@
    "destination_node": "D_D10_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 145.62,
-   "azimuth_deg": 170.28
+   "distance_m": 145.48,
+   "azimuth_deg": 170.3
   },
   {
    "id": "E-317",
@@ -10304,8 +10304,8 @@
    "destination_node": "D_D10_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 164.34,
-   "azimuth_deg": 22.89
+   "distance_m": 164.23,
+   "azimuth_deg": 22.97
   },
   {
    "id": "E-318",
@@ -10313,8 +10313,8 @@
    "destination_node": "D_D11",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 318.97,
-   "azimuth_deg": 203.03
+   "distance_m": 319.08,
+   "azimuth_deg": 203.01
   },
   {
    "id": "E-319",
@@ -10322,8 +10322,8 @@
    "destination_node": "D_D11",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 354.55,
-   "azimuth_deg": 23.01
+   "distance_m": 354.48,
+   "azimuth_deg": 23
   },
   {
    "id": "E-321",
@@ -10331,8 +10331,8 @@
    "destination_node": "D1_1",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 78.77,
-   "azimuth_deg": 292.74
+   "distance_m": 78.75,
+   "azimuth_deg": 292.79
   },
   {
    "id": "E-323",
@@ -10349,7 +10349,7 @@
    "destination_node": "RW02C_20C_N1",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 195.18,
+   "distance_m": 195.83,
    "azimuth_deg": 293.12
   },
   {
@@ -10358,7 +10358,7 @@
    "destination_node": "RW02C_20C_N2",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 195.28,
+   "distance_m": 195.07,
    "azimuth_deg": 293.12
   },
   {
@@ -10367,7 +10367,7 @@
    "destination_node": "T1_1",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 97.2,
+   "distance_m": 96.85,
    "azimuth_deg": 113.23
   },
   {
@@ -10385,7 +10385,7 @@
    "destination_node": "RW02C_20C_N1",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 193.11,
+   "distance_m": 193.97,
    "azimuth_deg": 113.04
   },
   {
@@ -10394,7 +10394,7 @@
    "destination_node": "RW02C_20C_N2",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 193.82,
+   "distance_m": 194.57,
    "azimuth_deg": 112.93
   },
   {
@@ -10403,7 +10403,7 @@
    "destination_node": "RW02C_20C_N3",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 195.18,
+   "distance_m": 195.07,
    "azimuth_deg": 293.12
   },
   {
@@ -10511,8 +10511,8 @@
    "destination_node": "RW02C_20C_S5",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 193.82,
-   "azimuth_deg": 112.93
+   "distance_m": 194.35,
+   "azimuth_deg": 112.92
   },
   {
    "id": "E-343",
@@ -10520,7 +10520,7 @@
    "destination_node": "RW02C_20C_S4",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 193.93,
+   "distance_m": 194.57,
    "azimuth_deg": 112.93
   },
   {
@@ -10529,8 +10529,8 @@
    "destination_node": "RW02C_20C_S3",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 195.28,
-   "azimuth_deg": 293.12
+   "distance_m": 195.65,
+   "azimuth_deg": 293.14
   },
   {
    "id": "E-345",
@@ -10538,8 +10538,8 @@
    "destination_node": "U_U8",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 100.3,
-   "azimuth_deg": 293.16
+   "distance_m": 99.37,
+   "azimuth_deg": 293.11
   },
   {
    "id": "E-347",
@@ -10745,8 +10745,8 @@
    "destination_node": "R6_R8",
    "type": "pri_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 126.8,
-   "azimuth_deg": 329.75
+   "distance_m": 129.09,
+   "azimuth_deg": 329.04
   },
   {
    "id": "E-376",
@@ -10754,8 +10754,8 @@
    "destination_node": "R7_R4",
    "type": "pri_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 208.24,
-   "azimuth_deg": 293.27
+   "distance_m": 211.43,
+   "azimuth_deg": 293.29
   },
   {
    "id": "E-377",
@@ -10763,7 +10763,7 @@
    "destination_node": "R7_R5",
    "type": "pri_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 208.73,
+   "distance_m": 211.43,
    "azimuth_deg": 292.88
   },
   {
@@ -10772,8 +10772,8 @@
    "destination_node": "R8_R5",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 101.62,
-   "azimuth_deg": 202.76
+   "distance_m": 101.58,
+   "azimuth_deg": 203.01
   },
   {
    "id": "E-379",
@@ -10781,8 +10781,8 @@
    "destination_node": "T_R4",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 102.1,
-   "azimuth_deg": 112.73
+   "distance_m": 99.38,
+   "azimuth_deg": 112.67
   },
   {
    "id": "E-380",
@@ -10790,8 +10790,8 @@
    "destination_node": "R8_R5",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 101.22,
-   "azimuth_deg": 292.94
+   "distance_m": 99.35,
+   "azimuth_deg": 292.93
   },
   {
    "id": "E-381",
@@ -10799,8 +10799,8 @@
    "destination_node": "U_R",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 406.29,
-   "azimuth_deg": 203.07
+   "distance_m": 406.19,
+   "azimuth_deg": 203
   },
   {
    "id": "E-382",
@@ -10826,7 +10826,7 @@
    "destination_node": "R7_R",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 206.51,
+   "distance_m": 209.7,
    "azimuth_deg": 292.81
   },
   {
@@ -10835,7 +10835,7 @@
    "destination_node": "R7_S",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 207.91,
+   "distance_m": 210.2,
    "azimuth_deg": 292.99
   },
   {
@@ -10844,7 +10844,7 @@
    "destination_node": "R_V10",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 724.8,
+   "distance_m": 725.81,
    "azimuth_deg": 292.98
   },
   {
@@ -10853,7 +10853,7 @@
    "destination_node": "S_V10",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 723.83,
+   "distance_m": 725.3,
    "azimuth_deg": 293.01
   },
   {
@@ -10871,8 +10871,8 @@
    "destination_node": "S1_V10",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 49.45,
-   "azimuth_deg": 330.2
+   "distance_m": 49.27,
+   "azimuth_deg": 330.31
   },
   {
    "id": "E-390",
@@ -10880,8 +10880,8 @@
    "destination_node": "S3_S1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 53.08,
-   "azimuth_deg": 292.47
+   "distance_m": 53.45,
+   "azimuth_deg": 292.44
   },
   {
    "id": "E-391",
@@ -10889,8 +10889,8 @@
    "destination_node": "V_S2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 36.44,
-   "azimuth_deg": 293.72
+   "distance_m": 36.27,
+   "azimuth_deg": 293.74
   },
   {
    "id": "E-392",
@@ -10898,8 +10898,8 @@
    "destination_node": "S2_W10",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 52.16,
-   "azimuth_deg": 292.88
+   "distance_m": 52.88,
+   "azimuth_deg": 292.93
   },
   {
    "id": "E-393",
@@ -10907,8 +10907,8 @@
    "destination_node": "W10_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 162.61,
-   "azimuth_deg": 331.87
+   "distance_m": 162.26,
+   "azimuth_deg": 331.95
   },
   {
    "id": "E-394",
@@ -10916,8 +10916,8 @@
    "destination_node": "W_S",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 116.91,
-   "azimuth_deg": 354.21
+   "distance_m": 115.57,
+   "azimuth_deg": 355.38
   },
   {
    "id": "E-395",
@@ -10925,8 +10925,8 @@
    "destination_node": "W10_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 70.26,
-   "azimuth_deg": 292.67
+   "distance_m": 72.62,
+   "azimuth_deg": 292.68
   },
   {
    "id": "E-396",
@@ -10934,8 +10934,8 @@
    "destination_node": "S_V",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 102.01,
-   "azimuth_deg": 23.27
+   "distance_m": 102.03,
+   "azimuth_deg": 23.02
   },
   {
    "id": "E-397",
@@ -10943,8 +10943,8 @@
    "destination_node": "S_V10",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 102.01,
-   "azimuth_deg": 23.27
+   "distance_m": 101.99,
+   "azimuth_deg": 22.97
   },
   {
    "id": "E-398",
@@ -10952,8 +10952,8 @@
    "destination_node": "R_V10",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 104.16,
-   "azimuth_deg": 22.77
+   "distance_m": 104.18,
+   "azimuth_deg": 23
   },
   {
    "id": "E-399",
@@ -10961,8 +10961,8 @@
    "destination_node": "V9_V10",
    "type": "pri_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 84.78,
-   "azimuth_deg": 23.21
+   "distance_m": 84.72,
+   "azimuth_deg": 23.15
   },
   {
    "id": "E-400",
@@ -10970,8 +10970,8 @@
    "destination_node": "R_V",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 104.16,
-   "azimuth_deg": 22.77
+   "distance_m": 104.09,
+   "azimuth_deg": 23.02
   },
   {
    "id": "E-401",
@@ -10979,8 +10979,8 @@
    "destination_node": "R_V",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 137.55,
-   "azimuth_deg": 203.14
+   "distance_m": 137.52,
+   "azimuth_deg": 202.99
   },
   {
    "id": "E-402",
@@ -10988,8 +10988,8 @@
    "destination_node": "V_V9_1",
    "type": "pri_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 116.3,
-   "azimuth_deg": 34.45
+   "distance_m": 116.42,
+   "azimuth_deg": 34.54
   },
   {
    "id": "E-403",
@@ -11016,7 +11016,7 @@
    "type": "pri_twy",
    "leads_directly_to_runway": false,
    "distance_m": 164.05,
-   "azimuth_deg": 349.99
+   "azimuth_deg": 349.89
   },
   {
    "id": "E-406",
@@ -11024,8 +11024,8 @@
    "destination_node": "R_V",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 89.51,
-   "azimuth_deg": 292.98
+   "distance_m": 89.58,
+   "azimuth_deg": 292.93
   },
   {
    "id": "E-407",
@@ -11033,8 +11033,8 @@
    "destination_node": "R_V",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 108.05,
-   "azimuth_deg": 113.38
+   "distance_m": 106.46,
+   "azimuth_deg": 113.41
   },
   {
    "id": "E-408",
@@ -11042,8 +11042,8 @@
    "destination_node": "W_W8_V9",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 133.64,
-   "azimuth_deg": 22.94
+   "distance_m": 133.62,
+   "azimuth_deg": 23
   },
   {
    "id": "E-409",
@@ -11051,8 +11051,8 @@
    "destination_node": "W_S",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 104.51,
-   "azimuth_deg": 203.27
+   "distance_m": 104.53,
+   "azimuth_deg": 203.03
   },
   {
    "id": "E-410",
@@ -11069,8 +11069,8 @@
    "destination_node": "W_W8_V9",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 188.55,
-   "azimuth_deg": 112.88
+   "distance_m": 190.78,
+   "azimuth_deg": 112.86
   },
   {
    "id": "E-412",
@@ -11078,8 +11078,8 @@
    "destination_node": "RW02L_20R_S1",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 188.41,
-   "azimuth_deg": 292.88
+   "distance_m": 190.69,
+   "azimuth_deg": 292.87
   },
   {
    "id": "E-413",
@@ -11087,8 +11087,8 @@
    "destination_node": "V_V9",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 108.48,
-   "azimuth_deg": 111.33
+   "distance_m": 106.48,
+   "azimuth_deg": 111.31
   },
   {
    "id": "E-414",
@@ -11123,8 +11123,8 @@
    "destination_node": "S2_S4",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 386.67,
-   "azimuth_deg": 203.05
+   "distance_m": 386.65,
+   "azimuth_deg": 203
   },
   {
    "id": "E-419",
@@ -11141,8 +11141,8 @@
    "destination_node": "S3_S4",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 88.59,
-   "azimuth_deg": 113.22
+   "distance_m": 88.88,
+   "azimuth_deg": 113.19
   },
   {
    "id": "E-421",
@@ -11177,8 +11177,8 @@
    "destination_node": "S7_S4_S3",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 51.34,
-   "azimuth_deg": 113.31
+   "distance_m": 50.84,
+   "azimuth_deg": 113.29
   },
   {
    "id": "E-425",
@@ -11186,8 +11186,8 @@
    "destination_node": "S7_S4_S3",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 87.85,
-   "azimuth_deg": 167.72
+   "distance_m": 87.84,
+   "azimuth_deg": 167.64
   },
   {
    "id": "E-426",
@@ -11195,8 +11195,8 @@
    "destination_node": "S6_S4_S2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 71.41,
-   "azimuth_deg": 203.52
+   "distance_m": 71.38,
+   "azimuth_deg": 203.01
   },
   {
    "id": "E-427",
@@ -11204,8 +11204,8 @@
    "destination_node": "S6_S4_S2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 113.98,
-   "azimuth_deg": 254.52
+   "distance_m": 113.82,
+   "azimuth_deg": 254.35
   },
   {
    "id": "E-428",
@@ -11231,8 +11231,8 @@
    "destination_node": "S6_S9",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 288.12,
-   "azimuth_deg": 202.89
+   "distance_m": 287.98,
+   "azimuth_deg": 202.99
   },
   {
    "id": "E-431",
@@ -11249,8 +11249,8 @@
    "destination_node": "S9_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 256.93,
-   "azimuth_deg": 112.99
+   "distance_m": 257.24,
+   "azimuth_deg": 113
   },
   {
    "id": "E-433",
@@ -11438,8 +11438,8 @@
    "destination_node": "W_Q",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 99.86,
-   "azimuth_deg": 292.57
+   "distance_m": 103.2,
+   "azimuth_deg": 292.56
   },
   {
    "id": "E-454",
@@ -11564,8 +11564,8 @@
    "destination_node": "V13_1",
    "type": "pri_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 112.43,
-   "azimuth_deg": 104.51
+   "distance_m": 113,
+   "azimuth_deg": 104.5
   },
   {
    "id": "E-468",
@@ -11627,8 +11627,8 @@
    "destination_node": "V_V5",
    "type": "pri_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 109.03,
-   "azimuth_deg": 297.05
+   "distance_m": 109.3,
+   "azimuth_deg": 297.1
   },
   {
    "id": "E-475",
@@ -11636,8 +11636,8 @@
    "destination_node": "V_V6_V13",
    "type": "pri_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 164.5,
-   "azimuth_deg": 22.11
+   "distance_m": 164.47,
+   "azimuth_deg": 22
   },
   {
    "id": "E-476",
@@ -11645,8 +11645,8 @@
    "destination_node": "W_V7",
    "type": "pri_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 102.11,
-   "azimuth_deg": 294.11
+   "distance_m": 106.45,
+   "azimuth_deg": 294.06
   },
   {
    "id": "E-477",
@@ -11654,8 +11654,8 @@
    "destination_node": "V_V13_3",
    "type": "pri_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 86.24,
-   "azimuth_deg": 289.09
+   "distance_m": 86.34,
+   "azimuth_deg": 289.06
   },
   {
    "id": "E-478",
@@ -11663,8 +11663,8 @@
    "destination_node": "V_V13_2",
    "type": "pri_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 163.42,
-   "azimuth_deg": 351.35
+   "distance_m": 163.62,
+   "azimuth_deg": 351.21
   },
   {
    "id": "E-479",
@@ -11672,8 +11672,8 @@
    "destination_node": "V_V13_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 144.96,
-   "azimuth_deg": 23.16
+   "distance_m": 145,
+   "azimuth_deg": 22.98
   },
   {
    "id": "E-480",
@@ -11681,8 +11681,8 @@
    "destination_node": "V_Q",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 142.68,
-   "azimuth_deg": 22.25
+   "distance_m": 142.76,
+   "azimuth_deg": 23.01
   },
   {
    "id": "E-481",
@@ -11690,8 +11690,8 @@
    "destination_node": "V_V5",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 193.88,
-   "azimuth_deg": 202.99
+   "distance_m": 193.7,
+   "azimuth_deg": 203
   },
   {
    "id": "E-482",
@@ -11699,8 +11699,8 @@
    "destination_node": "V_V6_V13",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 375.34,
-   "azimuth_deg": 202.97
+   "distance_m": 375.35,
+   "azimuth_deg": 203.01
   },
   {
    "id": "E-483",
@@ -11708,8 +11708,8 @@
    "destination_node": "W_V6",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 93.67,
-   "azimuth_deg": 292.67
+   "distance_m": 103.09,
+   "azimuth_deg": 292.71
   },
   {
    "id": "E-484",
@@ -11717,8 +11717,8 @@
    "destination_node": "W_V6",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 375.81,
-   "azimuth_deg": 201.8
+   "distance_m": 375.67,
+   "azimuth_deg": 203
   },
   {
    "id": "E-485",
@@ -11726,8 +11726,8 @@
    "destination_node": "V_V5",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 101.32,
-   "azimuth_deg": 112.94
+   "distance_m": 103.12,
+   "azimuth_deg": 112.88
   },
   {
    "id": "E-486",
@@ -11735,8 +11735,8 @@
    "destination_node": "W_W6_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 247.92,
-   "azimuth_deg": 205.6
+   "distance_m": 247.61,
+   "azimuth_deg": 203.01
   },
   {
    "id": "E-487",
@@ -11744,8 +11744,8 @@
    "destination_node": "W_W6_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 140.19,
-   "azimuth_deg": 207.58
+   "distance_m": 139.71,
+   "azimuth_deg": 203
   },
   {
    "id": "E-488",
@@ -11753,8 +11753,8 @@
    "destination_node": "W_V7",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 81.69,
-   "azimuth_deg": 191.1
+   "distance_m": 79.94,
+   "azimuth_deg": 202.97
   },
   {
    "id": "E-489",
@@ -11762,8 +11762,8 @@
    "destination_node": "W_W7_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 251.07,
-   "azimuth_deg": 204.03
+   "distance_m": 250.88,
+   "azimuth_deg": 203.02
   },
   {
    "id": "E-490",
@@ -11771,8 +11771,8 @@
    "destination_node": "W_W7_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 145.55,
-   "azimuth_deg": 206.89
+   "distance_m": 145.32,
+   "azimuth_deg": 202.97
   },
   {
    "id": "E-491",
@@ -11780,8 +11780,8 @@
    "destination_node": "W_V8",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 87.7,
-   "azimuth_deg": 197.62
+   "distance_m": 87.24,
+   "azimuth_deg": 203.01
   },
   {
    "id": "E-492",
@@ -11789,8 +11789,8 @@
    "destination_node": "V_V8",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 86.42,
-   "azimuth_deg": 113.05
+   "distance_m": 84.46,
+   "azimuth_deg": 113.07
   },
   {
    "id": "E-493",
@@ -11798,8 +11798,8 @@
    "destination_node": "W_W8_V9",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 442.9,
-   "azimuth_deg": 202.99
+   "distance_m": 442.79,
+   "azimuth_deg": 203
   },
   {
    "id": "E-494",
@@ -11807,8 +11807,8 @@
    "destination_node": "W7_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 142.71,
-   "azimuth_deg": 351.68
+   "distance_m": 148.29,
+   "azimuth_deg": 348.29
   },
   {
    "id": "E-495",
@@ -11816,8 +11816,8 @@
    "destination_node": "W7_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 87.01,
-   "azimuth_deg": 277.44
+   "distance_m": 87.55,
+   "azimuth_deg": 277.48
   },
   {
    "id": "E-496",
@@ -11825,8 +11825,8 @@
    "destination_node": "W_W6_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 92.04,
-   "azimuth_deg": 101.3
+   "distance_m": 93.67,
+   "azimuth_deg": 101.45
   },
   {
    "id": "E-497",
@@ -11834,8 +11834,8 @@
    "destination_node": "W6_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 144.59,
-   "azimuth_deg": 349.82
+   "distance_m": 151.83,
+   "azimuth_deg": 345.82
   },
   {
    "id": "E-498",
@@ -11843,8 +11843,8 @@
    "destination_node": "W_W5_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 160.78,
-   "azimuth_deg": 203.04
+   "distance_m": 160.86,
+   "azimuth_deg": 202.98
   },
   {
    "id": "E-499",
@@ -11852,8 +11852,8 @@
    "destination_node": "W_V5",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 320.14,
-   "azimuth_deg": 202.95
+   "distance_m": 320.02,
+   "azimuth_deg": 202.99
   },
   {
    "id": "E-500",
@@ -11861,8 +11861,8 @@
    "destination_node": "W_W5_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 89.45,
-   "azimuth_deg": 118.62
+   "distance_m": 87.99,
+   "azimuth_deg": 118.81
   },
   {
    "id": "E-501",
@@ -11870,8 +11870,8 @@
    "destination_node": "W_Q",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 176.08,
-   "azimuth_deg": 53.42
+   "distance_m": 175.34,
+   "azimuth_deg": 52.93
   },
   {
    "id": "E-502",
@@ -11879,8 +11879,8 @@
    "destination_node": "T_R1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 320.09,
-   "azimuth_deg": 202.95
+   "distance_m": 320.02,
+   "azimuth_deg": 202.99
   },
   {
    "id": "E-503",
@@ -11888,8 +11888,8 @@
    "destination_node": "T_R1_T5",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 114.36,
-   "azimuth_deg": 203.29
+   "distance_m": 114.3,
+   "azimuth_deg": 203.02
   },
   {
    "id": "E-505",
@@ -11897,8 +11897,8 @@
    "destination_node": "T_R1",
    "type": "pri_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 107.07,
-   "azimuth_deg": 53.83
+   "distance_m": 107,
+   "azimuth_deg": 53.67
   },
   {
    "id": "E-506",
@@ -11906,8 +11906,8 @@
    "destination_node": "R1_1",
    "type": "pri_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 58.73,
-   "azimuth_deg": 315.35
+   "distance_m": 58.9,
+   "azimuth_deg": 315.21
   },
   {
    "id": "E-507",
@@ -11915,8 +11915,8 @@
    "destination_node": "R1_R2_R3",
    "type": "pri_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 154.55,
-   "azimuth_deg": 290.96
+   "distance_m": 156.59,
+   "azimuth_deg": 290.99
   },
   {
    "id": "E-508",
@@ -11924,8 +11924,8 @@
    "destination_node": "R3_1",
    "type": "pri_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 90.91,
-   "azimuth_deg": 345.61
+   "distance_m": 90.81,
+   "azimuth_deg": 345.72
   },
   {
    "id": "E-509",
@@ -11933,8 +11933,8 @@
    "destination_node": "R3_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 90.74,
-   "azimuth_deg": 22.95
+   "distance_m": 90.73,
+   "azimuth_deg": 23.03
   },
   {
    "id": "E-510",
@@ -11942,8 +11942,8 @@
    "destination_node": "T_R2_T5",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 170.89,
-   "azimuth_deg": 22.31
+   "distance_m": 170.86,
+   "azimuth_deg": 22.98
   },
   {
    "id": "E-511",
@@ -11951,8 +11951,8 @@
    "destination_node": "R3_1",
    "type": "pri_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 57.98,
-   "azimuth_deg": 274.45
+   "distance_m": 58.07,
+   "azimuth_deg": 274.44
   },
   {
    "id": "E-512",
@@ -12032,7 +12032,7 @@
    "destination_node": "P5_P6",
    "type": "pri_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 101.22,
+   "distance_m": 101.09,
    "azimuth_deg": 292.94
   },
   {
@@ -12284,8 +12284,8 @@
    "destination_node": "P8_P4",
    "type": "pri_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 200.22,
-   "azimuth_deg": 112.86
+   "distance_m": 201.98,
+   "azimuth_deg": 112.87
   },
   {
    "id": "E-551",
@@ -12302,8 +12302,8 @@
    "destination_node": "P7_P2",
    "type": "pri_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 101.17,
-   "azimuth_deg": 292.94
+   "distance_m": 101.41,
+   "azimuth_deg": 292.92
   },
   {
    "id": "E-553",
@@ -12536,8 +12536,8 @@
    "destination_node": "V_Q",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 100.36,
-   "azimuth_deg": 293.16
+   "distance_m": 99.1,
+   "azimuth_deg": 293.18
   },
   {
    "id": "E-583",
@@ -12599,8 +12599,8 @@
    "destination_node": "P_Q",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 99.86,
-   "azimuth_deg": 112.57
+   "distance_m": 98.54,
+   "azimuth_deg": 112.56
   },
   {
    "id": "E-590",
@@ -12608,8 +12608,8 @@
    "destination_node": "P_W",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 99.44,
-   "azimuth_deg": 293.38
+   "distance_m": 103.15,
+   "azimuth_deg": 293.36
   },
   {
    "id": "E-591",
@@ -12617,8 +12617,8 @@
    "destination_node": "W_Q",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 195.19,
-   "azimuth_deg": 203.12
+   "distance_m": 195.14,
+   "azimuth_deg": 203.02
   },
   {
    "id": "E-592",
@@ -12626,8 +12626,8 @@
    "destination_node": "V_Q",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 193.92,
-   "azimuth_deg": 202.99
+   "distance_m": 193.7,
+   "azimuth_deg": 203
   },
   {
    "id": "E-593",
@@ -12788,8 +12788,8 @@
    "destination_node": "N_N4",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 207.91,
-   "azimuth_deg": 292.99
+   "distance_m": 207.82,
+   "azimuth_deg": 293
   },
   {
    "id": "E-611",
@@ -12977,8 +12977,8 @@
    "destination_node": "W_W2_V2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 122.76,
-   "azimuth_deg": 203.1
+   "distance_m": 122.77,
+   "azimuth_deg": 203.01
   },
   {
    "id": "E-632",
@@ -12986,8 +12986,8 @@
    "destination_node": "W_W3_3",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 409.36,
-   "azimuth_deg": 202.89
+   "distance_m": 409.46,
+   "azimuth_deg": 203
   },
   {
    "id": "E-633",
@@ -12995,8 +12995,8 @@
    "destination_node": "W_W3_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 105.57,
-   "azimuth_deg": 203.03
+   "distance_m": 105.48,
+   "azimuth_deg": 202.99
   },
   {
    "id": "E-634",
@@ -13004,8 +13004,8 @@
    "destination_node": "W_W3_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 167.13,
-   "azimuth_deg": 23.21
+   "distance_m": 167.09,
+   "azimuth_deg": 23
   },
   {
    "id": "E-635",
@@ -13013,8 +13013,8 @@
    "destination_node": "W_V4",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 238.18,
-   "azimuth_deg": 203.08
+   "distance_m": 238.11,
+   "azimuth_deg": 202.99
   },
   {
    "id": "E-636",
@@ -13022,8 +13022,8 @@
    "destination_node": "W4_3",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 73.41,
-   "azimuth_deg": 202.82
+   "distance_m": 73.44,
+   "azimuth_deg": 203
   },
   {
    "id": "E-637",
@@ -13031,8 +13031,8 @@
    "destination_node": "W_N",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 88.35,
-   "azimuth_deg": 202.93
+   "distance_m": 88.32,
+   "azimuth_deg": 202.99
   },
   {
    "id": "E-638",
@@ -13040,8 +13040,8 @@
    "destination_node": "P_W",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 119.97,
-   "azimuth_deg": 202.66
+   "distance_m": 119.95,
+   "azimuth_deg": 203.02
   },
   {
    "id": "E-639",
@@ -13049,8 +13049,8 @@
    "destination_node": "P_W",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 59.35,
-   "azimuth_deg": 172.37
+   "distance_m": 58.2,
+   "azimuth_deg": 174.18
   },
   {
    "id": "E-640",
@@ -13085,8 +13085,8 @@
    "destination_node": "W4_3",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 90.71,
-   "azimuth_deg": 57.65
+   "distance_m": 90.06,
+   "azimuth_deg": 56.96
   },
   {
    "id": "E-644",
@@ -13103,8 +13103,8 @@
    "destination_node": "N_N2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 72.43,
-   "azimuth_deg": 112.9
+   "distance_m": 74.44,
+   "azimuth_deg": 112.84
   },
   {
    "id": "E-646",
@@ -13112,8 +13112,8 @@
    "destination_node": "W_N",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 103.49,
-   "azimuth_deg": 293.09
+   "distance_m": 103.09,
+   "azimuth_deg": 293.13
   },
   {
    "id": "E-647",
@@ -13121,8 +13121,8 @@
    "destination_node": "W4_1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 129.02,
-   "azimuth_deg": 258.91
+   "distance_m": 128.04,
+   "azimuth_deg": 258.56
   },
   {
    "id": "E-648",
@@ -13130,8 +13130,8 @@
    "destination_node": "P_V",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 120.41,
-   "azimuth_deg": 204.59
+   "distance_m": 120.36,
+   "azimuth_deg": 202.99
   },
   {
    "id": "E-649",
@@ -13139,8 +13139,8 @@
    "destination_node": "V1_W1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 88.22,
-   "azimuth_deg": 292.55
+   "distance_m": 89.79,
+   "azimuth_deg": 292.6
   },
   {
    "id": "E-650",
@@ -13148,8 +13148,8 @@
    "destination_node": "W_W2_V2",
    "type": "pri_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 156.96,
-   "azimuth_deg": 293.26
+   "distance_m": 158.49,
+   "azimuth_deg": 293.27
   },
   {
    "id": "E-651",
@@ -13157,8 +13157,8 @@
    "destination_node": "W_W3_3",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 64.59,
-   "azimuth_deg": 344.1
+   "distance_m": 65.88,
+   "azimuth_deg": 342.69
   },
   {
    "id": "E-652",
@@ -13166,8 +13166,8 @@
    "destination_node": "W_W3_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 68.45,
-   "azimuth_deg": 239.31
+   "distance_m": 69.76,
+   "azimuth_deg": 240.64
   },
   {
    "id": "E-653",
@@ -13175,8 +13175,8 @@
    "destination_node": "W_W1_V1",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 60.29,
-   "azimuth_deg": 239.66
+   "distance_m": 59.16,
+   "azimuth_deg": 238.06
   },
   {
    "id": "E-654",
@@ -13193,8 +13193,8 @@
    "destination_node": "W3_2",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 97.11,
-   "azimuth_deg": 323.34
+   "distance_m": 95.95,
+   "azimuth_deg": 323.78
   },
   {
    "id": "E-656",
@@ -13211,7 +13211,7 @@
    "destination_node": "W_V4",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 149.42,
+   "distance_m": 150.58,
    "azimuth_deg": 293.11
   },
   {
@@ -13427,8 +13427,8 @@
    "destination_node": "V1_W1",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 192.08,
-   "azimuth_deg": 113.15
+   "distance_m": 190.95,
+   "azimuth_deg": 113.13
   },
   {
    "id": "E-682",
@@ -13436,8 +13436,8 @@
    "destination_node": "RW02L_20R_N2",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 191.65,
-   "azimuth_deg": 292.84
+   "distance_m": 190.74,
+   "azimuth_deg": 292.83
   },
   {
    "id": "E-683",
@@ -13490,8 +13490,8 @@
    "destination_node": "RW02L_20R_S4",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 182.18,
-   "azimuth_deg": 113.72
+   "distance_m": 182.64,
+   "azimuth_deg": 113.73
   },
   {
    "id": "E-689",
@@ -13499,8 +13499,8 @@
    "destination_node": "RW02L_20R_S5X",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 182.73,
-   "azimuth_deg": 115.58
+   "distance_m": 183.03,
+   "azimuth_deg": 115.57
   },
   {
    "id": "E-690",
@@ -13526,8 +13526,8 @@
    "destination_node": "RW02L_20R_S7",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 182.65,
-   "azimuth_deg": 113.27
+   "distance_m": 183.08,
+   "azimuth_deg": 113.26
   },
   {
    "id": "E-693",
@@ -13535,8 +13535,8 @@
    "destination_node": "RW02L_20R_N6",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 206.76,
-   "azimuth_deg": 140.81
+   "distance_m": 207.11,
+   "azimuth_deg": 140.8
   },
   {
    "id": "E-694",
@@ -13545,7 +13545,7 @@
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
    "distance_m": 202.3,
-   "azimuth_deg": 87.45
+   "azimuth_deg": 87.42
   },
   {
    "id": "E-695",
@@ -13553,8 +13553,8 @@
    "destination_node": "RW02L_20R_N3",
    "type": "rwy_twy",
    "leads_directly_to_runway": true,
-   "distance_m": 183.14,
-   "azimuth_deg": 112.82
+   "distance_m": 183.16,
+   "azimuth_deg": 112.84
   },
   {
    "id": "E-696",
@@ -13562,8 +13562,8 @@
    "destination_node": "M_M3",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 109.49,
-   "azimuth_deg": 203.28
+   "distance_m": 109.42,
+   "azimuth_deg": 203.03
   },
   {
    "id": "E-697",
@@ -13571,8 +13571,8 @@
    "destination_node": "M_M3",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 299.35,
-   "azimuth_deg": 23
+   "distance_m": 299.28,
+   "azimuth_deg": 22.99
   },
   {
    "id": "E-698",
@@ -13580,8 +13580,8 @@
    "destination_node": "M_M5",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 340.78,
-   "azimuth_deg": 202.91
+   "distance_m": 340.81,
+   "azimuth_deg": 203.01
   },
   {
    "id": "E-699",
@@ -13589,8 +13589,8 @@
    "destination_node": "M_M5",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 357.09,
-   "azimuth_deg": 23.01
+   "distance_m": 357.08,
+   "azimuth_deg": 23
   },
   {
    "id": "E-700",
@@ -13598,8 +13598,8 @@
    "destination_node": "M_M6",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 769.28,
-   "azimuth_deg": 203.02
+   "distance_m": 769.17,
+   "azimuth_deg": 203
   },
   {
    "id": "E-701",
@@ -13607,8 +13607,8 @@
    "destination_node": "M_M7",
    "type": "twy_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 325.12,
-   "azimuth_deg": 202.96
+   "distance_m": 324.91,
+   "azimuth_deg": 202.99
   },
   {
    "id": "E-702",
@@ -13787,8 +13787,8 @@
    "destination_node": "U_U7",
    "type": "pri_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 72.62,
-   "azimuth_deg": 91.78
+   "distance_m": 71.93,
+   "azimuth_deg": 91.59
   },
   {
    "id": "E-722",
@@ -13796,8 +13796,8 @@
    "destination_node": "U_U8",
    "type": "pri_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 70.59,
-   "azimuth_deg": 113.52
+   "distance_m": 72.1,
+   "azimuth_deg": 113.54
   },
   {
    "id": "E-723",
@@ -13805,8 +13805,8 @@
    "destination_node": "U2_U9",
    "type": "pri_twy",
    "leads_directly_to_runway": false,
-   "distance_m": 73.79,
-   "azimuth_deg": 293.41
+   "distance_m": 71.67,
+   "azimuth_deg": 293.35
   },
   {
    "id": "E-724",

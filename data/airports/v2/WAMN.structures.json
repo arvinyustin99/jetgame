@@ -1,0 +1,164 @@
+{
+ "note": "v1.14 (twenty-seventh round): Melonguane (WAMN) from tools/sulut-airports.mjs: buildings, aprons and the tower measured on Esri World Imagery and OpenStreetMap, in metres east / north of the ARP (\"en\"). Runway 18/36 1557 m x 30 m; narrow-body types only.",
+ "noseAlongLead": true,
+ "runwayWidthM": {
+  "all": 30
+ },
+ "stands": {
+  "G-1": {
+   "terminal": "TERMINAL",
+   "apron": "A"
+  },
+  "G-2": {
+   "terminal": "REMOTE",
+   "apron": "A"
+  }
+ },
+ "aprons": [
+  {
+   "name": "APRON B",
+   "en": [
+    [
+     84.1,
+     -462.1
+    ],
+    [
+     85.3,
+     -528.1
+    ],
+    [
+     135.3,
+     -527.2
+    ],
+    [
+     134.1,
+     -461.2
+    ]
+   ]
+  },
+  {
+   "name": "APRON A",
+   "en": [
+    [
+     110.1,
+     107.5
+    ],
+    [
+     111.3,
+     38.5
+    ],
+    [
+     161.3,
+     39.3
+    ],
+    [
+     160.1,
+     108.3
+    ]
+   ]
+  }
+ ],
+ "buildings": [
+  {
+   "name": "TERMINAL",
+   "style": "bdo-terminal",
+   "height": 8,
+   "en": [
+    [
+     166.2,
+     -467.7
+    ],
+    [
+     166.9,
+     -506.6
+    ],
+    [
+     184.9,
+     -506.3
+    ],
+    [
+     184.2,
+     -467.3
+    ]
+   ]
+  },
+  {
+   "name": "HANGAR",
+   "style": "bdo-hangar",
+   "height": 10,
+   "roof": {
+    "door": 0
+   },
+   "en": [
+    [
+     166.9,
+     -393.6
+    ],
+    [
+     167.5,
+     -423.6
+    ],
+    [
+     192.5,
+     -423.2
+    ],
+    [
+     191.9,
+     -393.2
+    ]
+   ]
+  },
+  {
+   "name": "OFFICE",
+   "style": "bdo-shed",
+   "height": 7,
+   "en": [
+    [
+     172.6,
+     -433.5
+    ],
+    [
+     173,
+     -455.5
+    ],
+    [
+     188,
+     -455.3
+    ],
+    [
+     187.6,
+     -433.3
+    ]
+   ]
+  }
+ ],
+ "tower": {
+  "en": [
+   179.2,
+   -521.4
+  ],
+  "heightM": 18
+ },
+ "approachLights": {
+  "18": {
+   "type": "none"
+  },
+  "36": {
+   "type": "none"
+  }
+ },
+ "entries": {
+  "RWY18": [
+   "RWY18_36_1",
+   "RWY18_36_2",
+   "RWY18_36_3",
+   "RWY18_36_4"
+  ],
+  "RWY36": [
+   "RWY18_36_6",
+   "RWY18_36_5",
+   "RWY18_36_3",
+   "RWY18_36_4"
+  ]
+ }
+}

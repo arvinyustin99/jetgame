@@ -1,4 +1,5 @@
 {
+  "note": "SIN to KNO. Route 01 MIBEL AKPAG MOZES, route 02 MASBO VKL VIDEX INTOT VESIS PUGER (any runway with a SID). v1.14 (thirty-second round): route 03 = route 01 flown as the MIBEL 1D departure from 20L (UKIBO VIGUD SAMKO VIBOG ISGIL BISOV MIBEL); route 04 = route 02 flown as the MASBO 3E departure from 02L (MOLVO ATRUM AKOMA AGVAR SABKA MASBO). Routes 01 and 03, and 02 and 04, share a group (same enroute fixes).",
   "route": {
     "01": {
       "WSSS": {
@@ -27,6 +28,71 @@
     },
     "02": {
       "WSSS": {
+        "next": [
+          "MASBO"
+        ]
+      },
+      "MASBO": {
+        "next": [
+          "VKL"
+        ]
+      },
+      "VKL": {
+        "next": [
+          "VIDEX"
+        ]
+      },
+      "VIDEX": {
+        "next": [
+          "INTOT"
+        ]
+      },
+      "INTOT": {
+        "next": [
+          "VESIS"
+        ]
+      },
+      "VESIS": {
+        "next": [
+          "PUGER"
+        ]
+      },
+      "PUGER": {
+        "next": [
+          "WIMM"
+        ]
+      },
+      "WIMM": {
+        "next": []
+      }
+    },
+    "03": {
+      "RW20L": {
+        "next": [
+          "MIBEL"
+        ]
+      },
+      "MIBEL": {
+        "next": [
+          "AKPAG"
+        ]
+      },
+      "AKPAG": {
+        "next": [
+          "MOZES"
+        ]
+      },
+      "MOZES": {
+        "next": [
+          "WIMM"
+        ]
+      },
+      "WIMM": {
+        "next": []
+      }
+    },
+    "04": {
+      "RW02L": {
         "next": [
           "MASBO"
         ]

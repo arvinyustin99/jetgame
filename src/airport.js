@@ -2,6 +2,7 @@ import { DEG, clamp, lerp, smoothstep, mulberry32 } from './util.js';
 import { LAYOUTS, STAND } from './layouts.js';
 import { CHARTS } from './gen/charts.js';
 import { polarToWorld } from './aerodrome.js';
+import { approachNav } from './approach-lights.js';
 import { createGroundRouter } from './ground-routing.js';
 import { buildTaxiJunctions, orientChains, outerChains, holdingPoints } from './taxi-junctions.js';
 export const TAXI_WIDEN = 1.2; // v1.14: every taxiway (taxilanes and stand lead-ins too, not the runways) 20 % wider than its data says
@@ -433,6 +434,8 @@ export class Airport {
         if (r2 && r2.ok) { res = r2; break; }
       }
       if (!(res && res.ok)) res = this.router.arrival({ runway: half.designator, startNodeId: startId, gateId: st.nodeId });
+      // v1.14 (twenty-seventh round): no exit ahead reaches the gate: roll on, turn on the end pad and backtrack
+      if (!(res && res.ok)) res = this.router.arrival({ runway: half.designator, startNodeId: startId, gateId: st.nodeId, padTurn: true });
     }
     let ids = res && res.ok ? res.nodes : null;
     if (!ids) { console.warn('ground router: no arrival route', exitId, st.nodeId, res && res.reason); ids = this.path(exitId, st.nodeId).map((n) => n.id); }
@@ -967,6 +970,7 @@ export class Airport {
       locAngle, locDots: locAngle / 1.25,
       papi, papiWhite: papi.filter(Boolean).length,
       onPath: dGS > 0,
+      nav: approachNav(this.icao, this.idents[dir]), // v1.14: 'ILS', or 'LOC' (localizer / RNP: no glide slope)
     };
   }
 }

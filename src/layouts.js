@@ -69,6 +69,33 @@ export const LAYOUTS = {
     terminals: [{ name: 'Terminal', pre: 'G', a: -700, d: 520, n: 7, depth: 100, style: 'modern' }],
     look: { roof: '#b9c0c6', roof2: '#a9b1b8', wall: '#d9dde0', glass: '#2e3b46', sign: 'PENANG INTERNATIONAL AIRPORT', style: 'modern' },
   },
+  // v1.14 (twenty-seventh round) North Sulawesi, built from imagery as v2 graphs (tools/sulut-airports.mjs,
+  // WAM?.structures.json): Manado with a parallel taxiway; the island fields backtrack and turn on pads at both ends
+  MDC: {
+    side: 1, par: { off: 180 }, exits: [-1, 1],
+    terminals: [{ name: 'Terminal', pre: '', a: 0, d: 330, n: 4, depth: 90, style: 'modern' }],
+    look: { roof: '#8d97a0', roof2: '#6f7a84', wall: '#eceeef', glass: '#4f7391', sign: 'SAM RATULANGI', style: 'modern' },
+  },
+  MNA: {
+    side: 1, par: null, exits: [-1, 1], pads: true,
+    terminals: [{ name: 'Terminal', pre: '', a: 0, d: 160, n: 1, depth: 25, style: 'modern' }],
+    look: { roof: '#3f6f9e', roof2: '#2f5679', wall: '#f1efe8', glass: '#5b7f9c', sign: 'MELONGUANE', style: 'modern' },
+  },
+  NAH: {
+    side: 1, par: null, exits: [-1, 1], pads: true,
+    terminals: [{ name: 'Terminal', pre: '', a: 0, d: 160, n: 1, depth: 25, style: 'modern' }],
+    look: { roof: '#9a4a32', roof2: '#7a3826', wall: '#f1ece2', glass: '#5b7f9c', sign: 'NAHA', style: 'modern' },
+  },
+  BRG: {
+    side: 1, par: null, exits: [-1, 1], pads: true,
+    terminals: [{ name: 'Terminal', pre: '', a: 0, d: 140, n: 1, depth: 40, style: 'modern' }],
+    look: { roof: '#b0412e', roof2: '#3d6d9a', wall: '#f2ede4', glass: '#5b7f9c', sign: 'SIAU', style: 'modern' },
+  },
+  IAX: {
+    side: 1, par: null, exits: [-1, 1], pads: true,
+    terminals: [{ name: 'Terminal', pre: '', a: 0, d: 190, n: 1, depth: 25, style: 'modern' }],
+    look: { roof: '#2f6fb3', roof2: '#255a91', wall: '#f4f4f1', glass: '#5b7f9c', sign: 'MIANGAS', style: 'modern' },
+  },
   // Kualanamu: one 3,750 m runway, terminal with a long curved roof north-west of it, rail link to Medan.
   KNO: {
     side: -1, par: { off: 200 }, exits: [-1, -0.56, -0.18, 0.22, 0.6, 1],

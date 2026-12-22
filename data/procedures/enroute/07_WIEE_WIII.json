@@ -1,5 +1,5 @@
 {
-    "note": "v1.12 (second round, 2026-12-14): DOLTA → CARTA → LUVAX replaces DOLTA → BUNIK (BUNIK added 23 NM and an 86° turn); the RWY06 STAR is joined at LUVAX. DOLTA at FL350 and CARTA at FL250 / 280 kt, LUVAX 265 kt: about 240–270 ft/NM and 280 → 265 → 235 kt down to OSCAR.",
+    "note": "v1.12 (second round, 2026-12-14): DOLTA → CARTA → LUVAX replaces DOLTA → BUNIK (BUNIK added 23 NM and an 86° turn); the RWY06 STAR is joined at LUVAX. DOLTA at FL350 and CARTA at FL250 / 280 kt, LUVAX 265 kt: about 240–270 ft/NM and 280 → 265 → 235 kt down to OSCAR. v1.16: W11 by TUNDA and TKG, then TKG 2F to 07R (01) or TKG 2H to 25R (02), in place of DOLTA CARTA LUVAX.",
     "route": {
         "01": {
             "WIEE": {
@@ -9,41 +9,49 @@
             },
             "PASOL": {
                 "next": [
-                    "PLB"
+                    "TUNDA"
                 ]
             },
-            "PLB": {
+            "TUNDA": {
                 "next": [
-                    "DOMIL"
+                    "TKG"
                 ]
             },
-            "DOMIL": {
-                "next": [
-                    "DOLTA"
-                ]
-            },
-            "DOLTA": {
-                "next": [
-                    "CARTA"
-                ],
-                "altitude": "FL350"
-            },
-            "CARTA": {
-                "next": [
-                    "LUVAX"
-                ],
-                "altitude": "FL250",
-                "airspeed": 280
-            },
-            "LUVAX": {
+            "TKG": {
                 "next": [
                     "WIII"
-                ],
-                "airspeed": 265
+                ]
             },
             "WIII": {
                 "next": [
-                    "RWY06"
+                    "RW07R"
+                ]
+            }
+        },
+        "02": {
+            "WIEE": {
+                "next": [
+                    "PASOL"
+                ]
+            },
+            "PASOL": {
+                "next": [
+                    "TUNDA"
+                ]
+            },
+            "TUNDA": {
+                "next": [
+                    "TKG"
+                ]
+            },
+            "TKG": {
+                "next": [
+                    "WIII"
+                ]
+            },
+            "WIII": {
+                "next": [
+                    "RW25R"
                 ]
             }
         }
@@ -58,6 +66,16 @@
             "name": "FAF33",
             "latitude": "S00 54.43",
             "longitude": "E100 20.16"
+        },
+        {
+            "name": "TKG",
+            "latitude": "S05 15.62",
+            "longitude": "E105 11.64"
+        },
+        {
+            "name": "TUNDA",
+            "latitude": "S04 41.84",
+            "longitude": "E104 32.82"
         }
     ]
 }

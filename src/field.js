@@ -35,6 +35,15 @@ const C = {
   karst: lin(0.54, 0.51, 0.39), // Gunung Kidul limestone hills
   tambak: lin(0.30, 0.40, 0.37), // fish ponds
   blackSand: lin(0.32, 0.31, 0.29),
+  // v1.14 (twenty-seventh round): the North Sulawesi archipelago (Bunaken, Sangihe, Siau, Talaud, Miangas): white coral
+  // sand, a turquoise lagoon over the reef flat, the reef crest with dark coral heads, then the drop-off to deep water
+  coralSand: lin(0.90, 0.87, 0.74),
+  lagoonIn: lin(0.42, 0.80, 0.76),
+  lagoon: lin(0.13, 0.62, 0.66),
+  reefCrest: lin(0.47, 0.66, 0.58),
+  coral: lin(0.24, 0.36, 0.33),
+  dropOff: lin(0.07, 0.36, 0.52),
+  seaEdge: lin(0.165, 0.435, 0.584), // the sea plane's colour (world.js waterMat 0x2a6f95): the reef fades into it
 };
 const CELL = 1000; // relief grid: 1 km (west sheet)
 const EAST_CELL = 2000; // v1.14: the east sheet, 2 km (its relief is all measured heights, so the grid only carries the coast distance and the towns)
@@ -685,6 +694,46 @@ export class TerrainField extends MapGrid {
   }
 
   // linear-space colour for a terrain vertex
+  // v1.14 (twenty-seventh round): 0-1, the North Sulawesi archipelago box (Manado Bay to Miangas), where the coast gets
+  // white coral sand and a fringing reef
+  archipelago(x, z) {
+    const lat = LAT0 - z / M_PER_DEG_LAT, lon = LON0 + x / M_PER_DEG_LON;
+    return smoothstep(0.35, 0.75, lat) * (1 - smoothstep(5.9, 6.2, lat)) * smoothstep(123.6, 124.0, lon) * (1 - smoothstep(127.3, 127.6, lon));
+  }
+  // The fringing reef of the archipelago: on the detailed coast, the sea within a few hundred metres of the shore is drawn
+  // just above the water plane (src/chunks.js) in lagoon and reef colours; heights, physics and the sea test are unchanged.
+  // Returns false outside the reef, else fills out with the colour.
+  // returns the reef's drawn height (m), or false outside the reef
+  reefColor(x, z, out) {
+    const w = this.archipelago(x, z); if (w <= 0) return false;
+    const S = this.macro(x, z); if (!S.f || S.d >= 0 || S.lk > 0.3) return false;
+    const s = -S.d, n = this.nA(x / 2400 + 7.3, z / 2400 - 4.1) * 0.5 + 0.5;
+    // exaggerated on purpose (the archipelago look): lagoon and reef 0.35-1.7 km wide, so they read from cruise height
+    // and survive the coarser terrain grid there; the outer fifth fades into the sea plane's colour, without an edge
+    const W = (0.35 + 1.1 * n * n + 0.25 * (this.nB(x / 700, z / 700) * 0.5 + 0.5)) * w;
+    if (s > W + 1.6) return false;
+    const t = s / W, mix = (a, b, k) => { out[0] = lerp(a[0], b[0], k); out[1] = lerp(a[1], b[1], k); out[2] = lerp(a[2], b[2], k); };
+    if (t < 0.08) mix(C.coralSand, C.lagoonIn, smoothstep(0.01, 0.08, t));
+    else if (t < 0.5) mix(C.lagoonIn, C.lagoon, smoothstep(0.08, 0.5, t));
+    else if (t < 0.68) mix(C.lagoon, C.reefCrest, smoothstep(0.5, 0.68, t));
+    else if (t < 0.85) mix(C.reefCrest, C.dropOff, smoothstep(0.68, 0.85, t));
+    else mix(C.dropOff, C.seaEdge, smoothstep(0.85, 1, t)); // past the reef (t > 1): under the water plane
+    // coral heads and sand channels in patches
+    const p = this.nE(x / 160, z / 160);
+    if (t > 0.3 && p > 0.35) { const k = smoothstep(0.35, 0.7, p) * 0.55 * smoothstep(0.3, 0.6, t) * (1 - smoothstep(0.7, 0.85, t)); out[0] = lerp(out[0], C.coral[0], k); out[1] = lerp(out[1], C.coral[1], k); out[2] = lerp(out[2], C.coral[2], k); }
+    else if (t < 0.7 && p < -0.45) { const k = smoothstep(-0.45, -0.75, p) * 0.5; out[0] = lerp(out[0], C.lagoonIn[0], k); out[1] = lerp(out[1], C.lagoonIn[1], k); out[2] = lerp(out[2], C.lagoonIn[2], k); }
+    // the surface height to draw: a plane sloping 4 m/km through the water line at the reef crest (t 0.7), 1.5 m
+    // above it inside to 6 m below outside, so the water line cuts every triangle at the crest (a smooth edge at any
+    // grid spacing, not the vertex grid's steps); 1.6 km past the reef the sea floor takes over
+    return clamp((0.7 * W - s) * 4, -6, 1.5);
+  }
+  // true when a reef can be inside the square (x0, z0, size): a sea tile next to the archipelago's coast is drawn
+  reefNear(x0, z0, size) {
+    if (this.archipelago(x0 + size / 2, z0 + size / 2) <= 0) return false;
+    for (let j = 0; j <= 4; j++) for (let i = 0; i <= 4; i++) { const S = this.macro(x0 + (i / 4) * size, z0 + (j / 4) * size); if (S.f && S.d > -4.1) return true; }
+    return false;
+  }
+
   color(x, z, h, slope, out) {
     const S = this.macro(x, z);
     const d = S.d;
@@ -763,6 +812,7 @@ export class TerrainField extends MapGrid {
       if (d < band && h < 9) {
         const m = smoothstep(9, 2, h) * (1 - smoothstep(band * 0.4, band, d));
         let pc = this.nA(x / 4000, z / 4000) > 0.1 ? C.mangrove : C.sand;
+        if (this.archipelago(x, z) > 0.5) pc = this.nA(x / 4000, z / 4000) > 0.45 ? C.mangrove : C.coralSand; // v1.14: coral beaches, a few mangrove bays
         const jv = this.javaWeight(x, z);
         if (jv > 0.5) { // Java: fish ponds (tambak) along the north coast, black volcanic sand on the south coast
           const lat = LAT0 - z / M_PER_DEG_LAT;

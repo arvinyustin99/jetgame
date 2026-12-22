@@ -1,0 +1,134 @@
+{
+    "note": "MDC to UPG (v1.14 thirtieth round). No public plan: the Manado LUANG 1H (RWY 18) / LUANG 1J (RWY 36) departure, W32 by ENTEG to LIGLA (Luwuk, WAFW), then the KANIP 1D arrival to RWY 21 or direct ZELDY and the ZELDY 1C arrival to RWY 03. Four runway combinations: 01 18→21, 02 36→21, 03 18→03, 04 36→03. Fixes: WAMM, WAMG, WAFW and WAAA airnav (AIP).",
+    "route": {
+        "01": {
+            "RWY18": {
+                "next": [
+                    "LUANG"
+                ]
+            },
+            "LUANG": {
+                "next": [
+                    "ENTEG"
+                ]
+            },
+            "ENTEG": {
+                "next": [
+                    "LIGLA"
+                ]
+            },
+            "LIGLA": {
+                "next": [
+                    "KANIP"
+                ]
+            },
+            "KANIP": {
+                "next": [
+                    "WAAA"
+                ]
+            },
+            "WAAA": {
+                "next": [
+                    "RWY21"
+                ]
+            }
+        },
+        "02": {
+            "RWY36": {
+                "next": [
+                    "LUANG"
+                ]
+            },
+            "LUANG": {
+                "next": [
+                    "ENTEG"
+                ]
+            },
+            "ENTEG": {
+                "next": [
+                    "LIGLA"
+                ]
+            },
+            "LIGLA": {
+                "next": [
+                    "KANIP"
+                ]
+            },
+            "KANIP": {
+                "next": [
+                    "WAAA"
+                ]
+            },
+            "WAAA": {
+                "next": [
+                    "RWY21"
+                ]
+            }
+        },
+        "03": {
+            "RWY18": {
+                "next": [
+                    "LUANG"
+                ]
+            },
+            "LUANG": {
+                "next": [
+                    "ENTEG"
+                ]
+            },
+            "ENTEG": {
+                "next": [
+                    "LIGLA"
+                ]
+            },
+            "LIGLA": {
+                "next": [
+                    "ZELDY"
+                ]
+            },
+            "ZELDY": {
+                "next": [
+                    "WAAA"
+                ]
+            },
+            "WAAA": {
+                "next": [
+                    "RWY03"
+                ]
+            }
+        },
+        "04": {
+            "RWY36": {
+                "next": [
+                    "LUANG"
+                ]
+            },
+            "LUANG": {
+                "next": [
+                    "ENTEG"
+                ]
+            },
+            "ENTEG": {
+                "next": [
+                    "LIGLA"
+                ]
+            },
+            "LIGLA": {
+                "next": [
+                    "ZELDY"
+                ]
+            },
+            "ZELDY": {
+                "next": [
+                    "WAAA"
+                ]
+            },
+            "WAAA": {
+                "next": [
+                    "RWY03"
+                ]
+            }
+        }
+    },
+    "waypoints": []
+}

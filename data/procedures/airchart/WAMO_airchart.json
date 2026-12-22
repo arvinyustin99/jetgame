@@ -1,0 +1,86 @@
+{
+    "APCH RWY02": {
+        "SITAR": {
+            "altitude": "FL090",
+            "airspeed": "240kt",
+            "next": [
+                "SU344"
+            ]
+        },
+        "SU344": {
+            "altitude": "7000",
+            "airspeed": "220kt",
+            "next": [
+                "SU343"
+            ]
+        },
+        "SU343": {
+            "altitude": "5000",
+            "airspeed": "200kt",
+            "next": [
+                "SU342"
+            ]
+        },
+        "SU342": {
+            "altitude": "3200",
+            "airspeed": "180kt",
+            "next": [
+                "SU341"
+            ]
+        },
+        "SU341": {
+            "altitude": "2000",
+            "airspeed": "160kt",
+            "next": [
+                "RWY02"
+            ]
+        },
+        "RWY02": {
+            "altitude": null,
+            "airspeed": null,
+            "next": []
+        }
+    },
+    "DEPT RWY20": {
+        "RWY20": {
+            "altitude": null,
+            "airspeed": null,
+            "next": [
+                "SU161"
+            ]
+        },
+        "SU161": {
+            "altitude": "2200",
+            "airspeed": "170kt",
+            "next": [
+                "SU162"
+            ]
+        },
+        "SU162": {
+            "altitude": "4500",
+            "airspeed": "200kt",
+            "next": [
+                "TAGUL"
+            ]
+        },
+        "TAGUL": {
+            "altitude": "6500",
+            "airspeed": "220kt",
+            "next": [
+                "BIARO"
+            ]
+        },
+        "BIARO": {
+            "altitude": "8500",
+            "airspeed": "240kt",
+            "next": [
+                "KARAQ"
+            ]
+        },
+        "KARAQ": {
+            "altitude": "FL100",
+            "airspeed": "250kt",
+            "next": []
+        }
+    }
+}

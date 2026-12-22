@@ -288,7 +288,8 @@ export class TerrainChunks {
     if (g) { this.stats.reused++; return g; }
     const n = segs + 1, vc = n * n + 4 * n;
     const geo = new THREE.BufferGeometry();
-    for (const [name, size] of [['position', 3], ['normal', 3], ['color', 3]]) geo.setAttribute(name, new THREE.BufferAttribute(new Float32Array(vc * size), size).setUsage(THREE.DynamicDrawUsage));
+    // aReef (v1.14, twenty-seventh round): 1 on a reef vertex, which the airport land cover leaves alone (src/landcover.js)
+    for (const [name, size] of [['position', 3], ['normal', 3], ['color', 3], ['aReef', 1]]) geo.setAttribute(name, new THREE.BufferAttribute(new Float32Array(vc * size), size).setUsage(THREE.DynamicDrawUsage));
     geo.setIndex(this.sharedIndex.get(segs));
     return geo;
   }
@@ -308,14 +309,14 @@ export class TerrainChunks {
     let hMax = -1e9;
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const h = (H[j * N + i] = f.height(x0 + (i - 1) * step, z0 + (j - 1) * step)); if (h > hMax) hMax = h; }
     // open sea: the water plane covers it, so no mesh and no draw call (coasts, straits, cruise over the sea)
-    if (hMax < -4) {
+    if (hMax < -4 && !(f.reefNear && f.reefNear(x0, z0, s))) { // v1.14: the archipelago's reefs are drawn on the sea
       const old = this.map.get(k);
       if (old) { if (old.mesh) this.recycle(old); this.dropDecor(old); this.dropPalm(old, 'palmT'); this.dropPalm(old, 'palm3'); }
       this.map.set(k, { ix, iz, lod, segs, big: !!big, mesh: null, decor: null, water: true });
       return;
     }
     const geo = this.takeGeometry(segs);
-    const pos = geo.attributes.position.array, nor = geo.attributes.normal.array, col = geo.attributes.color.array;
+    const pos = geo.attributes.position.array, nor = geo.attributes.normal.array, col = geo.attributes.color.array, rf = geo.attributes.aReef.array;
     const c = this.tmpC;
     for (let j = 0; j < n; j++) {
       for (let i = 0; i < n; i++) {
@@ -329,6 +330,16 @@ export class TerrainChunks {
         // vertices are local to the tile (positions reach ±800 km: keeps float32 precision on the GPU)
         pos[v * 3] = i * step; pos[v * 3 + 1] = h; pos[v * 3 + 2] = j * step;
         nor[v * 3] = nx; nor[v * 3 + 1] = ny; nor[v * 3 + 2] = nz;
+        // v1.14 (twenty-seventh round): a fringing reef (North Sulawesi) is drawn just above the water plane, sloping
+        // under it past the crest; also over the low shore (< 3 m) that the terrain model has as land but the detailed
+        // coast as sea (its grid runs wider than the shoreline: a dark sea-floor band otherwise, Miangas and Siau)
+        const ry = h < 3 && f.reefColor ? f.reefColor(x, z, c) : false;
+        rf[v] = ry !== false ? 1 : 0;
+        if (ry !== false) {
+          pos[v * 3 + 1] = ry; nor[v * 3] = 0; nor[v * 3 + 1] = 1; nor[v * 3 + 2] = 0;
+          col[v * 3] = c[0]; col[v * 3 + 1] = c[1]; col[v * 3 + 2] = c[2];
+          continue;
+        }
         const sl = Math.hypot(dhdx, dhdz);
         f.color(x, z, h, sl, c);
         if (lod >= 1) {
@@ -349,9 +360,10 @@ export class TerrainChunks {
       pos[sv * 3] = pos[v * 3]; pos[sv * 3 + 1] = pos[v * 3 + 1] - 60; pos[sv * 3 + 2] = pos[v * 3 + 2];
       nor[sv * 3] = nor[v * 3]; nor[sv * 3 + 1] = nor[v * 3 + 1]; nor[sv * 3 + 2] = nor[v * 3 + 2];
       col[sv * 3] = col[v * 3]; col[sv * 3 + 1] = col[v * 3 + 1]; col[sv * 3 + 2] = col[v * 3 + 2];
+      rf[sv] = rf[v];
       sv++;
     }
-    geo.attributes.position.needsUpdate = true; geo.attributes.normal.needsUpdate = true; geo.attributes.color.needsUpdate = true;
+    geo.attributes.position.needsUpdate = true; geo.attributes.normal.needsUpdate = true; geo.attributes.color.needsUpdate = true; geo.attributes.aReef.needsUpdate = true;
     geo.computeBoundingSphere();
     const mesh = this.meshPool.pop() || new THREE.Mesh(geo, this.material);
     mesh.geometry = geo;

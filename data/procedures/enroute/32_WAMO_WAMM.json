@@ -1,0 +1,50 @@
+{
+    "note": "Siau (BRG) to MDC (v1.14 thirtieth round): the fictional KARAQ 1A (SU161 SU162 TAGUL BIARO KARAQ) from RWY 20, then two runway combinations at Manado: 01 direct NOBES and the PEDNO 1C arrival to RWY 18 (NOBES MULAN), 02 direct ALGIV and the PEDNO 1D arrival to RWY 36 (ALGIV SUSIM KARSO MENOT). Manado STARs: the user's WAMM chart (2026-12-21).",
+    "route": {
+        "01": {
+            "RWY20": {
+                "next": [
+                    "KARAQ"
+                ]
+            },
+            "KARAQ": {
+                "next": [
+                    "NOBES"
+                ]
+            },
+            "NOBES": {
+                "next": [
+                    "WAMM"
+                ]
+            },
+            "WAMM": {
+                "next": [
+                    "RWY18"
+                ]
+            }
+        },
+        "02": {
+            "RWY20": {
+                "next": [
+                    "KARAQ"
+                ]
+            },
+            "KARAQ": {
+                "next": [
+                    "ALGIV"
+                ]
+            },
+            "ALGIV": {
+                "next": [
+                    "WAMM"
+                ]
+            },
+            "WAMM": {
+                "next": [
+                    "RWY36"
+                ]
+            }
+        }
+    },
+    "waypoints": []
+}

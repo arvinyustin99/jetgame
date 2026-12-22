@@ -1,0 +1,86 @@
+{
+    "APCH RWY18": {
+        "SANGI": {
+            "altitude": "FL110",
+            "airspeed": "250kt",
+            "next": [
+                "MN184"
+            ]
+        },
+        "MN184": {
+            "altitude": "7000",
+            "airspeed": "230kt",
+            "next": [
+                "MN183"
+            ]
+        },
+        "MN183": {
+            "altitude": "5000",
+            "airspeed": "210kt",
+            "next": [
+                "MN182"
+            ]
+        },
+        "MN182": {
+            "altitude": "3000",
+            "airspeed": "180kt",
+            "next": [
+                "MN181"
+            ]
+        },
+        "MN181": {
+            "altitude": "1500",
+            "airspeed": "160kt",
+            "next": [
+                "RWY18"
+            ]
+        },
+        "RWY18": {
+            "altitude": null,
+            "airspeed": null,
+            "next": []
+        }
+    },
+    "DEPT RWY36": {
+        "RWY36": {
+            "altitude": null,
+            "airspeed": null,
+            "next": [
+                "MN361"
+            ]
+        },
+        "MN361": {
+            "altitude": "1500",
+            "airspeed": "180kt",
+            "next": [
+                "MN362"
+            ]
+        },
+        "MN362": {
+            "altitude": "3500",
+            "airspeed": "210kt",
+            "next": [
+                "KARAK"
+            ]
+        },
+        "KARAK": {
+            "altitude": "6000",
+            "airspeed": "230kt",
+            "next": [
+                "TALAU"
+            ]
+        },
+        "TALAU": {
+            "altitude": "9000",
+            "airspeed": "250kt",
+            "next": [
+                "MELOS"
+            ]
+        },
+        "MELOS": {
+            "altitude": "FL120",
+            "airspeed": "250kt",
+            "next": []
+        }
+    }
+}

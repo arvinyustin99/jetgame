@@ -1,0 +1,154 @@
+{
+    "note": "MDC to CGK (v1.14 thirtieth round). RNAV route T14 (Manado-Jakarta, AIP ENR 3.3) as far as the supplied fixes give it: the Manado GONTA 1J (RWY 18) / GONTA 1K (RWY 36) departure, OBDEX (WAMG), BIKPI (WAFF), BUTNU (WAOO, a T9 fix: the T14 fixes west of BIKPI are not in the files), then the Soekarno-Hatta arrival from ALAMO to RWY 25L or 07L. Four runway combinations: 01 18→25L, 02 36→25L, 03 18→07L, 04 36→07L. v1.16: AKSOX, the arrival entry, replaces ALAMO: AKSOX 2G to 25L (01, 02), AKSOX 2L to 06 (03, 04; were 07L, which has no new arrival chart).",
+    "route": {
+        "01": {
+            "RWY18": {
+                "next": [
+                    "GONTA"
+                ]
+            },
+            "GONTA": {
+                "next": [
+                    "OBDEX"
+                ]
+            },
+            "OBDEX": {
+                "next": [
+                    "BIKPI"
+                ]
+            },
+            "BIKPI": {
+                "next": [
+                    "BUTNU"
+                ]
+            },
+            "BUTNU": {
+                "next": [
+                    "AKSOX"
+                ]
+            },
+            "AKSOX": {
+                "next": [
+                    "WIII"
+                ]
+            },
+            "WIII": {
+                "next": [
+                    "RW25L"
+                ]
+            }
+        },
+        "02": {
+            "RWY36": {
+                "next": [
+                    "GONTA"
+                ]
+            },
+            "GONTA": {
+                "next": [
+                    "OBDEX"
+                ]
+            },
+            "OBDEX": {
+                "next": [
+                    "BIKPI"
+                ]
+            },
+            "BIKPI": {
+                "next": [
+                    "BUTNU"
+                ]
+            },
+            "BUTNU": {
+                "next": [
+                    "AKSOX"
+                ]
+            },
+            "AKSOX": {
+                "next": [
+                    "WIII"
+                ]
+            },
+            "WIII": {
+                "next": [
+                    "RW25L"
+                ]
+            }
+        },
+        "03": {
+            "RWY18": {
+                "next": [
+                    "GONTA"
+                ]
+            },
+            "GONTA": {
+                "next": [
+                    "OBDEX"
+                ]
+            },
+            "OBDEX": {
+                "next": [
+                    "BIKPI"
+                ]
+            },
+            "BIKPI": {
+                "next": [
+                    "BUTNU"
+                ]
+            },
+            "BUTNU": {
+                "next": [
+                    "AKSOX"
+                ]
+            },
+            "AKSOX": {
+                "next": [
+                    "WIII"
+                ]
+            },
+            "WIII": {
+                "next": [
+                    "RWY06"
+                ]
+            }
+        },
+        "04": {
+            "RWY36": {
+                "next": [
+                    "GONTA"
+                ]
+            },
+            "GONTA": {
+                "next": [
+                    "OBDEX"
+                ]
+            },
+            "OBDEX": {
+                "next": [
+                    "BIKPI"
+                ]
+            },
+            "BIKPI": {
+                "next": [
+                    "BUTNU"
+                ]
+            },
+            "BUTNU": {
+                "next": [
+                    "AKSOX"
+                ]
+            },
+            "AKSOX": {
+                "next": [
+                    "WIII"
+                ]
+            },
+            "WIII": {
+                "next": [
+                    "RWY06"
+                ]
+            }
+        }
+    },
+    "waypoints": []
+}

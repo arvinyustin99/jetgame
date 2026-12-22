@@ -1,0 +1,50 @@
+{
+    "note": "Miangas (IAX) to MDC (v1.14 thirtieth round): the fictional MNGAS 1A (MS211 MS212 NORTH NANSA MNGAS) from RWY 21, then two runway combinations at Manado: 01 direct VIKOP and the PEDNO 1C arrival to RWY 18 (VIKOP NOBES MULAN), 02 direct ALGIV and the PEDNO 1D arrival to RWY 36 (ALGIV SUSIM KARSO MENOT). Manado STARs: the user's WAMM chart (2026-12-21).",
+    "route": {
+        "01": {
+            "RWY21": {
+                "next": [
+                    "MNGAS"
+                ]
+            },
+            "MNGAS": {
+                "next": [
+                    "VIKOP"
+                ]
+            },
+            "VIKOP": {
+                "next": [
+                    "WAMM"
+                ]
+            },
+            "WAMM": {
+                "next": [
+                    "RWY18"
+                ]
+            }
+        },
+        "02": {
+            "RWY21": {
+                "next": [
+                    "MNGAS"
+                ]
+            },
+            "MNGAS": {
+                "next": [
+                    "ALGIV"
+                ]
+            },
+            "ALGIV": {
+                "next": [
+                    "WAMM"
+                ]
+            },
+            "WAMM": {
+                "next": [
+                    "RWY36"
+                ]
+            }
+        }
+    },
+    "waypoints": []
+}

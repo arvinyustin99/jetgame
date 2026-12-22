@@ -47,6 +47,12 @@ const RUNWAYS = {
   UPG: { pick: '03', city: 'Makassar / Maros', length_m: 3100, note: 'Runway 03/21, 3,100 m x 45 m; crossing runway 13/31, 2,500 m (added in v1.14)' },
   // v1.14: Penang International (WMKP): OurAirports thresholds (THR 04 within 33 m of the RWY 04 point of the WMKP waypoint table)
   PEN: { pick: '04', city: 'Penang / Bayan Lepas', length_m: 3352, note: 'Runway 04/22, 3,352 m x 45 m (added in v1.14)' },
+  // v1.14 (twenty-seventh round): North Sulawesi (tools/sulut-airports.mjs: thresholds measured on Esri World Imagery / OSM)
+  MDC: { pick: '18', city: 'Manado', length_m: 2650, note: 'Runway 18/36, 2,650 m x 45 m (added in v1.14)' },
+  MNA: { pick: '18', city: 'Melonguane, Talaud', length_m: 1557, note: 'Runway 18/36, about 1,590 m of pavement x 30 m (painted thresholds displaced; the game lands on the pavement) (added in v1.14)' },
+  NAH: { pick: '15', city: 'Tahuna, Sangihe', length_m: 1494, note: 'Runway 15/33, about 1,500 m x 30 m (added in v1.14)' },
+  BRG: { pick: '02', city: 'Ondong, Siau', length_m: 1312, note: 'Runway 02/20, about 1,330 m of pavement x 30 m (1,410 m declared) (added in v1.14)' },
+  IAX: { pick: '03', city: 'Miangas', length_m: 1362, note: 'Runway 03/21, 1,362 m between the thresholds x 30 m (added in v1.14)' },
 };
 const OA = JSON.parse(fs.readFileSync('data/reference/ourairports_extract.json', 'utf8')).airports;
 const AIRPORTS = {};
@@ -128,6 +134,18 @@ const FIX = {
   BILIK: [3.34533, 101.1275], AGOSA: [3.14467, 101.22033], RUMID: [2.33833, 101.607], DAKUS: [3.80383, 101.317], GUNIP: [4.498, 99.5305],
   MADUM: [4.9692, 99.9706], GORVU: [4.82396, 100.47414], GOTLA: [4.29139, 99.33222], MASBO: [2.04667, 102.88083], LELIB: [1.45806, 103.41389],
   TEBUN: [1.24861, 103.26583], ARAMA: [1.615, 103.12], BAVAL: [0.755, 104.045],
+  // v1.14 (twenty-seventh round) Manado (WAMM.csv, the AirNav export: real fixes) and the North Sulawesi island airports
+  // (WAMN / WAMH / WAMO / WAMS.csv: FICTIONAL, the supplied imaginary waypoints; SU341 moved onto the Siau RWY 02 final)
+  RISTA: [3.1372222, 125.1425], RUMUL: [2.7333333, 125.1297222], VIKOP: [2.4780556, 125.1786111], GUPKA: [2.0136111, 125.1069444],
+  SAVDA: [2.0536111, 125.5044444], PUPAG: [1.8883333, 125.0077778], ALGIV: [1.8377778, 124.9652778], PALVI: [1.7011389, 124.9040833],
+  MN361: [4.053333, 126.671667], MN362: [4.141667, 126.635], KARAK: [4.266667, 126.575], TALAU: [4.423333, 126.466667], MELOS: [4.6, 126.333333],
+  SANGI: [3.8, 126.25], MN184: [3.941667, 126.408333], MN183: [4.103333, 126.53], MN182: [4.163333, 126.648333], MN181: [4.09, 126.6725],
+  NH151: [3.636667, 125.556667], NH152: [3.55, 125.608333], MAROR: [3.425, 125.633333], KALON: [3.266667, 125.575], TAHUN: [3.083333, 125.5],
+  AWU1B: [3.1, 125.8], NH334: [3.275, 125.72], NH333: [3.446667, 125.648333], NH332: [3.54, 125.601667], NH331: [3.613333, 125.563333],
+  SU161: [2.601667, 125.441667], SU162: [2.516667, 125.473333], TAGUL: [2.391667, 125.45], BIARO: [2.233333, 125.375], KARAQ: [2.066667, 125.3],
+  SITAR: [2.133333, 125.666667], SU344: [2.275, 125.586667], SU343: [2.413333, 125.516667], SU342: [2.508333, 125.475], SU341: [2.5649, 125.3929],
+  MS211: [5.513333, 126.551667], MS212: [5.416667, 126.503333], NORTH: [5.275, 126.466667], NANSA: [5.1, 126.441667], MNGAS: [4.9, 126.416667],
+  BORDR: [4.966667, 126.266667], MS034: [5.136667, 126.358333], MS033: [5.3, 126.44], MS032: [5.408333, 126.496667], MS031: [5.49, 126.54],
   // v1.7 Kertajati (WICA) fixes you listed: SIRAW, AMPEL, PALIM, LACAP, GULSI, TANOT. No public coordinates found either, so ESTIMATED:
   // SIRAW departure fix towards Jakarta, AMPEL feeder from the west, LACAP / PALIM at 12 / 7 NM on the RWY 14 centre line,
   // GULSI / TANOT at 12 / 7 NM on the RWY 32 side.
@@ -236,14 +254,14 @@ const ROUTES = {
   'PDG-PKU': R(['OSNIS'], 'W22', { kind: 'extrapolated', ref: 'data/procedures/enroute/08_WIEE_WIBB.json' }, 'Departure over the Bukit Barisan to OSNIS (TMABY), then Pekanbaru'),
   // v1.12 (second round): Jakarta ⇄ Bandung (data/procedures enroute 11: the charted SID/STAR route replaces this in the game)
   'CGK-BDO': R(['ADJIS', 'LUTKI', 'DAGUM'], 'direct', { kind: 'extrapolated', ref: 'data/procedures/enroute/11_WIII_WICC.json' }, 'ADJIS, LUTKI and DAGUM over the Purwakarta hills, then the CC500 arrival into the Bandung basin'),
-  'BDO-CGK': R(['DAGUM', 'ADJIS'], 'direct', { kind: 'extrapolated', ref: 'data/procedures/enroute/11_WICC_WIII.json' }, 'Departure out of the Bandung basin to DAGUM, then ADJIS and the Soekarno-Hatta arrival'),
+  'BDO-CGK': R(['DAGUM', 'ADJIS'], 'direct', { kind: 'extrapolated', ref: 'data/procedures/enroute/11_WICC_WIII.json' }, 'Departure out of the Bandung basin to DAGUM, then the Soekarno-Hatta arrival at UBNUX (25L) or ONILI (06)'),
   // ------------------------------------------------ v1.7: Central Java, Yogyakarta, West Java (modelled routes, data/extra_flight_routes.csv)
   // Airways from flightplandatabase.com plans: W17 BND–CLP (WAHH–WIII 1947935, WILL–WAHI 3153429), G461 KASAL–CA–PIALA (WARS–WIII 97880,
   // WIII–WARQ 807294), W13 DKI–KIMON–IMU–KIDET (8483823), PIALA–WICA (2983034). YIA / KJT procedure fixes: positions estimated (see FIX).
   // v1.14: rebuilt from data/procedures enroute 09 and the WAHI airchart (the charted SID/STAR route replaces this in the game)
   'CGK-YIA': R(['PUSPA', 'LUTKI', 'DAGUM', 'CLP'], 'direct', { kind: 'extrapolated', ref: 'data/procedures/enroute/09_WIII_WAHI.json' }, 'PUSPA, LUTKI and DAGUM as Jakarta–Bandung, Cilacap VOR, then the CLP 1A arrival over the sea to RWY 29',
     { star: ['AGUSA', 'AGABE', 'ABDEG', 'GUDEG', 'BOTAX', 'DEHEN', 'HK502'], finals: { 4: ['HK501', 4.0] } }),
-  'YIA-CGK': R(['CLP', 'DAGUM', 'ADJIS'], 'direct', { kind: 'extrapolated', ref: 'data/procedures/enroute/09_WAHI_WIII.json' }, 'RWY 29 departure CLP 2A (PAWON SERMO BRAMA) to Cilacap VOR, then DAGUM, ADJIS and the Soekarno-Hatta arrival to RWY 25R',
+  'YIA-CGK': R(['CLP', 'DAGUM', 'ADJIS'], 'direct', { kind: 'extrapolated', ref: 'data/procedures/enroute/09_WAHI_WIII.json' }, 'RWY 29 departure CLP 2A (PAWON SERMO BRAMA) to Cilacap VOR, then Indramayu VOR (IMU) and the Soekarno-Hatta arrival to RWY 25L or 06',
     { sid: ['PAWON', 'SERMO', 'BRAMA'] }),
   'HLP-YIA': R(['BND', 'CLP'], 'W17', FPDB(3153429, 'airway route (from real plans)'), 'Halim departure, W17, YIA arrival GUDEG BOTAX DEHEN to RWY 29 (fix positions estimated)',
     { star: ['GUDEG', 'BOTAX', 'DEHEN'] }),
@@ -253,7 +271,7 @@ const ROUTES = {
   'CGK-UPG': R(['KASAL', 'CA', 'PIALA', 'ANY', 'LASEM', 'SIPUT', 'SOLOM', 'GUANO'], 'G461 / W52', { kind: 'airway route (generated)', ref: 'data/procedures/enroute/12_WIII_WAAA.json' },
     'G461 to Semarang VOR, W52 along the Java Sea, then the OVINA 1C arrival NAZUL EMYRE BADOK to RWY 03 (flightplandatabase.com plan 4262508)', { star: ['OVINA', 'NAZUL', 'EMYRE', 'BADOK'] }),
   'UPG-CGK': R(['GUANO', 'SOLOM', 'SIPUT', 'CUCUT', 'MADIN', 'KIDET', 'IMU', 'GETES'], 'W52 / W13 / M766', { kind: 'airway route (generated)', ref: 'data/procedures/enroute/12_WAAA_WIII.json' },
-    'RWY 03 departure TABIS 1A (AULIA LUHAK PONGE TABIS), W52 to SIPUT, W13 / M766 to Indramayu VOR, then the Soekarno-Hatta arrival to RWY 25L (flightplandatabase.com plan 4294499)',
+    'RWY 03 departure TABIS 1A (AULIA LUHAK PONGE TABIS), W52 to SIPUT, W13 / M766 to Indramayu VOR, then the Soekarno-Hatta arrival to RWY 25L or 06 (flightplandatabase.com plan 4294499)',
     { sid: ['AULIA', 'LUHAK', 'PONGE', 'TABIS'] }),
   // v1.14: Singapore ⇄ Makassar (data/procedures enroute 16, two routes each way: the charted SID/STAR route replaces this in the game)
   'SIN-UPG': R(['TPG', 'OBDOS', 'BAVUS', 'PNK', 'TEPEV', 'ENPIN', 'BDM'], 'M774 / L504 / W35', { kind: 'airway route (generated)', ref: 'data/procedures/enroute/16_WSSS_WAAA.json' },
@@ -270,7 +288,7 @@ const ROUTES = {
   'CGK-PEN': R(['DOLTA', 'DOMIL', 'PLB', 'PARDI', 'FIR11', 'REPOV', 'REMES', 'SJ', 'VJB', 'REDUK', 'LATUK', 'ANSOM'], 'G579 / R325', { kind: 'airway route (generated)', ref: 'data/procedures/enroute/19_WIII_WMKP.json' },
     'G579 by Palembang and Singapore, R325 up the Malay Peninsula to ANSOM, then straight in (flightplandatabase.com plan 9253511)'),
   'PEN-CGK': R(['ANSOM', 'LATUK', 'REDUK', 'VJB', 'SJ', 'BAVAL', 'FIR07', 'NE', 'TODAK', 'BIDAK'], 'R325 / G579 / B469', { kind: 'airway route (generated)', ref: 'data/procedures/enroute/19_WMKP_WIII.json' },
-    'R325 south to Johor, B469 by Tanjung Pinang and Bangka, then the Soekarno-Hatta arrival from BIKAL (flightplandatabase.com plan 9212089)', { star: ['BIKAL'] }),
+    'R325 south to Johor, B469 by Tanjung Pinang and Bangka, then the Soekarno-Hatta arrival from BIDAK (flightplandatabase.com plan 9212089)', { star: ['BIKAL'] }),
   'SIN-PEN': R(['LATUK', 'ANSOM'], 'R325', { kind: 'airway route (generated)', ref: 'data/procedures/enroute/20_WSSS_WMKP.json' },
     'MASBO 3A departure (RWY 02C), R325 from LATUK to ANSOM, then straight in (flightplandatabase.com plan 9196813)', { sid: ['MASBO'] }),
   'PEN-SIN': R(['ANSOM', 'LATUK', 'REDUK', 'VJB'], 'R325', { kind: 'airway route (generated)', ref: 'data/procedures/enroute/20_WMKP_WSSS.json' },
@@ -283,6 +301,20 @@ const ROUTES = {
     'SALAX departure, N633 to Kuala Lumpur VOR, A457 to TEPUS, then straight in (flightplandatabase.com plan 9008873)'),
   'PEN-PKU': R(['TEPUS', 'SUKAT', 'BILIK', 'AGOSA', 'VKL', 'RUMID', 'SALAX'], 'A457 / B335', { kind: 'airway route (generated)', ref: 'data/procedures/enroute/18_WMKP_WIBB.json' },
     'A457 to Kuala Lumpur VOR, B335 to SALAX, then the Pekanbaru arrival (flightplandatabase.com plan 1200051)'),
+  // v1.14 (thirtieth round): Manado ⇄ the North Sulawesi islands (enroute 30-33), Makassar (22) and Jakarta (21), on the user's
+  // WAMM chart (named SIDs / STARs on both runways); each enroute file has one route per runway combination. Islands below FL200.
+  'MDC-MNA': R([], 'direct', { kind: 'game procedures (v1.14)', ref: 'data/procedures/enroute/31_WAMM_WAMN.json' }, 'PEDNO 1B (RWY 36) to GUPKA or PEDNO 1A (RWY 18) to MIMUS, then the SANGI 1B arrival to RWY 18', { maxFt: 19000 }),
+  'MNA-MDC': R([], 'direct', { kind: 'game procedures (v1.14)', ref: 'data/procedures/enroute/31_WAMN_WAMM.json' }, 'MELOS 1A departure from RWY 36, then the PEDNO 1C arrival to RWY 18 or PEDNO 1D to RWY 36', { maxFt: 19000 }),
+  'MDC-NAH': R([], 'direct', { kind: 'game procedures (v1.14)', ref: 'data/procedures/enroute/30_WAMM_WAMH.json' }, 'PEDNO 1B (RWY 36) to GUPKA or PEDNO 1A (RWY 18) to MIMUS, then the AWU1B arrival to RWY 33', { maxFt: 19000 }),
+  'NAH-MDC': R([], 'direct', { kind: 'game procedures (v1.14)', ref: 'data/procedures/enroute/30_WAMH_WAMM.json' }, 'TAHUN 1A departure from RWY 15, then the PEDNO 1C arrival to RWY 18 or PEDNO 1D to RWY 36', { maxFt: 19000 }),
+  'MDC-BRG': R([], 'direct', { kind: 'game procedures (v1.14)', ref: 'data/procedures/enroute/32_WAMM_WAMO.json' }, 'PEDNO 1B (RWY 36) to GUPKA or PEDNO 1A (RWY 18) to MIMUS, then the SITAR 1B arrival to RWY 02', { maxFt: 19000 }),
+  'BRG-MDC': R([], 'direct', { kind: 'game procedures (v1.14)', ref: 'data/procedures/enroute/32_WAMO_WAMM.json' }, 'KARAQ 1A departure from RWY 20, then the PEDNO 1C arrival to RWY 18 or PEDNO 1D to RWY 36', { maxFt: 19000 }),
+  'MDC-IAX': R([], 'direct', { kind: 'game procedures (v1.14)', ref: 'data/procedures/enroute/33_WAMM_WAMS.json' }, 'PEDNO 1B (RWY 36) to GUPKA or PEDNO 1A (RWY 18) to MIMUS, then the BORDR 1B arrival to RWY 03', { maxFt: 19000 }),
+  'IAX-MDC': R([], 'direct', { kind: 'game procedures (v1.14)', ref: 'data/procedures/enroute/33_WAMS_WAMM.json' }, 'MNGAS 1A departure from RWY 21, then the PEDNO 1C arrival to RWY 18 or PEDNO 1D to RWY 36', { maxFt: 19000 }),
+  'MDC-UPG': R([], 'W32', { kind: 'game procedures (v1.14)', ref: 'data/procedures/enroute/22_WAMM_WAAA.json' }, 'LUANG 1H / 1J departure, W32 by ENTEG to LIGLA (Luwuk), then KANIP 1D to RWY 21 or ZELDY 1C to RWY 03'),
+  'UPG-MDC': R([], 'W32', { kind: 'game procedures (v1.14)', ref: 'data/procedures/enroute/22_WAAA_WAMM.json' }, 'KANIP 1A (RWY 21) or RUDAL 1A (RWY 03) departure, LIGLA, W32 by ENTEG to LUANG, then LUANG 1K to RWY 18 or LUANG 1L to RWY 36'),
+  'CGK-MDC': R([], 'T9', { kind: 'game procedures (v1.14)', ref: 'data/procedures/enroute/21_WIII_WAMM.json' }, 'Soekarno-Hatta departure to ABILO, T9 by BUTNU, ELAPA and UDEVA, then ARITO 1C to RWY 18 or ARITO 1D to RWY 36'),
+  'MDC-CGK': R([], 'T14', { kind: 'game procedures (v1.14)', ref: 'data/procedures/enroute/21_WAMM_WIII.json' }, 'GONTA 1J / 1K departure, T14 by OBDEX and BIKPI, BUTNU, then the Soekarno-Hatta arrival from AKSOX to RWY 25L or 06'),
   'CGK-SRG': R(['KASAL', 'CA', 'PIALA'], 'G461', FPDB(97880, 'airway route (generated)')),
   'SRG-CGK': R(['PIALA', 'CA', 'KASAL'], 'G461', FPDB(97562, 'airway route (generated)')),
   'HLP-SRG': R(['KASAL', 'CA', 'PIALA'], 'G461', FPDB(1760392, 'airway route (generated)'), 'Same G461 track as the Pondok Cabe–Semarang plan'),
@@ -440,7 +472,9 @@ for (const c of rows) {
   let s = 0;
   pts.forEach((p, i) => { if (i) s += hav(pts[i - 1], p); p.s = s; });
   const track = brg(A, B);
-  const cruise = cruiseFL(c.distance_nm ? +c.distance_nm : s, track);
+  let cruise = cruiseFL(c.distance_nm ? +c.distance_nm : s, track);
+  // v1.14 (twenty-seventh round): opt.maxFt caps the cruise (North Sulawesi: below FL200), at the highest semicircular level under it
+  if (def.maxFt && cruise > def.maxFt) { cruise = Math.floor(def.maxFt / 1000) * 1000; if ((track < 180) !== ((cruise / 1000) % 2 === 1)) cruise -= 1000; }
   const prof = profile(pts, cruise, A.elevation_ft, B.elevation_ft);
   const wps = prof.map((p, i) => {
     const sp = speedFor(p);

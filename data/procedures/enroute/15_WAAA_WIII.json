@@ -1,5 +1,5 @@
 {
-    "note": "UPG to CGK (v1.14): the Flight Plan Database routing WAAA MKS W52 SIPUT W13 CUCUT M766 IMU WIII (28 of 40 plans, FL350), leaving on the TABIS 1A departure (ADS-B tracks overfly PONGE and TABIS) and joining W52 at GUANO; IMU then GETES to the runway 25L arrival. Coordinates of the fixes not in the airnav files are from Flight Plan Database. LEFTA (on the runway 25L and 25R arrivals) and SPADA (a start of the runway 25R arrival), both missing from WIII.csv, are given here from Flight Plan Database too.",
+    "note": "UPG to CGK (v1.14): the Flight Plan Database routing WAAA MKS W52 SIPUT W13 CUCUT M766 IMU WIII (28 of 40 plans, FL350), leaving on the TABIS 1A departure (ADS-B tracks overfly PONGE and TABIS) and joining W52 at GUANO; IMU then GETES to the runway 25L arrival. Coordinates of the fixes not in the airnav files are from Flight Plan Database. LEFTA (on the runway 25L and 25R arrivals) and SPADA (a start of the runway 25R arrival), both missing from WIII.csv, are given here from Flight Plan Database too. v1.16: IMU starts the arrival itself: IMU 2G to 25L (01) or IMU 2L to 06 (02).",
     "route": {
         "01": {
             "WAAA": {
@@ -44,17 +44,64 @@
             },
             "IMU": {
                 "next": [
-                    "GETES"
-                ]
-            },
-            "GETES": {
-                "next": [
                     "WIII"
                 ]
             },
             "WIII": {
                 "next": [
                     "RW25L"
+                ]
+            }
+        },
+        "02": {
+            "WAAA": {
+                "next": [
+                    "TABIS"
+                ]
+            },
+            "TABIS": {
+                "next": [
+                    "GUANO"
+                ]
+            },
+            "GUANO": {
+                "next": [
+                    "SOLOM"
+                ]
+            },
+            "SOLOM": {
+                "next": [
+                    "SIPUT"
+                ]
+            },
+            "SIPUT": {
+                "next": [
+                    "CUCUT"
+                ]
+            },
+            "CUCUT": {
+                "next": [
+                    "MADIN"
+                ]
+            },
+            "MADIN": {
+                "next": [
+                    "KIDET"
+                ]
+            },
+            "KIDET": {
+                "next": [
+                    "IMU"
+                ]
+            },
+            "IMU": {
+                "next": [
+                    "WIII"
+                ]
+            },
+            "WIII": {
+                "next": [
+                    "RWY06"
                 ]
             }
         }

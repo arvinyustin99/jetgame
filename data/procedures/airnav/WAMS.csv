@@ -1,0 +1,11 @@
+Name,ICARD Status,Latitude,Longitude,new_latitude,new_longitude,Purpose,,FIR,Aerodrome,References,Status
+MS211,ALLOCATED,053048.00N,1263306.00E,5.5133330,126.5516670,TA,,WAAF,WAMS,"FICTIONAL (game simulation 2026-12-21): SID fix of the game's MNGAS 1A (RWY21), from the supplied sulawesi_utara_imaginary_waypoints.csv",ACTIVE
+MS212,ALLOCATED,052500.00N,1263012.00E,5.4166670,126.5033330,TA,,WAAF,WAMS,"FICTIONAL (game simulation 2026-12-21): SID fix of the game's MNGAS 1A (RWY21), from the supplied sulawesi_utara_imaginary_waypoints.csv",ACTIVE
+NORTH,ALLOCATED,051630.00N,1262800.00E,5.2750000,126.4666670,TA,,WAAF,WAMS,"FICTIONAL (game simulation 2026-12-21): SID fix of the game's MNGAS 1A (RWY21), from the supplied sulawesi_utara_imaginary_waypoints.csv",ACTIVE
+NANSA,ALLOCATED,050560.00N,1262630.00E,5.1000000,126.4416670,TA,,WAAF,WAMS,"FICTIONAL (game simulation 2026-12-21): SID fix of the game's MNGAS 1A (RWY21), from the supplied sulawesi_utara_imaginary_waypoints.csv",ACTIVE
+MNGAS,ALLOCATED,045400.00N,1262500.00E,4.9000000,126.4166670,TA,,WAAF,WAMS,"FICTIONAL (game simulation 2026-12-21): SID fix of the game's MNGAS 1A (RWY21), from the supplied sulawesi_utara_imaginary_waypoints.csv",ACTIVE
+BORDR,ALLOCATED,045800.00N,1261600.00E,4.9666670,126.2666670,TA,,WAAF,WAMS,"FICTIONAL (game simulation 2026-12-21): STAR fix of the game's BORDR 1B (RWY03), from the supplied sulawesi_utara_imaginary_waypoints.csv",ACTIVE
+MS034,ALLOCATED,050812.00N,1262130.00E,5.1366670,126.3583330,TA,,WAAF,WAMS,"FICTIONAL (game simulation 2026-12-21): STAR fix of the game's BORDR 1B (RWY03), from the supplied sulawesi_utara_imaginary_waypoints.csv",ACTIVE
+MS033,ALLOCATED,051760.00N,1262624.00E,5.3000000,126.4400000,TA,,WAAF,WAMS,"FICTIONAL (game simulation 2026-12-21): STAR fix of the game's BORDR 1B (RWY03), from the supplied sulawesi_utara_imaginary_waypoints.csv",ACTIVE
+MS032,ALLOCATED,052430.00N,1262948.00E,5.4083330,126.4966670,TA,,WAAF,WAMS,"FICTIONAL (game simulation 2026-12-21): STAR fix of the game's BORDR 1B (RWY03), from the supplied sulawesi_utara_imaginary_waypoints.csv",ACTIVE
+MS031,ALLOCATED,052924.00N,1263224.00E,5.4900000,126.5400000,TA,,WAAF,WAMS,"FICTIONAL (game simulation 2026-12-21): STAR fix of the game's BORDR 1B (RWY03), from the supplied sulawesi_utara_imaginary_waypoints.csv",ACTIVE
