@@ -1,11 +1,15 @@
 import { Store } from './store.js';
 import { parseYAML } from './yaml.js';
-import { TIMES_OF_DAY, TOD } from './config.js';
+import { TIMES_OF_DAY, TOD, AIRPORTS } from './config.js';
+import { zoneAt, zoneName } from './timezone.js';
 import { scheduleFor } from './routes.js';
 
 export const DAY_START = 4 * 60 + 30; // 04:30
 export const TURNAROUND = 20; // minutes between arrival and next departure
 
+// v1.21: every clock is the local time of its place; fmtLocal adds the zone, zoneOf gives an airport's
+export const fmtLocal = (min, zone) => `${fmtClock(min)} ${zoneName(zone)}`;
+export const zoneOf = (id) => { const a = AIRPORTS.find((q) => q.id === id); return a ? zoneAt(a.lat, a.lon) : 7; };
 export const fmtClock = (min) => { const m = ((Math.round(min) % 1440) + 1440) % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
 
 export function rankFor(miles) {
@@ -81,13 +85,14 @@ export class Records {
     const mult = crashed ? 0 : mileageMultiplier(res.pct, weekend);
     const miles = crashed ? 0 : Math.round(entry.route.distNm * mult * 10) / 10;
     const blockMin = Math.round(res.time / 60);
-    c.minutes = entry.dep + blockMin + TURNAROUND;
+    const shift = crashed ? 0 : (zoneOf(entry.route.to) - zoneOf(entry.route.from)) * 60; // v1.21: the clock of the place one is at
+    c.minutes = entry.dep + blockMin + TURNAROUND + shift;
     if (!crashed) c.location = entry.route.to;
     c.miles = Math.round((c.miles + miles) * 10) / 10;
     c.flights += crashed ? 0 : 1;
     if (c.minutes >= 24 * 60) { c.day += 1; c.minutes = DAY_START; }
     this.save();
-    return { miles, mult, weekend, blockMin, arrival: entry.dep + blockMin };
+    return { miles, mult, weekend, blockMin, arrival: entry.dep + blockMin + shift };
   }
 
   log(rec) {

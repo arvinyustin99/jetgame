@@ -1,19 +1,14 @@
 {
-    "note": "Route 01: the supplied file had LUTKI with no next and a loose \"PW \u2192 DAGUM\"; joined as LUTKI \u2192 DAGUM (PW, the Purwakarta NDB, lies 15 NM east of LUTKI and would have forced a 160\u00b0 reversal) (game simulation 2026-12-14) v1.16: base_leg keeps the charted base turn to RWY 29, DARIP then NIBAS (8.4 NM), both within 9 NM of the threshold; without it the path ran back along the final and turned about 180 deg onto it.",
+    "note": "Route 01: the supplied file had LUTKI with no next and a loose \"PW → DAGUM\"; joined as LUTKI → DAGUM (PW, the Purwakarta NDB, lies 15 NM east of LUTKI and would have forced a 160° reversal) (game simulation 2026-12-14) v1.16: 01 leaves 07R to DIYAN, 02 leaves 07L to IDNAP, 03 leaves 25L over HLM and NUREN; PUSPA and LUTKI are gone.",
     "base_leg": true,
     "route": {
         "01": {
-            "WIII": {
+            "RW07R": {
                 "next": [
-                    "PUSPA"
+                    "DIYAN"
                 ]
             },
-            "PUSPA": {
-                "next": [
-                    "LUTKI"
-                ]
-            },
-            "LUTKI": {
+            "DIYAN": {
                 "next": [
                     "DAGUM"
                 ]
@@ -35,17 +30,7 @@
             }
         },
         "02": {
-            "WIII": {
-                "next": [
-                    "ONIKA"
-                ]
-            },
-            "ONIKA": {
-                "next": [
-                    "TATIK"
-                ]
-            },
-            "TATIK": {
+            "RW07L": {
                 "next": [
                     "IDNAP"
                 ]
@@ -61,6 +46,33 @@
                 ]
             },
             "BND": {
+                "next": [
+                    "WICC"
+                ]
+            },
+            "WICC": {
+                "next": [
+                    "RWY29"
+                ]
+            }
+        },
+        "03": {
+            "RW25L": {
+                "next": [
+                    "NUREN"
+                ]
+            },
+            "NUREN": {
+                "next": [
+                    "DAGUM"
+                ]
+            },
+            "DAGUM": {
+                "next": [
+                    "CC500"
+                ]
+            },
+            "CC500": {
                 "next": [
                     "WICC"
                 ]

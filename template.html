@@ -233,6 +233,7 @@ body:not(.playing) #bottom, body:not(.playing) #hint, body:not(.playing) #stick 
 #board { display:grid; gap:6px; max-height:300px; overflow:auto; }
 .flight { display:grid; grid-template-columns:58px 82px 64px 1fr; grid-template-rows:auto auto; gap:0 8px; text-align:left; align-items:center; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.14); border-left:6px solid; border-image:linear-gradient(180deg,var(--b),var(--a)) 1; border-radius:0; padding:7px 10px; }
 .flight .tm { font:800 16px "SF Mono",Consolas,monospace; grid-row:span 3; }
+.flight .tm small { display:block; font:600 10px/1.2 "SF Mono",Consolas,monospace; opacity:.7; letter-spacing:.02em; }
 .flight .sl { font-size:12px; font-weight:700; opacity:.85; grid-row:span 3; }
 .flight .fn { font:700 12px "SF Mono",Consolas,monospace; opacity:.8; grid-row:span 3; }
 .flight .fn .fx { display:block; font:600 9px system-ui,sans-serif; font-style:normal; letter-spacing:.08em; text-transform:uppercase; color:#ffcf3a; }
@@ -453,7 +454,7 @@ body.night #mapwrap { filter:brightness(.8); }
     <div id="pane-scn">
       <h3>Scenario</h3>
       <div id="stages"></div>
-      <div id="custom-scn" class="hidden">
+      <div id="custom-scn">
         <div class="cs-grid">
           <label>Airport<select id="cs-ap"></select></label>
           <label>Mode<select id="cs-mode"><option value="taxi">Taxiing (gate → runway)</option><option value="takeoff">Take-off (SID)</option><option value="landing">Landing (STAR → gate)</option></select></label>

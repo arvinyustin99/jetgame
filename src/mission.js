@@ -516,6 +516,8 @@ export class Mission {
     if (!ac.onGround) return;
     if (this.taxi && this.phase === 'LANDING') {
       const { a, b } = ap.toLocal(ac.x, ac.z);
+      // v1.21: slow enough to turn off (30 kt): choose again from here, a nearer exit may have come within reach
+      if (ias < 30 && !this.taxi.settled) { this.taxi.settled = true; if (ap.onRunway(a, b, 0)) this.planTaxiIn(ac); }
       if (ias < 28 || !ap.onRunway(a, b, 0)) { this.phase = 'TAXI_IN'; }
       return;
     }
@@ -523,18 +525,28 @@ export class Mission {
       const lat = this.rolloutLat.n ? this.rolloutLat.s / this.rolloutLat.n : 0;
       this.score.add('rollout', lat < 2 ? 40 : lat < 5 ? 25 : 10, `Centreline ${lat.toFixed(1)} m`);
       this.score.add('rollout', info.along < ap.length - 400 ? 30 : 10, 'Stopping margin');
-      // pick next exit ahead
-      const { a } = ap.toLocal(ac.x, ac.z);
-      const sg = this.arrDir ? -1 : 1;
-      const cs = [...ap.connectors].sort((p, q) => sg * (p - q));
-      const stopDist = (ac.V * ac.V) / (2 * 1.6) + 60;
-      let exit = cs.find((c) => (c - a) * sg > stopDist);
-      if (exit === undefined) exit = cs[cs.length - 1];
-      const nodes = ap.arrivalRoute(a, exit, this.stage.arrGate);
-      const gn = ap.standName(this.stage.arrGate);
-      this.setTaxi(ap, nodes, 'in', `gate ${gn}`, this.stage.arrGate);
-      this.g.message(`Welcome to ${this.arr.name}`, `Vacate the runway and taxi to gate ${gn}`, 4);
+      this.planTaxiIn(ac);
+      this.g.message(`Welcome to ${this.arr.name}`, `Vacate the runway and taxi to gate ${ap.standName(this.stage.arrGate)}`, 4);
     }
+  }
+
+  // v1.21: the way off the runway and to the gate: the first exit ahead that the aircraft can slow down for (to EXIT_V, by
+  // moderate braking) and that leads to the gate; from there the shortest way. Planned at 60 kt and once more at 30 kt; the second
+  // plan replaces the first when it leaves the runway at least 40 m earlier, or when the first exit cannot be made any more.
+  planTaxiIn(ac) {
+    const ap = this.arr, { a } = ap.toLocal(ac.x, ac.z), sg = this.arrDir ? -1 : 1, EXIT_V = 8;
+    const cs = [...ap.connectors].sort((p, q) => sg * (p - q)), need = Math.max(0, ac.V * ac.V - EXIT_V * EXIT_V) / (2 * 1.6) + 25;
+    const nodes = ap.arrivalRoute(a, cs.find((c) => (c - a) * sg > need) ?? cs[cs.length - 1], this.stage.arrGate);
+    // metres along the runway from here to where a route leaves it
+    const roll = (N) => { const F = ap.base || ap, k = N.findIndex((n) => n.kind !== 'runway'), p = N[Math.max(0, k - 1)], w = F.toWorld(p.a, p.b); return (ap.toLocal(w.x, w.z).a - a) * sg; };
+    const old = this.taxi;
+    if (old) {
+      const was = roll(old.nodes);
+      if (was > need - 30 && roll(nodes) > was - 40) return;
+      for (let i = old.idx; i < old.cps.length; i++) if (old.cps[i].kind !== 'gate') this.score.plan('taxiIn', -20); // its checkpoints are not flown
+    }
+    this.setTaxi(ap, nodes, 'in', `gate ${ap.standName(this.stage.arrGate)}`, this.stage.arrGate);
+    this.taxi.settled = !!old;
   }
 
   stepTaxi(ac) {

@@ -1,3 +1,4 @@
+// (v1.19: run tools/coast-krakatau.mjs afterwards, it adds the islands of Krakatau)
 // Regenerates data/coast.json from Natural Earth (public domain) via the world-atlas npm package.
 // Usage: npm i -D world-atlas@2 topojson-client@3 && node tools/extract-coast.mjs
 // v1.14: east to Papua, north past the Thai border. Inside OLD (the map before v1.14) exactly the points of the old

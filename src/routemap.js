@@ -120,7 +120,7 @@ export class RouteMap {
     const nAp = this.aps.length, nR = this.routes.length;
     const corridors = [...new Set(this.routes.map((r) => r.corridor))].join(' · ');
     $('#rm-sub').textContent = `${nR} routes · ${nAp} airports · ${corridors}`;
-    $('#rm-foot').innerHTML = `Data: ${esc(this.d.source.routes)} (popularity = average daily flights) and corrected waypoints: real fixes and navaids from Flight Plan Database / OurAirports, runway-aligned departure and approach points extrapolated (dashed).<br>Coastline: Natural Earth (public domain); Medan – Singapore corridor in the 3D world: © OpenStreetMap contributors (ODbL). Not for real-world navigation.`;
+    $('#rm-foot').innerHTML = `Data: ${esc(this.d.source.routes)} (popularity = average daily flights) and corrected waypoints: real fixes and navaids from Flight Plan Database / OurAirports, runway-aligned departure and approach points extrapolated (dashed).<br>Coastline: Natural Earth (public domain); Krakatau, and the Medan – Singapore corridor in the 3D world: © OpenStreetMap contributors (ODbL). Not for real-world navigation.`;
     const apEl = $('#rm-aps');
     apEl.innerHTML = `<button class="rm-ap sel" data-ap=""><b>ALL</b><small>${nAp} airports</small></button>` +
       this.aps.map((a) => `<button class="rm-ap" data-ap="${a.iata}" title="${esc(a.name)} (${a.icao}) · ${a.dep.toFixed(1)} departures/day"><b>${a.iata}</b><small>${esc(short(a.city))}</small></button>`).join('');
@@ -486,7 +486,7 @@ export class RouteMap {
     c.fillText(`${nice} NM`, bx + L / 2, by - 3); c.globalAlpha = 1;
     // attribution
     c.font = '500 9.5px system-ui,sans-serif'; c.fillStyle = 'rgba(232,240,246,0.4)'; c.textAlign = 'left'; c.textBaseline = 'bottom';
-    c.fillText('Coastline © Natural Earth (public domain) · north up', 8, H - 18);
+    c.fillText('Coastline © Natural Earth (public domain), Krakatau © OpenStreetMap contributors · north up', 8, H - 18);
   }
 
   paintRoute(c, r, prog, fly, placed) {

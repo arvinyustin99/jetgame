@@ -3,7 +3,10 @@
 // createGroundRouter(graphJson, opts) builds a compact adjacency once; router.departure() / router.arrival()
 // run a binary-heap Dijkstra with a lexicographic objective and hierarchical taxi phases:
 //   departure (runwayBacktrackM, effort, distanceM)  — v1.11: the shortest backtrack on the active runway first
-//   arrival   (effort, distanceM)
+//   arrival   (metres on the landing runway, then distanceM + ARR_M_PER_EFFORT per degree of effort)  — v1.21: off the
+//   runway first: the fewest metres rolled on it, then the shortest way, then the gentler turns. A crossing counts as
+//   crossPenaltyDeg / distDegPerM = 300 m of taxiway. A turn-off sharper than SHARP_OFF_DEG (back over the shoulder)
+//   is taken only when it saves SHARP_OFF_M of runway.
 // v1.12 (second round): the objective is the turning effort, not the sum of turn angles. Each turn of a° costs
 //   a up to opts.sharpDeg (45°) and a + (a − 45)² / 15 beyond (90° = 225, 120° = 495), so two 45° turns beat
 //   one 90° corner and a path curving through several short segments beats one that turns square. A small
@@ -58,6 +61,7 @@ export const CROSS_ROLL_IF_SHORTER = ['WSSS'];
 export const THR_OMIT_M = 250;
 export const SHARP_DEG = 45;
 export const DIST_DEG_PER_M = 0.15;
+export const ARR_M_PER_EFFORT = 0.15, SHARP_OFF_DEG = 115, SHARP_OFF_M = 400; // v1.21 arrivals: a 90° corner counts as 29 m of taxiway
 
 const LV_NORMAL = 0, LV_RUNWAY = 1, LV_SECONDARY = 2, LV_PRIMARY = 3;
 const LEVEL_NAMES = ['normal', 'runway', 'secondary', 'primary'];
@@ -97,7 +101,6 @@ export function createGroundRouter(graphJson, opts = {}) {
     sharpDeg: opts.sharpDeg ?? SHARP_DEG,
     sharpDiv: opts.sharpDiv ?? 20,
     distDegPerM: opts.distDegPerM ?? DIST_DEG_PER_M,
-    rollDegPerM: opts.rollDegPerM ?? 0.06, // extra per metre still rolling on the landing runway (occupancy)
   };
   const effort = (a) => (a <= cfg.sharpDeg ? a : a + ((a - cfg.sharpDeg) * (a - cfg.sharpDeg)) / cfg.sharpDiv);
 
@@ -321,7 +324,7 @@ export function createGroundRouter(graphJson, opts = {}) {
     rollCross = true;
     try {
       const prev = search(q);
-      return prev.ok && (!res.ok || (prev.distanceM < res.distanceM - 1e-6 && prev.runwayBacktrackM <= res.runwayBacktrackM)) ? prev : res;
+      return prev.ok && (!res.ok || (prev.distanceM < res.distanceM - 1e-6 && prev.runwayBacktrackM <= res.runwayBacktrackM && (prev.rollM || 0) <= (res.rollM || 0) + 0.1)) ? prev : res;
     } finally { rollCross = false; }
   };
 
@@ -413,7 +416,7 @@ export function createGroundRouter(graphJson, opts = {}) {
 
   // ---------------- arrival ----------------
   // earliestExitNodeId (v1.12 second round): no exit is forced; the route may vacate at that node or any runway
-  // node beyond it along the landing direction, whichever gives the least effort (gentle rapid exit first)
+  // node beyond it along the landing direction, the first that leads to the gate (v1.21; it was the gentlest)
   // padTurn (v1.14, twenty-seventh round): when no exit ahead leads to the gate (Melonguane: stand G-2 lies off the
   // link behind the touchdown, and the runway has no parallel taxiway), the route may roll on to the turn pad at the
   // far end, turn on it, backtrack the landing runway and vacate at an exit behind. Used only as a fallback.
@@ -454,15 +457,15 @@ export function createGroundRouter(graphJson, opts = {}) {
       stClosed[s] = 1;
       const cur = stNode[s];
       const ph = stPhase[s], mask = stMask[s];
-      if (cur === g && mask === full) return finish(s, { crossPhase: A_CROSS, fields: {} });
-      const inH = stHead[s], inE = stEdge[s], t0 = stTurn[s], d0 = stDist[s], g0 = stGeo[s];
+      if (cur === g && mask === full) return finish(s, { crossPhase: A_CROSS, fields: { runwayBacktrackM: 0, rollM: stBt[s] } });
+      const inH = stHead[s], inE = stEdge[s], t0 = stTurn[s], d0 = stDist[s], g0 = stGeo[s], b0 = stBt[s];
       for (let p = adjStart[cur]; p < adjStart[cur + 1]; p++) {
         const k = adjEdge[p];
         if (k === inE) continue;
         if (eUse[k] === 1) continue; // departure-only edge
         const to = adjTo[p], lv = eLv[k];
         if (nIsGate[to] && to !== g) continue;
-        let np = -1, cross = -1, pen = 0;
+        let np = -1, cross = -1, pen = 0, roll = 0; // roll: metres of the landing runway this edge takes
         switch (ph) {
           case A_ROLL:
             if (lv === LV_RUNWAY) {
@@ -499,9 +502,9 @@ export function createGroundRouter(graphJson, opts = {}) {
           if (nRwy[to] === lRwy || nRwy[to] < 0) continue; // never re-enter the landing runway
           np = A_CROSS; cross = to * 2 + sideOf(nRwy[to], cur); pen = cfg.crossPenaltyDeg;
         }
-        const head = adjHead[p];
-        const turn = turnBetween(inH, head), roll = np === A_ROLL || np === A_BACK ? eLen[k] * cfg.rollDegPerM : 0;
-        relax(to, k, np, orMask(mask, edgeBit(bits, k)), cross, head, t0 + effort(turn) + pen + roll + eLen[k] * cfg.distDegPerM, d0 + eLen[k], s, 0, 0, g0 + turn);
+        const head = adjHead[p], turn = turnBetween(inH, head);
+        if (np === A_ROLL || np === A_BACK) roll = eLen[k]; else if (ph === A_ROLL && turn > SHARP_OFF_DEG) roll = SHARP_OFF_M;
+        relax(to, k, np, orMask(mask, edgeBit(bits, k)), cross, head, t0 + eLen[k] + effort(turn) * ARR_M_PER_EFFORT + pen / cfg.distDegPerM, d0 + eLen[k], s, 0, b0 + roll, g0 + turn);
       }
     }
     return fail(`no legal route from ${startNodeId} (${runway}) to ${gateId} under hierarchy/runway rules`);

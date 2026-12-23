@@ -1,8 +1,8 @@
 {
-    "note": "v1.14 (twenty-fifth round, 2026-12-20): W12 as Flight Plan Database files it (plans 4263579, 9893722: DOLTA G579/W12 PLB JMB KUALA AD, 508 NM). Their KUALA is the W12 fix S01 08.6 E103 08.6, listed in WIBB.csv as KUALS (AIP ENR 3.1); the name KUALA in WIBB.csv is the STAR fix north of PKU, which made the old route overshoot by 42 NM and fly ROKAN 1B back south (639 NM). AVKUR is the AD NDB position on W12; from there the IDMUX 1A arrival to RWY 36.",
+    "note": "v1.14 (twenty-fifth round, 2026-12-20): W12 as Flight Plan Database files it (plans 4263579, 9893722: DOLTA G579/W12 PLB JMB KUALA AD, 508 NM). Their KUALA is the W12 fix S01 08.6 E103 08.6, listed in WIBB.csv as KUALS (AIP ENR 3.1); the name KUALA in WIBB.csv is the STAR fix north of PKU, which made the old route overshoot by 42 NM and fly ROKAN 1B back south (639 NM). AVKUR is the AD NDB position on W12; from there the IDMUX 1A arrival to RWY 36. v1.16: route 01 from 25R (DOLTA 2D), route 02 from 07R (DOLTA 2B; the supplied 07L chart has no DOLTA branch).",
     "route": {
         "01": {
-            "WIII": {
+            "RW25R": {
                 "next": [
                     "DOLTA"
                 ]
@@ -36,6 +36,49 @@
                 "next": [
                     "WIBB"
                 ]
+            },
+            "WIBB": {
+                "next": []
+            }
+        },
+        "02": {
+            "RW07R": {
+                "next": [
+                    "DOLTA"
+                ]
+            },
+            "DOLTA": {
+                "next": [
+                    "DOMIL"
+                ]
+            },
+            "DOMIL": {
+                "next": [
+                    "PLB"
+                ]
+            },
+            "PLB": {
+                "next": [
+                    "JMB"
+                ]
+            },
+            "JMB": {
+                "next": [
+                    "KUALS"
+                ]
+            },
+            "KUALS": {
+                "next": [
+                    "AVKUR"
+                ]
+            },
+            "AVKUR": {
+                "next": [
+                    "WIBB"
+                ]
+            },
+            "WIBB": {
+                "next": []
             }
         }
     },

@@ -1,7 +1,8 @@
 {
+    "note": "v1.16: route 01 from 25R (DOLTA 2D); route 02 from 06 on DOLTA 2J instead of PUTRI, then BIDAK as before. DOLTA 2J goes from the runway straight to RUTIB (ESTIA taken out of the chart by the user: a 146 deg turn back). Route 02 ends at PUGER, a start of the RWY 23 arrival, in place of MDN (99 deg turn).",
     "route": {
         "01": {
-            "WIII": {
+            "RW25R": {
                 "next": [
                     "DOLTA"
                 ]
@@ -48,10 +49,10 @@
         "02": {
             "RWY06": {
                 "next": [
-                    "PUTRI"
+                    "DOLTA"
                 ]
             },
-            "PUTRI": {
+            "DOLTA": {
                 "next": [
                     "BIDAK"
                 ]
@@ -98,15 +99,10 @@
             },
             "GOBAS": {
                 "next": [
-                    "MDN"
+                    "PUGER"
                 ]
             },
             "PUGER": {
-                "next": [
-                    "WIMM"
-                ]
-            },
-            "ELMOM": {
                 "next": [
                     "WIMM"
                 ]

@@ -1,13 +1,60 @@
 {
-    "note": "CGK to UPG (v1.14): the Flight Plan Database routing WIII KASAL G461 ANY W52 MKS WAAA (37 of 40 plans, FL350), joined to the OVINA 1C arrival at OVINA, the W52 fix before MKS (ADS-B tracks of GIA/CTV/LNI flights pass CA, SOLOM, GUANO and OVINA within 0.4 NM). Coordinates of the fixes not in the airnav files are from Flight Plan Database.",
+    "note": "CGK to UPG (v1.14): the Flight Plan Database routing WIII KASAL G461 ANY W52 MKS WAAA (37 of 40 plans, FL350), joined to the OVINA 1C arrival at OVINA, the W52 fix before MKS (ADS-B tracks of GIA/CTV/LNI flights pass CA, SOLOM, GUANO and OVINA within 0.4 NM). Coordinates of the fixes not in the airnav files are from Flight Plan Database. v1.16: CA 2B from 07R (01), CA 2C from 25L (02); KASAL is dropped, as the SIDs now reach CA.",
     "route": {
         "01": {
-            "WIII": {
+            "RW07R": {
                 "next": [
-                    "KASAL"
+                    "CA"
                 ]
             },
-            "KASAL": {
+            "CA": {
+                "next": [
+                    "PIALA"
+                ]
+            },
+            "PIALA": {
+                "next": [
+                    "ANY"
+                ]
+            },
+            "ANY": {
+                "next": [
+                    "LASEM"
+                ]
+            },
+            "LASEM": {
+                "next": [
+                    "SIPUT"
+                ]
+            },
+            "SIPUT": {
+                "next": [
+                    "SOLOM"
+                ]
+            },
+            "SOLOM": {
+                "next": [
+                    "GUANO"
+                ]
+            },
+            "GUANO": {
+                "next": [
+                    "OVINA"
+                ]
+            },
+            "OVINA": {
+                "next": [
+                    "WAAA"
+                ]
+            },
+            "WAAA": {
+                "next": [
+                    "RWY03"
+                ]
+            }
+        },
+        "02": {
+            "RW25L": {
                 "next": [
                     "CA"
                 ]

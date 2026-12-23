@@ -12,7 +12,7 @@
 //   route      the chosen enroute route (default: the first) whose origin has a next node; departure waypoint = that next node,
 //              arrival waypoint = the node before the destination.
 //   SID (A2)   every DEPT tree with runway A2 as a root (WSSS names its SIDs by exit fix, "DEPT ANITO_8F",
-//              WIII by runway, "DEPT RW07L"). Each branch is cut at the departure waypoint if it is on it,
+//              WIII too since v1.16, "DEPT DOLTA_2C"; other fields by runway). Each branch is cut at the departure waypoint if it is on it,
 //              otherwise at a branch fix and then flown direct to it: the fix nearest the waypoint whose added
 //              turns (onto the direct leg and onto the first enroute leg) stay within MAX_TURN.
 //   STAR (A3)  every APCH/ARR tree named for runway A3, or ending at it, entered at the arrival
@@ -119,7 +119,13 @@ function sidCandidates(P, rw, D, D2, fix, thr, D3) {
       }
     }
   }
-  return dedupe(out);
+  // v1.16: several SIDs can share the path flown (WIII PW_2C and CA_2C both pass PW): the one ending at D goes first
+  const list = dedupe(out), path = (c) => c.seq.map((s) => s.id).join('>'), ends = (c) => c.branch[c.branch.length - 1] === D;
+  for (let i = 0; i < list.length; i++) {
+    const k = ends(list[i]) ? -1 : list.findIndex((c, n) => n > i && ends(c) && path(c) === path(list[i]));
+    if (k > 0) list.splice(i, 0, ...list.splice(k, 1));
+  }
+  return list;
 }
 function starCandidates(P, rw, A, A0, fix, thr, A00 = null) {
   const out = [];
@@ -305,7 +311,7 @@ export function procedureOptions(D, icao) {
   const ap = D.airports[icao];
   if (!ap) return { sids: [], stars: [] };
   const sids = [], stars = [], seen = new Set();
-  const named = (l) => /^[A-Z]{3,5} ?\d[A-Z]$/.test(l); // a published designator such as SALAX 1A / MASBO 3A
+  const named = (l) => /^[A-Z]{2,5} ?\d[A-Z]$/.test(l); // a published designator such as SALAX 1A / MASBO 3A
   for (const p of procTrees(ap.procs)) {
     const label = p.name.replace(/^(DEPT|APCH|ARR|STAR)\s+/i, '').replace(/_/g, ' ');
     if (p.kind === 'SID') {

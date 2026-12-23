@@ -2,11 +2,17 @@ import * as THREE from 'three';
 import { mulberry32, hash2, smoothstep, srgbToLinear } from './util.js';
 import { applyLandcover } from './landcover.js';
 import { project, WEST } from './geo.js';
+import { VOLCANOES } from './steam.js';
 
 // v1.12 (second round): terrain shown finer around airports in dramatic country (BDO: the Bandung basin ringed by
 // volcanoes, 60 m heights). Inside r the camera keeps the 50 m grid up to 1,800 m above the ground and the 100 m grid
 // up to 3,600 m (elsewhere 450 / 1,200 m), and every detail ring reaches 40 % further; fades out over the last fade metres.
 export const DETAIL_ZONES = [{ id: 'BDO', lat: -6.9006, lon: 107.5765, r: 45000, fade: 10000 }];
+
+// v1.19: the cones of the volcanoes (src/steam.js VOLCANOES) keep a finer grid from further away and from any height: a tile
+// within core metres of a crater steps down from 50 to 100 m, 200 m and 400 m at these distances (elsewhere 3.4 / 9 / 17 km,
+// and nothing under 200 m from cruise height). Beyond the props its 4 km tile holds the 100 m grid, in one draw call.
+export const VOLCANO_TILES = { core: 6000, dist: [3400, 26000, 45000], props: 6500 };
 
 // Streams terrain tiles around the camera. Tiles inside the visible radius are
 // built (nearest first, within a per-frame time budget); tiles beyond it are freed.
@@ -88,6 +94,9 @@ export class TerrainChunks {
     const minLod = this.minLod;
     const decorOk = camAgl < 800;
     const lodOf = (d, pad) => (d < this.lodDist[0] * lodK + pad ? 0 : d < this.lodDist[1] * lodK + pad ? 1 : d < this.lodDist[2] * lodK + pad ? 2 : 3);
+    const V = VOLCANO_TILES, vols = VOLCANOES.filter((v) => Math.hypot(v.x - cx, v.z - cz) < reach + V.core + S);
+    const cone = (x0, z0, sz) => vols.some((v) => Math.hypot(Math.max(x0 - v.x, 0, v.x - (x0 + sz)), Math.max(z0 - v.z, 0, v.z - (z0 + sz))) < V.core);
+    const coneLod = (d, pad) => Math.max(minLod - 1, d < V.dist[0] + pad ? 0 : d < V.dist[1] + pad ? 1 : d < V.dist[2] + pad ? 2 : 3);
     const r = Math.ceil(reach / S) + 1;
     const IX = Math.floor(cx / S), IZ = Math.floor(cz / S);
     const want = [], wanted = new Set();
@@ -98,12 +107,13 @@ export class TerrainChunks {
         const D = nearest(X0, Z0, S);
         if (D > reach || !visible(X0, Z0, S, D, fr)) continue;
         const kB = 'B' + this.key(jx, jz), D3 = Math.hypot(D, camAgl);
+        const vol = vols.length > 0 && cone(X0, Z0, S); // v1.19
         const cl = Math.max(minLod, lodOf(D3, 0));
         const bigNow = this.map.has(kB);
-        if (this.allowBig && (bigNow ? Math.max(minLod, lodOf(D3, -800)) : cl) >= 2 && D > (view ? view.ring : 0) + s) {
+        if (this.allowBig && (vol ? D > (bigNow ? V.props - 800 : V.props) : (bigNow ? Math.max(minLod, lodOf(D3, -800)) : cl) >= 2) && D > (view ? view.ring : 0) + s) {
           // whole 4 km cell is in a coarse LOD: one 4 km tile with the same vertex spacing (LOD2: 20 segments,
           // 200 m; LOD3: 10 segments, 400 m) instead of four 2 km tiles — a quarter of the draw calls
-          const need = Math.max(2, cl), relax = Math.max(2, minLod, lodOf(D3, 800));
+          const need = vol ? Math.max(1, coneLod(D3, 0)) : Math.max(2, cl), relax = vol ? Math.max(1, coneLod(D3, 800)) : Math.max(2, minLod, lodOf(D3, 800));
           wanted.add(kB);
           const c = this.map.get(kB);
           if (!c) want.push({ ix: jx, iz: jz, lod: need, d: D, k: kB, big: true });
@@ -120,8 +130,8 @@ export class TerrainChunks {
           wanted.add(k);
           const c = this.map.get(k);
           const d3 = Math.hypot(d, camAgl);
-          const lodNeed = Math.max(minLod, lodOf(d3, 0));
-          const lodRelax = Math.max(minLod, lodOf(d3, 800));
+          const lodNeed = vol ? coneLod(d3, 0) : Math.max(minLod, lodOf(d3, 0));
+          const lodRelax = vol ? coneLod(d3, 800) : Math.max(minLod, lodOf(d3, 800));
           const needDecor = decorOk && d < this.decorDist;
           if (c && !c.water && !c.cached) this.palmLayers(c, d, camAgl);
           if (!c) want.push({ ix, iz, lod: lodNeed, d, k, decor: needDecor });
@@ -302,7 +312,7 @@ export class TerrainChunks {
 
   build({ ix, iz, lod, k, decor, big }) {
     const f = this.field;
-    const segs = big ? (lod >= 3 ? this.bigSegs : this.bigSegs * 2) : this.lodSegs[lod], s = big ? this.size * 2 : this.size, step = s / segs;
+    const segs = big ? (lod >= 3 ? this.bigSegs : lod === 2 ? this.bigSegs * 2 : this.bigSegs * 4) : this.lodSegs[lod], s = big ? this.size * 2 : this.size, step = s / segs;
     const x0 = ix * s, z0 = iz * s;
     const n = segs + 1, N = n + 2;
     const H = new Float32Array(N * N);
@@ -342,7 +352,7 @@ export class TerrainChunks {
         }
         const sl = Math.hypot(dhdx, dhdz);
         f.color(x, z, h, sl, c);
-        if (lod >= 1) {
+        if (lod >= 1 && !(big && lod === 1)) { // (v1.19: a volcano's 100 m tile has its ground canvas; the averaging would cost it 5 x)
           // soften: average colour over the cell footprint (blurry ground from altitude)
           let r = c[0], g2 = c[1], b2 = c[2];
           const o = step * 0.5;

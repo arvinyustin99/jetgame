@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{{ICAO}} departures and arrivals</title>
+<title>{{TITLE}}</title>
 <style>
 :root{color-scheme:dark;--bg:#0d1a21;--panel:#13242d;--line:#26404c;--ink:#e6eef0;--dim:#93a9b1;--sid:#ffb347;--star:#5fd4e8;--sel:#fff}
 *{box-sizing:border-box}html,body{margin:0;height:100%}
@@ -29,7 +29,7 @@ main{position:relative;overflow:hidden;min-height:0}canvas{display:block;width:1
 .key i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin:0 5px 0 10px}
 @media(max-width:760px){body{grid-template:auto 55vh auto/1fr;height:auto}main{order:1}aside{order:2;border:0}header{order:0}}
 </style></head><body>
-<header><h1>{{ICAO}} departures and arrivals</h1><div class="tabs" role="tablist" id="tabs"></div></header>
+<header><h1>{{TITLE}}</h1><div class="tabs" role="tablist" id="tabs"></div></header>
 <aside><div class="seg" id="seg"></div><div id="det"></div><div id="list"></div></aside>
 <main><canvas id="c"></canvas><div class="view"><button data-v="all">Whole chart</button><button data-v="near">Near airport</button><button data-v="rwy">Thresholds</button></div>
 <div class="key"><i style="background:var(--sid);margin-left:0"></i>Departure<i style="background:var(--star)"></i>Arrival<i style="background:#fff"></i>Runway</div></main>
@@ -37,8 +37,9 @@ main{position:relative;overflow:hidden;min-height:0}canvas{display:block;width:1
 const D=/*DATA*/null,$=s=>document.querySelector(s),cv=$('#c'),cx=cv.getContext('2d');
 const K=Math.cos(D.arp[1]*Math.PI/180),X=l=>(l-D.arp[0])*K*60,Y=l=>-(l-D.arp[1])*60; // NM from the airport, y down
 const SEC=['North','North-east','East','South-east','South','South-west','West','North-west'],sec=b=>Math.round(b/45)%8;
-const col=q=>q.k==='SID'?'#ffb347':'#5fd4e8',f3=n=>String(n%360||360).padStart(3,'0')+'°';
-let rw=Object.keys(D.R).sort()[0],kind='all',sel=null,hov=null,view={x:0,y:0,s:1},dpr=1;
+const back=q=>D.focus&&q.turn>90,col=q=>back(q)?'#ff7f8e':q.k==='SID'?'#ffb347':'#5fd4e8',f3=n=>String(n%360||360).padStart(3,'0')+'°';
+const RW=Object.keys(D.R).sort().filter(r=>!D.focus||D.P.some(q=>q.rw===r));if(D.focus){$('[data-v=rwy]').textContent='Near '+D.focus.n;$('.key').insertAdjacentHTML('beforeend','<i style="background:#ff7f8e"></i>Turns back at '+D.focus.n+' (dashed: without it)')}
+let rw=RW[0],kind='all',sel=null,hov=null,view={x:0,y:0,s:1},dpr=1;
 const alt=a=>a?a.replace(/([≥≤])(\d{4,5})$/,(m,s,n)=>s+(+n).toLocaleString('en')+' ft'):'';
 // terrain triangles
 const T=[],vx=i=>[X(D.V[i*3]/1000),Y(D.V[i*3+1]/1000),D.V[i*3+2]];
@@ -53,7 +54,7 @@ const shown=()=>D.P.filter(q=>q.rw===rw&&(kind==='all'||q.k===kind));
 const line=q=>{const t=D.R[q.rw].p,r=[X(t[0]),Y(t[1])],f=q.pts.map(s=>[X(s.p[0]),Y(s.p[1])]);return q.k==='SID'?[r,...f]:[...f,r]};
 function fit(ps,m=60){const xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]),w=cv.clientWidth,h=cv.clientHeight,a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),d=Math.max(...ys);view.s=Math.min((w-2*m)/Math.max(.1,b-a),(h-2*m)/Math.max(.1,d-c));view.x=w/2-(a+b)/2*view.s;view.y=h/2-(c+d)/2*view.s;draw()}
 const name=q=>q.l+(q.via?q.via==='direct'?', direct':', via '+q.via:'');
-let last='all';function go(v){last=v;if(v==='all')fit([[0,0],...shown().flatMap(line)]);else if(v==='sel')fit(line(sel),80);else if(v==='near')fit([[-32,-24],[32,24]],10);else fit(Object.values(D.R).map(r=>[X(r.p[0]),Y(r.p[1])]),110)}
+let last='all';function go(v){last=v;if(v==='all')fit([[0,0],...shown().flatMap(line)]);else if(v==='sel')fit(line(sel),80);else if(v==='rwy'&&D.focus){const f=[X(D.focus.p[0]),Y(D.focus.p[1])];fit([[f[0]-9,f[1]-6],[f[0]+7,f[1]+6]],20)}else if(v==='near')fit([[-32,-24],[32,24]],10);else fit(Object.values(D.R).map(r=>[X(r.p[0]),Y(r.p[1])]),110)}
 function draw(){const w=cv.clientWidth,h=cv.clientHeight;dpr=devicePixelRatio||1;if(cv.width!==w*dpr||cv.height!==h*dpr){cv.width=w*dpr;cv.height=h*dpr}
  const S=view.s,P=([x,y])=>[x*S+view.x,y*S+view.y];cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle='#142f3a';cx.fillRect(0,0,w,h);
  const vis=t=>{const a=P(t.p),b=P(t.q),c=P(t.r);return Math.max(a[0],b[0],c[0])>=0&&Math.min(a[0],b[0],c[0])<=w&&Math.max(a[1],b[1],c[1])>=0&&Math.min(a[1],b[1],c[1])<=h},vt=T.filter(vis);
@@ -75,13 +76,15 @@ function draw(){const w=cv.clientWidth,h=cv.clientHeight;dpr=devicePixelRatio||1
  const qs=shown(),act=hov||sel,ord=qs.filter(q=>q!==act).concat(qs.includes(act)?[act]:[]);
  for(const q of ord){const on=q===act,pt=line(q).map(P);cx.lineJoin=cx.lineCap='round';for(const[c,lw]of on?[['#0d1a21',7],[col(q),3.6]]:[[col(q)+(act?'44':'cc'),1.7]]){cx.strokeStyle=c;cx.lineWidth=lw;cx.beginPath();pt.forEach((p,i)=>cx[i?'lineTo':'moveTo'](...p));cx.stroke()}
   if(on)for(let i=1;i<pt.length;i++){const a=pt[i-1],b=pt[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<34)continue;const g=Math.atan2(b[1]-a[1],b[0]-a[0]);cx.save();cx.translate((a[0]+b[0])/2,(a[1]+b[1])/2);cx.rotate(g);cx.fillStyle='#fff';cx.beginPath();cx.moveTo(6,0);cx.lineTo(-4,-5);cx.lineTo(-4,5);cx.fill();cx.restore()}}
+ if(D.focus){const f=D.focus.n;for(const q of ord.filter(back)){if(act&&q!==act)continue;const i=q.pts.findIndex(s=>s.n===f),l=line(q),j=i+(q.k==='SID'?1:0);cx.strokeStyle='#fff';cx.lineWidth=1.8;cx.setLineDash([6,5]);cx.beginPath();cx.moveTo(...P(l[j-1]));cx.lineTo(...P(l[j+1]));cx.stroke();cx.setLineDash([])}
+  const p=P([X(D.focus.p[0]),Y(D.focus.p[1])]);cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.arc(...p,9,0,7);cx.stroke();box.push([p[0]-9,p[1]-9,p[0]+9,p[1]+9]);text(f,p[0]+6,p[1],'#fff',{b:1,z:14,force:1})}
  for(const[t,a,b,c,f]of rwText){cx.font=f;cx.lineWidth=3.2;cx.strokeStyle='#0d1a21';cx.lineJoin='round';cx.strokeText(t,a,b);cx.fillStyle=c;cx.fillText(t,a,b)}
- const seen=new Set(),dot=(s,q,on)=>{const p=P([X(s.p[0]),Y(s.p[1])]);cx.fillStyle=on?'#fff':col(q);cx.beginPath();cx.moveTo(p[0],p[1]-4);cx.lineTo(p[0]+4,p[1]+3);cx.lineTo(p[0]-4,p[1]+3);cx.fill();return p};
+ const seen=new Set(D.focus?[D.focus.n]:[]),dot=(s,q,on)=>{const p=P([X(s.p[0]),Y(s.p[1])]);cx.fillStyle=on?'#fff':col(q);cx.beginPath();cx.moveTo(p[0],p[1]-4);cx.lineTo(p[0]+4,p[1]+3);cx.lineTo(p[0]-4,p[1]+3);cx.fill();return p};
  if(act&&qs.includes(act))for(const s of act.pts){seen.add(s.n);const p=dot(s,act,1);text(s.n+(s.a?' '+s.a:''),p[0],p[1],'#fff',{b:1})}
  const ends=qs.map(q=>[q.k==='SID'?q.pts.at(-1):q.pts[0],q]);for(const[s,q]of [...ends,...qs.flatMap(q=>q.pts.map(s=>[s,q]))]){if(seen.has(s.n))continue;seen.add(s.n);if(act&&!ends.some(e=>e[0].n===s.n))continue;const p=dot(s,q);if(p[0]<0||p[1]<0||p[0]>w||p[1]>h)continue;text(s.n,p[0],p[1],act?'#ffffff88':'#f3ead8')}}
-function ui(){const ids=Object.keys(D.R).sort();$('#tabs').innerHTML=ids.map(i=>`<button role="tab" data-r="${i}" aria-selected="${i===rw}"><b>${i}</b><span>${f3(D.R[i].h)}</span></button>`).join('');
+function ui(){const ids=RW;$('#tabs').innerHTML=ids.map(i=>`<button role="tab" data-r="${i}" aria-selected="${i===rw}"><b>${i}</b><span>${f3(D.R[i].h)}</span></button>`).join('');
  const n=k=>D.P.filter(q=>q.rw===rw&&(k==='all'||q.k===k)).length;$('#seg').innerHTML=[['all','Both'],['SID','Departures'],['STAR','Arrivals']].map(([k,l])=>`<button data-k="${k}" aria-pressed="${k===kind}">${l} ${n(k)}</button>`).join('');
- const qs=shown(),r=D.R[rw];$('#det').innerHTML=sel?`<h2>${name(sel)}<span>${sel.k==='SID'?'departure from':'arrival to'} ${sel.rw}</span></h2><table><tr><th>Fix</th><th>Level</th><th>Speed</th></tr>${sel.pts.map(s=>`<tr><td>${s.n}</td><td>${alt(s.a)}</td><td>${s.s?s.s.replace('kt',' kt'):''}</td></tr>`).join('')}</table>`:`<p class="note">Runway ${rw}, heading ${f3(r.h)}, ${r.len?r.len.toLocaleString('en')+' m. ':''}Threshold ${r.p[1].toFixed(5)}, ${r.p[0].toFixed(5)}. Pick a procedure to see its fixes and limits.</p>`+(qs.length?'':'<p class="note">No charted '+(kind==='SID'?'departures':kind==='STAR'?'arrivals':'procedures')+' for this runway.</p>');
+ const qs=shown(),r=D.R[rw];$('#det').innerHTML=sel?`<h2>${name(sel)}<span>${sel.k==='SID'?'departure from':'arrival to'} ${sel.rw}</span></h2><table><tr><th>Fix</th><th>Level</th><th>Speed</th></tr>${sel.pts.map(s=>`<tr><td>${s.n}</td><td>${alt(s.a)}</td><td>${s.s?s.s.replace('kt',' kt'):''}</td></tr>`).join('')}</table>`+(D.focus&&sel.turn!=null?`<p class="note">Turn at ${D.focus.n}: ${sel.turn}°, then ${sel.next[1]} NM to ${sel.next[0]}.</p>`:''):`<p class="note">Runway ${rw}, heading ${f3(r.h)}, ${r.len?r.len.toLocaleString('en')+' m. ':''}Threshold ${r.p[1].toFixed(5)}, ${r.p[0].toFixed(5)}. ${D.focus?`${D.focus.n}: ${D.focus.p[1].toFixed(4)}, ${D.focus.p[0].toFixed(4)}. `:''}Pick a procedure to see its fixes and limits.</p>`+(qs.length?'':'<p class="note">No charted '+(kind==='SID'?'departures':kind==='STAR'?'arrivals':'procedures')+' for this runway.</p>');
  let h='';for(let s=0;s<8;s++){const g=qs.filter(q=>sec(q.brg)===s).sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:a.l<b.l?-1:1);if(!g.length)continue;h+=`<h2>${SEC[s]}<span>${f3((s*45+338)%360)} to ${f3(s*45+22)}</span></h2>`+g.map(q=>`<button class="p" style="--c:${col(q)}" data-i="${D.P.indexOf(q)}" aria-pressed="${q===sel}"><i></i>${name(q)}<em>${f3(q.brg)} ${q.nm} NM</em></button>`).join('')}$('#list').innerHTML=h}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){rw=b.dataset.r;sel=null;if(!shown().length)kind='all';ui();go('all')}};
 $('#seg').onclick=e=>{const b=e.target.closest('button');if(b){kind=b.dataset.k;sel=null;ui();go('all')}};

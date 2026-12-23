@@ -3,13 +3,15 @@ import { AIRCRAFT, LIVERIES, AIRPORTS, STAGES, WORLD_SEED, GAME_TITLE, GAME_SUBT
 import { buildRoutes, prepareStages, scenarioProfiles, buildCustomStage, customOptions, CUSTOM_AIRPORTS } from './routes.js';
 import { ROUTEMAP } from './gen/routemap-data.js';
 import { WEST } from './geo.js';
-import { Records, fmtClock, rankFor, mileageMultiplier, careerDate, isWeekend, fmtDate, loadFactor } from './career.js';
+import { zoneAtXZ, zoneName } from './timezone.js';
+import { M_PER_DEG_LON } from './geo.js';
+import { Records, fmtClock, fmtLocal, zoneOf, rankFor, mileageMultiplier, careerDate, isWeekend, fmtDate, loadFactor } from './career.js';
 import { K, setInvertNames } from './keys.js';
 import { Airport, TAXI_WIDEN } from './airport.js';
 import { TerrainField } from './field.js';
 import { World, toWorldLayer, WORLD_LAYER } from './world.js';
 import { boxProxyMaterial } from './weather.js';
-import { lightModeFor, LOGO_LIGHT, LandingBeams, unlitByOwnBeams, finFlood, finLightK } from './aircraft-lights.js';
+import { lightModeFor, LandingBeams, unlitByOwnBeams, finFlood } from './aircraft-lights.js';
 import { buildAircraftModel, shadowTexture, shadowSize, aircraftFrame, cockpitAhead } from './aircraft-model.js';
 import { preloadGlbModels, glbInfo, LOAD_MS } from './glb-aircraft.js';
 import { Boarding } from './boarding.js';
@@ -95,7 +97,7 @@ class Game {
     this.camMode = Store.get('camMode', 'chase');
     this.ac = new FlightModel(this.spec);
     this.livery = LIVERIES[0];
-    this.stage = STAGES[0];
+    this.stage = STAGES[0]; // the form's stage replaces it in boot()
     this.model = null;
     this.parked = [];
     this.hud = new Hud($('#hud'), $('#hz'));
@@ -196,6 +198,7 @@ class Game {
     this.routeMap = new RouteMap(this);
     this.menuBg = new MenuBackground($('#menu-bg'));
     this.menuBg.show(true);
+    this.stage = this.customStage(); // v1.21: the Airport scenario is the first card
     $('#btn-routemap').addEventListener('click', () => { this.initAudio(); this.routeMap.open(); });
     this.placeForStage(this.stage);
     txt.textContent = 'Loading scenery…';
@@ -406,13 +409,12 @@ class Game {
   }
 
   // Instant time of day (stage load). v1.8: also starts the game clock — the departure time for Pilot Mode
-  // flights, the preset's own clock for scenario stages — and finds the next preset the clock will reach.
+  // flights, the preset's own clock for scenario stages.
   applyTimeOfDay(id, clockMin) {
     const t = TOD[id] || TOD.morning;
     this.todId = t.id; // the departure preset (recorded with the flight)
-    this.gameClock = clockMin ?? t.clock; // minutes after local midnight, unwrapped (may pass 1440)
-    this.todIdx = TIMES_OF_DAY.indexOf(t);
-    this.todNextAt = this.nextTodAt(this.gameClock);
+    this.gameClock = clockMin ?? t.clock; // minutes after midnight at the place of departure, unwrapped (may pass 1440)
+    this.clockRef = null; // v1.21: the place this clock belongs to (localClock)
     this.world.setTimeOfDay(t.id, this.gameClock);
     this.applyNightFlags();
   }
@@ -424,24 +426,18 @@ class Game {
     this.world.setWeather(this.weather, anchors);
   }
 
-  // unwrapped clock (minutes) at which the preset after todIdx begins, strictly after `now`
-  nextTodAt(now) {
-    let at = TIMES_OF_DAY[(this.todIdx + 1) % TIMES_OF_DAY.length].clock;
-    while (at <= now) at += 1440;
-    return at;
+  // v1.21: gameClock keeps the time zone of the place the flight started. clock: the local time where the aircraft is now, an hour on or
+  // back as it crosses a zone line; sun: the clock that drives the sun, which moves with the longitude (4 minutes a degree) and never jumps
+  localClock() {
+    const ac = this.ac, r = this.clockRef || (this.clockRef = { x: ac.x, zone: zoneAtXZ(ac.x, ac.z) }), zone = zoneAtXZ(ac.x, ac.z);
+    return { zone, clock: this.gameClock + (zone - r.zone) * 60, sun: this.gameClock + ((ac.x - r.x) / M_PER_DEG_LON) * 4 };
   }
 
-  // Per frame: when the game clock crosses into the next preset, blend the scene to it over 5 s of real time;
-  // the world moves the sun with the clock. Discrete night flags follow the world's night flag.
+  // Per frame: the world moves the sun and the light with the game clock, every ten minutes of it (v1.20). Discrete night
+  // flags follow the world's night flag.
   tickTimeOfDay(dt) {
     if (this.gameClock === undefined) return;
-    let guard = TIMES_OF_DAY.length;
-    while (this.gameClock >= this.todNextAt && guard--) {
-      this.todIdx = (this.todIdx + 1) % TIMES_OF_DAY.length;
-      this.todNextAt = this.nextTodAt(this.gameClock);
-      this.world.blendTimeOfDay(TIMES_OF_DAY[this.todIdx].id, 5);
-    }
-    this.world.tickTimeOfDay(this.gameClock, dt);
+    this.world.tickTimeOfDay(this.localClock().sun, dt);
     if (this.world.night !== this.night) this.applyNightFlags();
   }
 
@@ -465,6 +461,7 @@ class Game {
   render() {
     const r = this.renderer, cam = this.camera, k = this.renderScale();
     this.lastScale = k;
+    this.world.cloudy.prerender(r, cam, k); // v1.17: the cumulonimbus, ray-marched into a small target of their own
     if (k >= 0.999) { cam.layers.enableAll(); r.render(this.scene, cam); return; }
     const size = r.getDrawingBufferSize(this._sz || (this._sz = new THREE.Vector2()));
     const w = Math.max(64, Math.floor(size.x * k)), h = Math.max(64, Math.floor(size.y * k));
@@ -949,7 +946,7 @@ class Game {
       let extra = '';
       if (this.stage.pilot) {
         const c = this.records.completeFlight(this.stage.pilot, r, true);
-        extra = ` · no mileage · still at ${this.stage.from} · clock ${fmtClock(this.records.career.minutes)}`;
+        extra = ` · no mileage · still at ${this.stage.from} · clock ${fmtLocal(this.records.career.minutes, zoneOf(this.stage.from))}`;
         void c;
       }
       this.logSession(r, 'crashed', this.ac.crashed);
@@ -986,7 +983,7 @@ class Game {
     if (this.stage.pilot) {
       const e = this.stage.pilot;
       const c = this.records.completeFlight(e, r, false);
-      mi.innerHTML = `<b>+${c.miles} mi</b> mileage · ${e.route.distNm} NM × ${c.mult.toFixed(1)}<br>${e.flightNo} ${e.route.from} → ${e.route.to} · departed ${fmtClock(e.dep)} · arrived ${fmtClock(c.arrival)} · total ${this.records.career.miles.toLocaleString()} mi · ${rankFor(this.records.career.miles)}`;
+      mi.innerHTML = `<b>+${c.miles} mi</b> mileage · ${e.route.distNm} NM × ${c.mult.toFixed(1)}<br>${e.flightNo} ${e.route.from} → ${e.route.to} · departed ${fmtLocal(e.dep, zoneOf(e.route.from))} · arrived ${fmtLocal(c.arrival, zoneOf(e.route.to))} · total ${this.records.career.miles.toLocaleString()} mi · ${rankFor(this.records.career.miles)}`;
       mi.classList.remove('hidden');
       this.lastMiles = c;
     } else mi.classList.add('hidden');
@@ -1019,7 +1016,7 @@ class Game {
       from: st.from, to: st.to,
       time_of_day: this.todId,
       day: e ? this.records.career.day : null,
-      departure: e ? fmtClock(e.dep) : null,
+      departure: e ? fmtClock(e.dep) : null, departure_zone: e ? zoneName(zoneOf(e.route.from)) : null,
       block_minutes: Math.round(r.time / 60),
       result, reason: reason || null,
       score: r.total, max: r.max, percent: Math.round(r.pct * 1000) / 10, grade: r.grade,
@@ -1094,10 +1091,10 @@ class Game {
     r.rotation.set(ac.theta, -ac.psi, -ac.phi, 'YXZ');
     ac.lightMode = lightModeFor(this.night, this.mission && this.mission.phase); // v1.12: taxi / take-off / landing lights after dark
     // v1.12 (second round): logo floodlights from dusk to sunrise, whatever the phase (aircraft-lights.js LOGO_LIGHT)
-    const tod = this.world && (this.world.todTo || this.world.tod);
-    ac.logoLight = (tod && LOGO_LIGHT[tod.id]) || 0;
+    const tod = this.world && this.world.tod;
+    ac.logoLight = tod ? tod.logo : 0;
     this.model.update(ac, t);
-    if (this.finK) this.finK.value = 0.8 * finLightK(this.world); // v1.14: tail light, from dusk to sunrise in every phase
+    if (this.finK) this.finK.value = 0.8 * (tod ? tod.fin : 0); // v1.14: tail light, from dusk to sunrise in every phase
     // the whole model's world matrices now, for the beams below: updateWorldMatrix() on the body alone leaves it a
     // frame behind (three r187 skips a child whose own matrix did not change)
     r.updateMatrixWorld();
@@ -1381,12 +1378,16 @@ class Game {
       let ck = this._tbClock;
       if (!ck) { // v1.8: local game clock box in the top bar
         const d = document.createElement('div');
-        d.innerHTML = '<small>Local</small><b id="tb-clock">--:--</b>';
+        d.innerHTML = '<small>Local <span id="tb-zone"></span></small><b id="tb-clock">--:--</b>';
         $('#topbar').insertBefore(d, $('#tb-score').parentNode);
         ck = this._tbClock = d.querySelector('b');
       }
-      const txt = fmtClock(Math.floor(this.gameClock));
+      const lc = this.localClock(), txt = fmtClock(Math.floor(lc.clock));
       if (ck.textContent !== txt) ck.textContent = txt;
+      if (this._tbZone !== lc.zone || this._tbRef !== this.clockRef) {
+        if (this._tbRef === this.clockRef) this.toast(`Time zone ${zoneName(lc.zone)} · local time ${txt}`);
+        this._tbZone = lc.zone; this._tbRef = this.clockRef; $('#tb-zone').textContent = zoneName(lc.zone);
+      }
     }
     if (!(this.clock - (this._layoutT || -9) < 0.5)) { this._layoutT = this.clock; this.layoutHud(); }
     this.updateSpeedCard();
@@ -1523,7 +1524,6 @@ class Game {
     this.renderLiveries();
     this.buildLiveryEditor();
     this.buildSoundSettings();
-    $('#btn-start').addEventListener('click', () => this.startStage(this.stage));
     $('#btn-resume').addEventListener('click', () => this.togglePause());
     $('#btn-restart').addEventListener('click', () => this.startStage(this.stage));
     $('#btn-menu').addEventListener('click', () => this.toMenu());
@@ -1564,8 +1564,7 @@ class Game {
   }
   customStage() {
     const f = this.customForm;
-    const st = buildCustomStage({ ...f, seed: f.seed }, this.airports);
-    if (!st) return { ...STAGES[0], tod: this.scenarioTod };
+    const st = buildCustomStage({ ...f, seed: f.seed }, this.airports); // the form only offers airports it can build
     st.tod = this.scenarioTod;
     this.showCustomSummary(st);
     return st;
@@ -1620,6 +1619,7 @@ class Game {
 
   async selectScenario(st) {
     $('#custom-scn').classList.toggle('hidden', !(st && st.custom));
+    for (const b of $('#stages').children) b.classList.toggle('sel', b.dataset.id === st.id);
     const stage = st && st.custom ? this.customStage() : { ...st, tod: this.scenarioTod };
     if (stage.id === this.stage.id && stage.tod === this.stage.tod) return;
     this.placeForStage(stage);
@@ -1645,7 +1645,7 @@ class Game {
     if (!c) { this.preview.hide(); return; }
     const ap = this.airport(c.location);
     $('#pil-status').innerHTML = `<div><small>Pilot</small><b>${escapeHtml(c.name)}</b></div><div><small>Rank</small><b>${rankFor(c.miles)}</b></div>
-      <div><small>Day</small><b>${c.day} · ${fmtDate(careerDate(c))}${isWeekend(careerDate(c)) ? ' <span class="wk">weekend ×1.75 max</span>' : ''}</b></div><div><small>Clock</small><b>${fmtClock(c.minutes)}</b></div>
+      <div><small>Day</small><b>${c.day} · ${fmtDate(careerDate(c))}${isWeekend(careerDate(c)) ? ' <span class="wk">weekend ×1.75 max</span>' : ''}</b></div><div><small>Clock</small><b>${fmtLocal(c.minutes, zoneOf(c.location))}</b></div>
       <div><small>Mileage</small><b>${c.miles.toLocaleString()} mi</b></div><div><small>Flights</small><b>${c.flights}</b></div>`;
     $('#pil-loc').textContent = `${ap.id} ${ap.name}`;
     const board = this.records.board();
@@ -1659,10 +1659,10 @@ class Game {
       el.innerHTML = board.map((f, i) => {
         const B = this.airport(f.route.to);
         return `<button class="flight ${f.open ? '' : 'gone'}" data-i="${i}" ${f.open ? '' : 'disabled'} style="--a:${f.tod.sky.hor};--b:${f.tod.sky.top}">
-          <span class="tm">${fmtClock(f.dep)}</span><span class="sl">${f.tod.name}</span>
+          <span class="tm">${fmtClock(f.dep)}<small>${zoneName(zoneOf(f.route.from))}</small></span><span class="sl">${f.tod.name}</span>
           <span class="fn">${f.flightNo}${f.fixed ? (f.days ? ` <em class="fx" title="Fixed departure on these days only">${f.days.map((d) => WEEKDAY_SHORT[d]).join(' · ')}</em>` : ' <em class="fx" title="Fixed daily departure">daily</em>') : ''}</span><span class="to">→ ${B.id} ${escapeHtml(B.name)}</span>
           <span class="ac">${AIRCRAFT[f.aircraft] ? `${AIRCRAFT[f.aircraft].maker} ${AIRCRAFT[f.aircraft].name}` : ''}</span>
-          <span class="ds" title="${escapeHtml(f.route.routeString)} · ${escapeHtml(f.route.source)}">RWY ${f.route.depRwy}→${f.route.arrRwy} · ${escapeHtml(f.route.variantLabel)} · ${f.route.distNm} NM · FL${f.route.cruise / 100} · ~${f.route.blockMin} min${f.open ? '' : ' · departed'}</span>
+          <span class="ds" title="${escapeHtml(f.route.routeString)} · ${escapeHtml(f.route.source)}">RWY ${f.route.depRwy}→${f.route.arrRwy} · ${escapeHtml(f.route.variantLabel)} · ${f.route.distNm} NM · FL${f.route.cruise / 100} · ~${f.route.blockMin} min, arrives ~${fmtLocal(f.dep + f.route.blockMin + (zoneOf(f.route.to) - zoneOf(f.route.from)) * 60, zoneOf(f.route.to))}${f.open ? '' : ' · departed'}</span>
           <span class="df" title="Difficulty ${f.route.difficulty}/5 — hardest change: ${f.route.hardest.kind} (${escapeHtml(f.route.hardest.from)} → ${escapeHtml(f.route.hardest.to)})">${'<i class="on"></i>'.repeat(f.route.difficulty)}${'<i></i>'.repeat(5 - f.route.difficulty)}</span></button>`;
       }).join('');
       el.querySelectorAll('.flight:not(.gone)').forEach((b) => b.addEventListener('click', () => this.selectFlight(board[+b.dataset.i], b)));
@@ -1805,7 +1805,7 @@ class Game {
 
   openRecords() {
     const c = this.records.career, h = this.records.history;
-    $('#rec-career').innerHTML = c ? `${escapeHtml(c.name)} · ${rankFor(c.miles)} · ${c.miles.toLocaleString()} mi · ${c.flights} flights · day ${c.day}, ${fmtClock(c.minutes)} at ${c.location}` : 'No Pilot Mode career yet.';
+    $('#rec-career').innerHTML = c ? `${escapeHtml(c.name)} · ${rankFor(c.miles)} · ${c.miles.toLocaleString()} mi · ${c.flights} flights · day ${c.day}, ${fmtLocal(c.minutes, zoneOf(c.location))} at ${c.location}` : 'No Pilot Mode career yet.';
     const rows = h.slice(-60).reverse().map((r) => `<tr><td>${escapeHtml(new Date(r.when).toLocaleString())}</td><td>${r.mode === 'pilot' ? escapeHtml(r.flight + ' ' + r.from + '→' + r.to) : escapeHtml((STAGES.find((s) => s.id === r.scenario) || {}).name || r.scenario)}</td><td>${escapeHtml((TOD[r.time_of_day] || {}).name || '')}</td><td>${r.result === 'crashed' ? '<span class="bad">crash</span>' : r.grade}</td><td>${r.score}/${r.max}</td><td>${r.mileage ? '+' + r.mileage : ''}</td></tr>`).join('');
     $('#rec-rows').innerHTML = rows || '<tr><td colspan="6">No sessions logged yet.</td></tr>';
     $('#rec-msg').textContent = '';

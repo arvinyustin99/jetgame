@@ -1,8 +1,8 @@
 {
-    "note": "CGK to PEN (v1.14). Route 01: the Flight Plan Database routing WIII DOLTA G579 SJ G579 VJB R325 ANSOM WMKP (35 of 50 plans, FL350, 807 NM; plan 9253511), from DOLTA, where every CGK SID ends. Route 02: plan 2355948 (837 NM): G579 to SJ (Sinjon NDB, Singapore), LAPOL, DABMO, VJR, AROSO, REDUK, then inland on A457 by VBA, SUKAT and TEPUS, arriving from the south-east. Both end at GORVU, the entry of the GORVU 1E arrival (WMKP_airchart.json) to RWY 04. Fixes not in the airnav files: coordinates from the plans (waypoints).",
+    "note": "CGK to PEN (v1.14). Route 01: the Flight Plan Database routing WIII DOLTA G579 SJ G579 VJB R325 ANSOM WMKP (35 of 50 plans, FL350, 807 NM; plan 9253511), from DOLTA, where every CGK SID ends. Route 02: plan 2355948 (837 NM): G579 to SJ (Sinjon NDB, Singapore), LAPOL, DABMO, VJR, AROSO, REDUK, then inland on A457 by VBA, SUKAT and TEPUS, arriving from the south-east. Both end at GORVU, the entry of the GORVU 1E arrival (WMKP_airchart.json) to RWY 04. Fixes not in the airnav files: coordinates from the plans (waypoints). v1.16: route 01 from 25L (DOLTA 2C), route 02 from 07R (DOLTA 2B).",
     "route": {
         "01": {
-            "WIII": {
+            "RW25L": {
                 "next": [
                     "DOLTA"
                 ]
@@ -92,7 +92,7 @@
             }
         },
         "02": {
-            "WIII": {
+            "RW07R": {
                 "next": [
                     "DOLTA"
                 ]

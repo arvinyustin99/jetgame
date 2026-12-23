@@ -26,6 +26,7 @@ export function sharedDem() { return SHARED || (SHARED = new Dem()); }
 // are planned over it, src/routes.js terrainFloors): the Bandung basin and its approaches. Elsewhere a route still
 // presses low generated or coarse terrain under its profile (src/field.js natural)
 const KEEP_RELIEF = new Set(['BDO', 'BDO-wide']);
+// v1.19: the 60 m boxes round the volcanoes (tools/volcanoes.mjs) are crisp: src/field.js adds little fine relief of its own
 
 export class Dem {
   constructor() {
@@ -52,6 +53,11 @@ export class Dem {
     }
     // a finer grid first; stable for equal cells
     this.list = [...this.list.filter((q) => !out.some((o) => o.iata === q.iata)), ...out].sort((p, q) => p.cellM - q.cellM);
+    for (const q of out) { // a volcano's box inside a keep-relief grid (Papandayan) keeps its relief too
+      if (!/^(WORLD|EAST)-/.test(q.iata) || q.cellM > 60) continue;
+      const x = (q.x0 + q.x1) / 2, z = (q.z0 + q.z1) / 2;
+      q.crisp = 1; if (this.list.some((g) => g.keep && x > g.x0 && x < g.x1 && z > g.z0 && z < g.z1)) q.keep = 1;
+    }
   }
   // { h: metres, w: 0–1 blend weight } or null outside every grid
   // v1.12 (second round): a finer airport grid (WIEE, 100 m) sits inside the world grid; at its edge it fades into
@@ -67,8 +73,8 @@ export class Dem {
       const edge = Math.min(x - D.x0, D.x1 - x, z - D.z0, D.z1 - z);
       const t = Math.min(1, edge / D.fadeM), w = t * t * (3 - 2 * t);
       // keep: 0–1 weight of a keep-relief grid at this point
-      if (w < 1) { const o = this.at(x, z, n + 1); if (o) return { h: o.h + (h - o.h) * w, w: o.w + (1 - o.w) * w, keep: o.keep + (D.keep - o.keep) * w }; }
-      return { h, w, keep: D.keep * w };
+      if (w < 1) { const o = this.at(x, z, n + 1); if (o) return { h: o.h + (h - o.h) * w, w: o.w + (1 - o.w) * w, keep: o.keep + (D.keep - o.keep) * w, crisp: o.crisp + ((D.crisp || 0) - o.crisp) * w }; }
+      return { h, w, keep: D.keep * w, crisp: (D.crisp || 0) * w };
     }
     return null;
   }

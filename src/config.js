@@ -326,12 +326,10 @@ export const AIRPORTS = Object.values(ROUTEMAP.airports).map((a) => {
   };
 }).map(applyAerodrome); // v1.8: graph-built aerodromes (data/aerodromes) take their runways from the graph
 
-// Times of day. v1.8: a flight starts in its slot's preset and the game clock (departure + simulated time)
-// moves it on: when the clock reaches the next preset's `clock` the scene blends to it over ~5 s.
-// The preset drives colours only; the sun's position comes from the clock (world.js sunDirFromClock:
-// ~3°N, rises due east at 06:00, 3° south of the zenith at noon, sets due west at 18:00). sunElev/sunAz
-// (degrees, azimuth clockwise from north) are that model's values at `clock`, kept for reference.
-// night => night HUD + airport/city lights (switched at the midpoint of a blend).
+// Times of day. v1.20: the game clock drives sun and light together (world.js skyAt). The presets below are the looks at their
+// own `clock`; between them the light is mixed along LIGHT_KEYS. sunElev/sunAz (degrees, azimuth clockwise from north) are the
+// sun model's values at `clock` (world.js sunDirFromClock: rises due east at 06:00, 8° south of the zenith at noon, sets due
+// west at 18:00), kept for reference. night => night HUD + airport/city lights (switched at the midpoint between two keys).
 export const TIMES_OF_DAY = [
   { id: 'dawn', name: 'Dawn', clock: 5 * 60 + 10, sunElev: -12.5, sunAz: 89, night: false,
     sky: { top: '#1c2950', mid: '#4b5d8f', hor: '#e2a3a0' }, glow: '#ff9c7a', glowAmt: 0.9, fog: '#8f8fa6', stars: 0.35,
@@ -339,18 +337,18 @@ export const TIMES_OF_DAY = [
   { id: 'sunrise', name: 'Sunrise', clock: 6 * 60, sunElev: 0, sunAz: 90, night: false,
     sky: { top: '#3f64a8', mid: '#93a9d2', hor: '#ffbf7a' }, glow: '#ff8a3c', glowAmt: 1.0, fog: '#d6b49a', stars: 0,
     sun: { color: '#ffb06a', int: 1.5 }, hemi: { sky: '#c9c4d8', ground: '#5a4f45', int: 0.95 }, water: '#3d5f8a', city: 0.15, sunDisk: 1 },
-  { id: 'morning', name: 'Morning', clock: 8 * 60 + 30, sunElev: 37, sunAz: 92, night: false,
+  { id: 'morning', name: 'Morning', clock: 8 * 60 + 30, sunElev: 37, sunAz: 96, night: false,
     sky: { top: '#3d78c4', mid: '#8fb7e3', hor: '#cfe0ee' }, glow: '#fff0d0', glowAmt: 0.25, fog: '#c9dbea', stars: 0,
     sun: { color: '#fff1da', int: 2.3 }, hemi: { sky: '#cfe3ff', ground: '#5d6b45', int: 1.2 }, water: '#2a6f95', city: 0, sunDisk: 1 },
-  { id: 'noon', name: 'Noon', clock: 12 * 60, sunElev: 87, sunAz: 180, night: false,
+  { id: 'noon', name: 'Noon', clock: 12 * 60, sunElev: 82, sunAz: 180, night: false,
     sky: { top: '#2a68c2', mid: '#7fb0ea', hor: '#dde9f3' }, glow: '#ffffff', glowAmt: 0.1, fog: '#d3e2ee', stars: 0,
     sun: { color: '#ffffff', int: 2.8 }, hemi: { sky: '#d9eaff', ground: '#66734c', int: 1.3 }, water: '#22709e', city: 0, sunDisk: 1 },
-  { id: 'afternoon', name: 'Afternoon', clock: 15 * 60, sunElev: 45, sunAz: 267, night: false,
+  { id: 'afternoon', name: 'Afternoon', clock: 15 * 60, sunElev: 44, sunAz: 262, night: false,
     sky: { top: '#3a72b8', mid: '#9cbbd8', hor: '#eadcb6' }, glow: '#ffd890', glowAmt: 0.45, fog: '#dccfae', stars: 0,
     sun: { color: '#ffe0a8', int: 2.3 }, hemi: { sky: '#e3dcc8', ground: '#6a6a45', int: 1.15 }, water: '#2f6a8a', city: 0, sunDisk: 1 },
-  { id: 'daybreak', name: 'Daybreak', clock: 18 * 60 + 10, sunElev: -2.5, sunAz: 270, night: true,
+  { id: 'daybreak', name: 'Daybreak', clock: 18 * 60 + 5, sunElev: -1.2, sunAz: 270, night: true, // v1.17: 5 min earlier, so sunset starts within -2 to +4 degrees
     sky: { top: '#141a44', mid: '#4a3f7a', hor: '#ff8a56' }, glow: '#ff6a3a', glowAmt: 1.1, fog: '#5c4a6a', stars: 0.3,
-    sun: { color: '#ff9a70', int: 0.45 }, hemi: { sky: '#6a5a9a', ground: '#2a2230', int: 0.55 }, water: '#2a2c55', city: 0.8, sunDisk: 0 },
+    sun: { color: '#ff9a70', int: 0.45 }, hemi: { sky: '#6a5a9a', ground: '#2a2230', int: 0.55 }, water: '#2a2c55', city: 0.8, sunDisk: 1 },
   { id: 'night', name: 'Night', clock: 20 * 60 + 30, sunElev: -37, sunAz: 272, night: true,
     sky: { top: '#03060f', mid: '#0a1430', hor: '#1b2a48' }, glow: '#2a3a66', glowAmt: 0.25, fog: '#0d1626', stars: 1,
     sun: { color: '#8fa6ff', int: 0.3 }, hemi: { sky: '#33406a', ground: '#0c0c14', int: 0.35 }, water: '#0b1a30', city: 1, sunDisk: 0,
@@ -358,11 +356,21 @@ export const TIMES_OF_DAY = [
 ];
 export const TOD = Object.fromEntries(TIMES_OF_DAY.map((t) => [t.id, t]));
 
+// v1.20: every SKY_STEP game minutes (at 10:00, 10:10, 10:20 …) the sun is placed anew and the light follows its height, over
+// SKY_EASE seconds of real time. LIGHT_KEYS: [clock, preset] or [clock, preset, second preset, share of the second]. The extra
+// keys keep orange light to a low sun: warm below about 15°, golden at 5°, and full night with the sun 15° down.
+export const SKY_STEP = 10, SKY_EASE = 8;
+export const LIGHT_KEYS = [
+  [4 * 60 + 30, 'night'], [5 * 60, 'dawn'], [5 * 60 + 10, 'dawn'], [6 * 60, 'sunrise'], [7 * 60, 'sunrise', 'morning', 0.75],
+  [8 * 60 + 30, 'morning'], [12 * 60, 'noon'], [15 * 60, 'afternoon'], [16 * 60 + 50, 'afternoon', 'sunrise', 0.2],
+  [17 * 60 + 40, 'afternoon', 'sunrise', 0.8], [18 * 60 + 5, 'daybreak'], [19 * 60, 'night'],
+];
+
 // v1.14 weather (world.js setWeather / weather.js). 'fair' is the look of every version before v1.14.
 // a / b: the menu button's gradient.
 export const WEATHERS = [
   { id: 'fair', name: 'Fair', desc: 'Scattered fair-weather cumulus', a: '#cfe0ee', b: '#3d78c4' },
-  { id: 'cloudy', name: 'Cloudy', desc: 'Scattered to broken cumulus, thicker over mountains, a few cumulonimbus, stratus at 15,000 ft, thin high cloud at 36,000 ft', a: '#b9bec4', b: '#5d6670' },
+  { id: 'cloudy', name: 'Cloudy', desc: 'Scattered to broken cumulus, thicker over mountains, cap clouds on them, a few cumulonimbus to 52,000 ft, wide low fields of towering cumulus and cloud streets (3,000-6,500 ft, gloomy below) here and there, banks of stratus, altostratus at 15,500 ft and cirrus from 34,000 ft', a: '#b9bec4', b: '#5d6670' },
 ];
 // a stored choice → a current one (the separate cumulonimbus option is now part of Cloudy)
 export const weatherId = (id) => (id === 'cb' || id === 'cumulonimbus' ? 'cloudy' : WEATHERS.some((w) => w.id === id) ? id : 'fair');
@@ -411,50 +419,18 @@ export const BOX_WIDTH_FT = 1000;
 export const BOX_HEIGHT_FT = 600;
 export const APP_BOX_HEIGHT_FT = 300;
 
-// Scenario Mode: scored single phases at real airports. Positions, boxes and the arrival leg are
-// filled in from the real routes at start-up (routes.js prepareStages).
+// Scenario Mode: scored single phases at real airports. The first card is the one the game starts with. Boxes and
+// gates are filled in from the real routes at start-up (routes.js prepareStages).
+// v1.21: the cards Taxiing, Take-off and Landing are gone: the Airport scenario does all three.
 export const STAGES = [
-
   {
-    id: 'taxi',
-    name: 'Taxiing',
-    subtitle: 'CGK Soekarno-Hatta · gate → RWY 25L',
-    desc: 'Push back is done at Jakarta. Follow the taxi direction signs through every checkpoint and line up on runway 25L.',
-    gateSeed: 11,
-    from: 'CGK', to: 'CGK', depRwy: '25L',
-    start: { type: 'gate', gate: 0 },
-    route: [],
-    approach: false,
-    endAt: 'lineup',
-    minutes: '3–5',
-  },
-  {
-    id: 'departure',
-    name: 'Take-off',
-    subtitle: 'SIN Singapore Changi RWY 02C',
-    desc: 'Lined up on Changi runway 02C. Take off, clean up the aircraft and fly the climb-out in order: SIN D3, the SID fix ELMIN, then SIN D6.',
-    from: 'SIN', to: 'SIN', depRwy: '02C',
-    start: { type: 'runway' },
-    route: [],
-    // DME-style climb-out boxes on the runway heading, then the route's real departure fix
-    sid: { route: 'SIN-CGK', steps: [[3, 1500, [170, 215]], [6, 2500, [190, 230]]] },
-    approach: false,
-    minutes: '4–5',
-  },
-  {
-    // v1.12: replaces the Palembang landing (its CGK-PLM route has no enroute file and was removed)
-    id: 'kno-landing',
-    name: 'Landing',
-    subtitle: 'KNO Kualanamu RWY 05',
-    desc: 'Arriving from Jakarta via GOTLA, just past AKING on the charted approach. Fly the POPAX box, configure, follow the glide path and PAPI, land, taxi in and park at your gate.',
-    gateSeed: 23,
-    from: 'KNO', to: 'KNO', arrRwy: '05',
-    // start 9 NM before the route's last box (POPAX), on the inbound leg from AKING
-    start: { type: 'air', route: 'CGK-KNO', before: 9, ias: 220 },
-    route: [],
-    approach: true,
-    arrGate: 0,
-    minutes: '6–8',
+    // v1.11: built from the form under the list (routes.js buildCustomStage): airport, taxi / take-off /
+    // landing, runway, SID / STAR and gate, each of them may be random
+    id: 'custom', custom: true, placeholder: true,
+    name: 'Airport scenario',
+    subtitle: 'CGK · SIN · PKU · KNO · PDG · BDO · YIA · UPG · PEN · MDC · MNA · NAH · BRG · IAX — pick the mode, runway, SID / STAR and gate (or random)',
+    desc: 'Taxi from a gate to the runway, take off and fly a SID, or fly a STAR, land and taxi to a gate, at any of these airports. Taxi routes come from the airport\'s node-and-edge graph.',
+    from: 'CGK', to: 'CGK', start: { type: 'none' }, route: [], approach: false, minutes: '3–10',
   },
   {
     // v1.12: replaces the Bandung backtrack (its BDO-SIN route was removed). Pekanbaru (WIBB) has no parallel
@@ -470,14 +446,5 @@ export const STAGES = [
     sid: { route: 'PKU-CGK', steps: [[3, 1500, [170, 215]], [6, 3000, [190, 230]]] },
     approach: false,
     minutes: '6–8',
-  },
-  {
-    // v1.11: built from the form under the list (routes.js buildCustomStage): WIII, WIBB, WIMM, WIEE or WICC (v1.12 second round), WAHI and WAAA (v1.14), taxi / take-off /
-    // landing, runway, SID / STAR and gate, each of them may be random
-    id: 'custom', custom: true, placeholder: true,
-    name: 'Airport scenario',
-    subtitle: 'CGK · PKU · KNO · PDG · BDO · YIA · UPG · PEN · MDC · MNA · NAH · BRG · IAX — pick the mode, runway, SID / STAR and gate (or random)',
-    desc: 'Taxi from a gate to the runway, take off and fly a SID, or fly a STAR, land and taxi to a gate, at Soekarno-Hatta, Pekanbaru, Kualanamu, Minangkabau (Padang), Husein Sastranegara (Bandung), Yogyakarta (Kulon Progo) or Sultan Hasanuddin (Makassar). Taxi routes come from the airport\'s node-and-edge graph.',
-    from: 'CGK', to: 'CGK', start: { type: 'none' }, route: [], approach: false, minutes: '3–10',
   },
 ];

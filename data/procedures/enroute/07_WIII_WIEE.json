@@ -1,12 +1,50 @@
 {
+    "note": "v1.16: TULIP is no longer an exit; RIMTI is the same point on W11 / M766. Route 01 RIMTI 1D from 24, route 02 RIMTI 1B from 07L.",
     "route": {
         "01": {
-            "WIII": {
+            "RWY24": {
                 "next": [
-                    "TULIP"
+                    "RIMTI"
                 ]
             },
-            "TULIP": {
+            "RIMTI": {
+                "next": [
+                    "TKG"
+                ]
+            },
+            "TKG": {
+                "next": [
+                    "TUNDA"
+                ]
+            },
+            "TUNDA": {
+                "next": [
+                    "TALAM"
+                ]
+            },
+            "TALAM": {
+                "next": [
+                    "KATAN"
+                ]
+            },
+            "KATAN": {
+                "next": [
+                    "WIEE"
+                ]
+            },
+            "WIEE": {
+                "next": [
+                    "RWY33"
+                ]
+            }
+        },
+        "02": {
+            "RW07L": {
+                "next": [
+                    "RIMTI"
+                ]
+            },
+            "RIMTI": {
                 "next": [
                     "TKG"
                 ]

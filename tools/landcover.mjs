@@ -27,6 +27,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { execFileSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 import { loadV2Airports } from './aerodromes.mjs';
 
 const args = process.argv.slice(2);
@@ -95,7 +96,7 @@ function png(w, h, rgb) {
 // ---------- classification of a true-colour pixel ----------
 // treesV: brightness under which vegetation is dense trees (78 at 10–20 m; 56 for the darker, averaged zoom-10
 // imagery of the --world pass, about the median brightness of land there)
-function classify(r, g, b, treesV = 78) {
+export function classify(r, g, b, treesV = 78) {
   const v = Math.max(r, g, b), mn = Math.min(r, g, b), sat = v ? (v - mn) / v : 0, exg = 2 * g - r - b;
   if (v < 34) return b > g + 3 && b > r + 6 ? 1 : 2; // very dark: water only when bluish, else shaded forest (mountain slopes)
   if (b > g - 16 && b > r + 12 && v < 190 && sat > 0.12) return 1; // blue to blue-green: ponds, flooded paddies
@@ -361,4 +362,4 @@ async function main() {
   const im2 = base(false); drawAirport(im2); fs.writeFileSync(path.join(dir, `${iata}-ground-canvas.png`), png(PW, PH, im2));
   console.log(`previews: ${dir}/${iata}-satellite-overlay.png, ${dir}/${iata}-ground-canvas.png`);
 }
-(WORLD ? worldMain() : main()).catch((e) => { console.error(e.stack || e.message); process.exit(1); });
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) (WORLD ? worldMain() : main()).catch((e) => { console.error(e.stack || e.message); process.exit(1); });

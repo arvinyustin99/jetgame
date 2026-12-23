@@ -6,12 +6,293 @@ v1.0–v1.3 were written up after the fact from the project's own docs (`OPTIMIZ
 
 ---
 
-## v1.16 — New Soekarno-Hatta arrivals on every flight into CGK; Bandung approach crash fixed; chart viewer (2026-12-22)
+## v1.22 — Storm clouds without a floor, congestus beneath them (2026-12-24)
+
+**Asked for**
+1. No solid plane under the cauliflower clouds: an underside like mammatus, with 1,000-2,000 ft below the "line" in which it fades out gradually.
+2. Cumulonimbus usually has cumulus congestus lower down: add that, and the cumulonimbus may form higher. First find out whether two congestus layers at different heights at the same time are normal or rare; if rare, only one layer.
+3. The congestus along the base of the tower, just around it.
+
+**What the sources say**
+- Cumulus of one air mass share a base, because it lies where rising surface air condenses (University of Washington, US National Weather Service). Two congestus levels need a second, separate source of rising air higher up, such as altocumulus castellanus, and the WMO Cloud Atlas calls a storm grown from that rare. So there is **one congestus level**.
+- Congestus beside a cumulonimbus is common: the flanking line, and tropical cloud studies that find shallow cumulus, congestus and cumulonimbus together. In nature their bases lie at about the same height; the higher base of the cumulonimbus here is a choice of look.
+
+**Done**
+- **Underside of the towers:** the middle hangs lowest, the rim curves up, and lobes of different depth hang from it. Below the solid cloud the density first drops to a thin veil and then fades out; the last of it ends at most 2,500 ft below the base.
+- **Higher towers:** bases at 10,500-12,500 ft (was 7,500-9,500); tops as before.
+- **Congestus round the foot of every tower** (`collar()` in `src/cumulonimbus.js`): rounded heads on one low base at 3,000 ft follow the outline of the foot. Against the tower they stand about as high as its base or higher, so it grows out of them; some 4 NM (7 km) out they are low and few. They are part of the tower's volume: same light, soft edges, a shadow on the ground, dull light below. Over ground above 500 ft their base rises with it; where no room is left there are none.
+- **Fields and hats** fade out downward too, over about 1,000 ft instead of 350.
+
+**Fixes**
+- The towers' soft edges are blended instead of dithered: no more dots on them.
+- The altostratus showed through the soft base of a tower standing in front of it.
+
+**Cost** (Apple M1 Pro, 1440 × 900, median ms a frame, v1.21 → v1.22)
+- Cruise 80 km from a tower: 2.5 → 2.9. 60 km: 2.7 → 4.4. 16-22 km: 2.8 → 6-9. At 800 ft just outside a collar: 2.7 → 9.5, the most found (drawn a quarter coarser there).
+- Away from towers (Manado, Bandung, cruise): within 0.4, but 5.8 → 6.6 below the field at Manado.
+
+**Verified**
+- `tools/test-cb-tiles.mjs` (towers as frequent as before, 5.95 per 100,000 km²) and `tools/test-cu-fields.mjs` pass.
+- One tower from seven places, by day and at sunset, against v1.21, and seven of the eight forms, two of them over high ground (`preview/v1.22/`).
+- Gate to gate on autopilot in Cloudy: NAH-MDC 264, SIN-CGK 266, CGK-UPG 266, CGK-BDO 269 fpm, all on the marks, no errors (CGK-BDO misses ZUFKA as before).
+
+**Known limits**
+- Far away the clouds are drawn in coarse pixels, so beyond some 50 km the fade is only a few pixels high.
+- The billboard look (`?cb=puffs`) keeps its flat base shelf.
+
+---
+
+## v1.21 — Living clouds, local time, real city lights, off the runway sooner (2026-12-23)
+
+**Asked for**
+1. A more natural lower edge for the cauliflower clouds: like mammatus, with 300-500 ft of buffer below the line, no solid plane beneath.
+2. Taxiing, Take-off and Landing out of the main menu; the Airport scenario covers them.
+3. No more circles of light round the cities: city glow on the real terrain tiles, grouped into larger tiles of one colour above a certain altitude.
+4. After landing, below 30 kt, leave the runway at once: least runway first, then the shortest way, then the least turning.
+5. In Cloudy: cumulus congestus and radiatus from about 3,000 to 6,500 ft, gloomy below, a 50 % chance in every 100,000 km², not tall but widely spread. Their pattern must not stop abruptly: toward its end the gaps grow and the clouds get smaller and thinner.
+6. Shadows of the cauliflower, congestus and radiatus clouds on the ground, coarser the higher the cloud.
+7. Local time by region (UTC+7, +8, +9), changing as the aircraft crosses a line, every time shown with its zone, and the zones as in reality.
+8. The light, reflection and shading of the cauliflower clouds for the small low clouds too.
+9. No unnatural white clouds near Sam Ratulangi (Manado).
+
+**Done: clouds**
+- **Undersides:** rounded pouches hang up to 500 ft below the base of the towers, with dark folds between them, and the rim curves up into the side. The low cumulus have pouches too, with small puffs under them.
+- **Congestus and radiatus fields** (`src/cufields.js`): the map is cut into squares of 100,000 km², each with a field at a 50 % chance, new for every flight; routes and airports play no part. A field is 240-340 km long and 140-210 km wide, packed bulging heads at one end and long parallel rows along the wind at the other. Below it there is no sun but flat grey light, a darker sky, haze and sea.
+- **Their ends:** over a band of some 60-100 km the packed cloud opens into clumps, then into single clouds, each smaller, lower and thinner than the one before, and the rows break up. The same happens toward high ground, where the mountain hats take over.
+- **Fields and hats are volumes**, like the towers: 3D noise makes the sides bulge and overhang, and the edges are soft. Drawn as a surface over a height map, the fields looked like snowy mountains from beside them, and the hats like a flat white slab from above; that is what showed near Manado.
+- **Light:** the fields, the hats, the small cumulus of Fair and the low layer of Cloudy take the light of the towers: bright tops, shaded folds and bases, edges glowing toward the sun, sunlight thrown back by the ground, red at sunset, a dim blue-grey by night.
+- **Shadows** (`src/cloudshadow.js`): by day in Cloudy the towers and the fields darken the land, sea, buildings, trees and airports along the sun's direction. Edges are about 0.35 km soft for the fields and 0.5-2.5 km for a tower.
+
+**Done: time**
+- **Zones** (`src/timezone.js`): +7 Sumatra, Java, West and Central Kalimantan, southern Thailand; +8 the rest of Borneo, Sulawesi, Bali, Nusa Tenggara, Malaysia, Singapore, the southern Philippines; +9 Maluku, Papua, and Timor-Leste with Oecusse and Atauro; +10 Papua New Guinea. The lines are traced from the supplied map, the borders it does not show from the real ones.
+- The top bar reads "Local UTC+7" and moves an hour at a line, with a message. The departure board, expected arrival, career clock, results, crash screen and records name the zone, and the career goes on in the local time of the airport one lands at.
+- The sun follows the aircraft's longitude, 4 minutes a degree, so the light never jumps at a line.
+
+**Done: menu, lights, runway**
+- **Menu:** two cards are left, Airport scenario (picked at the start, its form open) and Pekanbaru backtrack. Changi joined the Airport scenario's list, because the old Take-off card flew from there.
+- **City lights:** they stand only where the satellite map shows built-up ground. Below about 5,000 ft they are street lamps; by 12,000 ft they have become glowing terrain tiles of one colour each, 200 m wide at first and about 900 m at cruise. 335,000 lamps instead of a million.
+- **Leaving the runway:** the route takes the first exit you can slow down for that leads to your gate, and is worked out again as you pass 30 kt. Backing into a rapid exit (a turn of more than 115°) is used only when it saves 400 m of runway.
+
+| Airport | On the runway after 60 kt | Whole taxi-in | Turning |
+|---|---|---|---|
+| CGK | 1,101 → 758 m | 4,326 → 3,977 m | 461 → 598° |
+| SIN | 1,000 → 567 m | 4,439 → 4,634 m | 487 → 661° |
+| YIA | 1,136 → 472 m | 2,420 → 1,350 m | 330 → 390° |
+| KNO | 1,277 → 1,057 m | 3,589 → 3,390 m | 433 → 550° |
+| BTJ | 1,021 → 707 m | 2,233 → 1,604 m | 450 → 450° |
+
+(Mean over all gates and runway ends, slowing through 60 kt 900, 1,300 and 1,700 m past the threshold.)
+
+(Mean over all gates and runway ends, slowing through 60 kt 900, 1,300 and 1,700 m past the threshold.)
+
+**Fixes**
+- The sheet under the low cumulus slid along with the aircraft when flying north or south.
+- START SCENARIO started the scenario twice.
+
+**Cost** (Apple M1 Pro, median ms a frame)
+- City lights, 1280 × 720, against v1.20: Jakarta at night 4.4-4.5 → 4.4-4.6 at 1,500 ft, 6.6 → 6.0-6.2 at 8,500 ft, 6.5-7.5 → 5.6-6.7 at FL350.
+- Fields and hats as volumes, 1440 × 900, against drawing them as surfaces: in a field 3.5 → 4.0, above it 4.3 → 5.4, below it 2.3 → 4.6 (drawn a quarter coarser there), hats at Bandung 4.1 → 5.5, cruise 3.9 → 4.0.
+- Cloud shadows and the light on the small clouds: no more than 0.2 ms.
+
+**Verified**
+- `tools/test-ground-routing.mjs` 112,302 passed; `tools/test-cb-tiles.mjs`; `tools/test-cu-fields.mjs`: a field in 49.9 % of 51,200 squares, half of each kind, 15 % of the map covered, overhead in 14-15 % of flights at each of six places; `tools/test-timezones.mjs`: 174 places, among them all 31 airports and towns on both sides of each line.
+- The traced zone lines lie 0.01-0.02° (median) and at most 0.16° from the red lines of the map, but for Timor-Leste, moved to its real border.
+- Autopilot landings to a chosen gate at CGK, SIN, KNO, YIA, PDG, BDO, UPG and MDC, never off the paving. Gate to gate in Cloudy, among them CGK-SIN, SIN-CGK, CGK-UPG, PKU-SIN, KNO-PEN, CGK-BDO, NAH-MDC and MNA-MDC with a field over Manado: 264-270 fpm, perfect stops, clocks right.
+- Clouds by day, at sunset and by night, from the ground, beside, inside and above, against the version before (`preview/v1.21/`).
+
+**Known limits**
+- Where the next exit is far, the runway roll stays long (CGK 06: 1,250 m from 30 kt; Manado 18: 1,100 m).
+- The satellite map has cells of 400 m (800 m in the east), so a small town is a few tiles.
+- The hats, the small cumulus and the high layers cast no shadow; shadows fade out beyond 90-100 km, hats end 52 km away.
+- The zone borders are good to a few kilometres. No airport of the game lies in UTC+9 yet. A career saved in a UTC+8 airport keeps its clock reading, now taken as UTC+8.
+- As before, CGK-BDO misses ZUFKA and CGK-SIN turns early at its 6 NM box on autopilot.
+- The billboard look (`?cb=puffs`) keeps its flat base shelf.
+
+---
+
+## v1.20 — Sun and light follow the clock every ten minutes (2026-12-23)
+
+**Asked for**
+- Recalculate the sun's position every 10 minutes of game time, and adjust the lighting and the sun's inclination.
+
+**Done**
+- **Every ten minutes of the game clock** (10:00, 10:10, 10:20 …) the sun's height and bearing are worked out anew, and the light with them: sky, haze, sunlight, ambient light, water, clouds, stars, moon, and the lamps of cities, airports and the aircraft. The change eases in over 8 s, so nothing jumps. One step is at most 2.5° of sun.
+- **Before:** the sun moved every minute, but the colours stood still for up to three hours and then changed within 5 s. At 17:59, with the sun on the horizon, the sky was still the one of 15:00.
+- **The seven presets** look the same at their own times. Between them the light is mixed along `LIGHT_KEYS` (`src/config.js`): white light from about 07:00, warm light below about 15° of sun, golden at 17:40, dusk at 18:05, full night from 19:00 (before: 20:30), first light from 04:30.
+- **A flight starts with the light of its departure time,** so 09:00, 11:00 and 14:00 now differ a little from the Morning, Noon and Afternoon scenarios.
+- **Lamps:** city, airport, tail and logo lights come on between 17:40 and 18:05 and go off between 06:00 and 07:00 (the tail light stayed on until 08:30). The night HUD now comes on at the 18:00 step (before: 18:05); on a flight through the night, the day HUD returns at the 04:50 step (before: 05:10).
+- **Code:** `skyAt` and `tickTimeOfDay` (`src/world.js`), `SKY_STEP`, `SKY_EASE`, `LIGHT_KEYS` (`src/config.js`). The preset blending in `src/main.js` and `finLightK` are gone.
+
+**Cost** (Apple M1 Pro, 1280 × 720): nothing between the steps; during the 8 s, 6.2 ms a frame in Fair as before and 6.4-6.5 ms in Cloudy (6.2).
+
+**Verified**
+- `node build.mjs`; `tools/test-ground-routing.mjs` 114,595 passed, 0 failed; `tools/test-cb-tiles.mjs` passes.
+- Two starts, two days each, at 15 times real speed: 144 steps a day, the light turns by at most 0.16° between two frames, day and night switch once each a day.
+- In the running game at normal speed: the step to 17:40 began on time and took 8 s.
+- Autopilot, gate to gate, Cloudy: CGK-SIN, CGK-BDO, CGK-UPG, NAH-MDC on the marks at 265-270 fpm with perfect stops. CGK-BDO missed ZUFKA as before.
+- Pictures old and new at seven times, Fair and Cloudy, without console errors (`preview/v1.20/`).
+
+**Known limits**
+- The sun follows one model for every day (equinox, 8° south at noon): the season does not change it, and all airports use the same clock time.
+- Between two steps the sun stands still.
+
+---
+
+## v1.19 — The islands of Krakatau, and finer volcanoes (2026-12-23)
+
+**Asked for**
+1. Keep the eight volcanoes of Java, and add the Krakatau archipelago with its shoreline.
+2. More detailed tiles at the volcanoes defined before.
+
+**Done**
+- **Krakatau:** Rakata, Sertung, Panjang and Anak Krakatau with their real shoreline (OpenStreetMap, detail about 15 m, drawn on the game's 100 m shore grid), heights every 60 m, forest, black sand, and dark ash on Anak Krakatau. The steam now rises from its crater. The islands are on the minimap and the route map too (credit line: OpenStreetMap).
+- **Heights:** 60 m instead of 400 m (Java, Sumatra), 100–200 m (West Sumatra, Papandayan, North Sulawesi) or 800 m (Semeru, Bromo, Raung, Ijen), 18 km across round each volcano. Tangkuban Perahu already had 60 m.
+- **Ground:** a satellite ground at 40 m, 20 km across, for all 21: bare rock and crater lakes in the volcano's own colour, lava streams, gullies and ash fans. Bromo has its caldera and sand sea, Ijen its turquoise lake, Sinabung its ash fan, Kerinci its red cone.
+- **Tiles:** the cones keep a 100 m grid up to 26 km away from any height (before, 200 m from cruise height and 400 m past 17 km), in 4 km tiles.
+- **Steam on the crater:** the finer ground showed nine columns 0.3–2.1 km off: Slamet, Tangkuban Perahu, Sibayak, Marapi, Tandikat, Talang, Lokon, Ruang and Awu moved to the crater in the satellite picture.
+- **Awu and Karangetang:** the blue patches on their slopes (shade that the airports' ground took for water) are gone from the volcanoes' boxes.
+- **Tools:** `tools/volcanoes.mjs` (new; a new volcano needs one row in `src/steam.js` and one run), `tools/coast-krakatau.mjs` (new), `tools/dem.mjs --world --name=… --bounds=…` for a finer box in the west sheet.
+
+**Cost** (Apple M1 Pro, 1280 × 720, frame time in ms, draw calls)
+
+| Spot | v1.18 | v1.19 |
+|---|---|---|
+| Bromo, 7 km | 3.4 · 197 | 3.7 · 141 |
+| Merapi, 11 km | 4.1 · 258 | 3.9 · 175 |
+| Merapi from FL350 | 4.0 · 255 | 3.7 · 180 |
+| Krakatau, 17 km | 2.5 · 45 | 2.8 · 40 |
+| Lokon, low | 2.8 · 120 | 2.9 · 96 |
+
+Building tiles while flying past: the longest step was 11 ms (v1.18: 5 ms) of the 33 ms a frame has. The game file grows from 43.2 to 47.4 MB.
+
+**Verified**
+- `node build.mjs`; `tools/test-ground-routing.mjs` 114,595 passed, 0 failed; `tools/test-cb-tiles.mjs` passes. All 112 route versions keep the same planned positions and altitudes as v1.18.
+- Autopilot, gate to gate, Cloudy, the flights closest to the changed ground: NAH-MDC, MDC-NAH, MDC-IAX, BRG-MDC, PDG-CGK, CGK-BDO. All on the marks at 265-270 fpm, perfect stops, no penalties, every box passed but ZUFKA on CGK-BDO (missed before too).
+- Pictures of all 21 volcanoes without console errors; every column starts inside its crater.
+
+**Known limits**
+- The heights of Krakatau predate the 2018 collapse of Anak Krakatau, while its shoreline is the present one: the cone is the old one, cut off at the new shore, with low flat ground where the island has grown since.
+- Clouds left in the satellite picture show as pale patches on Marapi, Sibayak and Kerinci.
+- Pictures: `preview/v1.19/`.
+
+---
+
+## v1.18 — Soft low cumulus, and steam over the volcanoes (2026-12-23)
+
+**Asked for**
+1. Smooth the dotted low cumulus of Cloudy.
+2. A light column of cloud over the volcanoes, as a sign that the ground there is warm: Java (no names given), Sumatra (Sinabung, Dempo, Marapi, Kerinci, Talang, Tandikat, Sibayak, Krakatau), North Sulawesi (Soputan, Lokon, Karangetang, Ruang, Awu).
+
+**Done**
+- **Low cumulus (`src/softpuffs.js`, new; `src/weather.js`):** the puffs are blended and sorted far to near instead of cut out with a dot pattern, with a new texture (round lobes, flatter base, shaded creases). Same places and number; opacity 0.62 in the middle and fading to the rim, so about as see-through as before. The flat sheets between them have soft rims too.
+- **Flying through a puff:** it now fades out before the camera reaches its plane. Largest change between two frames at 4,000 ft in dense cumulus: 40.7 → 2.1 (mean of 0–255 per pixel).
+- **Cap clouds:** a clean rim instead of dots; they only dissolve in dots at the end of their range (44–52 km).
+- **Steam (`src/steam.js`, new), in Fair and Cloudy:** 26 soft puffs per volcano rise about 1,900 m from the crater, slow down, bend over with the wind and thin out (7 minutes from crater to end). In Cloudy the column is 1.6 × as high and denser, and the cap cloud leaves 2.8–5.5 km round the crater open, so it stands out. Seen from up to 90 km, as far as the haze allows.
+- **Which:** the 13 asked for, and for Java Merapi, Semeru, Bromo, Slamet, Raung, Ijen, Papandayan and Tangkuban Perahu (our choice). One row each in `VOLCANOES`; the height comes from the terrain.
+
+**Cost** (Apple M1 Pro, 1280 × 720 drawn, median of 9 turns; noise up to 0.4 ms)
+
+| Spot | v1.17 | v1.18 |
+|---|---|---|
+| 3,000 ft | 6.0 | 6.0 |
+| Under dense cumulus, 2,000 ft | 5.1 | 5.3 |
+| Inside dense cumulus, 4,000 ft | 5.3 | 5.2 |
+| Merapi, 13,000 ft | 6.3 | 6.1 |
+| Cruise, FL370 | 4.6 | 4.6 |
+
+**Known limits**
+- The game's map has no island at Krakatau: its steam rises from the sea.
+- The aircraft is always drawn in front of low cumulus, as in Fair; the dots used to cover it partly. Airport lights can shine through low cumulus for the same reason.
+- Steam in front of a grey storm or cap cloud is hard to see: it has the same colour.
+- Pictures: `preview/v1.18/`.
+
+---
+
+## v1.17 — The Cloudy sky rebuilt: cumulonimbus to 52,000 ft in eight forms, cap clouds, stratus, altostratus and cirrus (2026-12-22)
+
+**Asked for**
+1. Cloudy: low cumulus 50 % less frequent; instead a thick "hat" cloud 500–800 m above high ground (Dieng, Bromo, Salak, Bandung, Bukit Barisan, Sulawesi, Papua).
+2. What it costs to draw cloud up to 52,000 ft, and what the realistic look at height costs.
+3. Cumulonimbus with a base at 7,500–9,500 ft and tops at 46,000–52,000 ft, dense, with bright edges and a dark core, no rain, light shafts, and a sun that sets later at height.
+4. Several forms of tower, two of them very massive, laid out with a Wang tile set; about 6 towers per 100,000 km².
+5. Combined with stratus, altostratus and cirrus.
+
+**Done**
+- **Low cumulus (`src/weather.js`), Cloudy only:** cloud over 25 % of the flat 3 km cells (was 51 %), 8.5 puffs per 100 km² (was 17). Fair is unchanged.
+- **Cap clouds:** a closed layer over high ground instead of the heap of cumulus that was there.
+
+  | Place | Covered | Base above ground (median) | Thickness (median) |
+  |---|---|---|---|
+  | Dieng | 99 % | 739 m | 1,090 m |
+  | Salak | 99 % | 760 m | 1,030 m |
+  | Bromo | 88 % | 704 m | 1,007 m |
+  | Bandung airport | 73 % | 643 m | 538 m |
+  | Kerinci | 100 % | 775 m | 1,112 m |
+  | Latimojong | 90 % | 776 m | 1,103 m |
+  | Lompobattang | 100 % | 803 m | 1,149 m |
+  | Puncak Jaya | 90 % | 772 m | 1,070 m |
+
+- **Cumulonimbus (`src/cumulonimbus.js`, new):** a ray march at half resolution or less, with its own depth, so terrain, aircraft, airport lights and waypoint boxes treat it like any other cloud. Extinction 0.1 per metre, multiple scattering, powder darkening, silver lining, 0 density below the base. Light shafts only with the sun in or near the view behind a tower. `?cb=puffs` keeps the towers as billboards, at the new heights.
+- **Eight forms:** single tower, classic anvil, cluster of turrets, massive cell with an overshooting dome, slender leaning, old cell with a wide anvil, and the two very massive ones: supercell and merged storm complex.
+- **Wang tiles:** 90 km tiles with two edge colours; the layout is new for every flight and nothing is stored. The very massive forms never stand in neighbouring tiles and stay off the approach and departure paths. No tower of the layout stands within 50 km of the flight's airports; each airport has a 20 % chance of one ordinary tower 25–40 km away, off the runway axis.
+- **How often:** `CB.frequency` 0.13.
+
+  | | Towers per 100,000 km² | Ground covered |
+  |---|---|---|
+  | v1.16 | 5.7 | 2.5 % |
+  | First design (15–25 % cover asked for) | 38 | 21 % |
+  | 0.3 | 11–12 | 5–6 % |
+  | **v1.17** | **6.0** (5.6 on the real map, with the airports kept clear) | **2.8 %** |
+
+- **Stratus, altostratus, cirrus (`src/skylayers.js`, new):** stratus 2,000 ft above wet lowland and coasts, never within 15 km of an airport; altostratus at 15,500 ft with the sun a dim disc behind it; cirrus at 34,000 and 39,500 ft, with plumes from the anvils. They replace the sheet at 15,000 ft and the veil at 37,000 ft. One weather pattern, 200–600 km across, drives these layers and the towers: altostratus covers 46 % of the stormy areas and almost nothing in the open ones, cirrus 27 % and 6 %. Stratus covers 2.4 % of flat ground.
+- **Sun (`src/config.js`, `src/world.js`):** noon 82° (was 87°), Daybreak starts at 18:05 at −1.2° (was −2.5°) and shows the sun's disc; the sun sets later at height by the dip of the horizon (3.4° at 37,000 ft). These apply in Fair too.
+- **`PROMPT.md`, version 1.17.**
+- **Tools:** `tools/test-cb-tiles.mjs` (checks and statistics of the tiles, `--svg` map), `tools/perf/sky-ab.mjs` (frame time by build and feature), `tools/perf/cloud-cover.mjs` (cover, towers in view).
+
+**Performance** (Apple M1 Pro, Chrome on Metal, 1600 × 900 at device scale 2; the game itself draws at most 1280 × 720. Frame = render + readback, ms, median of 9 turns. v1.16 is measured twice; the two differ by up to 0.4)
+
+| Spot | v1.16 | Billboards to 52,000 ft | **v1.17** | v1.17 at 11–12 towers | v1.17 at 38 towers | v1.17 without the flat layers |
+|---|---|---|---|---|---|---|
+| CGK gate | 4.8 | 4.7 | **4.5** | 4.5 | 4.7 | 4.5 |
+| 3,000 ft | 5.9 | 6.1 | **5.8** | 5.7 | 6.2 | 5.2 |
+| Beside a tower, 1,400 ft | 4.1 | 3.8 | **3.9** | 3.8 | 3.8 | 3.7 |
+| Cruise FL370 | 5.7 | 5.7 | **5.6** | 5.3 | 5.4 | 5.4 |
+| Inside a tower, FL370 | 5.0 | 5.3 | **5.2** | 5.1 | 5.2 | 5.3 |
+| Sunset with light shafts, FL370 | 5.7 | 6.0 | **6.3** | 6.3 | 6.2 | 6.2 |
+| Close to a supercell, FL370 | 5.5 | 5.7 | **5.6** | 5.7 | 5.6 | 5.5 |
+| Inside a supercell, FL370 | 5.0 | 5.1 | **4.9** | 5.1 | 5.1 | 5.1 |
+| In the altostratus | 5.4 | 5.7 | **5.9** | 5.9 | 6.3 | 5.6 |
+| Above the altostratus | 5.4 | 5.7 | **5.7** | 5.9 | 6.5 | 6.2 |
+| Bandung approach, in the hat | 6.4 | 6.6 | **6.4** | 6.5 | 6.3 | 6.7 |
+
+- Only the sunset (+0.6 ms) and the altostratus (+0.5 ms) stand slightly above the noise. Everything is far below 16 ms.
+- The passes on their own: ray march and light shafts 0.2–0.7 ms, of which light toward the sun up to 0.2; the three flat layers 0.03–0.06 ms together.
+- JavaScript: 0.2–0.4 ms for all 49 tiles around the aircraft (one run 3 ms), 0.6–0.9 ms for a new cover map every 12 km. At start-up about 60 ms for the layers' texture, and about 100 ms for the noise the first time Cloudy is used. Textures: 1.2 + 1.4 MB.
+
+**Verified**
+- `node build.mjs`; `tools/test-ground-routing.mjs`: 114,595 passed, 0 failed.
+- `tools/test-cb-tiles.mjs`, 30 flights, 52,049 towers: every edge matches, no overlaps, no repeat at the tile spacing; the nearest tower has the same form in 5 % of cases (15 % by chance). The very massive forms are 10 % of the towers and 26 % of the covered area.
+- Share of the FL370 cruise with a tower in view, v1.16 → v1.17: CGK–SIN 62 → 60 %, CGK–UPG 48 → 56 %, CGK–KNO 28 → 60 %, CGK–MDC 58 → 62 %.
+- Autopilot in Cloudy, gate to gate: CGK → BDO 01 and CGK → SIN 02 on the marks at 270 and 266 fpm with perfect stops. ZUFKA and SUDUP were missed, as in v1.16.
+- 400 consecutive frames at FL370, 18,000 ft and 6,000 ft: no jumps, also where the cover map moves on. No shader or console errors in the picture runs.
+- Pictures: `preview/v1.17/weather/` (before / after pairs, `hats-sheet.jpg`, `forms-sheet.jpg`, `layers-sheet.jpg`, `tile-map.png`).
+
+**Known limits**
+- Measured on one GPU only.
+- The flat layers are thin sheets: flying through one is a short fade, not a time in cloud. Their repeats are hidden by overlaying one texture twice, not by Wang tiles.
+- Low cumulus still shows its stipple up close.
+- Of the airports, only Bandung and Silangit (DTB) lie under a cap cloud.
+- The autopilot test page throws an exception in `completeFlight` after the results; v1.16 does the same.
+
+---
+
+## v1.16 — New Soekarno-Hatta arrivals and departures on every CGK flight; Bandung approach crash fixed; chart viewer (2026-12-22)
 
 **Asked for:** use the user's new WIII (CGK) procedures on the flights to and from CGK, report any missing waypoint, preview the charts on a simple low-poly map with the runway thresholds, in tabs by runway and grouped by bearing, fix the CGK → BDO crash on the approach to RWY 29, bring `PROMPT.md` up to date and make this v1.16.
 
-- **`data/procedures/airchart/WIII_airchart.json`:** the arrivals are now the user's 22 STARs: 06 (EGUKO, AKSOX, KURUS, IMU, IPKON 2L; LADIR, TOPAR 1A), 25L (EGUKO, AKSOX, KURUS, IMU, IPKON 2G; LADIR, TOPAR 1C), 25R (BIDAK 1C; BUNIK, TKG, AMBOY 2H) and 07R (BIDAK 1A; BUNIK, TKG, AMBOY 2F). They replace all earlier arrivals, so 07L and 24 have none now. The supplied file has no departures; the `DEPT RW07L` and `DEPT RW25L` charts are unchanged. The previous chart and arrival routes are in `data/procedures/_backup-2026-12-22/`.
-- **Fixes:** every supplied fix has a position in the repo; none was added.
+- **`data/procedures/airchart/WIII_airchart.json`:** the arrivals are now the user's 22 STARs: 06 (EGUKO, AKSOX, KURUS, IMU, IPKON 2L; LADIR, TOPAR 1A), 25L (EGUKO, AKSOX, KURUS, IMU, IPKON 2G; LADIR, TOPAR 1C), 25R (BIDAK 1C; BUNIK, TKG, AMBOY 2H) and 07R (BIDAK 1A; BUNIK, TKG, AMBOY 2F). They replace all earlier arrivals, so 07L and 24 have none now. The previous chart and arrival routes are in `data/procedures/_backup-2026-12-22/`.
+  The departures are the user's 88 SIDs, one entry each, named `DEPT <exit fix>_<designator>` and stored as supplied except for ESTIA (below): 06 (15: 2J, 1A), 07L (13: 2A, 1B; no CA 2A or DOLTA 2A), 07R (15: 2B, 1C), 24 (15: 2K, 1D), 25L (15: 2C, 1E), 25R (15: 2D, 1F). The old `DEPT RW07L` and `DEPT RW25L` charts are removed.
+- **Fixes (`WIII.csv`):** added HLM (Halim VOR-DME) and PW (Purwakarta NDB), from positions already in the repo's data; CA is Cirebon. The user confirmed all three. Every other supplied fix already had a position.
 - **Flights into CGK** (`data/procedures/enroute/`; every route joins its arrival on the chart):
 
   | From | Route 01 | Route 02 |
@@ -26,32 +307,44 @@ v1.0–v1.3 were written up after the fact from the project's own docs (`OPTIMIZ
   | PEN | 25R BIDAK 1C | 07R BIDAK 1A |
   | MDC | 01, 02: 25L AKSOX 2G | 03, 04: 06 AKSOX 2L (were 07L) |
 
-  KNO → CGK no longer uses the DOLTA – DAKAR shortcut to 06. Flights out of CGK are unchanged.
+  KNO → CGK no longer uses the DOLTA – DAKAR shortcut to 06.
 - **IMU on the 06 arrivals (confirmed by the user):** the supplied file had IDUMU on IDUMU 2L, IPKON 2L, LADIR 1A and TOPAR 1A. It is IMU, the Indramayu VOR, as on the matching 25L arrivals; IDUMU lies north-west of the field and asked for turns of 151° and 163°. IDUMU 2L is now IMU 2L.
+- **Flights out of CGK (all nine outbound enroute files):** every route is bound to a runway and joins its SID on the chart.
+
+  | To | Routes |
+  |---|---|
+  | SIN | 01: 25L DOLTA 2C; 02: 07R DOLTA 2B, then BIDAK TODAK NE REPOV (was dropped by the game). Both to 02L |
+  | KNO | 01: 25R DOLTA 2D; 02: 06 DOLTA 2J, then BIDAK TODAK NE … GOBAS PUGER to RWY 23 |
+  | PKU | 01: 25R DOLTA 2D; 02 (new): 07R DOLTA 2B |
+  | PEN | 01: 25L DOLTA 2C; 02: 07R DOLTA 2B |
+  | PDG | 01: 24 RIMTI 1D; 02 (new): 07L RIMTI 1B |
+  | UPG | 01: 07R CA 2B; 02 (new): 25L CA 2C |
+  | YIA | 01: 07L PW 2A; 02 (new): 25L PW 2C; then BND CLP |
+  | BDO | 01: 07R to DIYAN; 02: 07L to IDNAP; 03 (new): 25L by HLM to NUREN |
+  | MDC | 01, 03: 25L EGUKO 2C; 02, 04: 07L EGUKO 2A |
+
+  ESTIA is taken out of DOLTA 2J (now 06 – RUTIB) and PW 2J (now 06 – ONIKA) at the user's request: both turned back at it, 146° and 172°. The other eight SIDs over ESTIA keep it.
 - **CGK → BDO crash on RWY 29, fixed (`11_WIII_WICC.json`, `12_WIMM_WICC.json`):** the charted base turn, DARIP then NIBAS, lies within 9 NM of the threshold, so its fixes were dropped. The path ran back along the final and turned about 180° onto it, and the autopilot flew into the terrain. `"base_leg": true` keeps both fixes: a 91° turn at DARIP (5,700 ft) and 103° at NIBAS (5,100 ft). KNO → BDO used the same approach and has the same fix.
-- **`src/routes.js`:** a last STAR fix more than 12 NM out is raised only to the 8 NM approach box level, not to the 3° path (CGK 06: NININ 4,300 → 2,600 ft, and ELKIT is back at its 3,000 ft limit). **`src/procedures.js`:** a tie goes to the STAR that starts at the join fix (BUNIK 2H, not BIDAK 1C).
-- **Chart viewer:** `node tools/procedures/chart-preview.mjs [ICAO] [out.html]` writes a self-contained page, `preview/v1.14/wiii-charts/index.html`: a tab per runway with its heading, procedures grouped by compass sector, levels and speeds per fix, runway thresholds, and a faceted map from the game's height grid and coastline.
+- **`src/routes.js`:** a last STAR fix more than 12 NM out is raised only to the 8 NM approach box level, not to the 3° path (CGK 06: NININ 4,300 → 2,600 ft, and ELKIT is back at its 3,000 ft limit). **`src/procedures.js`:** a tie goes to the STAR that starts at the join fix (BUNIK 2H, not BIDAK 1C), and when SIDs share the path flown, to the one that ends at the route's fix (PW 2C, not CA 2C); two-letter SID names (CA, PW) are read as designators.
+- **Chart viewer:** `node tools/procedures/chart-preview.mjs [ICAO] [out.html] [FIX]` writes a self-contained page, `preview/v1.14/wiii-charts/index.html`: a tab per runway with its heading, procedures grouped by compass sector, levels and speeds per fix, runway thresholds, and a faceted map from the game's height grid and coastline. With `FIX`, only the procedures through that fix, e.g. `preview/v1.16/wiii-estia/index.html` for ESTIA.
+- **Route map:** `node tools/procedures/route-preview.mjs [ICAO] [out.html] [before.json]` writes `preview/v1.16/wiii-routes/index.html`: every CGK route from SID to STAR on a low-poly map, a tab per city, the path before the change dashed.
 - **`PROMPT.md`:** brought up to v1.16: weather, control surfaces, slats, HUD tapes, approach lights, wider taxiways, Penang, UGEBO arrivals, the test autopilot and the current route list were missing or stale.
 - **Version (`src/version.js`):** 1.16.
-- **Known limits:** BDO → CGK 01 turns 93° at UBNUX; arrivals to 07R turn 84° at OLPAS.
+- **Known limits:** the 25L departures turn 104° at OLPIK; BDO → CGK 01 turns 93° at UBNUX; arrivals to 07R turn 84° at OLPAS.
 - **Verified:**
   - `node build.mjs` succeeds; `tools/test-ground-routing.mjs`: 114,595 passed, 0 failed.
   - 71 routes that do not touch CGK plan exactly as before.
-  - Autopilot gate to gate on the 737-800, no penalties, perfect stops:
+  - Autopilot gate to gate on the 737-800: the 21 routes out of CGK on the new SIDs, the 20 routes into CGK and KNO → BDO 01 / 02. All 43 landed on the marks at 265–270 fpm with perfect stops, no penalties and no crash. 28 passed every box; the other 15:
 
-    | Flight | Arrival | Touchdown | Boxes |
-    |---|---|---|---|
-    | BDO→CGK 01 | 25L, joined at UBNUX | 266 fpm | all passed |
-    | SIN→CGK 02 | 25R, BUNIK 2H | 267 fpm | all passed |
-    | PDG→CGK 01 | 07R, TKG 2F | 266 fpm | all passed |
-    | YIA→CGK 02 | 06, IMU 2L | 267 fpm | 8 NM approach box missed |
-    | CGK→SIN 01 | SIN, REPOV 2B | 266 fpm | 6 NM box turned early |
-    | CGK→BDO 01 | 29, CC500 | 270 fpm | ZUFKA box missed |
-    | CGK→BDO 02 | 29, D10BDO_N | 270 fpm | ZUFKA box missed |
-    | KNO→BDO 01 | 29, CC500 | 269 fpm | ZUFKA box missed |
+    | Flights | Box |
+    |---|---|
+    | MDC → CGK 03 / 04, UPG → CGK 02, YIA → CGK 02, BDO → CGK 02 (all RWY 06) | 8 NM missed |
+    | CGK → BDO 01 / 02 / 03, KNO → BDO 01 (RWY 29) | ZUFKA missed |
+    | CGK → SIN 02, PKU 02, PEN 02 (07R, DOLTA 2B) | SUDUP missed |
+    | CGK → MDC 03 / 04 (Manado RWY 36) | 6 and 4 NM missed |
+    | CGK → SIN 01 | 6 NM turned early |
 
-    KNO→BDO 02 (MASET arrival from the east) has not been flown to landing.
-- **Open:** the autopilot misses the 8 NM box on arrivals to 06, and ZUFKA, 2 NM after the turn at NIBAS, on Bandung 29.
+- **Open:** the missed boxes above. SIN → CGK 01 is in its file but not offered: no Singapore SID ends at PKP.
 
 ---
 
@@ -932,6 +1225,21 @@ Instances include the storm cells and the wisps. The frame times come from one s
     | KNO→SIN route 04 (ARAMA 1A) | 05 → 02R | every box passed | 267 fpm, on the marks | none; perfect stop |
 
     SIN→PKU route 02 was flown twice; the PKU penalty is on the Pekanbaru ground, not the route.
+
+### v1.14 (thirty-second round) — The Siau approach bends south-west of Tagulandang
+
+**Asked for:** move SU343 and SU344 so the arrival bends gracefully between the islands, passing south-west of Tagulandang.
+
+- **Fixes (`data/procedures/airnav/WAMO.csv`, `tools/real-routes.mjs`):** SU344 2.2050 N 125.3750 E (north of Biaro), SU343 2.3300 N 125.3073 E (in the channel between Ruang and Pasige, on the extended RWY 02 centre line, 20 NM out). SU342 moved as well, to 2.5022 N 125.3700 E on that centre line: left in place it pulled the path back east. SU341 is unchanged. The bends are 48° at SU344 and 48° at SU343, then straight in.
+- **Joins (`32_WAMM_WAMO.json`):** Manado RWY 36 now joins at SU343 (12° turn), RWY 18 at SU344 (41°). SITAR stays on the arrival, but no Manado flight uses it (107° turn from the south).
+- **Verified:** `node build.mjs` succeeds; ground test 112,302 passed, 0 failed. Both variants flown gate to gate in a 737-800 by the autopilot, headless in Node on the game's own flight model, mission and terrain field (the browser pane refused localhost): 36→02 23 min, 18→02 36 min, every box hit, at least 3,100 ft above the surface among the islands. Not looked at in the rendered game.
+
+### v1.14 (thirty-third round) — Siau RWY 20 departure: no sharp left turn after take-off
+
+**Asked for:** move SU161 and SU162 west so the aircraft does not turn left sharply; then, after a first try on the runway centre line, 1.0 NM west for SU161 and 2.0 NM west for SU162 from their original places; then SU162 0.5 NM back east.
+
+- **Fixes (`data/procedures/airnav/WAMO.csv`, `tools/real-routes.mjs`):** SU161 2.601667 N 125.424983 E (was 125.441667 E), SU162 2.516667 N 125.448309 E (was 125.473333 E, 1.5 NM). Turns: 25° left after take-off (was 46°), 10° left at SU161, 15° right at SU162, 26° right at TAGUL.
+- **Verified:** `node build.mjs` succeeds; ground test 112,302 passed, 0 failed. BRG→MDC flown headless in Node, gate to gate in a 737-800, every box hit: 20→18 28 min, 20→36 43 min. Not looked at in the rendered game.
 
 ---
 

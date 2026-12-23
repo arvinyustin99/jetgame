@@ -1,13 +1,18 @@
 import * as THREE from 'three';
-import { applyLandcover } from './landcover.js';
+import { SoftPuffs } from './softpuffs.js';
+import { receiveCloudShadow, patch as patchCloudShadow } from './cloudshadow.js';
+import { applyLandcover, LC } from './landcover.js';
 import { TerrainChunks } from './chunks.js';
 import { buildAirportMesh } from './airport-mesh.js';
 import { mulberry32, hash2, clamp, smoothstep, lerp, DEG } from './util.js';
-import { TOD } from './config.js';
+import { TOD, LIGHT_KEYS, SKY_STEP, SKY_EASE } from './config.js';
+import { FIN_LIGHT, LOGO_LIGHT } from './aircraft-lights.js';
 import { SKYLINES, SKYLINES_EAST, BRIDGES, CITIES } from './region.js';
 import { SEAM_X } from './field.js';
 import { project, WEST } from './geo.js';
 import { WX, CloudyLayer, CLOUD_ALPHA, cloudStencil } from './weather.js';
+import { Steam } from './steam.js';
+import { horizonDip } from './cumulonimbus.js';
 
 // Layer 1 = "world" (terrain, sky, water, clouds, airports, city lights): may be rendered at
 // reduced resolution when flying high. Layer 0 = player aircraft, boxes, lights, HUD-like 3D.
@@ -26,9 +31,10 @@ export function dirFrom(elevDeg, azDeg, out = new THREE.Vector3()) {
 }
 
 // v1.8: the sun's geometry follows the game clock (minutes after local midnight), fixed to compass bearings.
-// Simple equinox model for the region (~3°N, Jakarta–Singapore): rises due east at 06:00, passes 3° south of
-// the zenith at 12:00 and sets due west at 18:00. Returns the world direction toward the sun.
-export const SUN_LAT = 3 * DEG, SUN_DECL = 0;
+// Simple equinox model for the region: rises due east at 06:00, passes SUN_LAT south of the zenith at 12:00 and sets due
+// west at 18:00. Returns the world direction toward the sun. v1.17: 8° (was 3°), so the noon sun stands at 82°, inside the
+// +65° to +85° asked for the cumulonimbus light; at other times of day the sun moves by less than 1°.
+export const SUN_LAT = 8 * DEG, SUN_DECL = 0;
 export function sunDirFromClock(min, out = new THREE.Vector3()) {
   const H = ((min - 720) / 1440) * 2 * Math.PI; // hour angle, 0 at local noon, positive in the afternoon
   const cd = Math.cos(SUN_DECL), sd = Math.sin(SUN_DECL), cl = Math.cos(SUN_LAT), sl = Math.sin(SUN_LAT);
@@ -54,6 +60,7 @@ function resolveTod(t) {
     skyline: t.night ? 0.85 : t.id === 'dawn' ? 0.5 : t.id === 'sunrise' ? 0.15 : 0,
     airport: t.night ? 1 : t.id === 'dawn' ? 0.5 : 0,
     cloud, cloudOpacity: t.night ? 0.55 : 0.92,
+    fin: FIN_LIGHT[t.id] || 0, logo: LOGO_LIGHT[t.id] || 0, // the aircraft's tail and logo lights
     deck: night, deckColor: C(t.night ? 0x2a3142 : 0x8a94a6),
   };
   r.sun = { int: r.sunInt }; // compatibility: world.tod.sun.int
@@ -61,7 +68,7 @@ function resolveTod(t) {
   return r;
 }
 const TOD_COLS = ['top', 'mid', 'hor', 'glow', 'fog', 'sunColor', 'hemiSky', 'hemiGround', 'water', 'waterSpec', 'cloud', 'deckColor'];
-const TOD_NUMS = ['night', 'glowAmt', 'sunDisk', 'stars', 'sunInt', 'hemiInt', 'city', 'moon', 'skyline', 'airport', 'cloudOpacity', 'deck'];
+const TOD_NUMS = ['night', 'glowAmt', 'sunDisk', 'stars', 'sunInt', 'hemiInt', 'city', 'moon', 'skyline', 'airport', 'cloudOpacity', 'deck', 'fin', 'logo'];
 function cloneTod(s) {
   const o = { ...s, moonDir: s.moonDir.clone(), sun: { int: s.sunInt } };
   for (const k of TOD_COLS) o[k] = s[k].clone();
@@ -76,6 +83,21 @@ function mixTod(out, a, b, u) {
   const d = u < 0.5 ? a : b; out.id = d.id; out.name = d.name; // discrete identity flips at the midpoint
   out.sun.int = out.sunInt;
   return out;
+}
+
+// v1.20: the light at a clock time (minutes, any day): the two LIGHT_KEYS around it, mixed. `out` is a clone made by cloneTod.
+let _keys = null;
+export function skyAt(clock, out) {
+  if (!_keys) {
+    const P = (id) => resolveTod(TOD[id]);
+    // a mixed key is daylight: city, tower and airport lights and the aircraft's tail and logo lights are off there
+    _keys = LIGHT_KEYS.map(([at, a, b, u]) => ({ at, s: b ? Object.assign(mixTod(cloneTod(P(a)), P(a), P(b), u), { fin: 0, logo: 0, city: 0, skyline: 0, airport: 0 }) : P(a) }));
+    _keys.push({ at: _keys[0].at + 1440, s: _keys[0].s });
+  }
+  const t0 = _keys[0].at, t = t0 + ((((clock - t0) % 1440) + 1440) % 1440);
+  let i = 0; while (i < _keys.length - 2 && t >= _keys[i + 1].at) i++;
+  const a = _keys[i], b = _keys[i + 1];
+  return mixTod(out, a.s, b.s, (t - a.at) / (b.at - a.at));
 }
 
 export class World {
@@ -146,14 +168,18 @@ export class World {
     });
     this.clouds = new Clouds(scene);
     this.deck = new CloudDeck(scene); // v1.7: the dispersed night cloud layer, 5,000–8,000 ft
-    this.cloudy = new CloudyLayer(scene, field); // v1.14 weather (weather.js)
-    this.wxId = 'fair'; this.wx = null; this.wxBelow = 0; this.wxDisk = 1;
+    this.cloudy = new CloudyLayer(scene, field, airports); // v1.14 weather (weather.js)
+    this.steam = new Steam(scene, field); // v1.18: over the volcanoes, in every weather
+    this.wxId = 'fair'; this.wx = null; this.wxBelow = 0; this.wxDisk = 1; this.sunVeil = 0; // sunVeil: cloud layers in front of the sun's disk
     this.cityLights = buildCityLights(field);
     scene.add(this.cityLights);
     this.skylines = new Skylines(scene, field);
     this.bridges = buildBridges(field);
     scene.add(this.bridges);
-    for (const o of [this.sky, this.water, this.clouds.group, this.deck.group, this.cloudy.group, this.chunks.group, this.cityLights, this.lakes, this.far.mesh, this.skylines.group, this.bridges]) toWorldLayer(o);
+    for (const o of [this.sky, this.water, this.clouds.group, this.deck.group, this.cloudy.group, this.steam.mesh, this.chunks.group, this.cityLights, this.lakes, this.far.mesh, this.skylines.group, this.bridges]) toWorldLayer(o);
+    // v1.21: whatever the sun lights in this layer takes the shadows of the clouds
+    for (const o of [this.water, this.lakes, this.far.mesh, this.skylines.group, this.bridges, ...this.airportMeshes.map((m) => m.group)]) receiveCloudShadow(o);
+    for (const m of [this.chunks.material, this.chunks.treeMat, this.chunks.bldMat, this.chunks.palmTileMat, this.chunks.palmMat, this.skylines.mat]) patchCloudShadow(m);
     this.radius = 12000;
     this.fogFar = 12000;
     // Forward-biased terrain (see OPTIMIZATION.md, round 4): tiles are streamed only inside a widened camera
@@ -167,17 +193,16 @@ export class World {
     this.keepCam = new THREE.PerspectiveCamera();
     this.frustum = new THREE.Frustum(); this.keepFrustum = new THREE.Frustum();
     this._m4 = new THREE.Matrix4();
-    this.tod = null;
+    this.tod = null; this.dip = 0; // dip: how far the horizon lies below the horizontal at the camera (degrees, 3.4 at 37,000 ft)
     this.setTimeOfDay('morning');
   }
 
-  // Instant change (menu, stage load): preset `id`, sun placed for `clockMin` (default: the preset's clock).
+  // Instant change (menu, stage load): sun and light at `clockMin` (default: the clock of preset `id`).
   setTimeOfDay(id, clockMin) {
     const t = TOD[id] || TOD.morning;
-    const r = resolveTod(t);
-    this.todFrom = r; this.todTo = r; this.todBlend = 1;
-    this.tod = cloneTod(r);
-    this.clockMin = clockMin ?? t.clock;
+    this.skyClock = this.skyFrom = this.skyTo = clockMin ?? t.clock; this.skyU = 1;
+    if (!this.tod) this.tod = cloneTod(resolveTod(t));
+    skyAt(this.skyClock, this.tod);
     this.applyTod(this.tod);
   }
 
@@ -188,7 +213,7 @@ export class World {
     this.wx = WX[this.wxId];
     this.clouds.group.visible = this.wxId !== 'cloudy';
     this.cloudy.group.visible = this.wxId === 'cloudy'; this.cloudy.setAnchors(anchors);
-    this.wxBelow = 0; this.wxShade = 0; this._wxApplied = -1; this._wxSnap = true; this.wxDisk = 1;
+    this.wxBelow = 0; this.wxShade = 0; this.wxGloom = 0; this._wxApplied = -1; this._wxSnap = true; this.wxDisk = 1; this.sunVeil = 0;
     if (this.tod) this.applyTod(this.tod);
   }
 
@@ -199,61 +224,77 @@ export class World {
     const s = this.tod, W = this.wx;
     this.wxDisk = 1;
     if (!s || !W) return;
-    const b = this.wxBelow, sh = 1 - 0.3 * this.wxShade, m = (p) => p[0] + (p[1] - p[0]) * b;
+    const b = this.wxBelow, G = this.wxGloom || 0, sh = 1 - 0.3 * this.wxShade, m = (p) => p[0] + (p[1] - p[0]) * b;
     const c = this._wxC || (this._wxC = new THREE.Color());
     const grey = (out, src, g) => { const l = src.r * 0.3 + src.g * 0.59 + src.b * 0.11; return out.copy(src).lerp(c.setRGB(l, l, l), g); };
-    const u = this.sky.material.uniforms, g = m(W.grey);
+    const u = this.sky.material.uniforms, g = m(W.grey) + (0.82 - m(W.grey)) * G; // v1.21: G, under a field of congestus: no sun, grey and dim
+    const dim = 1 - 0.5 * G;
     grey(u.top.value, s.top, g); grey(u.mid.value, s.mid, g); grey(u.hor.value, s.hor, g * 0.8);
-    grey(this.scene.fog.color, s.fog, m(W.fogGrey));
-    u.glowAmt.value = s.glowAmt * m(W.glow);
-    this.sun.intensity = s.sunInt * m(W.sun) * sh;
-    this.hemi.intensity = s.hemiInt * m(W.hemi) * sh;
+    grey(this.scene.fog.color, s.fog, m(W.fogGrey) + (0.8 - m(W.fogGrey)) * G);
+    for (const c of [u.top.value, u.mid.value, u.hor.value, this.scene.fog.color]) c.multiplyScalar(dim);
+    u.glowAmt.value = s.glowAmt * m(W.glow) * (1 - G);
+    this.sun.intensity = s.sunInt * m(W.sun) * sh * (1 - 0.88 * G);
+    this.hemi.intensity = s.hemiInt * m(W.hemi) * sh * (1 - 0.25 * G);
     grey(this.hemi.color, s.hemiSky, g * 0.6);
-    this.wxDisk = m(W.disk);
-    u.sunDisk.value = s.sunDisk * smoothstep(-3, 1, this.sunElev ?? 30) * this.wxDisk;
+    grey(this.waterMat.color, s.water, 0.5 * G).multiplyScalar(1 - 0.3 * G); this.waterMat.specular.copy(s.waterSpec).multiplyScalar(1 - 0.9 * G);
+    this.wxDisk = m(W.disk) * (1 - G);
+    u.sunDisk.value = s.sunDisk * smoothstep(-3, 1, (this.sunElev ?? 30) + this.dip) * this.wxDisk * (1 - 0.92 * this.sunVeil);
     const lit = grey(this._wxLit || (this._wxLit = new THREE.Color()), s.cloud, W.cloudGrey + g * 0.35);
-    lit.multiplyScalar(1 - 0.3 * b);
+    lit.multiplyScalar((1 - 0.3 * b) * (1 - 0.36 * G));
     const dark = (this._wxDark || (this._wxDark = new THREE.Color())).copy(lit).multiplyScalar(0.5);
     dark.b = Math.min(1, dark.b * 1.12);
-    this.clouds.mat.color.copy(lit);
     this.cloudy.setTint(lit, dark);
     this.deck.group.visible = false; // the layer stands in for the night deck
-    this._wxApplied = b + this.wxShade;
+    this._wxApplied = b + this.wxShade + G;
   }
 
-  // Start a smooth change to preset `id` over `dur` seconds of real time (from whatever is shown now, so a
-  // blend interrupted by another one does not jump).
-  blendTimeOfDay(id, dur = 5) {
-    const r = resolveTod(TOD[id] || TOD.morning);
-    if (r === this.todTo && this.todBlend < 1) return;
-    this.todFrom = cloneTod(this.tod); this.todTo = r; this.todBlend = 0; this.todDur = Math.max(0.01, dur);
+  // v1.18: the steam's lit and shaded side, from the colour the clouds have now
+  steamTint() {
+    const T = this._stT || (this._stT = [new THREE.Color(), new THREE.Color()]), c = this.wx ? this._wxLit : this.tod.cloud;
+    if (c) { T[0].copy(c); T[1].copy(c).multiplyScalar(0.72); }
+    return T;
   }
 
-  // Per frame: advance the clock-driven sun and any running blend. Cost: nothing unless a blend is running
-  // (full applyTod: ~40 uniform/colour lerps, no material rebuilds) or the clock moved the sun by ≥ 0.25°
-  // (1 game minute; then only the sun/light direction is recomputed).
+  // v1.17: the light on the cumulonimbus. The sun is the real one, not the sky glow that lights the ground after sunset: each
+  // point of a cloud keeps it until the sun is below that point's own horizon (cumulonimbus.js SUNLIGHT), so the tops
+  // still glow when the bases are dark. Once the highest tops have lost it: the light the ground has (twilight glow or moon).
+  cbLight() {
+    const L = this._cbL || (this._cbL = { dir: new THREE.Vector3(), sunDir: new THREE.Vector3(), sun: new THREE.Color(), moon: new THREE.Color(), ambTop: new THREE.Color(), ambBase: new THREE.Color(), rayCol: new THREE.Color() });
+    const s = this.tod, over = this.sunElev + horizonDip(15500), vis = smoothstep(-0.4, 0.8, over), g = (c) => c.r * 0.3 + c.g * 0.59 + c.b * 0.11;
+    L.sunDir.copy(this.sky.material.uniforms.sunDir.value); L.elev = this.sunElev;
+    L.dir.copy(this.lightDir).lerp(L.sunDir, smoothstep(0, 0.4, vis)).normalize();
+    L.sun.setRGB(1, 1, 1).lerp(s.sunColor, 0.75);
+    L.moon.copy(s.sunColor).multiplyScalar(s.sunInt * 0.3 * (1 - vis));
+    L.ambTop.copy(s.hemiSky).multiplyScalar(s.hemiInt * 0.27);
+    const b = g(L.ambTop); L.ambBase.setRGB(b, b, b).lerp(L.ambTop, 0.5).multiplyScalar(0.3); // charcoal
+    const low = smoothstep(0, 14, this.sunElev + this.dip); // shafts: orange with the sun low, white high up
+    L.rayCol.setRGB(1, 0.5 + 0.42 * low, 0.24 + 0.58 * low); L.rayK = (this.wxDisk ?? 1) * (1 - 0.6 * this.sunVeil);
+    if (this.wxGloom > 0.01) for (const c of [L.sun, L.moon, L.ambTop, L.ambBase]) c.multiplyScalar(1 - 0.45 * this.wxGloom); // v1.21: towers seen past a field of low cloud
+    return L;
+  }
+
+  // Per frame. v1.20: at every full SKY_STEP minutes of the game clock the sun's place and the light are worked out anew, and
+  // eased in over SKY_EASE seconds of real time (`skyClock` is the time the sky shows: it runs from the last step to this
+  // one, so sun, colours, shadows and lamps move together). Between the steps nothing is computed.
   tickTimeOfDay(clockMin, dtReal) {
-    this.clockMin = clockMin;
-    if (this.todBlend < 1) {
-      this.todBlend = Math.min(1, this.todBlend + dtReal / this.todDur);
-      const u = this.todBlend, e = u * u * (3 - 2 * u); // smoothstep easing
-      mixTod(this.tod, this.todFrom, this.todTo, e);
-      this.applyTod(this.tod);
-      return true;
-    }
-    if (Math.abs(clockMin - this._sunClock) >= 1) { this.applySunGeometry(this.tod); return true; }
-    return false;
+    const to = Math.floor(clockMin / SKY_STEP) * SKY_STEP;
+    if (to > this.skyTo) { this.skyFrom = this.skyClock; this.skyTo = to; this.skyU = 0; }
+    if (this.skyU >= 1) return false;
+    this.skyU = Math.min(1, this.skyU + dtReal / SKY_EASE);
+    const u = this.skyU;
+    this.skyClock = this.skyFrom + (this.skyTo - this.skyFrom) * u * u * (3 - 2 * u);
+    this.applyTod(skyAt(this.skyClock, this.tod));
+    return true;
   }
 
-  // Sun geometry from the clock; the preset only says how bright the disk is and whether the moon is up.
+  // Sun geometry from skyClock; the preset only says how bright the disk is and whether the moon is up.
   // One direction feeds the sky's sun disk and horizon glow, the DirectionalLight (lightDir) and shadows.
   applySunGeometry(s) {
     const u = this.sky.material.uniforms;
-    this._sunClock = this.clockMin;
-    const sd = sunDirFromClock(this.clockMin, u.sunDir.value);
+    const sd = sunDirFromClock(this.skyClock, u.sunDir.value);
     this.sunElev = Math.asin(Math.max(-1, Math.min(1, sd.y))) / DEG;
     this.sunAz = ((Math.atan2(sd.x, -sd.z) / DEG) + 360) % 360;
-    u.sunDisk.value = s.sunDisk * smoothstep(-3, 1, this.sunElev) * (this.wxDisk ?? 1); // no disk drawn below the horizon (v1.14: nor through cloud)
+    u.sunDisk.value = s.sunDisk * smoothstep(-3, 1, this.sunElev + this.dip) * (this.wxDisk ?? 1) * (1 - 0.92 * this.sunVeil); // no disk drawn below the horizon (v1.14: nor through cloud; v1.17: the horizon seen from the camera's height)
     u.moonDir.value.copy(s.moonDir); u.moon.value = s.moon;
     // light comes from the sun when it is up; below the horizon from the sky glow above the sun's bearing,
     // or from the moon at night (blended by the moon weight)
@@ -273,14 +314,21 @@ export class World {
     this.waterMat.color.copy(s.water); this.waterMat.specular.copy(s.waterSpec);
     this.clouds.setTint(s);
     if (this._skyK !== s.skyline) { this._skyK = s.skyline; this.skylines.setNight(s.skyline); }
-    this.cityLights.visible = s.city > 0.001;
-    this.cityLights.material.opacity = s.city;
+    this.cityK = s.city;
     this.deck.setNight(s);
     if (this._apK !== s.airport) { this._apK = s.airport; for (const am of this.airportMeshes) am.setNight(s.airport); }
     this.nightK = s.night;
     this.night = s.night >= 0.5; // discrete flag (HUD night mode, aircraft lights) flips at the blend midpoint
     this.applySunGeometry(s);
     this.applyAtmos();
+  }
+
+  // v1.21: the lights of the towns by the camera's height above the ground (m): street lamps low down; between 5,000 and
+  // 12,000 ft they give way to glowing terrain tiles, which grow from 200 m (up to 8,000 ft) to about 900 m at cruise
+  nightTiles(h) {
+    const t = smoothstep(1500, 3650, h), k = this.cityK || 0, L = this.cityLights;
+    L.material.opacity = k * (1 - t); L.visible = L.material.opacity > 0.004;
+    this.field.lcSlots.uni.uNl.value.set(k * t, Math.max(0, Math.log2(Math.max(1, h) / 2450)));
   }
 
   // v1.14: the east sheet of the map (field.js loadEast) comes in while the camera is within 250 km of it, a few
@@ -306,6 +354,8 @@ export class World {
     toWorldLayer(this.skylines.group);
     this.chunks.dropEastOf(SEAM_X - 12000);
     if (this.far.cx !== null) this.far.startJob(this.far.cx, this.far.cz);
+    this.steam.reset();
+    this.cloudy.resetRelief(); // v1.17: the hats follow the measured heights
   }
 
   visibleRadius(alt) { return clamp(11000 + alt * 4.2, 11000, 26000); }
@@ -317,6 +367,8 @@ export class World {
     const R = this.radius;
     const cp = camera.position;
     if (!this.eastReady) this.stepEast(cp.x);
+    this.dip = horizonDip(cp.y);
+    if (this.tod) this.sky.material.uniforms.sunDisk.value = this.tod.sunDisk * smoothstep(-3, 1, this.sunElev + this.dip) * (this.wxDisk ?? 1) * (1 - 0.92 * this.sunVeil);
     const camAgl = Math.max(0, cp.y - this.ground(cp.x, cp.z).h);
     const fwd = this.terrain.mode === 'forward' && !allAround;
     const Rf = fwd ? R * (1 + this.terrain.ext) : R; // forward draw range of the detail tiles
@@ -337,8 +389,10 @@ export class World {
       const shT = this.cloudy.shadeAt(cp);
       this.wxShade += (shT - this.wxShade) * k;
       this.wxBelow += (Math.max(this.cloudy.dullAt(cp), 0.8 * shT) - this.wxBelow) * k;
+      this.sunVeil += (this.cloudy.layers.sunVeil(cp, this.sky.material.uniforms.sunDir.value) - this.sunVeil) * (snap ? 1 : Math.min(1, dt * 3));
+      this.wxGloom += (this.cloudy.fields.gloom(cp) - this.wxGloom) * (snap ? 1 : Math.min(1, dt * 0.8));
       this._wxSnap = false;
-      if (Math.abs(this.wxBelow + this.wxShade - this._wxApplied) > 0.01) this.applyAtmos();
+      if (Math.abs(this.wxBelow + this.wxShade + this.wxGloom - this._wxApplied) > 0.01) this.applyAtmos();
     }
     const F = Math.max(this.fogFar, Rf * 0.97) * (this.wx ? this.wx.fog[0] + (this.wx.fog[1] - this.wx.fog[0]) * this.wxBelow : 1);
     this.scene.fog.near = F * ((farOn ? 0.24 : 0.3) + (0.2 - (farOn ? 0.24 : 0.3)) * (this.nightK || 0)); // night factor blends with the time of day
@@ -351,11 +405,12 @@ export class World {
     this.water.scale.set(F * 2.6, 1, F * 2.6);
     this.sun.position.copy(cp).addScaledVector(this.lightDir, 1000);
     this.sun.target.position.copy(cp);
-    if (this.clouds.group.visible) this.clouds.update(cp, R);
+    if (this.clouds.group.visible) this.clouds.update(cp, R, this.scene.fog, this.lightDir, Math.min(1.2, this.sun.intensity / 2.3), this.cbLight());
     this.deck.update(cp, F);
+    this.steam.update(cp, dt, this.scene.fog, this.lightDir, Math.min(1.2, this.sun.intensity / 2.3), ...this.steamTint(), !!this.wx);
     if (this.wx) {
       const sunK = Math.min(1.2, this.sun.intensity / 2.3);
-      this.cloudy.update(cp, F, this.scene.fog, this.lightDir, sunK);
+      this.cloudy.update(cp, F, this.scene.fog, this.lightDir, sunK, this.cbLight());
     }
     // v1.7: no stars below the night cloud deck; they come out between 8,000 and 10,000 ft
     this.sky.material.uniforms.stars.value = (this.tod ? this.tod.stars : 0) * smoothstep(8000, 10000, cp.y / 0.3048);
@@ -375,6 +430,7 @@ export class World {
     const dir = camera.getWorldDirection(this._v3 || (this._v3 = new THREE.Vector3()));
     const hl = Math.hypot(dir.x, dir.z) || 1;
     const halfH = Math.atan(Math.tan((Math.min(160, camera.fov * 1.3) * DEG) / 2) * camera.aspect) * 0.9;
+    this.nightTiles(cp.y - Math.max(0, this.field.coarseHeight(cp.x, cp.z)));
     this.field.lcSlots.update(cp.x, cp.z, force || allAround); // v1.12: airport ground canvases nearest the camera (whole, while a stage loads)
     const pending = this.chunks.update(cp.x, cp.z, R, force ? 1e9 : 5, force, camAgl, view);
     // the far terrain leaves out the sector where detail tiles are actually built: it follows the view only
@@ -401,36 +457,59 @@ export class World {
   }
 }
 
-// Night lights: dense in the real cities, scattered villages in the lowlands. Heights come from the
-// 1 km grid (+15 m). One draw call for the west sheet; v1.14: the rest in blocks of 400 km (positions relative to the
-// block: float32 stays exact to centimetres 4,400 km from the origin), all in one group with one material.
+// Night lights (v1.21): on the ground the satellite saw as built up (landcover.js classes BUILT and ROOFS), not in discs
+// round the cities any more. Two forms, by the camera's height (World.nightTiles):
+//   low    street lamps: a few points in every built-up cell of the sheets (400 m in the west, 800 m in the east), placed on
+//          built-up ground of the finer airport grids where there is one, plus the villages in the open country;
+//   higher the terrain itself glows in square tiles of one colour each (landcover.js, NIGHT), 200 m wide at first and larger
+//          with the height; the points fade out.
+// Heights of the points come from the 1 km grid (+15 m). Blocks of 400 km (positions relative to the block: float32 stays exact
+// to centimetres 4,400 km from the origin), all in one group with one material.
+const NL_POINTS = [7, 4]; // lamps per 400 m cell of BUILT / ROOFS
 class LightSet {
   constructor(field, seed) { this.f = field; this.rnd = mulberry32(seed); this.pos = []; this.col = []; }
-  add(x, z) {
+  add(x, z, minH = 2) {
     const field = this.f, rnd = this.rnd;
     const h = field.coarseHeight(x, z);
-    if (h < 2) return;
+    if (h < minH) return;
     if (field.nearAirport(x, z, 80)) return;
-    const S = field.macro(x, z);
-    if (S.lk > 0.3) return;
+    if (field.macro(x, z).lk > 0.3) return;
     this.pos.push(x, h + 15, z);
     const c = LIGHT_PAL[Math.floor(rnd() * LIGHT_PAL.length)];
     const k = 0.7 + rnd() * 0.3;
     this.col.push(c[0] * k, c[1] * k, c[2] * k);
   }
-  town(c) {
-    const rnd = this.rnd, n = Math.min(15000, Math.round(c.r * c.r / 6500)); // v1.7: about twice as dense as v1.6
-    for (let i = 0; i < n; i++) {
-      const r = c.r * Math.pow(rnd(), 0.62) * 1.05, a = rnd() * Math.PI * 2;
-      // street-grid feel: snap to 80 m blocks
-      const x = Math.round((c.x + Math.cos(a) * r) / 80) * 80 + (rnd() - 0.5) * 30;
-      const z = Math.round((c.z + Math.sin(a) * r) / 80) * 80 + (rnd() - 0.5) * 30;
-      this.add(x, z);
+  // the lamps of a sheet of the map and its built-up share per cell (0-255, for the glowing tiles). x0: cells west of it are
+  // left to the other sheet
+  *sheet(S, x0 = -Infinity) {
+    const { rnd, f: field } = this, lc = field.landcover, G = new Uint8Array(S.w * S.h), cw = (S.x1 - S.x0) / S.w, ch = (S.z1 - S.z0) / S.h, k = (S.cellM / 400) ** 2;
+    const built = (x, z) => { const q = lc.at(x, z); return !q || q.world || q.c === LC.BUILT || q.c === LC.ROOFS; };
+    for (let j = 0; j < S.h; j++) {
+      for (let i = 0; i < S.w; i++) {
+        const c = S.cls[j * S.w + i];
+        if (c !== LC.BUILT && c !== LC.ROOFS) continue;
+        const X = S.x0 + i * cw, Z = S.z0 + j * ch;
+        // a finer grid there (airports, volcanoes) knows better: bare rock on a volcano looks built up at 400 m
+        let share = 1;
+        if ((lc.at(X + cw / 2, Z + ch / 2) || { world: true }).world) { if (field.coarseHeight(X + cw / 2, Z + ch / 2) > 2200) continue; }
+        else { let n = 0; for (let k = 0; k < 9; k++) if (built(X + ((k % 3) + 0.5) * cw / 3, Z + (Math.floor(k / 3) + 0.5) * ch / 3)) n++; share = n / 9; if (!n) continue; }
+        G[j * S.w + i] = (c === LC.BUILT ? 255 : 150) * (0.3 + 0.7 * share);
+        if (X < x0) continue;
+        for (let n = Math.round(NL_POINTS[c === LC.BUILT ? 0 : 1] * k * share); n > 0; n--) {
+          for (let t = 0; t < 3; t++) { // street-grid feel: snapped to 80 m blocks
+            const x = Math.round((X + rnd() * cw) / 80) * 80 + (rnd() - 0.5) * 30, z = Math.round((Z + rnd() * ch) / 80) * 80 + (rnd() - 0.5) * 30;
+            if (built(x, z)) { this.add(x, z, 0.3); break; }
+          }
+        }
+      }
+      if (j % 64 === 63) yield;
     }
+    this.grid = { S, G };
   }
-  // villages and small towns (v1.7: more of them and more lights each; Java, densely settled, much more often)
+  // villages and small towns the sheets are too coarse for (v1.7; Java, densely settled, much more often); v1.21: only in open
+  // country, not in the forest, and a faint tile each
   *villages(R) {
-    const field = this.f, rnd = this.rnd;
+    const field = this.f, rnd = this.rnd, { S: L, G } = this.grid;
     for (let x = R.x0; x <= R.x1; x += 3000) {
       for (let z = R.z0; z <= R.z1; z += 3000) {
         const S = field.macro(x, z);
@@ -440,27 +519,20 @@ class LightSet {
         const p = 0.05 + 0.22 * smoothstep(0.45, 0.8, v) + 0.25 * S.c + 0.22 * java * (1 - smoothstep(600, 1000, S.b));
         if (hash2(x, z, 9) > p) continue;
         const n = 6 + Math.floor(rnd() * (10 + 6 * java));
-        const ox = x + (rnd() - 0.5) * 1500, oz = z + (rnd() - 0.5) * 1500;
+        const ox = x + (rnd() - 0.5) * 1500, oz = z + (rnd() - 0.5) * 1500, c = field.landcover.classAt(ox, oz);
+        if (c !== LC.GREEN && c !== LC.DRY) continue;
         for (let i = 0; i < n; i++) this.add(ox + (rnd() - 0.5) * 650, oz + (rnd() - 0.5) * 650);
+        const i = Math.floor(((ox - L.x0) / (L.x1 - L.x0)) * L.w), j = Math.floor(((oz - L.z0) / (L.z1 - L.z0)) * L.h);
+        if (i >= 0 && j >= 0 && i < L.w && j < L.h) G[j * L.w + i] = Math.max(G[j * L.w + i], 70);
       }
       yield;
     }
   }
-  // the built-up areas of the real map (urban polygons rasterised into the city grid) get street lights too
-  urban(j0, j1, north) {
-    const field = this.f, rnd = this.rnd;
-    for (let j = j0; j < j1; j += 1) for (let i = 0; i < field.W; i += 1) {
-      const w = field.cityG[j * field.W + i];
-      if (w < 160 || hash2(i, j - north, 13) > 0.85) continue;
-      const cx = field.X0 + i * 1000, cz = field.Z0 + j * 1000;
-      for (let k = 0; k < 6; k++) this.add(Math.round((cx + (rnd() - 0.5) * 1000) / 80) * 80 + (rnd() - 0.5) * 30, Math.round((cz + (rnd() - 0.5) * 1000) / 80) * 80 + (rnd() - 0.5) * 30);
-    }
-  }
-  // Points relative to their block's origin; block = 0: one block
-  points(mat, block) {
+  // Points relative to their block's origin
+  points(mat, block = 400000) {
     const B = new Map(), { pos, col } = this;
     for (let i = 0; i < pos.length; i += 3) {
-      const k = block ? Math.floor(pos[i] / block) + ',' + Math.floor(pos[i + 2] / block) : '';
+      const k = Math.floor(pos[i] / block) + ',' + Math.floor(pos[i + 2] / block);
       let b = B.get(k); if (!b) B.set(k, (b = { ox: pos[i], oz: pos[i + 2], p: [], c: [] }));
       b.p.push(pos[i] - b.ox, pos[i + 1], pos[i + 2] - b.oz); b.c.push(col[i], col[i + 1], col[i + 2]);
     }
@@ -470,7 +542,6 @@ class LightSet {
       g.setAttribute('color', new THREE.Float32BufferAttribute(b.c, 3));
       const p = new THREE.Points(g, mat);
       p.position.set(b.ox, 0, b.oz);
-      p.frustumCulled = !!block;
       p.userData.count = b.p.length / 3;
       return p;
     });
@@ -478,34 +549,27 @@ class LightSet {
 }
 const LIGHT_PAL = [[1, 0.78, 0.42], [1, 0.86, 0.6], [1, 0.95, 0.85], [0.95, 0.7, 0.35], [0.85, 0.9, 1]];
 function buildCityLights(field) {
-  // the map as it was before v1.14 first, with its own random numbers, so its lights stay where they were
-  const NR = 160, x1 = WEST.x1 - ((WEST.x1 - WEST.x0) % 1000) + 1000, z1 = field.Z0 + (field.H - 1) * 1000;
-  const L = new LightSet(field, 4242);
-  for (const c of field.cities.slice(0, CITIES.length)) L.town(c);
-  for (const _ of L.villages({ x0: field.X0, z0: field.Z0 + NR * 1000, x1, z1 })) ;
-  L.urban(NR, field.H, NR);
-  // v1.14: the northern Peninsula
-  const N = new LightSet(field, 4243);
-  for (const c of field.cities.slice(CITIES.length)) N.town(c);
-  for (const _ of N.villages({ x0: field.X0, z0: field.Z0, x1, z1: field.Z0 + (NR - 2) * 1000 })) ;
-  N.urban(0, NR, NR);
   const c = document.createElement('canvas'); c.width = c.height = 16;
   const x = c.getContext('2d'); const gr = x.createRadialGradient(8, 8, 0, 8, 8, 8);
   gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
   x.fillStyle = gr; x.fillRect(0, 0, 16, 16);
   const g = new THREE.Group();
   g.material = new THREE.PointsMaterial({ size: 3.0, sizeAttenuation: false, vertexColors: true, map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, fog: true, opacity: 1 });
-  g.add(...L.points(g.material, 0), ...N.points(g.material, 400000));
-  g.visible = false;
-  g.userData.count = (L.pos.length + N.pos.length) / 3;
+  g.visible = false; g.userData.count = 0;
+  if (field.landcover.world) for (const _ of addLights(field, g, field.landcover.world, 4242, { x0: field.X0, z0: field.Z0, x1: WEST.x1, z1: field.Z0 + (field.H - 1) * 1000 })) ;
   return g;
 }
-function* eastCityLights(field, group) {
-  const E = field.east, L = new LightSet(field, 4244);
-  for (const c of E.cities) { L.town(c); yield; }
-  yield* L.villages({ x0: SEAM_X + 1500, z0: E.Z0, x1: E.X0 + (E.W - 1) * E.C, z1: E.Z0 + (E.H - 1) * E.C });
-  group.add(...L.points(group.material, 400000));
+function* addLights(field, group, S, seed, R, x0) {
+  const L = new LightSet(field, seed);
+  yield* L.sheet(S, x0);
+  yield* L.villages(R);
+  group.add(...L.points(group.material));
   group.userData.count += L.pos.length / 3;
+  field.lcSlots.setNight(S, L.grid.G);
+}
+function* eastCityLights(field, group) {
+  const E = field.east;
+  if (field.landcover.east) yield* addLights(field, group, field.landcover.east, 4244, { x0: SEAM_X + 1500, z0: E.Z0, x1: E.X0 + (E.W - 1) * E.C, z1: E.Z0 + (E.H - 1) * E.C }, SEAM_X);
 }
 
 // Lake surfaces (Toba at 905 m, Maninjau, Singkarak, Kerinci, Ranau, Laut Tawar) share the sea's water material.
@@ -783,23 +847,6 @@ class Skylines {
   }
 }
 
-function puffTexture() {
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const x = c.getContext('2d');
-  for (let i = 0; i < 14; i++) {
-    const px = 30 + Math.random() * 68, py = 40 + Math.random() * 48, r = 18 + Math.random() * 26;
-    const g = x.createRadialGradient(px, py, 0, px, py, r);
-    g.addColorStop(0, 'rgba(255,255,255,0.55)');
-    g.addColorStop(1, 'rgba(255,255,255,0)');
-    x.fillStyle = g;
-    x.fillRect(0, 0, 128, 128);
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-
 // v1.7: the dispersed night cloud layer. Two broken sheets, at 5,200 and 8,000 ft, anchored to the
 // world (the texture scrolls with the camera position, so the gaps stay put as you fly through), dark
 // blue-grey with an orange tinge from the cities. City lights show through the gaps from above, and the
@@ -864,52 +911,34 @@ class CloudDeck {
   }
 }
 
+// v1.21: soft puffs with the light of the towers (softpuffs.js) instead of flat, evenly tinted sprites; same places and sizes
 class Clouds {
   constructor(scene) {
-    this.scene = scene;
-    this.cell = 4000;
-    this.mat = cloudStencil(new THREE.SpriteMaterial({ map: puffTexture(), color: 0xffffff, transparent: true, depthWrite: false, fog: true, opacity: 0.92 * CLOUD_ALPHA }));
-    this.active = new Map();
-    this.group = new THREE.Group();
+    this.cell = 4000; this.key = null; this.op = 1;
+    this.soft = new SoftPuffs((2 * Math.ceil(22000 / this.cell) + 3) ** 2 * 11, true);
+    this.soft.mesh.renderOrder = 0; this.soft.mesh.layers.set(WORLD_LAYER);
+    this.group = new THREE.Group(); this.group.add(this.soft.mesh);
     scene.add(this.group);
   }
-  // s = resolved/interpolated time-of-day state (tint precomputed per preset in resolveTod)
-  setTint(s) {
-    this.mat.color.copy(s.cloud);
-    this.mat.opacity = s.cloudOpacity * CLOUD_ALPHA; // v1.14: 25 % more transparent
-  }
-  update(cp, R) {
-    const c = this.cell, r = Math.ceil(Math.min(R, 22000) / c);
-    const ix0 = Math.floor(cp.x / c), iz0 = Math.floor(cp.z / c);
-    const keep = new Set();
-    for (let iz = iz0 - r; iz <= iz0 + r; iz++) {
-      for (let ix = ix0 - r; ix <= ix0 + r; ix++) {
-        const k = ix + ',' + iz;
-        keep.add(k);
-        if (this.active.has(k)) continue;
+  // s = resolved/interpolated time-of-day state
+  setTint(s) { if (Math.abs(this.op - s.cloudOpacity) > 0.01) { this.op = s.cloudOpacity; this.key = null; } this.tint = s.cloud; }
+  // light: world.js cbLight
+  update(cp, R, fog, dir, sunK, light) {
+    const c = this.cell, D = Math.min(R, 22000), r = Math.ceil(D / c) + 1, ix0 = Math.floor(cp.x / c), iz0 = Math.floor(cp.z / c), key = ix0 + ',' + iz0 + ',' + r;
+    if (key !== this.key) {
+      this.key = key;
+      const list = [], op = Math.min(1, this.op * CLOUD_ALPHA * 1.1);
+      for (let iz = iz0 - r; iz <= iz0 + r; iz++) for (let ix = ix0 - r; ix <= ix0 + r; ix++) {
         const h = hash2(ix, iz, 5);
-        if (h > 0.34) { this.active.set(k, null); continue; }
-        const rnd = mulberry32(Math.floor(h * 1e9));
-        const cx = (ix + 0.2 + rnd() * 0.6) * c, cz = (iz + 0.2 + rnd() * 0.6) * c;
-        const cy = 1500 + rnd() * 1300;
-        const g = new THREE.Group();
-        const n = 4 + Math.floor(rnd() * 5);
-        const size = 260 + rnd() * 420;
-        for (let i = 0; i < n; i++) {
-          const s = new THREE.Sprite(this.mat);
-          s.position.set(cx + (rnd() - 0.5) * size * 1.6, cy + (rnd() - 0.3) * size * 0.35, cz + (rnd() - 0.5) * size * 1.6);
-          const k2 = size * (0.7 + rnd() * 0.7);
-          s.scale.set(k2 * 1.4, k2, 1);
-          s.layers.set(WORLD_LAYER);
-          g.add(s);
-        }
-        g.layers.set(WORLD_LAYER);
-        this.group.add(g);
-        this.active.set(k, g);
+        if (h > 0.34) continue;
+        const rnd = mulberry32(Math.floor(h * 1e9)), cx = (ix + 0.2 + rnd() * 0.6) * c, cz = (iz + 0.2 + rnd() * 0.6) * c, cy = 1500 + rnd() * 1300;
+        const n = 4 + Math.floor(rnd() * 5), size = 260 + rnd() * 420, Rh = size * 1.25;
+        const add = (x, y, z, s, asp) => list.push(cx + x, cy + y, cz + z, s, asp, Math.floor(rnd() * 4), 0.5, op, x, y, z, Rh);
+        for (let i = 0; i < n; i++) { const x = (rnd() - 0.5) * size * 1.6, y = (rnd() - 0.3) * size * 0.35, z = (rnd() - 0.5) * size * 1.6; add(x, y, z, size * (0.7 + rnd() * 0.7) * 0.64, 1.5); }
+        for (let i = 0; i < 3; i++) add((rnd() - 0.5) * size * 0.8, size * (0.3 + rnd() * 0.25), (rnd() - 0.5) * size * 0.8, size * (0.26 + rnd() * 0.16), 1.2); // smaller heads on top
       }
+      this.soft.set(list);
     }
-    for (const [k, g] of this.active) {
-      if (!keep.has(k)) { if (g) this.group.remove(g); this.active.delete(k); }
-    }
+    this.soft.sort(cp); this.soft.light(fog, dir, sunK); this.soft.sunlight(light, this.tint); this.soft.mat.uniforms.uFade.value.set(r * c * 0.8, r * c * 0.97);
   }
 }

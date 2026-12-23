@@ -461,7 +461,7 @@ export function buildRoutes(airports) {
 function buildVariants(r, A, B) {
   let ids = A.icao && B.icao ? enrouteIds(PROCEDURES, A.icao, B.icao) : [];
   // v1.12 (second round): a route no charted SID reaches is dropped when another route of the pair starts where
-  // the SIDs end. WIII→WSSS 02 starts at BIKAL, but every CGK SID (07L, 25L) ends at DOLTA, the first fix of
+  // the SIDs end. WIII→WSSS 02 started at BIKAL (until v1.16; now DOLTA), but every CGK SID (07L, 25L) ends at DOLTA, the first fix of
   // route 01: route 02 was flown as the SID to DOLTA, a 36 NM direct leg north-east to BIKAL and a sharp turn back
   // north-west to BIDAK, instead of DOLTA → GUSKO.
   if (ids.length > 1) {
@@ -538,7 +538,7 @@ export function assignAircraft(r, key, fixedPool = null) {
 }
 
 // Scenario stages are defined against real airports/routes (config.js); fill in runway directions,
-// climb-out boxes and the airborne start of the landing stage.
+// climb-out boxes and the stand.
 export function prepareStages(stages, airports, routes) {
   const ap = (id) => airports.find((a) => a.id === id);
   for (const st of stages) {
@@ -564,34 +564,11 @@ export function prepareStages(stages, airports, routes) {
       st.boxes.sort((p, q) => along(p) - along(q));
       for (let i = 1; i < st.boxes.length; i++) if (st.boxes[i].alt < st.boxes[i - 1].alt) st.boxes[i] = { ...st.boxes[i], alt: st.boxes[i - 1].alt + 500 };
     }
-    if (st.start.type === 'air' && st.start.route) {
-      const r = routes.find((q) => q.id === st.start.route);
-      st.arrDir = r.arrDir; st.arrRwy = r.arrRwy;
-      // walk back from the 12 NM fix along the route
-      const bs = r.boxes, iaf = bs[bs.length - 1];
-      let left = st.start.before * NM, k = bs.length - 1, px = iaf.x, pz = iaf.z, alt = iaf.alt;
-      while (k > 0 && left > 0) {
-        const q = bs[k - 1], L = Math.hypot(q.x - bs[k].x, q.z - bs[k].z);
-        const t = Math.min(1, left / L);
-        px = bs[k].x + (q.x - bs[k].x) * t; pz = bs[k].z + (q.z - bs[k].z) * t;
-        alt = bs[k].alt + (q.alt - bs[k].alt) * t;
-        left -= L * t; if (left > 0) k--;
-      }
-      const hdg = (Math.atan2(iaf.x - px, -(iaf.z - pz)) / DEG + 360) % 360;
-      const startAlt = Math.round(Math.min(alt, iaf.alt + st.start.before * 320) / 100) * 100;
-      Object.assign(st.start, { x: Math.round(px), z: Math.round(pz), alt: startAlt, hdg, flaps: false, gear: false, thrust: 0.3 });
-      st.boxes = [{ ...iaf }];
-      const B = ap(st.to);
-      const RB = B.runwayFor(r.arrRwy);
-      st.arrGate = B.pickStand(st.gateSeed || 1, RB.ops.arrivalTarget(RB.dir));
-      st.desc = st.desc.replace('your gate', `gate ${B.standName(st.arrGate)}`);
-      st.profile = [{ x: px, z: pz, alt: startAlt * FT }, { x: iaf.x, z: iaf.z, alt: iaf.alt * FT }];
-    }
   }
   return stages;
 }
 
-// Terrain profiles for the scenario stages (kept below the climb-out and the arrival leg)
+// Terrain profiles for the scenario stages (kept below the climb-out)
 export function scenarioProfiles(stages, airports) {
   const out = [];
   for (const st of stages) {
@@ -600,7 +577,6 @@ export function scenarioProfiles(stages, airports) {
       const sg = st.depDir ? -1 : 1;
       out.push([{ ...A.toWorld(-sg * A.L2, 0), alt: A.elev }, { ...A.toWorld(sg * A.L2, 0), alt: A.elev + 150 }, ...st.boxes.map((b) => ({ x: b.x, z: b.z, alt: b.alt * FT }))]);
     }
-    if (st.profile) out.push(st.profile);
   }
   return out;
 }
@@ -609,7 +585,7 @@ export function scenarioProfiles(stages, airports) {
 // procedures (WIII, WIBB, WIMM), a mode (taxi gate → runway, take-off flying a SID, landing flying a STAR to a
 // gate), the runway, the SID / STAR and the gate; any of them may be "random". Returns the options available and
 // builds the stage; random picks use `seed` (a new one per start, so every start is a new combination).
-export const CUSTOM_AIRPORTS = ['CGK', 'PKU', 'KNO', 'PDG', 'BDO', 'YIA', 'UPG', 'PEN', 'MDC', 'MNA', 'NAH', 'BRG', 'IAX']; // v1.12 (second round): + PDG (WIEE) and BDO (WICC); v1.14: + YIA (WAHI), UPG (WAAA), PEN (WMKP); twenty-seventh round: + Manado (WAMM) and the North Sulawesi islands (WAMN, WAMH, WAMO, WAMS)
+export const CUSTOM_AIRPORTS = ['CGK', 'SIN', 'PKU', 'KNO', 'PDG', 'BDO', 'YIA', 'UPG', 'PEN', 'MDC', 'MNA', 'NAH', 'BRG', 'IAX']; // v1.12 (second round): + PDG (WIEE) and BDO (WICC); v1.14: + YIA (WAHI), UPG (WAAA), PEN (WMKP); twenty-seventh round: + Manado (WAMM) and the North Sulawesi islands (WAMN, WAMH, WAMO, WAMS); v1.21: + SIN (WSSS)
 export function customOptions(A) {
   if (!A || !A.icao) return null;
   const o = procedureOptions(PROCEDURES, A.icao);

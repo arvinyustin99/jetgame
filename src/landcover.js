@@ -7,6 +7,8 @@
 //    the airfield class is painted as mown grass cells (v1.14; was transparent, which showed the blurred terrain colour)
 //    under the airport's pavement and buildings, and the last 800 m to
 //    a grid's edge dissolve into the world layer.
+//  - v1.19: the same grids round the volcanoes (keys VOLCANO-…, tools/volcanoes.mjs), with rock and crater lakes in the
+//    volcano's own colour and a light / dark step a cell from the picture (tex). They share the slots with the airports.
 //  - TerrainField colours its vertices from the classes and places trees and houses by them (finest grid first).
 import * as THREE from 'three';
 import { inflateSync } from 'three/examples/jsm/libs/fflate.module.js';
@@ -14,7 +16,7 @@ import { project } from './geo.js';
 import { srgbToLinear, hash2, clamp } from './util.js';
 import { LANDCOVER } from './gen/landcover.js';
 
-export const LC = { WATER: 1, TREES: 2, GREEN: 3, DRY: 4, BUILT: 5, ROOFS: 6, AIRFIELD: 7 };
+export const LC = { WATER: 1, TREES: 2, GREEN: 3, DRY: 4, BUILT: 5, ROOFS: 6, AIRFIELD: 7, ROCK: 8, CRATER_LAKE: 9 };
 // sRGB 0–1, the game's terrain palette (src/field.js C)
 export const LC_SRGB = [null, [0.10, 0.22, 0.30], [0.12, 0.27, 0.11], [0.42, 0.58, 0.24], [0.58, 0.52, 0.34], [0.50, 0.49, 0.47], [0.55, 0.30, 0.22], [0.42, 0.57, 0.28]];
 export const LC_LIN = LC_SRGB.map((c) => c && c.map(srgbToLinear));
@@ -30,7 +32,10 @@ export function decodeLandcover(lc) {
   if (lc.enc === 'deflate') cls = inflateSync(b64bytes(lc.data));
   else { cls = new Uint8Array(lc.w * lc.h); let k = 0; for (const run of lc.rle.split('.')) { const n = parseInt(run.slice(1), 36); cls.fill(+run[0], k, k + n); k += n; } }
   const b = lc.bounds, a = project(b.north, b.west), c = project(b.south, b.east);
-  return { ...lc, rle: undefined, data: undefined, cls, x0: a.x, z0: a.z, x1: c.x, z1: c.z };
+  // v1.19: a volcano's grid: its own colours for rock and crater lake (the imagery is darker than the game's palette)
+  const srgb = lc.own ? [...LC_SRGB] : LC_SRGB;
+  if (lc.own) for (const k of [LC.ROCK, LC.CRATER_LAKE]) srgb[k] = (lc.own[k] || [0.30, 0.27, 0.26]).map((c) => Math.min(0.9, c * 1.2));
+  return { ...lc, rle: undefined, data: undefined, tex: lc.tex ? inflateSync(b64bytes(lc.tex)) : null, srgb, lin: lc.own ? srgb.map((c) => c && c.map(srgbToLinear)) : LC_LIN, cls, x0: a.x, z0: a.z, x1: c.x, z1: c.z };
 }
 
 export class Landcover {
@@ -38,6 +43,8 @@ export class Landcover {
     const byId = new Map(airports.map((ap) => [ap.id, ap]));
     // finest first: where grids overlap (CGK inside Halim's box) the finer one decides
     this.list = Object.keys(LANDCOVER).filter((k) => k !== 'WORLD' && byId.has(k)).map((k) => ({ ap: byId.get(k), ...decodeLandcover(LANDCOVER[k]) })).sort((a, b) => a.cellM - b.cellM);
+    // v1.19: the volcanoes' grids first (they end short of the runways)
+    this.list.unshift(...Object.keys(LANDCOVER).filter((k) => /^VOLCANO-/.test(k)).map((k) => ({ ap: null, volcano: k, ...decodeLandcover(LANDCOVER[k]) })));
     this.world = LANDCOVER.WORLD ? decodeLandcover(LANDCOVER.WORLD) : null;
     this.any = this.list.length > 0 || !!this.world;
     this.east = null; // v1.14: the east sheet (key EAST, 800 m), unpacked by enableEast
@@ -55,9 +62,9 @@ export class Landcover {
       const fi = ((x - L.x0) / (L.x1 - L.x0)) * L.w, fj = ((z - L.z0) / (L.z1 - L.z0)) * L.h;
       const i = clamp(Math.floor(fi), 0, L.w - 1), j = clamp(Math.floor(fj), 0, L.h - 1);
       const e = clamp((Math.min(fi, L.w - fi, fj, L.h - fj) * L.cellM) / FADE_M, 0, 1);
-      if (e >= 1 || !this.world) return { c: L.cls[j * L.w + i], e, world: false };
+      if (e >= 1 || !this.world) return { c: L.cls[j * L.w + i], e, world: false, L, q: j * L.w + i };
       const w = this.worldAt(x, z); // the edge band blends into the world layer
-      if (!w || hash2(Math.floor(x / 40), Math.floor(z / 40), 23) < e) return { c: L.cls[j * L.w + i], e: 1, world: false };
+      if (!w || hash2(Math.floor(x / 40), Math.floor(z / 40), 23) < e) return { c: L.cls[j * L.w + i], e: 1, world: false, L, q: j * L.w + i };
       return w;
     }
     return this.world ? this.worldAt(x, z) : null;
@@ -85,6 +92,8 @@ export class Landcover {
 }
 const cellOf = (L, x, z) => L.cls[clamp(Math.floor(((z - L.z0) / (L.z1 - L.z0)) * L.h), 0, L.h - 1) * L.w + clamp(Math.floor(((x - L.x0) / (L.x1 - L.x0)) * L.w), 0, L.w - 1)];
 
+// v1.19: brightness of the light / dark steps of a volcano's grid (tex 0-7, 3.5 = the median of its class)
+export const TEX_K = [0, 1, 2, 3, 4, 5, 6, 7].map((t) => 2 ** ((t - 3.5) / 5));
 // an airport canvas: up to 3 pixels per class cell (≤ 3000 px), class edges jittered so cells read as organic patches,
 // patterned per class. A generator: each step paints a band of rows (LandcoverSlots spreads it over frames).
 function* paintCanvas(L) {
@@ -98,12 +107,14 @@ function* paintCanvas(L) {
       const c = L.cls[j * L.w + i], o = (y * W + x) * 4;
       const edge = Math.min(i, L.w - 1 - i, j, L.h - 1 - j) * L.cellM;
       const h = hash2(x, y, 7), a = c !== 0 ? clamp(edge / FADE_M, 0, 1) : 0; // v1.14: the airfield is painted too (mown grass cells)
-      let col = LC_SRGB[c] || LC_SRGB[LC.GREEN], k = 0.92 + h * 0.16;
+      let col = L.srgb[c] || LC_SRGB[LC.GREEN], k = 0.92 + h * 0.16;
       if (c === LC.ROOFS) col = h > 0.35 ? roofs[Math.floor(hash2(x, y, 3) * 4)] : LC_SRGB[LC.TREES]; // roofs between garden trees
       else if (c === LC.TREES) k = h > 0.55 ? 0.78 : 1.05; // canopy crowns and shade
       else if (c === LC.BUILT) k = 0.8 + h * 0.4;
       else if (c === LC.GREEN) { const f = hash2(Math.floor(x / 14), Math.floor(y / 11), 5); k = 0.88 + f * 0.24 + h * 0.06; } // field patches
       else if (c === LC.AIRFIELD) { const f = hash2(Math.floor(x / (2 * S)), Math.floor(y / (2 * S)), 23); k = 0.9 + f * 0.14 + h * 0.05; } // v1.14: mown grass in two-cell blocks, the same grid as around it
+      else if (c === LC.CRATER_LAKE) k = 1;
+      if (L.tex) k *= TEX_K[L.tex[j * L.w + i]]; // v1.19: a volcano's gullies, lava streams and ash
       d[o] = Math.min(255, col[0] * k * 255); d[o + 1] = Math.min(255, col[1] * k * 255); d[o + 2] = Math.min(255, col[2] * k * 255);
       d[o + 3] = a * 255;
     }
@@ -140,10 +151,12 @@ export class LandcoverSlots {
     this.uni = {};
     for (let k = 0; k < SLOTS; k++) { this.uni['uLcMap' + k] = { value: null }; this.uni['uLcBox' + k] = { value: new THREE.Vector4(0, 0, 0, 0) }; }
     for (const k of ['uLcWorld', 'uLcEast']) { this.uni[k] = { value: null }; this.uni[k + 'Box'] = { value: new THREE.Vector4(0, 0, 0, 0) }; }
+    // v1.21, the glowing tiles at night: built-up share per cell of the two sheets; x strength, y how far the tiles have grown (log2)
+    this.uni.uNlWorld = { value: null }; this.uni.uNlEast = { value: null }; this.uni.uNl = { value: new THREE.Vector2(0, 0) };
     this.tex = new Map(); this.job = null; this.blank = null;
     if (typeof document === 'undefined') return;
     for (let k = 0; k < SLOTS; k++) this.uni['uLcMap' + k].value = this.blankTex;
-    this.uni.uLcWorld.value = this.uni.uLcEast.value = this.blankTex;
+    this.uni.uLcWorld.value = this.uni.uLcEast.value = this.uni.uNlWorld.value = this.uni.uNlEast.value = this.blankTex;
     if (landcover.world) for (const _ of this.sheet('uLcWorld', landcover.world)) ;
   }
   *sheet(key, W) {
@@ -152,12 +165,20 @@ export class LandcoverSlots {
     this.uni[key].value = r.value;
     this.uni[key + 'Box'].value.set(W.x0, W.z0, W.x1 - W.x0, W.z1 - W.z0);
   }
+  setNight(S, G) {
+    if (typeof document === 'undefined') return;
+    const t = new THREE.DataTexture(G, S.w, S.h, THREE.RedFormat, THREE.UnsignedByteType);
+    t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.unpackAlignment = 1; t.needsUpdate = true;
+    this.uni[S === this.lc.world ? 'uNlWorld' : 'uNlEast'].value = t;
+  }
   *eastSteps() { if (typeof document !== 'undefined' && this.lc.east) yield* this.sheet('uLcEast', this.lc.east); } // v1.14
   get blankTex() { if (!this.blank) { this.blank = new THREE.DataTexture(new Uint8Array(4), 1, 1); this.blank.needsUpdate = true; } return this.blank; }
   update(x, z, force = false, budgetMs = 4) {
     if (typeof document === 'undefined') return;
     const dist = (L) => Math.hypot(Math.max(L.x0 - x, 0, x - L.x1), Math.max(L.z0 - z, 0, z - L.z1));
-    const want = this.lc.list.filter((L) => dist(L) < 60000).sort((a, b) => dist(a) - dist(b)).slice(0, SLOTS);
+    // v1.19: a volcano waits behind the airports up to 8 km further away than it (the runway ahead matters more)
+    const rank = (L) => dist(L) + (L.volcano ? 8000 : 0);
+    const want = this.lc.list.filter((L) => dist(L) < 60000).sort((a, b) => rank(a) - rank(b)).slice(0, SLOTS);
     for (const L of want) {
       if (this.tex.has(L)) continue;
       if (force) {
@@ -173,8 +194,8 @@ export class LandcoverSlots {
     }
     // free canvases no longer wanted (two spare kept)
     for (const [L, t] of this.tex) if (this.tex.size > SLOTS + 2 && !want.includes(L)) { t.dispose(); this.tex.delete(L); }
-    // slots in drawing order: coarser / farther grids first, so the finest nearest one ends on top
-    const ready = want.filter((L) => this.tex.has(L)).sort((a, b) => b.cellM - a.cellM || dist(b) - dist(a));
+    // slots in drawing order: coarser / farther grids first, so the finest nearest one ends on top (v1.19: a volcano's on top of an airport's, as in Landcover.at)
+    const ready = want.filter((L) => this.tex.has(L)).sort((a, b) => (a.volcano ? 1 : 0) - (b.volcano ? 1 : 0) || b.cellM - a.cellM || dist(b) - dist(a));
     for (let k = 0; k < SLOTS; k++) {
       const L = ready[k];
       this.uni['uLcMap' + k].value = L ? this.tex.get(L) : this.blankTex;
@@ -182,6 +203,33 @@ export class LandcoverSlots {
     }
   }
 }
+
+// v1.21: the towns at night from above: the ground's built-up share, in square tiles of one colour each. A tile is TILE_M wide
+// times 2 for every step up; the step follows the camera's height (uNl.y) and, farther off, the size of a pixel on the ground, and
+// two steps blend into each other, so tiles merge without a jump and none is smaller than about two pixels.
+const TILE_M = 200;
+const NIGHT_DECL = `uniform sampler2D uNlWorld; uniform sampler2D uNlEast; uniform vec2 uNl;
+float nlShare(vec2 p, float size) {
+  vec2 u = (p - uLcWorldBox.xy) / max(uLcWorldBox.zw, vec2(1.0)), v = (p - uLcEastBox.xy) / max(uLcEastBox.zw, vec2(1.0));
+  float w = 0.0;
+  if (u.x > 0.0 && u.x < 1.0 && u.y > 0.0 && u.y < 1.0) w = textureLod(uNlWorld, u, max(0.0, log2(size / 400.0))).r;
+  if (v.x > 0.0 && v.x < 1.0 && v.y > 0.0 && v.y < 1.0) w = max(w, textureLod(uNlEast, v, max(0.0, log2(size / 800.0))).r);
+  return w;
+}
+vec3 nlTile(vec2 p, float size) {
+  vec2 id = floor(p / size); float w = nlShare((id + 0.5) * size, size);
+  if (w < 0.03) return vec3(0.0);
+  float h = lcHash(id * 1.37 + size * 0.013), g = lcHash(id * 0.71 + 19.0 + size * 0.017);
+  vec3 c = g < 0.55 ? vec3(1.0, 0.62, 0.26) : g < 0.85 ? vec3(1.0, 0.76, 0.46) : vec3(0.92, 0.90, 0.85); // sodium, warm white, white
+  return c * pow(w, 0.7) * (0.35 + 1.1 * h * h);
+}
+`;
+const NIGHT_BODY = `
+  if (uNl.x > 0.002) {
+    float px = sqrt(length(dFdx(vLcW)) * length(dFdy(vLcW))), st = clamp(max(uNl.y, log2(max(px, 0.01) * 2.5 / ${TILE_M}.0)), 0.0, 5.0), s0 = floor(st), a = ${TILE_M}.0 * exp2(s0);
+    totalEmissiveRadiance += uNl.x * NIGHT_K * (1.0 - vLcR) * mix(nlTile(vLcW, a), nlTile(vLcW, a * 2.0), smoothstep(0.5, 1.0, st - s0));
+  }
+`.replace('NIGHT_K', '0.6');
 
 // Paints the world layer and the airport slots into a terrain material (keeps any onBeforeCompile already set).
 // The fragment's world x/z picks the texels. Under an airport grid the world layer gives way (fading over the
@@ -209,7 +257,8 @@ export function applyLandcover(material, slots) {
     Object.assign(sh.uniforms, slots.uni);
     // aReef: tiles without it (the far terrain) read the default 0
     sh.vertexShader = 'attribute float aReef; varying vec2 vLcW; varying float vLcR;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vLcW = (modelMatrix * vec4(transformed, 1.0)).xz; vLcR = aReef;');
-    sh.fragmentShader = decl + '\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n float lcCov = 0.0;\n' + cover + '\n' + world + '\n' + slotsBody);
+    sh.fragmentShader = decl + '\n' + NIGHT_DECL + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n float lcCov = 0.0;\n' + cover + '\n' + world + '\n' + slotsBody)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>' + NIGHT_BODY);
   };
   // v1.12 (second round): the key must name the shader edit this wraps (prev). three.js keys a program by the
   // material's onBeforeCompile text, which is this wrapper for every material, so the terrain tiles and the far

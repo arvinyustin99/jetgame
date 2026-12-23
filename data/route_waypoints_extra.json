@@ -37,7 +37,7 @@
    "source": {
     "type": "extrapolated",
     "reference": "data/procedures/enroute/09_WIII_WAHI.json",
-    "note": "PUSPA, LUTKI and DAGUM as Jakarta–Bandung, Cilacap VOR, then the CLP 1A arrival over the sea to RWY 29; Removed hairpin: PUSPA (140° turn next to CGK)"
+    "note": "PW 2A (runway 07L) or PW 2C (25L), Bandung and Cilacap VORs, then the CLP 1A arrival over the sea to RWY 29; Removed hairpin: PUSPA (140° turn next to CGK)"
    },
    "waypoints": [
     {
@@ -1245,7 +1245,7 @@
    "source": {
     "type": "extrapolated",
     "reference": "data/procedures/enroute/11_WIII_WICC.json",
-    "note": "ADJIS, LUTKI and DAGUM over the Purwakarta hills, then the CC500 arrival into the Bandung basin"
+    "note": "DIYAN (runway 07R), IDNAP (07L) or NUREN (25L), over the Purwakarta hills, then the CC500 arrival into the Bandung basin"
    },
    "waypoints": [
     {
@@ -1547,7 +1547,7 @@
    "source": {
     "type": "airway route (generated)",
     "reference": "data/procedures/enroute/12_WIII_WAAA.json",
-    "note": "G461 to Semarang VOR, W52 along the Java Sea, then the OVINA 1C arrival NAZUL EMYRE BADOK to RWY 03 (flightplandatabase.com plan 4262508)"
+    "note": "CA 2B (runway 07R) or CA 2C (25L), G461 to Semarang VOR, W52 along the Java Sea, then the OVINA 1C arrival NAZUL EMYRE BADOK to RWY 03 (flightplandatabase.com plan 4262508)"
    },
    "waypoints": [
     {
@@ -5345,7 +5345,7 @@
    "source": {
     "type": "game procedures (v1.14)",
     "reference": "data/procedures/enroute/32_WAMM_WAMO.json",
-    "note": "PEDNO 1B (RWY 36) to GUPKA or PEDNO 1A (RWY 18) to MIMUS, then the SITAR 1B arrival to RWY 02"
+    "note": "PEDNO 1B (RWY 36) to GUPKA or PEDNO 1A (RWY 18) to GUSNA, then the SITAR 1B arrival south-west of Tagulandang to RWY 02"
    },
    "waypoints": [
     {

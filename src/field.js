@@ -1,6 +1,6 @@
 import { createNoise2D } from './noise.js';
 import { clamp, lerp, smoothstep, hash2, srgbToLinear } from './util.js';
-import { Landcover, LandcoverSlots, LC, LC_LIN } from './landcover.js';
+import { Landcover, LandcoverSlots, LC, LC_LIN, TEX_K } from './landcover.js';
 import { sharedDem } from './dem.js';
 import { project, WEST, EAST, decodeRing, LAT0, LON0, M_PER_DEG_LAT, M_PER_DEG_LON } from './geo.js';
 import { SPINES, PEAKS, PLATEAUS, LAKES, CITIES, CITIES_NORTH, CITIES_EAST, SETTLED } from './region.js';
@@ -573,7 +573,7 @@ export class TerrainField extends MapGrid {
       const wet = dm.h < 1.5 && this.landcover.any && this.landcover.water(x, z);
       if (dm.h < 1.5 && d > 0.3 && !wet) dm.h = 1.5 + 2 * smoothstep(0.3, 2, d);
       if (dm.h > 0) {
-        const fine = this.fbm(this.nB, x / 1700, z / 1700, 3) * Math.min(45, 3 + dm.h * 0.02) * smoothstep(0, 30, dm.h);
+        const fine = this.fbm(this.nB, x / 1700, z / 1700, 3) * Math.min(45, 3 + dm.h * 0.02) * smoothstep(0, 30, dm.h) * (1 - 0.8 * dm.crisp);
         h = lerp(h, dm.h + fine, dm.w);
       } else h = lerp(h, Math.min(h, wet ? -3 : h, dm.h), dm.w);
       if (S.f && !wet) {
@@ -816,7 +816,8 @@ export class TerrainField extends MapGrid {
         const jv = this.javaWeight(x, z);
         if (jv > 0.5) { // Java: fish ponds (tambak) along the north coast, black volcanic sand on the south coast
           const lat = LAT0 - z / M_PER_DEG_LAT;
-          pc = lat < -7.4 ? C.blackSand : hash2(Math.floor(x / 160), Math.floor(z / 120), 41) < 0.7 ? C.tambak : C.mangrove;
+          const krakatau = lat > -6.22 && LON0 + x / M_PER_DEG_LON < 105.55; // v1.19: volcanic sand there too
+          pc = lat < -7.4 || krakatau ? C.blackSand : hash2(Math.floor(x / 160), Math.floor(z / 120), 41) < 0.7 ? C.tambak : C.mangrove;
         }
         r = lerp(r, pc[0], m); g = lerp(g, pc[1], m); b = lerp(b, pc[2], m);
       }
@@ -834,7 +835,7 @@ export class TerrainField extends MapGrid {
     // generated montane colours take over again)
     const lc = this.landcover.any ? this.landcover.at(x, z) : null;
     if (lc && lc.c && lc.c !== LC.AIRFIELD && !(ap && ap.isPaved(...Object.values(ap.toLocal(x, z)), 170))) {
-      const pc = LC_LIN[lc.c], k = 0.94 + hash2(Math.floor(x / 60), Math.floor(z / 60), 17) * 0.12, m = lc.e * (lc.world ? 1 - smoothstep(1800, 2600, h) : 1);
+      const pc = lc.L ? lc.L.lin[lc.c] : LC_LIN[lc.c], k = (0.94 + hash2(Math.floor(x / 60), Math.floor(z / 60), 17) * 0.12) * (lc.L && lc.L.tex ? TEX_K[lc.L.tex[lc.q]] ** 2.2 : 1), m = lc.e * (lc.world ? 1 - smoothstep(1800, 2600, h) : 1);
       r = lerp(r, pc[0] * k, m); g = lerp(g, pc[1] * k, m); b = lerp(b, pc[2] * k, m);
     }
     out[0] = r; out[1] = g; out[2] = b;

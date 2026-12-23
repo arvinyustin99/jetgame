@@ -3,6 +3,7 @@
 //   node tools/dem.mjs --world [--cell=400] [--zoom=9] [--offline]          the west sheet of the map (src/geo.js WEST)
 //   node tools/dem.mjs --east [--cell=800] [--offline]                      v1.14: the east sheet (src/geo.js EAST), the mean of --sub=3 × 3 samples a cell
 //   node tools/dem.mjs --east --name=ujungpandang --bounds=N,S,W,E --cell=200 [--zoom=10]   a finer box inside the east sheet
+//   node tools/dem.mjs --world --name=krakatau --bounds=N,S,W,E --cell=60 --zoom=12 --fade=800   v1.19: a finer box inside the west sheet
 //   node tools/dem.mjs <ICAO> [--size=40000] [--cell=90] [--zoom=12] [--extend=N,E,S,W] [--offline]   a box around an airport
 //
 // Settings used: --world (400 m cells, zoom 9 ≈ 300 m/px). The airport boxes (BDO, YIA at 90 m) were replaced by the
@@ -50,6 +51,7 @@ if (WORLD || ISEAST) {
   const ext = (args.find((a) => a.startsWith('--extend=')) || '--extend=0,0,0,0').split('=')[1].split(',').map(Number);
   bounds = { north: bounds.north + (ext[0] * 1000) / M_PER_DEG_LAT, east: bounds.east + (ext[1] * 1000) / M_PER_DEG_LON, south: bounds.south - (ext[2] * 1000) / M_PER_DEG_LAT, west: bounds.west - (ext[3] * 1000) / M_PER_DEG_LON };
 }
+if (WORLD && args.some((a) => a.startsWith('--bounds=')) && !args.some((a) => a.startsWith('--name='))) throw new Error('--world --bounds needs --name: without it the box would replace the whole west sheet');
 const W = Math.round(((bounds.east - bounds.west) * M_PER_DEG_LON) / CELL), H = Math.round(((bounds.north - bounds.south) * M_PER_DEG_LAT) / CELL);
 bounds.east = bounds.west + (W * CELL) / M_PER_DEG_LON; bounds.south = bounds.north - (H * CELL) / M_PER_DEG_LAT; // whole cells
 
@@ -62,7 +64,7 @@ async function getTile(x, y) {
   const url = `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${Z}/${x}/${y}.png`;
   for (let attempt = 0; ; attempt++) {
     try {
-      const res = await fetch(url, { headers: { 'User-Agent': 'jetline-dev (game terrain build)' } });
+      const res = await fetch(url, { headers: { 'User-Agent': 'terrain-build/1.0' } });
       if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
       fs.mkdirSync(CACHE, { recursive: true });
       fs.writeFileSync(f, Buffer.from(await res.arrayBuffer()));
@@ -113,7 +115,7 @@ const packed = zlib.deflateRawSync(Buffer.from(delta.buffer), { level: 9 });
 const NAME = (args.find((a) => a.startsWith('--name=')) || '').slice(7);
 const out = { icao: ICAO, iata: AP ? AP.iata + (NAME ? `-${NAME}` : '') : ICAO + (NAME ? `-${NAME}` : ''), bounds, w: W, h: H, cellM: CELL, fadeM: FADE, credit: CREDIT, enc: 'delta-deflate', data: packed.toString('base64') };
 fs.mkdirSync(path.join('data', 'terrain'), { recursive: true });
-const file = path.join('data', 'terrain', `${WORLD ? 'world' : (ISEAST ? 'east' : ICAO) + (NAME ? `-${NAME}` : '')}.dem.json`);
+const file = path.join('data', 'terrain', `${(WORLD ? 'world' : ISEAST ? 'east' : ICAO) + (NAME ? `-${NAME}` : '')}.dem.json`);
 fs.writeFileSync(file, JSON.stringify(out));
 const arp = AP ? ` at the airport ${sample(AP.lat, AP.lon).toFixed(0)} m (field ${(AP.elevation_ft * 0.3048).toFixed(0)} m),` : '';
 console.log(`${ICAO}: ${n} tiles (zoom ${Z}), ${W}×${H} @ ${CELL} m, land ${((land * CELL * CELL) / 1e6).toFixed(0)} km², highest ${hi} m,${arp} → ${file} (${(fs.statSync(file).size / 1024).toFixed(0)} KB)`);

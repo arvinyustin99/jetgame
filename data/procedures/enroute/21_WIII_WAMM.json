@@ -1,13 +1,13 @@
 {
-    "note": "CGK to MDC (v1.14 thirtieth round). RNAV route T9 (Jakarta-Manado, AIP ENR 3.3) as far as the supplied fixes give it: the Soekarno-Hatta departure to ABILO, BUTNU (WAOO), ELAPA (WAFF), UDEVA (WAMG), then the ARITO 1C arrival to RWY 18 or ARITO 1D to RWY 36. Four runway combinations: 01 25L→18, 02 07L→18, 03 25L→36, 04 07L→36. ABILO → BUTNU is a direct leg (the T9 fixes between them are not in the files).",
+    "note": "CGK to MDC (v1.14 thirtieth round). RNAV route T9 (Jakarta-Manado, AIP ENR 3.3) as far as the supplied fixes give it: the Soekarno-Hatta departure to ABILO, BUTNU (WAOO), ELAPA (WAFF), UDEVA (WAMG), then the ARITO 1C arrival to RWY 18 or ARITO 1D to RWY 36. Four runway combinations: 01 25L→18, 02 07L→18, 03 25L→36, 04 07L→36. ABILO → BUTNU is a direct leg (the T9 fixes between them are not in the files). v1.16: EGUKO, the chart exit on T9, replaces ABILO: EGUKO 2C from 25L, EGUKO 2A from 07L.",
     "route": {
         "01": {
             "RW25L": {
                 "next": [
-                    "ABILO"
+                    "EGUKO"
                 ]
             },
-            "ABILO": {
+            "EGUKO": {
                 "next": [
                     "BUTNU"
                 ]
@@ -41,10 +41,10 @@
         "02": {
             "RW07L": {
                 "next": [
-                    "ABILO"
+                    "EGUKO"
                 ]
             },
-            "ABILO": {
+            "EGUKO": {
                 "next": [
                     "BUTNU"
                 ]
@@ -78,10 +78,10 @@
         "03": {
             "RW25L": {
                 "next": [
-                    "ABILO"
+                    "EGUKO"
                 ]
             },
-            "ABILO": {
+            "EGUKO": {
                 "next": [
                     "BUTNU"
                 ]
@@ -115,10 +115,10 @@
         "04": {
             "RW07L": {
                 "next": [
-                    "ABILO"
+                    "EGUKO"
                 ]
             },
-            "ABILO": {
+            "EGUKO": {
                 "next": [
                     "BUTNU"
                 ]

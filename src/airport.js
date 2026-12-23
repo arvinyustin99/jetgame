@@ -421,8 +421,8 @@ export class Airport {
       const d = (ns - a) * sg;
       if (d >= 0 && d < best && (ns - exit) * sg <= 0.5) { best = d; startId = id; }
     }
-    // v1.12 (second round): the exit is not forced to the next connector: any exit from the one ahead of the
-    // stopping point onward, the one with the least turning effort (a rapid exit rather than a 90° turn off)
+    // the exit is not forced to the next connector: any exit from the one ahead of the stopping point onward. v1.21: the
+    // first one that leads to the gate (it was the one with the gentlest turns, which could be far down the runway)
     let res = this.router.arrival({ runway: half.designator, startNodeId: startId, gateId: st.nodeId, earliestExitNodeId: exitId });
     if (!(res && res.ok)) res = this.router.arrival({ runway: half.designator, startNodeId: startId, gateId: st.nodeId, exitNodeId: exitId });
     // v1.11: an exit that leads to the far side of the landing runway has no legal route to the gate (that would

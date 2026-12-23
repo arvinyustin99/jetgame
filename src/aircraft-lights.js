@@ -118,13 +118,6 @@ export function unlitByOwnBeams(m) {
 // aircraft is or how far it moves per frame, so it cannot flicker. (It was rebuilt every frame from the world
 // matrices, and the body's was one frame old: the lit zone lagged by a frame of travel, ~8 m at 1×, ~31 m at 4×.)
 export const FIN_LIGHT = { dawn: 1, sunrise: 1, daybreak: 1, night: 1 };
-// night factor of the fin light, following a running time-of-day blend (world.js todFrom → todTo)
-export function finLightK(world) {
-  const a = world && world.todFrom, b = world && world.todTo;
-  if (!b) return 0;
-  const on = (t) => (t && FIN_LIGHT[t.id]) || 0, u = world.todBlend ?? 1;
-  return on(a) + (on(b) - on(a)) * u * u * (3 - 2 * u);
-}
 // Call once on a freshly built model (moving parts at rest). Only meshes with a vertex in the fin zone get the
 // attribute, and only their materials the shader term; the other meshes of such a material read aFin = 0 (unlit).
 export function finFlood(model, uK) {

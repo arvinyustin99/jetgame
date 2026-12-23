@@ -1,24 +1,46 @@
 {
-    "note": "base_leg: the CLP 1A arrival joins the RWY 29 final from a charted base leg (DEHEN, HK502) inside 9 NM; it is flown as charted (v1.14)",
+    "note": "base_leg: the CLP 1A arrival joins the RWY 29 final from a charted base leg (DEHEN, HK502) inside 9 NM; it is flown as charted (v1.14) v1.16: PW 2A from 07L (01) or PW 2C from 25L (02), then Bandung VOR and W17 to CLP, in place of PUSPA LUTKI DAGUM.",
     "base_leg": true,
     "route": {
         "01": {
-            "WIII": {
+            "RW07L": {
                 "next": [
-                    "PUSPA"
+                    "PW"
                 ]
             },
-            "PUSPA": {
+            "PW": {
                 "next": [
-                    "LUTKI"
+                    "BND"
                 ]
             },
-            "LUTKI": {
+            "BND": {
                 "next": [
-                    "DAGUM"
+                    "CLP"
                 ]
             },
-            "DAGUM": {
+            "CLP": {
+                "next": [
+                    "WAHI"
+                ]
+            },
+            "WAHI": {
+                "next": [
+                    "RWY29"
+                ]
+            }
+        },
+        "02": {
+            "RW25L": {
+                "next": [
+                    "PW"
+                ]
+            },
+            "PW": {
+                "next": [
+                    "BND"
+                ]
+            },
+            "BND": {
                 "next": [
                     "CLP"
                 ]

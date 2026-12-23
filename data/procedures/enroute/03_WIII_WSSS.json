@@ -1,7 +1,8 @@
 {
+  "note": "v1.16: route 01 from 25L (DOLTA 2C); route 02 from 07R (DOLTA 2B), then BIDAK and B469 to NE, and the REPOV 2A arrival to 02L (ASUNA, the old end, lies west of Singapore: a 138 deg turn back). It started at BIKAL, which no SID reaches, and was never flown.",
   "route": {
     "01": {
-      "WIII": {
+      "RW25L": {
         "next": [
           "DOLTA"
         ]
@@ -36,12 +37,12 @@
       }
     },
     "02": {
-      "WIII": {
+      "RW07R": {
         "next": [
-          "BIKAL"
+          "DOLTA"
         ]
       },
-      "BIKAL": {
+      "DOLTA": {
         "next": [
           "BIDAK"
         ]
@@ -58,16 +59,18 @@
       },
       "NE": {
         "next": [
-          "ASUNA"
+          "REPOV"
         ]
       },
-      "ASUNA": {
+      "REPOV": {
         "next": [
           "WSSS"
         ]
       },
       "WSSS": {
-        "next": []
+        "next": [
+          "RW02L"
+        ]
       }
     }
   },

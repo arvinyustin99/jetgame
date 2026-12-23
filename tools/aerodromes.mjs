@@ -122,7 +122,7 @@ export function loadV2Airports() {
 function coarsenLandcover(lc, target) {
   const f = Math.max(1, Math.round(target / lc.cellM));
   let src;
-  if (lc.enc === 'deflate') { if (f === 1) return { credit: lc.credit, bounds: lc.bounds, w: lc.w, h: lc.h, cellM: lc.cellM, enc: 'deflate', data: lc.data }; src = new Uint8Array(zlib.inflateRawSync(Buffer.from(lc.data, 'base64'))); }
+  if (lc.enc === 'deflate') { if (f === 1) return { credit: lc.credit, bounds: lc.bounds, w: lc.w, h: lc.h, cellM: lc.cellM, enc: 'deflate', data: lc.data, ...(lc.volcano ? { own: lc.own, tex: lc.tex } : {}) }; src = new Uint8Array(zlib.inflateRawSync(Buffer.from(lc.data, 'base64'))); }
   else { src = new Uint8Array(lc.w * lc.h); let k = 0; for (const run of lc.rle.split('.')) { const n = parseInt(run.slice(1), 36); src.fill(+run[0], k, k + n); k += n; } }
   const w = Math.floor(lc.w / f), h = Math.floor(lc.h / f), cls = new Uint8Array(w * h);
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
@@ -140,7 +140,7 @@ function coarsenLandcover(lc, target) {
 // (the west sheet of the map at 400 m) under WORLD, east.landcover.json (v1.14, the east sheet at 800 m) under EAST
 export function writeLandcoverModule() {
   const dir = path.join('data', 'airports', 'landcover'), out = {};
-  if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir).filter((f) => /^([A-Z]{4}|world|east)\.landcover\.json$/.test(f)).sort()) {
+  if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir).filter((f) => /^([A-Z]{4}|world|east|volcano-[a-z-]+)\.landcover\.json$/.test(f)).sort()) {
     const lc = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
     out[lc.iata] = coarsenLandcover(lc, lc.embedM || 20);
   }
@@ -152,7 +152,7 @@ export function writeLandcoverModule() {
 // v1.12: measured terrain heights (tools/dem.mjs, data/terrain/<ICAO>.dem.json) embedded in src/gen/dem.js, keyed by IATA
 export function writeDemModule() {
   const dir = path.join('data', 'terrain'), out = {};
-  if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir).filter((f) => /^([A-Z]{4}(-[a-z]+)?|world|east(-[a-z]+)?)\.dem\.json$/.test(f)).sort()) {
+  if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir).filter((f) => /^([A-Z]{4}(-[a-z]+)?|world(-[a-z]+)?|east(-[a-z]+)?)\.dem\.json$/.test(f)).sort()) {
     const d = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
     out[d.iata] = d;
   }
