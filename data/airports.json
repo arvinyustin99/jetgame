@@ -11,15 +11,15 @@
    "icao": "WIII",
    "name": "Soekarno-Hatta International Airport",
    "city": "Jakarta / Tangerang",
-   "lat": -6.13646,
-   "lon": 106.659,
+   "lat": -6.136404,
+   "lon": 106.659042,
    "elevation_ft": 34,
    "runway": {
     "idents": [
      "07R",
      "25L"
     ],
-    "heading_true": 67.6,
+    "heading_true": 68.13,
     "length_m": 3660,
     "width_m": 60
    },
@@ -47,12 +47,12 @@
       "25R"
      ],
      "le": [
-      -6.12106,
-      106.639
+      -6.120986,
+      106.638883
      ],
      "he": [
-      -6.10899,
-      106.668999
+      -6.108959,
+      106.669062
      ],
      "length_m": 3600,
      "width_m": 60
@@ -64,19 +64,19 @@
    "icao": "WIHH",
    "name": "Halim Perdanakusuma International Airport",
    "city": "Jakarta",
-   "lat": -6.266605,
-   "lon": 106.890999,
+   "lat": -6.266592,
+   "lon": 106.891134,
    "elevation_ft": 84,
    "runway": {
     "idents": [
      "06",
      "24"
     ],
-    "heading_true": 64.8,
+    "heading_true": 65.2,
     "length_m": 3000,
     "width_m": 45
    },
-   "note": "",
+   "note": "Runway 06/24, 3,000 m x 45 m; the painted threshold of 24 is displaced by about 200 m, the game lands on the full pavement (rebuilt from the map in v2.0)",
    "other_runways": []
   },
   "KNO": {
@@ -244,19 +244,19 @@
    "icao": "WITT",
    "name": "Sultan Iskandar Muda International Airport",
    "city": "Banda Aceh",
-   "lat": 5.523525,
-   "lon": 95.420399,
+   "lat": 5.525733,
+   "lon": 95.419847,
    "elevation_ft": 65,
    "runway": {
     "idents": [
      "17",
      "35"
     ],
-    "heading_true": 168.3,
+    "heading_true": 168.4,
     "length_m": 3000,
     "width_m": 45
    },
-   "note": "",
+   "note": "Runway 17/35, 3,000 m x 45 m (rebuilt from the map in v2.0)",
    "other_runways": []
   },
   "BKS": {
@@ -302,21 +302,21 @@
   "DTB": {
    "iata": "DTB",
    "icao": "WIMN",
-   "name": "Silangit Airport",
-   "city": "Siborong-Borong",
-   "lat": 2.259735,
-   "lon": 98.9888,
+   "name": "Raja Sisingamangaraja XII International Airport",
+   "city": "Siborong-Borong / Lake Toba",
+   "lat": 2.259687,
+   "lon": 98.98618,
    "elevation_ft": 4660,
    "runway": {
     "idents": [
-     "09",
-     "27"
+     "27",
+     "09"
     ],
-    "heading_true": 91.9,
+    "heading_true": 272.6,
     "length_m": 2650,
-    "width_m": 30
+    "width_m": 45
    },
-   "note": "09/27, 2,650 m x 45 m (Wikipedia, CAPA)",
+   "note": "Runway 09/27, 2,650 m x 45 m (rebuilt from the map in v2.0)",
    "other_runways": []
   },
   "TNJ": {
@@ -477,19 +477,19 @@
    "icao": "WAHQ",
    "name": "Adi Soemarmo International Airport",
    "city": "Surakarta (Solo)",
-   "lat": -7.51605,
-   "lon": 110.7565,
+   "lat": -7.516068,
+   "lon": 110.757152,
    "elevation_ft": 421,
    "runway": {
     "idents": [
-     "08",
-     "26"
+     "26",
+     "08"
     ],
-    "heading_true": 77.4,
+    "heading_true": 257.3,
     "length_m": 2600,
     "width_m": 45
    },
-   "note": "Runway 08/26, 2,600 m x 45 m (added in v1.7)",
+   "note": "Runway 08/26, 2,600 m x 45 m (rebuilt from the map in v2.0)",
    "other_runways": []
   },
   "SRG": {
@@ -537,19 +537,192 @@
    "icao": "WICA",
    "name": "Kertajati International Airport",
    "city": "Majalengka",
-   "lat": -6.647417,
-   "lon": 108.165583,
+   "lat": -6.647393,
+   "lon": 108.165585,
    "elevation_ft": 134,
    "runway": {
     "idents": [
      "14",
      "32"
     ],
-    "heading_true": 140.2,
+    "heading_true": 140.1,
     "length_m": 3000,
     "width_m": 60
    },
    "note": "Runway 14/32, 3,000 m x 60 m (added in v1.7)",
+   "other_runways": []
+  },
+  "SUB": {
+   "iata": "SUB",
+   "icao": "WARR",
+   "name": "Juanda International Airport",
+   "city": "Surabaya",
+   "lat": -7.379848,
+   "lon": 112.786902,
+   "elevation_ft": 11,
+   "runway": {
+    "idents": [
+     "10",
+     "28"
+    ],
+    "heading_true": 99.3,
+    "length_m": 3000,
+    "width_m": 45
+   },
+   "note": "Runway 10/28, 3,000 m x 45 m (added in v2.0)",
+   "other_runways": []
+  },
+  "DPS": {
+   "iata": "DPS",
+   "icao": "WADD",
+   "name": "I Gusti Ngurah Rai International Airport",
+   "city": "Denpasar, Bali",
+   "lat": -8.748404,
+   "lon": 115.167459,
+   "elevation_ft": 14,
+   "runway": {
+    "idents": [
+     "09",
+     "27"
+    ],
+    "heading_true": 87.7,
+    "length_m": 3000,
+    "width_m": 45
+   },
+   "note": "Runway 09/27, 3,000 m x 45 m (added in v2.0)",
+   "other_runways": []
+  },
+  "LOP": {
+   "iata": "LOP",
+   "icao": "WADL",
+   "name": "Zainuddin Abdul Madjid International Airport",
+   "city": "Praya, Lombok",
+   "lat": -8.758762,
+   "lon": 116.277184,
+   "elevation_ft": 319,
+   "runway": {
+    "idents": [
+     "13",
+     "31"
+    ],
+    "heading_true": 129.1,
+    "length_m": 3300,
+    "width_m": 45
+   },
+   "note": "Runway 13/31, 3,300 m x 45 m (added in v2.0)",
+   "other_runways": []
+  },
+  "KUL": {
+   "iata": "KUL",
+   "icao": "WMKK",
+   "name": "Kuala Lumpur International Airport",
+   "city": "Sepang / Kuala Lumpur",
+   "lat": 2.728292,
+   "lon": 101.708008,
+   "elevation_ft": 69,
+   "runway": {
+    "idents": [
+     "14R",
+     "32L"
+    ],
+    "heading_true": 146.2,
+    "length_m": 4000,
+    "width_m": 60
+   },
+   "note": "Runways 14L/32R 4,019 m, 14R/32L 4,000 m, 15/33 3,960 m, all 60 m wide (added in v2.0)",
+   "other_runways": [
+    {
+     "idents": [
+      "14L",
+      "32R"
+     ],
+     "le": [
+      2.7784775,
+      101.701853
+     ],
+     "he": [
+      2.7483415,
+      101.7220589
+     ],
+     "length_m": 4019,
+     "width_m": 60
+    },
+    {
+     "idents": [
+      "15",
+      "33"
+     ],
+     "le": [
+      2.7382168,
+      101.6774955
+     ],
+     "he": [
+      2.7085217,
+      101.6974058
+     ],
+     "length_m": 3960,
+     "width_m": 60
+    }
+   ]
+  },
+  "GNS": {
+   "iata": "GNS",
+   "icao": "WIMB",
+   "name": "Binaka Airport",
+   "city": "Gunungsitoli, Nias",
+   "lat": 1.166234,
+   "lon": 97.706373,
+   "elevation_ft": 20,
+   "runway": {
+    "idents": [
+     "27",
+     "09"
+    ],
+    "heading_true": 272.4,
+    "length_m": 2243,
+    "width_m": 30
+   },
+   "note": "Runway 09/27, 2,243 m between the painted thresholds x 30 m (added in v2.0)",
+   "other_runways": []
+  },
+  "FLZ": {
+   "iata": "FLZ",
+   "icao": "WIMS",
+   "name": "Dr. Ferdinand Lumban Tobing Airport",
+   "city": "Sibolga / Pinangsori",
+   "lat": 1.557437,
+   "lon": 98.886764,
+   "elevation_ft": 33,
+   "runway": {
+    "idents": [
+     "12",
+     "30"
+    ],
+    "heading_true": 124.2,
+    "length_m": 2190,
+    "width_m": 30
+   },
+   "note": "Runway 12/30, 2,190 m between the painted thresholds x 30 m (added in v2.0)",
+   "other_runways": []
+  },
+  "SBG": {
+   "iata": "SBG",
+   "icao": "WITN",
+   "name": "Maimun Saleh Airport",
+   "city": "Sabang, Weh island",
+   "lat": 5.874758,
+   "lon": 95.339338,
+   "elevation_ft": 386,
+   "runway": {
+    "idents": [
+     "10",
+     "28"
+    ],
+    "heading_true": 97.9,
+    "length_m": 1849,
+    "width_m": 30
+   },
+   "note": "Runway 10/28, 1,849 m x 30 m (added in v2.0)",
    "other_runways": []
   },
   "UPG": {

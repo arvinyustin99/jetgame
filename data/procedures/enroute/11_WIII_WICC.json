@@ -1,87 +1,111 @@
 {
-    "note": "Route 01: the supplied file had LUTKI with no next and a loose \"PW → DAGUM\"; joined as LUTKI → DAGUM (PW, the Purwakarta NDB, lies 15 NM east of LUTKI and would have forced a 160° reversal) (game simulation 2026-12-14) v1.16: 01 leaves 07R to DIYAN, 02 leaves 07L to IDNAP, 03 leaves 25L over HLM and NUREN; PUSPA and LUTKI are gone.",
-    "base_leg": true,
-    "route": {
-        "01": {
-            "RW07R": {
-                "next": [
-                    "DIYAN"
-                ]
-            },
-            "DIYAN": {
-                "next": [
-                    "DAGUM"
-                ]
-            },
-            "DAGUM": {
-                "next": [
-                    "CC500"
-                ]
-            },
-            "CC500": {
-                "next": [
-                    "WICC"
-                ]
-            },
-            "WICC": {
-                "next": [
-                    "RWY29"
-                ]
-            }
-        },
-        "02": {
-            "RW07L": {
-                "next": [
-                    "IDNAP"
-                ]
-            },
-            "IDNAP": {
-                "next": [
-                    "D10BDO_N"
-                ]
-            },
-            "D10BDO_N": {
-                "next": [
-                    "BND"
-                ]
-            },
-            "BND": {
-                "next": [
-                    "WICC"
-                ]
-            },
-            "WICC": {
-                "next": [
-                    "RWY29"
-                ]
-            }
-        },
-        "03": {
-            "RW25L": {
-                "next": [
-                    "NUREN"
-                ]
-            },
-            "NUREN": {
-                "next": [
-                    "DAGUM"
-                ]
-            },
-            "DAGUM": {
-                "next": [
-                    "CC500"
-                ]
-            },
-            "CC500": {
-                "next": [
-                    "WICC"
-                ]
-            },
-            "WICC": {
-                "next": [
-                    "RWY29"
-                ]
-            }
-        }
+  "note": "v2.0: CGK to BDO for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL).",
+  "direct": true,
+  "speed_kt": [
+    190,
+    220
+  ],
+  "route": {
+    "01": {
+      "RWY07R": {
+        "next": [
+          "CGK07RA"
+        ]
+      },
+      "CGK07RA": {
+        "next": [
+          "CGK07RB"
+        ]
+      },
+      "CGK07RB": {
+        "next": [
+          "CGKBDO1"
+        ]
+      },
+      "CGKBDO1": {
+        "next": [
+          "BDO11F"
+        ]
+      },
+      "BDO11F": {
+        "next": [
+          "WICC"
+        ]
+      },
+      "WICC": {
+        "next": [
+          "RWY11"
+        ]
+      }
+    },
+    "02": {
+      "RWY25L": {
+        "next": [
+          "CGK25LA"
+        ]
+      },
+      "CGK25LA": {
+        "next": [
+          "CGK25LB"
+        ]
+      },
+      "CGK25LB": {
+        "next": [
+          "CGKBDO12"
+        ]
+      },
+      "CGKBDO12": {
+        "next": [
+          "BDO11F"
+        ]
+      },
+      "BDO11F": {
+        "next": [
+          "WICC"
+        ]
+      },
+      "WICC": {
+        "next": [
+          "RWY11"
+        ]
+      }
     }
+  },
+  "waypoints": [
+    {
+      "name": "CGK07RA",
+      "latitude": "S6 6.287",
+      "longitude": "E106 44.178"
+    },
+    {
+      "name": "CGK07RB",
+      "latitude": "S6 9.147",
+      "longitude": "E106 47.756"
+    },
+    {
+      "name": "CGKBDO1",
+      "latitude": "S6 29.839",
+      "longitude": "E107 6.131"
+    },
+    {
+      "name": "BDO11F",
+      "latitude": "S6 50.532",
+      "longitude": "E107 24.506"
+    },
+    {
+      "name": "CGK25LA",
+      "latitude": "S6 10.088",
+      "longitude": "E106 34.902"
+    },
+    {
+      "name": "CGK25LB",
+      "latitude": "S6 14.625",
+      "longitude": "E106 34.390"
+    },
+    {
+      "name": "CGKBDO12",
+      "latitude": "S6 32.578",
+      "longitude": "E106 59.448"
+    }
+  ]
 }

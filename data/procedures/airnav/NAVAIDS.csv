@@ -1,0 +1,4 @@
+Name,ICARD Status,Latitude,Longitude,new_latitude,new_longitude,Purpose,,FIR,Aerodrome,References,Status
+CKG,NAVAID,,,-6.18789,106.53,ENR,,WIIF,,"Cengkareng VOR/DME (Flight Plan Database), v2.0",ACTIVE
+TKG,NAVAID,,,-5.26034,105.194,ENR,,WIIF,,"Tanjung Karang VOR/DME (Flight Plan Database), v2.0",ACTIVE
+BA,NAVAID,,,-6.99264,111.419,ENR,,WAAF,WARR,"Blora NDB (Flight Plan Database), v2.0",ACTIVE

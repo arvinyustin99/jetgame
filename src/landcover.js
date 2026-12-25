@@ -14,11 +14,12 @@ import * as THREE from 'three';
 import { inflateSync } from 'three/examples/jsm/libs/fflate.module.js';
 import { project } from './geo.js';
 import { srgbToLinear, hash2, clamp } from './util.js';
+import { shallows, LAKE_TINT } from './lakes.js';
 import { LANDCOVER } from './gen/landcover.js';
 
-export const LC = { WATER: 1, TREES: 2, GREEN: 3, DRY: 4, BUILT: 5, ROOFS: 6, AIRFIELD: 7, ROCK: 8, CRATER_LAKE: 9 };
+export const LC = { WATER: 1, TREES: 2, GREEN: 3, DRY: 4, BUILT: 5, ROOFS: 6, AIRFIELD: 7, ROCK: 8, CRATER_LAKE: 9, ROAD: 10 };
 // sRGB 0–1, the game's terrain palette (src/field.js C)
-export const LC_SRGB = [null, [0.10, 0.22, 0.30], [0.12, 0.27, 0.11], [0.42, 0.58, 0.24], [0.58, 0.52, 0.34], [0.50, 0.49, 0.47], [0.55, 0.30, 0.22], [0.42, 0.57, 0.28]];
+export const LC_SRGB = [null, [0.10, 0.22, 0.30], [0.12, 0.27, 0.11], [0.42, 0.58, 0.24], [0.58, 0.52, 0.34], [0.50, 0.49, 0.47], [0.55, 0.30, 0.22], [0.42, 0.57, 0.28], [0.30, 0.27, 0.26], [0.10, 0.22, 0.30], [0.52, 0.50, 0.40]];
 export const LC_LIN = LC_SRGB.map((c) => c && c.map(srgbToLinear));
 const FADE_M = 800, WORLD_FADE_M = 5000, SLOTS = 4;
 
@@ -46,6 +47,17 @@ export class Landcover {
     // v1.19: the volcanoes' grids first (they end short of the runways)
     this.list.unshift(...Object.keys(LANDCOVER).filter((k) => /^VOLCANO-/.test(k)).map((k) => ({ ap: null, volcano: k, ...decodeLandcover(LANDCOVER[k]) })));
     this.world = LANDCOVER.WORLD ? decodeLandcover(LANDCOVER.WORLD) : null;
+    // v2.0: whole regions at 100 m (keys REGION-…, tools/regions.mjs), between the airports' grids and the sheet
+    this.regions = Object.keys(LANDCOVER).filter((k) => /^REGION-/.test(k)).map((k) => ({ ap: null, region: k, ...decodeLandcover(LANDCOVER[k]) }));
+    this.finer = [...this.list, ...this.regions];
+    // the airports' grids took forest in the shade for water here and there: the region knows its lakes and its sea
+    for (const L of this.list) for (const R of this.regions) {
+      if (L.x1 < R.x0 || L.x0 > R.x1 || L.z1 < R.z0 || L.z0 > R.z1) continue;
+      for (let j = 0, q = 0; j < L.h; j++) for (let i = 0; i < L.w; i++, q++) if (L.cls[q] === LC.WATER) {
+        const x = L.x0 + ((i + 0.5) / L.w) * (L.x1 - L.x0), z = L.z0 + ((j + 0.5) / L.h) * (L.z1 - L.z0);
+        if (x > R.x0 && x < R.x1 && z > R.z0 && z < R.z1 && cellOf(R, x, z) > LC.WATER) L.cls[q] = LC.TREES;
+      }
+    }
     this.any = this.list.length > 0 || !!this.world;
     this.east = null; // v1.14: the east sheet (key EAST, 800 m), unpacked by enableEast
   }
@@ -57,7 +69,7 @@ export class Landcover {
   }
   // { c: class id, e: 0–1 weight, world } or null (outside every grid, or world sea / no data)
   at(x, z) {
-    for (const L of this.list) {
+    for (const L of this.finer) {
       if (x < L.x0 || x > L.x1 || z < L.z0 || z > L.z1) continue;
       const fi = ((x - L.x0) / (L.x1 - L.x0)) * L.w, fj = ((z - L.z0) / (L.z1 - L.z0)) * L.h;
       const i = clamp(Math.floor(fi), 0, L.w - 1), j = clamp(Math.floor(fj), 0, L.h - 1);
@@ -71,9 +83,9 @@ export class Landcover {
   }
   // true where the satellite saw water (the finest grid at the point, else the world grid)
   water(x, z) {
-    for (const L of this.list) {
+    for (const L of this.finer) {
       if (x < L.x0 || x > L.x1 || z < L.z0 || z > L.z1) continue;
-      return L.cls[clamp(Math.floor(((z - L.z0) / (L.z1 - L.z0)) * L.h), 0, L.h - 1) * L.w + clamp(Math.floor(((x - L.x0) / (L.x1 - L.x0)) * L.w), 0, L.w - 1)] === LC.WATER;
+      return L.cls[clamp(Math.floor(((z - L.z0) / (L.z1 - L.z0)) * L.h), 0, L.h - 1) * L.w + clamp(Math.floor(((x - L.x0) / (L.x1 - L.x0)) * L.w), 0, L.w - 1)] === (L.region ? 0 : LC.WATER); // a region's sea is class 0
     }
     return this.classAt(x, z) === LC.WATER;
   }
@@ -142,6 +154,35 @@ function* worldTexture(L) {
   return t;
 }
 
+// v2.0: a region as a colour texture, two pixels a cell way with jittered edges, light and dark from the picture; lakes and sea in
+// their own colours (for the filtering at the shore); alpha 0 on all water
+function* regionTexture(L, lakes) {
+  if (!L.nearLake) { const N = (L.nearLake = new Uint8Array(L.w * L.h)); for (let j = 1; j < L.h - 1; j++) for (let i = 1; i < L.w - 1; i++) if (L.cls[j * L.w + i] === LC.WATER) for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) N[(j + b) * L.w + i + a] = 1; }
+  const S = 2, W = L.w * S, H = L.h * S, d = new Uint8Array(W * H * 4), sh = [0, 0, 0, 0];
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = clamp(Math.floor((x + 0.5) / S + (hash2(x, y, 11) - 0.5) * 0.9), 0, L.w - 1), j = clamp(Math.floor((y + 0.5) / S + (hash2(x, y, 13) - 0.5) * 0.9), 0, L.h - 1), q = j * L.w + i, o = (y * W + x) * 4;
+      let c = L.cls[q], col, k = 1;
+      const e = Math.min(x, W - 1 - x, y, H - 1 - y) * (L.cellM / S);
+      if (L.nearLake[(y >> 1) * L.w + (x >> 1)]) {
+        const X = L.x0 + ((x + 0.5) / W) * (L.x1 - L.x0), Z = L.z0 + ((y + 0.5) / H) * (L.z1 - L.z0); let m = -1;
+        for (const K of lakes) m = Math.max(m, K.dist(X, Z));
+        if (m > 0) { shallows(m, sh); d[o] = sh[0] * 255; d[o + 1] = sh[1] * 255; d[o + 2] = sh[2] * 255; d[o + 3] = sh[3] * 0.45 * 255; continue; }
+        if (c === LC.WATER) c = LC.GREEN;
+      }
+      if (!c) { d[o] = 0.15 * 255; d[o + 1] = 0.40 * 255; d[o + 2] = 0.55 * 255; continue; } // the sea
+      col = LC_SRGB[c]; const h = hash2(x, y, 7); k = 0.94 + h * 0.12;
+      if (c === LC.ROOFS) col = h > 0.45 ? col : LC_SRGB[LC.TREES]; else if (c === LC.BUILT) k = 0.8 + h * 0.4;
+      if (L.tex && c !== LC.ROAD) k *= TEX_K[L.tex[q]] ** 1.6;
+      d[o] = Math.min(255, col[0] * k * 255); d[o + 1] = Math.min(255, col[1] * k * 255); d[o + 2] = Math.min(255, col[2] * k * 255); d[o + 3] = 255 * clamp(e / FADE_M, 0, 1);
+    }
+    if (y % 24 === 23) yield;
+  }
+  const t = new THREE.DataTexture(d, W, H, THREE.RGBAFormat, THREE.UnsignedByteType);
+  t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.unpackAlignment = 1; t.needsUpdate = true;
+  return t;
+}
+
 // Which airport canvases sit in the four shader slots: the grids nearest the camera (within 60 km of their box), each
 // painted once (a band of rows per frame, or all at once when forced, e.g. while a stage loads) and kept while used.
 // The uniform objects are shared by every terrain material.
@@ -150,13 +191,16 @@ export class LandcoverSlots {
     this.lc = landcover;
     this.uni = {};
     for (let k = 0; k < SLOTS; k++) { this.uni['uLcMap' + k] = { value: null }; this.uni['uLcBox' + k] = { value: new THREE.Vector4(0, 0, 0, 0) }; }
-    for (const k of ['uLcWorld', 'uLcEast']) { this.uni[k] = { value: null }; this.uni[k + 'Box'] = { value: new THREE.Vector4(0, 0, 0, 0) }; }
+    this.uni.uLcWater = { value: new THREE.Color(0x2a6f95) }; // v2.0: world.js puts the water material's own colour here
+    this.regs = landcover.regions || []; // v2.0: one texture unit a region, painted when the camera first comes within 250 km
+    for (const k of ['uLcWorld', 'uLcEast', ...this.regs.map((_, i) => 'uLcReg' + i)]) { this.uni[k] = { value: null }; this.uni[k + 'Box'] = { value: new THREE.Vector4(0, 0, 0, 0) }; }
     // v1.21, the glowing tiles at night: built-up share per cell of the two sheets; x strength, y how far the tiles have grown (log2)
     this.uni.uNlWorld = { value: null }; this.uni.uNlEast = { value: null }; this.uni.uNl = { value: new THREE.Vector2(0, 0) };
     this.tex = new Map(); this.job = null; this.blank = null;
     if (typeof document === 'undefined') return;
     for (let k = 0; k < SLOTS; k++) this.uni['uLcMap' + k].value = this.blankTex;
     this.uni.uLcWorld.value = this.uni.uLcEast.value = this.uni.uNlWorld.value = this.uni.uNlEast.value = this.blankTex;
+    this.regs.forEach((_, i) => { this.uni['uLcReg' + i].value = this.blankTex; });
     if (landcover.world) for (const _ of this.sheet('uLcWorld', landcover.world)) ;
   }
   *sheet(key, W) {
@@ -192,10 +236,19 @@ export class LandcoverSlots {
       do r = this.job.g.next(); while (!r.done && performance.now() - t0 < budgetMs);
       if (r.done) { this.tex.set(this.job.L, r.value); this.job = null; }
     }
+    this.regs.forEach((L, i) => { // v2.0
+      const u = this.uni['uLcReg' + i], t0 = performance.now();
+      if (L.done || dist(L) > 250000 || (this.job && !force)) return;
+      L.g = L.g || regionTexture(L, this.lc.shoreLakes || []); let r;
+      do r = L.g.next(); while (!r.done && (force || performance.now() - t0 < budgetMs));
+      if (r.done) { L.done = true; L.g = null; u.value = r.value; this.uni['uLcReg' + i + 'Box'].value.set(L.x0, L.z0, L.x1 - L.x0, L.z1 - L.z0); }
+    });
     // free canvases no longer wanted (two spare kept)
     for (const [L, t] of this.tex) if (this.tex.size > SLOTS + 2 && !want.includes(L)) { t.dispose(); this.tex.delete(L); }
+    // v2.0: inside two boxes at once (Halim and Pondok Cabe) the airport whose middle is nearer goes on top
+    const mid = (L) => Math.hypot((L.x0 + L.x1) / 2 - x, (L.z0 + L.z1) / 2 - z);
     // slots in drawing order: coarser / farther grids first, so the finest nearest one ends on top (v1.19: a volcano's on top of an airport's, as in Landcover.at)
-    const ready = want.filter((L) => this.tex.has(L)).sort((a, b) => (a.volcano ? 1 : 0) - (b.volcano ? 1 : 0) || b.cellM - a.cellM || dist(b) - dist(a));
+    const ready = want.filter((L) => this.tex.has(L)).sort((a, b) => (a.volcano ? 1 : 0) - (b.volcano ? 1 : 0) || b.cellM - a.cellM || dist(b) - dist(a) || mid(b) - mid(a));
     for (let k = 0; k < SLOTS; k++) {
       const L = ready[k];
       this.uni['uLcMap' + k].value = L ? this.tex.get(L) : this.blankTex;
@@ -231,13 +284,18 @@ const NIGHT_BODY = `
   }
 `.replace('NIGHT_K', '0.6');
 
+// v2.0: a road cutting under a taxiway bridge (src/trench.js): the ground is left out inside this box: middle x, z and direction; half length, half width (0 = none)
+export const TRENCH = { owner: null, box: { value: new THREE.Vector4(0, 0, 1, 0) }, size: { value: new THREE.Vector2(0, 0) } };
+
 // Paints the world layer and the airport slots into a terrain material (keeps any onBeforeCompile already set).
 // The fragment's world x/z picks the texels. Under an airport grid the world layer gives way (fading over the
 // grid's 800 m edge band); the airport canvases then mix in by their alpha.
-export function applyLandcover(material, slots) {
+// far: the far terrain, whose 3 km triangles stand above the water along a coast: in a region they are
+// painted as water there and lit as a level surface
+export function applyLandcover(material, slots, far = false) {
   if (!slots || (!slots.lc.list.length && !slots.lc.world)) return;
   const K = [...Array(SLOTS).keys()];
-  const decl = K.map((k) => `uniform sampler2D uLcMap${k}; uniform vec4 uLcBox${k};`).join('\n') + '\nuniform sampler2D uLcWorld; uniform vec4 uLcWorldBox; uniform sampler2D uLcEast; uniform vec4 uLcEastBox;\nvarying vec2 vLcW; varying float vLcR;\nfloat lcHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }';
+  const decl = K.map((k) => `uniform sampler2D uLcMap${k}; uniform vec4 uLcBox${k};`).join('\n') + '\nuniform sampler2D uLcWorld; uniform vec4 uLcWorldBox; uniform sampler2D uLcEast; uniform vec4 uLcEastBox; uniform vec3 uLcWater;\n' + slots.regs.map((_, i) => `uniform sampler2D uLcReg${i}; uniform vec4 uLcReg${i}Box;\n`).join('') + 'varying vec2 vLcW; varying float vLcR; varying float vLcY;\nfloat lcHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }';
   const inBox = (b) => `vec2 u = (vLcW - ${b}.xy) / max(${b}.zw, vec2(1.0)); if (u.x > 0.0 && u.x < 1.0 && u.y > 0.0 && u.y < 1.0)`;
   const edge = (b, m) => `clamp(min(min(u.x, 1.0 - u.x) * ${b}.z, min(u.y, 1.0 - u.y) * ${b}.w) / ${m.toFixed(1)}, 0.0, 1.0)`;
   const cover = K.map((k) => `{ ${inBox('uLcBox' + k)} lcCov = max(lcCov, ${edge('uLcBox' + k, FADE_M)}); }`).join('\n');
@@ -248,16 +306,19 @@ export function applyLandcover(material, slots) {
       vec3 col = wc.rgb * (0.9 + 0.2 * f) * (0.94 + 0.12 * n);
       diffuseColor.rgb = mix(diffuseColor.rgb, col, wc.a * 0.88 * ${edge(m + 'Box', WORLD_FADE_M)} * (1.0 - lcCov));
     } } }`).join('\n');
+  // v2.0: the regions over the sheets, under the airports
+  const regions = slots.regs.map((_, i) => `{ ${inBox(`uLcReg${i}Box`)} { vec4 rc = texture2D(uLcReg${i}, u); ${far ? 'if (min(min(u.x, 1.0 - u.x), min(u.y, 1.0 - u.y)) > 0.02) { if (rc.a < 0.5) { lcWet = 1.0; rc.rgb = mix(uLcWater * (vLcY > 100.0 ? vec3(' + LAKE_TINT.map((v) => v.toFixed(3)).join() + ') : vec3(1.0)), rc.rgb, rc.a / 0.45); } rc.a = 1.0; }' : ''} diffuseColor.rgb = mix(diffuseColor.rgb, rc.rgb, rc.a * (1.0 - vLcR)); } }`).join('\n');
   // v1.14 (twenty-seventh round): not on a reef (the aReef vertices of src/chunks.js), which keeps its colours (the
   // airport grids paint their sea cells opaque, which the water plane hid until reefs were drawn over it)
   const slotsBody = K.map((k) => `{ ${inBox('uLcBox' + k)} { vec4 lc = texture2D(uLcMap${k}, vec2(u.x, 1.0 - u.y)); diffuseColor.rgb = mix(diffuseColor.rgb, lc.rgb, lc.a * (1.0 - vLcR)); } }`).join('\n');
   const prev = material.onBeforeCompile;
   material.onBeforeCompile = (sh, r) => {
     if (prev) prev(sh, r);
-    Object.assign(sh.uniforms, slots.uni);
+    Object.assign(sh.uniforms, slots.uni); sh.uniforms.uTrBox = TRENCH.box; sh.uniforms.uTrSize = TRENCH.size;
     // aReef: tiles without it (the far terrain) read the default 0
-    sh.vertexShader = 'attribute float aReef; varying vec2 vLcW; varying float vLcR;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vLcW = (modelMatrix * vec4(transformed, 1.0)).xz; vLcR = aReef;');
-    sh.fragmentShader = decl + '\n' + NIGHT_DECL + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n float lcCov = 0.0;\n' + cover + '\n' + world + '\n' + slotsBody)
+    sh.vertexShader = 'attribute float aReef; varying vec2 vLcW; varying float vLcR; varying float vLcY;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n { vec4 lw = modelMatrix * vec4(transformed, 1.0); vLcW = lw.xz; vLcY = lw.y; } vLcR = aReef;');
+    sh.fragmentShader = decl + '\nuniform vec4 uTrBox; uniform vec2 uTrSize;\n' + NIGHT_DECL + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n if (uTrSize.x > 0.0) { vec2 trd = vLcW - uTrBox.xy; if (abs(dot(trd, uTrBox.zw)) < uTrSize.x && abs(dot(trd, vec2(-uTrBox.w, uTrBox.z))) < uTrSize.y) discard; }\n float lcCov = 0.0, lcWet = 0.0;\n' + cover + '\n' + world + '\n' + regions + '\n' + slotsBody)
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n if (lcWet > 0.5) normal = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>' + NIGHT_BODY);
   };
   // v1.12 (second round): the key must name the shader edit this wraps (prev). three.js keys a program by the
@@ -266,6 +327,6 @@ export function applyLandcover(material, slots) {
   // tiles ran with the far terrain's discard, and the sea showed through the mountains (KNO-PDG over Talakmau)
   const key = material.customProgramCacheKey ? material.customProgramCacheKey.bind(material) : () => '';
   const prevKey = prev ? '|' + prev.toString() : '';
-  material.customProgramCacheKey = () => key() + '|landcover' + SLOTS + prevKey;
+  material.customProgramCacheKey = () => key() + '|landcover' + SLOTS + (far ? 'far' : '') + prevKey;
   material.needsUpdate = true;
 }

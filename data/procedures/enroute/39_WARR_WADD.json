@@ -1,0 +1,51 @@
+{
+  "note": "v2.0: WARR to WADD on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY10": {
+        "next": [
+          "PEDSO"
+        ]
+      },
+      "PEDSO": {
+        "next": [
+          "TIRAS"
+        ]
+      },
+      "TIRAS": {
+        "next": [
+          "WADD"
+        ]
+      },
+      "WADD": {
+        "next": [
+          "RWY09"
+        ]
+      }
+    },
+    "02": {
+      "RWY28": {
+        "next": [
+          "PEDSO"
+        ]
+      },
+      "PEDSO": {
+        "next": [
+          "TIRAS"
+        ]
+      },
+      "TIRAS": {
+        "next": [
+          "WADD"
+        ]
+      },
+      "WADD": {
+        "next": [
+          "RWY09"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

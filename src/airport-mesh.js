@@ -1,8 +1,12 @@
 import * as THREE from 'three';
+import { buildNus, NUS_COLORS } from './nusantara-buildings.js'; // v2.0
+import { buildWoods, buildCars } from './woods.js';
+import { buildTrench } from './trench.js'; // v2.0
 import { DEG } from './util.js';
 import { APPROACH_LIGHTS } from './approach-lights.js';
 import { STAND } from './layouts.js';
 import { buildJoglo, JOGLO_COLORS } from './joglo.js';
+import { PROPS_ONLY } from './config.js';
 import { buildJetBridges, JETBRIDGE_COLORS } from './jetbridge.js';
 import { TAXI_WIDEN } from './airport.js';
 import { buildChangiTerminal, buildChangiTower, buildJewel, jewelTexture } from './changi.js';
@@ -118,26 +122,32 @@ function standAtlas(stands) {
 }
 
 // Merge non-indexed copies of geometries (position, normal, uv).
-function merge(list) {
-  const geos = list.map((g) => (g.index ? g.toNonIndexed() : g));
+function* mergeSlices(list, withUv = true) { // withUv false: no texture on it, a quarter less memory
+  const geos = []; for (const g of list) { geos.push(g.index ? g.toNonIndexed() : g); if (geos.length % 300 === 0) yield 'merging'; }
   let n = 0; for (const g of geos) n += g.attributes.position.count;
-  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2);
-  let o = 0;
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = withUv ? new Float32Array(n * 2) : null;
+  let o = 0, k = 0;
   for (const g of geos) {
     if (!g.attributes.normal) g.computeVertexNormals();
     pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3);
-    if (g.attributes.uv) uv.set(g.attributes.uv.array, o * 2);
-    o += g.attributes.position.count;
+    if (uv && g.attributes.uv) uv.set(g.attributes.uv.array, o * 2);
+    o += g.attributes.position.count; if (++k % 300 === 0) yield 'merging';
   }
   const out = new THREE.BufferGeometry();
   out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   out.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-  out.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  if (uv) out.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   out.computeBoundingSphere();
   return out;
 }
+function merge(list, withUv = true) { // withUv false: no texture on it, a quarter less memory
+  const it = mergeSlices(list, withUv); for (;;) { const r = it.next(); if (r.done) return r.value; }
+}
 
-export function buildAirportMesh(ap) {
+// v2.0: built in slices (a generator: src/airport-stream.js runs it a few milliseconds a frame), yielding between
+// sections; every yield names the section that follows. Returns the airport's mesh record.
+const SMALL = new Set(['jbwhite', 'jbdark', 'jbglass', 'roadline', 'fence']); // building parts hidden beyond src/airport-stream.js DETAIL
+export function* airportBuilder(ap) {
   DOT = DOT || dotTexture();
   const grp = new THREE.Group();
   grp.name = 'airport-' + ap.id;
@@ -203,9 +213,58 @@ export function buildAirportMesh(ap) {
   }
   { const sm = groundMat(0x6f7268, 0); rwMats.add(sm); add(merge(shoulders), sm); }
 
+  // v2.0: the runway lies on top of everything: taxiway, apron and shoulder pavement, their edge lines and centre
+  // lines are cut out along every runway rectangle (concrete taxiways shared the runway's height and showed through it
+  // at KUL). Flat ground triangles only; the uv is dropped (none of these are textured).
+  const offRunways = function* (g) {
+    const p = g.attributes.position.array, out = [];
+    const clear = (i) => { // the triangle at i lies outside every runway (nearly all do)
+      for (const r of ap.runways) {
+        let n0 = 0, n1 = 0, n2 = 0, n3 = 0;
+        for (let k = i; k < i + 9; k += 3) {
+          const da = p[k] * ap.fx + p[k + 2] * ap.fz - r.ca, db = p[k] * ap.rx + p[k + 2] * ap.rz - r.cb, s = da * r.ua + db * r.ub, l = -da * r.ub + db * r.ua;
+          if (s >= r.L2 - 1e-3) n0++; if (-s >= r.L2 - 1e-3) n1++; if (l >= r.W2 - 1e-3) n2++; if (-l >= r.W2 - 1e-3) n3++;
+        }
+        if (n0 < 3 && n1 < 3 && n2 < 3 && n3 < 3) return false;
+      }
+      return true;
+    };
+    for (let i = 0; i < p.length; i += 9) {
+      if (i && i % 9000 === 0) yield 'paving: beside the runways';
+      if (clear(i)) { for (let k = 0; k < 9; k++) out.push(p[i + k]); continue; }
+      const h = p[i + 1]; let polys = [[0, 3, 6].map((k) => { const x = p[i + k], z = p[i + k + 2]; return [x * ap.fx + z * ap.fz, x * ap.rx + z * ap.rz]; })], hit = false;
+      for (const r of ap.runways) {
+        const next = [];
+        for (const P of polys) {
+          const S = P.map(([a, b]) => [(a - r.ca) * r.ua + (b - r.cb) * r.ub, -(a - r.ca) * r.ub + (b - r.cb) * r.ua]);
+          const sides = [[1, 0, r.L2], [-1, 0, r.L2], [0, 1, r.W2], [0, -1, r.W2]]; // n·p > d is outside
+          if (sides.some(([u, v, d]) => S.every((q) => q[0] * u + q[1] * v >= d - 1e-3))) { next.push(P); continue; }
+          hit = true; let rest = S;
+          for (const [u, v, d] of sides) { // peel off what lies outside each side; what is left is inside: dropped
+            const o = [], n = [];
+            for (let k = 0; k < rest.length; k++) {
+              const A = rest[k], B = rest[(k + 1) % rest.length], da = A[0] * u + A[1] * v - d, db = B[0] * u + B[1] * v - d;
+              (da >= 0 ? o : n).push(A);
+              if ((da >= 0) !== (db >= 0)) { const f = da / (da - db), M = [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f]; o.push(M); n.push(M); }
+            }
+            if (o.length > 2) next.push(o.map(([s, l]) => [r.ca + s * r.ua - l * r.ub, r.cb + s * r.ub + l * r.ua]));
+            rest = n; if (rest.length < 3) break;
+          }
+        }
+        polys = next;
+      }
+      if (!hit) { for (let k = 0; k < 9; k++) out.push(p[i + k]); continue; }
+      for (const P of polys) for (let k = 1; k + 1 < P.length; k++) for (const q of [P[0], P[k], P[k + 1]]) { const w = W(q[0], q[1]); out.push(w.x, h, w.z); }
+    }
+    const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(out, 3));
+    o.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(out.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+    o.computeBoundingSphere(); return o;
+  };
+
+  yield 'paving';
   // ---------------- taxiways, aprons, pads ----------------
   const tw = [], apr = [];
-  const twShoulder = [];
+  const twShoulder = [], twc = []; // twc: v2.0 concrete taxiways (N9 / N10 at SUB, WC2 at KJT)
   const polyFlat = (pts, h) => { // ground polygon from [a, b] points (any winding, may be concave)
     const v2 = pts.map(([a, b]) => new THREE.Vector2(a, b));
     const tri = THREE.ShapeUtils.triangulateShape(v2, []), pos = [];
@@ -236,20 +295,28 @@ export function buildAirportMesh(ap) {
     return g;
   };
   const jFlat = (o, h) => (o.c ? fanFlat(o.pts, o.c, h) : polyFlat(o.pts, h));
+  // v2.0: a junction of concrete lanes only is concrete too (dark wedges at the lanes' curves)
+  const concrete = new Set(), asphalt = new Set(); for (const e of ap.gEdges || []) for (const N of [e.A, e.B]) (e.surface === 'concrete' ? concrete : asphalt).add(N.id); for (const id of asphalt) concrete.delete(id);
+  let nPaved = 0;
   for (const o of ap.paved) {
+    if (++nPaved % 120 === 0) yield 'paving';
     if (o.kind === 'runway') continue;
     if (o.kind === 'disc') { tw.push(disc(o.a, o.b, o.r, y + 0.1)); continue; }
-    if (o.kind === 'jpoly') { tw.push(jFlat(o, y + 0.1)); continue; }
+    if (o.kind === 'jpoly') { const cc = o.node && concrete.has(o.node.id || o.node); (cc ? twc : tw).push(jFlat(o, y + (cc ? 0.12 : 0.1))); continue; }
     if (o.kind === 'poly') { apr.push(polyFlat(o.pts, y + 0.08)); continue; }
-    (o.kind === 'apron' ? apr : tw).push(flat(obbCorners(o), y + (o.kind === 'apron' ? 0.08 : 0.1)));
+    (o.kind === 'apron' ? apr : o.edge && o.edge.surface === 'concrete' ? twc : tw).push(flat(obbCorners(o), y + (o.kind === 'apron' ? 0.08 : o.edge && o.edge.surface === 'concrete' ? 0.12 : 0.1)));
     if (ap.aero && o.kind === 'taxiway') twShoulder.push(flat(obbCorners(o, 0, ap.aero.pavement?.taxiwayShoulderM ?? 10.5), y + 0.05));
   }
   // v1.8b graph aerodromes: shoulder polygons at junctions and runway mouths; darker asphalt against a pale
   // concrete-grey shoulder so the taxiway reads against the grass (chart airports keep the old colours)
   if (ap.aero && ap.taxiOutline) for (const o of ap.taxiOutline.shoulders) twShoulder.push(jFlat(o, y + 0.05));
-  if (twShoulder.length) add(merge(twShoulder), groundMat(ap.aero ? 0x6c6e70 : 0x7a7b72, 0, ap.aero ? 0x15161a : 0));
-  if (tw.length) add(merge(tw), groundMat(ap.aero ? 0x8a8c8c : 0x6a6d71, 1, 0x0b0d12)); // v1.14: chart taxiways lighter (were 0x55585c)
-  if (apr.length) add(merge(apr), groundMat(ap.aero ? 0x9c9d99 : 0x8d9093, 0, 0x3a3022));
+  yield 'paving: shoulders';
+  if (twShoulder.length) add(yield* offRunways(merge(twShoulder)), groundMat(ap.aero ? 0x6c6e70 : 0x7a7b72, 0, ap.aero ? 0x15161a : 0));
+  yield 'paving: taxiways';
+  if (tw.length) add(yield* offRunways(merge(tw)), groundMat(ap.aero ? 0x8a8c8c : 0x6a6d71, 1, 0x0b0d12)); // v1.14: chart taxiways lighter (were 0x55585c)
+  if (twc.length) add(yield* offRunways(merge(twc)), groundMat(0xa3a39d, 1, 0x0b0d12));
+  yield 'paving: aprons';
+  if (apr.length) add(yield* offRunways(merge(apr)), groundMat(ap.aero ? 0x9c9d99 : 0x8d9093, 0, 0x3a3022));
   // chart airports: one quad textured with the rasterised paved mask (aprons + taxiways from the chart)
   if (ap.mask) {
     const M = ap.mask, a1 = M.a0 + M.w * M.res, b1 = M.b0 + M.h * M.res;
@@ -266,6 +333,7 @@ export function buildAirportMesh(ap) {
     add(flat([[M.a0, M.b0], [a1, M.b0], [a1, b1], [M.a0, b1]], y + 0.06, [[0, 0], [1, 0], [1, 1], [0, 1]]), mat);
   }
 
+  yield 'markings';
   // ---------------- markings ----------------
   const yellow = [], white = [];
   const pairs = [];
@@ -307,7 +375,9 @@ export function buildAirportMesh(ap) {
         out.push(flat([[P[0] + a[0] * o1, P[1] + a[1] * o1], [Q[0] + b[0] * o1, Q[1] + b[1] * o1], [Q[0] + b[0] * o2, Q[1] + b[1] * o2], [P[0] + a[0] * o2, P[1] + a[1] * o2]], h));
       }
     };
+    let nCh = 0;
     for (const ch of ap.taxiOutline.chains) {
+      if (++nCh % 15 === 0) yield 'edge lines';
       ribbon(ch, 0.3, 1.8, y + 0.15, edgeBlack); // black band
       ribbon(ch, 0.6, 0.9, y + 0.18, yellow); // outer yellow line
       ribbon(ch, 1.2, 1.5, y + 0.18, yellow); // inner yellow line
@@ -351,6 +421,7 @@ export function buildAirportMesh(ap) {
     }
   }
   if (ap.aero) for (const h of ap.holds) holdMark(h.a, h.b, h.ua, h.ub);
+  yield 'stands';
   // stands: lead-in line, stop bar, number boxes (one atlas)
   const nums = [];
   for (const st of ap.stands) {
@@ -388,11 +459,14 @@ export function buildAirportMesh(ap) {
     const P = (u, v) => ({ a: a0 + u, b: b0 + v }), hh = r * 0.45, hw = r * 0.3;
     white.push(seg(P(-hw, -hh), P(-hw, hh), 0.5, y + 0.19), seg(P(hw, -hh), P(hw, hh), 0.5, y + 0.19), seg(P(-hw, 0), P(hw, 0), 0.5, y + 0.19));
   }
-  if (edgeBlack.length) add(merge(edgeBlack), groundMat(0x101112, 2));
-  add(merge(yellow), groundMat(0xf2c21b, 3, 0x3a2e05));
+  yield 'edge lines';
+  if (edgeBlack.length) add(yield* offRunways(merge(edgeBlack)), groundMat(0x101112, 2));
+  add(yield* offRunways(merge(yellow)), groundMat(0xf2c21b, 3, 0x3a2e05));
+  yield 'white lines';
   if (white.length) add(merge(white), groundMat(0xffffff, 3));
   if (nums.length) add(merge(nums), new THREE.MeshLambertMaterial({ map: standAtlas(ap.stands), polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
 
+  yield 'buildings';
   // ---------------- buildings ----------------
   const B = { wall: [], glass: [], roof: [], roof2: [], accent: [], metal: [], dark: [], jwall: [], jroof: [], jroof2: [], jwood: [], jglass: [], t3glass: [], t3roof: [], t3fascia: [], jbwhite: [], jbdark: [], jbglass: [], alu: [], csolar: [], cskylight: [], cdeck: [], cdeck4: [], cgreen: [], cfin: [], twhite: [], tstrip: [], tcab: [], tdome: [], tred: [], jewel: [], tframe: [], hdoor: [], road: [], roadline: [] };
   const box = (part, a, b, h0, lenA, wid, hgt, rot = 0) => B[part].push(place(new THREE.BoxGeometry(lenA, hgt, wid).translate(0, hgt / 2, 0), a, b, y + h0, rot));
@@ -452,7 +526,7 @@ export function buildAirportMesh(ap) {
 
   const multi = ap.terminals.length > 1;
   const signs = [];
-  if (ap.aero) graphBuildings();
+  if (ap.aero) yield* graphBuildings();
   else if (ap.chart) chartBuildings();
   else for (const T of ap.terminals) {
     const style = T.style || look.style || 'melayu';
@@ -545,6 +619,7 @@ export function buildAirportMesh(ap) {
     // the name sign over the apron side
     signs.push({ text: look.sign || ap.name.toUpperCase(), sub: multi ? T.name.toUpperCase() : `${ap.id} · ${ap.icao}`, a: face.a - na * 0.6, b: face.b - nb * 0.6, h: H + (style === 'glass' ? 4 : 2), len: Math.min(len * 0.6, 90), na, nb });
   }
+  yield 'tower';
   // control tower
   const tw0 = ap.layout.tower || { a: (ap.terminals[0] && ap.terminals[0].s1 != null ? ap.terminals[0].s1 + 120 : 600), d: (ap.terminals[0] && ap.terminals[0].d ? ap.terminals[0].d + 260 : 520), h: 40 };
   let tA = tw0.a, tB = ap.side * tw0.d;
@@ -574,26 +649,92 @@ export function buildAirportMesh(ap) {
     if (look.style === 'cgk') tiered('roof2', tA, tB, y + tH + 7 - y, 18, 18, 2, 4);
     else B.roof2.push(place(new THREE.CylinderGeometry(4, 9, 2.5, 10).translate(0, 1.25, 0), tA, tB, y + tH + 7));
   }
+  yield 'roads';
   // v1.14: roads off the airfield (WIMM: the toll road behind the terminal): asphalt, white edge lines, dashed
   // lane lines, a median strip on a dual carriageway
-  for (const r of ap.roadsG || []) for (let k = 0; k + 1 < r.pts.length; k++) {
+  // v2.0: a piece laid along a segment follows its slope: h0 at the start, h1 at the end
+  const slope = (g, a0, b0, ua, ub, L, h0, h1) => {
+    if (!h0 && !h1) return g;
+    const p = g.attributes.position, o = W(a0, b0), e = W(a0 + ua, b0 + ub), ux = e.x - o.x, uz = e.z - o.z;
+    for (let i = 0; i < p.count; i++) { const t = Math.max(0, Math.min(1, ((p.getX(i) - o.x) * ux + (p.getZ(i) - o.z) * uz) / L)); p.setY(i, p.getY(i) + h0 + (h1 - h0) * t); }
+    return g;
+  };
+  let nRoad = 0;
+  for (const r of [...(ap.roadsG || []), ...(ap.bridgesG || [])]) for (let k = 0; k + 1 < r.pts.length; k++) {
+    if (++nRoad % 40 === 0) yield 'roads';
     const [a0, b0] = r.pts[k], [a1, b1] = r.pts[k + 1], L = Math.hypot(a1 - a0, b1 - b0); if (L < 1) continue;
     const ua = (a1 - a0) / L, ub = (b1 - b0) / L, va = -ub, vb = ua;
     const strip = (arr, o0, o1, t0, t1, h) => { // quad across offsets o0..o1, along t0..t1, facing up
       const P = [[t0, o0], [t1, o0], [t1, o1], [t0, o1]].map(([t, o]) => [a0 + ua * t + va * o, h, b0 + ub * t + vb * o]);
       const cy = (P[1][2] - P[0][2]) * (P[2][0] - P[0][0]) - (P[1][0] - P[0][0]) * (P[2][2] - P[0][2]), o = cy > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2];
       const pos = []; for (const j of o) pos.push(...P[j]);
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); arr.push(place(g, 0, 0, y));
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); arr.push(slope(place(g, 0, 0, y + (r.bridge ? 2.2 : 0)), a0, b0, ua, ub, L, h0, h1));
     };
-    const hw = r.w / 2, dual = r.lanes >= 4, med = dual ? 1.5 : 0, lane = (hw - med) / (dual ? r.lanes / 2 : r.lanes / 2);
-    strip(B.road, -hw, hw, 0, L, 0.12);
+    const h0 = r.hs ? r.hs[k] : 0, h1 = r.hs ? r.hs[k + 1] : 0;
+    if (h0 > 0.05 || h1 > 0.05) { // v2.0: a flyover: deck, parapets, round piers; its ramps are embankments between walls
+      const rot = Math.atan2(-ub, ua), bx = (part, lx, ly, lz, t, o, h) => B[part].push(slope(place(new THREE.BoxGeometry(lx, ly, lz).rotateY(rot), a0 + ua * t + va * o, b0 + ub * t + vb * o, y + h), a0, b0, ua, ub, L, h0, h1));
+      const th = r.flyover ? 1.5 : 7.4; bx('wall', L + 0.4, th, r.w, L / 2, 0, -th / 2); for (const s of [-1, 1]) bx('wall', L + 0.4, 0.95, 0.35, L / 2, s * (r.w / 2 - 0.2), 0.45);
+      if (r.flyover) for (let t = Math.min(12, L / 2); t < L; t += 36) B.wall.push(place(new THREE.CylinderGeometry(1.1, 1.1, h0 - 1, 10).translate(0, (h0 - 1) / 2, 0), a0 + ua * t, b0 + ub * t, y));
+    }
+    if (r.bridge) { // v2.0: deck, parapets and piers (Bali Mandara toll road)
+      const rot = Math.atan2(-ub, ua), bx = (lx, ly, lz, t, o, h) => B.wall.push(place(new THREE.BoxGeometry(lx, ly, lz).rotateY(rot), a0 + ua * t + va * o, b0 + ub * t + vb * o, y + h));
+      bx(L + 1, 1.6, r.w, L / 2, 0, 1.4); for (const s of [-1, 1]) bx(L + 1, 1.1, 0.4, L / 2, s * (r.w / 2 - 0.2), 2.7);
+      for (let t = 20; t < L; t += 45) bx(1.6, 9, r.w * 0.8, t, 0, -3.6);
+    }
+    const hw = r.w / 2, dual = !r.oneway && r.lanes >= 4, med = dual ? 1.5 : 0, lane = (hw - med) / (dual ? r.lanes / 2 : r.lanes / 2);
+    // v2.0: at a bend the asphalt runs on far enough to close the gap on its outer side
+    const over = (p, q, n) => { if (!p || !n) return 0; const t = Math.abs(Math.atan2((q[0] - p[0]) * (n[1] - q[1]) - (q[1] - p[1]) * (n[0] - q[0]), (q[0] - p[0]) * (n[0] - q[0]) + (q[1] - p[1]) * (n[1] - q[1]))); return hw * Math.tan(Math.min(t, 1.6) / 2); };
+    strip(B.road, -hw, hw, -over(r.pts[k - 1], r.pts[k], r.pts[k + 1]), L + over(r.pts[k], r.pts[k + 1], r.pts[k + 2]), 0.12);
     for (const s of [-1, 1]) {
       strip(B.roadline, s * (hw - 0.6), s * (hw - 0.4), 0, L, 0.16); // edge lines
       if (dual) strip(B.roadline, s * (med + 0.15), s * (med + 0.35), 0, L, 0.16);
       for (let j = 1; j < (dual ? r.lanes / 2 : 1); j++) { const o = s * (med + lane * j); for (let t = 0; t < L - 3; t += 12) strip(B.roadline, o - 0.08, o + 0.08, t, Math.min(L, t + 3), 0.16); }
     }
-    if (dual) strip(B.metal, -0.4, 0.4, 0, L, 0.9); // the concrete barrier on the median
+    if (r.oneway) { for (let j = 1; j < r.lanes; j++) { const o = -hw + (r.w * j) / r.lanes; for (let t = 0; t < L - 3; t += 12) strip(B.roadline, o - 0.08, o + 0.08, t, Math.min(L, t + 3), 0.16); } } // v2.0: one carriageway
+    else if (dual) strip(B.metal, -0.4, 0.4, 0, L, 0.9); // the concrete barrier on the median
     else for (let t = 0; t < L - 3; t += 10) strip(B.roadline, -0.08, 0.08, t, t + 3, 0.16); // centre line
+  }
+  if (ap.trenchG) { // v2.0: the road under a taxiway bridge (CGK EC1 / EC2)
+    yield 'trench'; const { cars, ...T } = buildTrench(ap.trenchG);
+    for (const [k, gs] of Object.entries(T)) for (const g of gs) (B[k] ||= []).push(place(g, 0, 0, y));
+    grp.add(buildCars(ap, cars, W, y - ap.trenchG.depth + 0.12));
+  }
+  yield 'rails';
+  // v2.0 (KUL): rail tracks: ballast, sleepers' tone, two rails; a train stands on the first long straight of each line
+  const trains = new Map();
+  for (const r of ap.railsG || []) for (let k = 0; k + 1 < r.pts.length; k++) {
+    const [a0, b0] = r.pts[k], [a1, b1] = r.pts[k + 1], L = Math.hypot(a1 - a0, b1 - b0); if (L < 0.5) continue;
+    const ua = (a1 - a0) / L, ub = (b1 - b0) / L, rot = Math.atan2(-ub, ua), mono = r.name !== 'ERL' && r.name !== 'KA', h0 = r.hs ? r.hs[k] : 0, h1 = r.hs ? r.hs[k + 1] : 0, up = Math.max(h0, h1) > 0.05;
+    const bx = (part, lx, ly, lz, t, o, h) => (B[part] ||= []).push(slope(place(new THREE.BoxGeometry(lx, ly, lz).rotateY(rot), a0 + ua * t - ub * o, b0 + ub * t + ua * o, y + h), a0, b0, ua, ub, L, h0, h1));
+    if (up) { const th = r.flyover || mono ? 1.3 : 7.4; bx('wall', L + 0.4, th, mono ? 3.6 : 5, L / 2, 0, 0.4 - th / 2); if (r.flyover || mono) for (let t = Math.min(10, L / 2); t < L; t += 28) bx('wall', 1.6, 7.3, 1.6, t, 0, -4.4); } else bx(mono ? 'wall' : 'nus_concrete', L + 0.4, 0.5, mono ? 3.4 : 4.2, L / 2, 0, 0.15);
+    for (const s of [-1, 1]) bx('dark', L + 0.2, 0.18, 0.12, L / 2, s * (mono ? 0.9 : 0.72), 0.49);
+    if (!mono && r.name !== 'KA') for (let t = 25; t < L; t += 50) { bx('metal', 0.25, 6.6, 0.25, t, 2.6, 3.6); bx('metal', 0.15, 0.15, 2.8, t, 1.3, 6.3); } // the overhead line's masts
+    const cars = mono ? 3 : 4, cl = mono ? 12.5 : 17, key = r.name + (mono ? r.flyover : ''); // aerotrain: three cars; KLIA Ekspres / Transit: four
+    if (!trains.has(key) && h0 === h1 && L > cars * cl + 6) { trains.set(key, 1); const y0 = 0.7;
+      for (let i = 0; i < cars; i++) { const t = L / 2 + (i - (cars - 1) / 2) * (cl + 0.5); bx('nus_white', cl, 1.5, 2.8, t, 0, y0 + 0.95); bx('glass', cl - 0.3, 1.1, 2.82, t, 0, y0 + 2.2); bx('nus_white', cl, 0.7, 2.7, t, 0, y0 + 3.05); bx(mono ? 'nus_grey' : 'accent', cl, 0.3, 2.86, t, 0, y0 + 0.6); } }
+  }
+  yield 'woods';
+  // v2.0 (KNO): ponds, a hand's breadth over the grass, and the woods inside the fence
+  for (const P of ap.pondsG || []) {
+    const pos = []; for (const t of THREE.ShapeUtils.triangulateShape(P.map(([a, b]) => new THREE.Vector2(a, b)), [])) {
+      const [p, q, r] = t.map((i) => P[i]), up = (q[1] - p[1]) * (r[0] - p[0]) - (q[0] - p[0]) * (r[1] - p[1]) > 0; for (const c of up ? [p, q, r] : [p, r, q]) pos.push(c[0], 0.14, c[1]);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); (B.pond ||= []).push(place(g, 0, 0, y));
+  }
+  if ((ap.woodsG || []).length) { const w = yield* buildWoods(ap, W, y); if (w) { w.userData.small = true; grp.add(w); } }
+  yield 'fence';
+  // the perimeter fence: posts every 12 m, the mesh as three thin wires
+  for (const P of ap.fencesG || []) for (let k = 0; k + 1 < P.length; k++) {
+    const [a0, b0] = P[k], [a1, b1] = P[k + 1], L = Math.hypot(a1 - a0, b1 - b0); if (L < 0.5) continue; const ua = (a1 - a0) / L, ub = (b1 - b0) / L, rot = Math.atan2(-ub, ua);
+    for (const h of [0.5, 1.5, 2.5]) (B.fence ||= []).push(place(new THREE.BoxGeometry(L, 0.07, 0.07).rotateY(rot), a0 + ua * L / 2, b0 + ub * L / 2, y + h));
+    for (let t = 0; t < L; t += 12) B.fence.push(place(new THREE.BoxGeometry(0.1, 2.7, 0.1).translate(0, 1.35, 0), a0 + ua * t, b0 + ub * t, y));
+  }
+  // published obstacles: red and white masts with a red light on top (the radar sensor under its dome)
+  for (const q of ap.mastsG || []) {
+    const H = Math.max(4, q.topM - ap.elev), n = Math.max(3, Math.round(H / 5)), w = H > 25 ? 1.6 : 0.6;
+    if (q.mark === 'radar') { B.wall.push(place(new THREE.CylinderGeometry(3, 4, H - 9, 10).translate(0, (H - 9) / 2, 0), q.p[0], q.p[1], y)); (B.nus_white ||= []).push(place(new THREE.SphereGeometry(6, 16, 10).translate(0, H - 6, 0), q.p[0], q.p[1], y)); }
+    else for (let i = 0; i < n; i++) (B[i % 2 ? 'nus_white' : 'nus_red'] ||= []).push(place(new THREE.BoxGeometry(w, H / n, w).translate(0, (i + 0.5) * H / n, 0), q.p[0], q.p[1], y));
+    (B.obst ||= []).push(place(new THREE.SphereGeometry(0.55, 8, 6).translate(0, H + 0.4, 0), q.p[0], q.p[1], y));
   }
   // Changi: the Jewel (glass dome with a rain vortex) in front of Terminal 1
   if (ap.jewelG) { // v1.12 (second round): Jewel from the structures file (white-bluish glazed dome, dented centre)
@@ -637,8 +778,10 @@ export function buildAirportMesh(ap) {
     const roof = new THREE.BufferGeometry(); roof.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3)); roof.computeVertexNormals();
     return { walls, roof };
   }
-  function graphBuildings() {
+  function* graphBuildings() {
+    let lastB = '';
     for (const bd of ap.buildingsG) {
+      yield 'building after ' + lastB; lastB = `${bd.style || ''} ${bd.name || ''}`;
       // v1.8b: CGK Terminal 3 is a glass box under a cantilevered white roof (src/terminal3.js); the rest stay joglo
       // v1.11: Kualanamu's main terminal is built the same way (glass hall under a white cantilevered roof)
       // v1.14: the v2 Kualanamu terminal (WIMM.structures.json "kno-terminal") has its own five-unit roof
@@ -663,6 +806,12 @@ export function buildAirportMesh(ap) {
         if (J.sign) signs.push({ text: look.sign || ap.name.toUpperCase(), sub: `${ap.id} · ${ap.icao}`, ...J.sign });
         continue;
       }
+      // v2.0: the airports traced from the map: bodies and roof parts (src/nusantara-buildings.js)
+      const isNus = /^nus-/.test(bd.style || '');
+      if (isNus) {
+        for (const [k, gs] of Object.entries(buildNus(bd.pts, bd.style, R))) if (k === 'cars') grp.add(buildCars(ap, gs, W, y)); else for (const g of gs) (B[k] ||= []).push(place(g, 0, 0, y));
+        if (!R.sign) continue;
+      }
       const isUpg = /^upg-/.test(bd.style || '');
       if (bd.style === 'upg-hangar') {
         const J = buildOpenHangar(bd.pts, R);
@@ -681,7 +830,7 @@ export function buildAirportMesh(ap) {
         if (R.pier) continue;
       }
       const J = isUpg ? (bd.style === 'upg-wave' ? buildWaveTerminal(bd.pts, { height: R.heightM }) : buildFoldedTerminal(bd.pts, { height: R.heightM, rise: R.riseM }))
-        : isKno ? buildKnoTerminal(bd.pts, { height: R.heightM, units: R.units, rise: R.riseM }) : isBdo ? {} : isWing ? buildWingTerminal(bd.pts, { wallH: R.wallHeightM, mainW: R.mainWidthM, overhang: R.overhangM, wingsAt: R.wingsAt || 'ends' })
+        : isKno ? buildKnoTerminal(bd.pts, { height: R.heightM, units: R.units, rise: R.riseM, ...(R.overhangM ? { overhang: R.overhangM } : {}), skylights: R.skylights }) : isBdo || isNus ? {} : isWing ? buildWingTerminal(bd.pts, { wallH: R.wallHeightM, mainW: R.mainWidthM, overhang: R.overhangM, wingsAt: R.wingsAt || 'ends' })
         : isT3 ? buildTerminal3(bd.pts) : /^changi-/.test(bd.style || '') ? {} : buildJoglo(bd.pts, { anchor: bd.anchor });
       const parts = isUpg ? [['glass', 't3glass'], ['roof', 't3roof'], ['soffit', 't3fascia'], ['fascia', 'alu'], ['columns', 't3fascia']]
         : isKno ? [['glass', 't3glass'], ['roof', 'alu'], ['soffit', 't3fascia'], ['fascia', 'alu'], ['skylight', 'glass'], ['columns', 't3fascia']]
@@ -707,11 +856,12 @@ export function buildAirportMesh(ap) {
         const score = -(ea * na + eb * nb) * Math.min(len, 300);
         if (!best || score > best.score) best = { score, ma, mb, ea, eb, len };
       }
-      if (best) signs.push({ text: look.sign || 'SOEKARNO-HATTA', sub: bd.name.toUpperCase(), a: best.ma + best.ea * 1.2, b: best.mb + best.eb * 1.2, h: 13, len: Math.min(90, best.len * 0.5), na: -best.ea, nb: -best.eb });
+      if (best) signs.push({ text: look.sign || 'SOEKARNO-HATTA', sub: bd.name.toUpperCase(), a: best.ma + best.ea * (isKno ? (R.overhangM || 7) + 0.4 : 1.2), b: best.mb + best.eb * (isKno ? (R.overhangM || 7) + 0.4 : 1.2), h: isNus ? R.heightM + 1.6 : isKno ? R.heightM + 0.4 : 13, len: Math.min(90, best.len * 0.5), na: -best.ea, nb: -best.eb });
     }
     // v1.8b: passenger boarding bridges at every passenger stand (src/jetbridge.js)
     const jbOpt = ap.aero.jetbridges || {}, jbSkip = new Set(jbOpt.skipStands || []); // v1.12 (second round): stands without a bridge (WSSS F11)
-    const JB = buildJetBridges(ap.stands.map((st) => ({ ...st, termName: ap.terminals[st.term]?.name })).filter((st) => !st.remote && !jbSkip.has(st.nodeId) && !/^REMOTE\b/i.test(st.termName || '')), ap.buildingsG, jbOpt); // v1.12: per-airport options (aerodrome.json "jetbridges"); never at cargo or remote stands
+    yield 'jet bridges';
+    const JB = yield* buildJetBridges((PROPS_ONLY.has(ap.id) ? [] : ap.stands).map((st) => ({ ...st, termName: ap.terminals[st.term]?.name })).filter((st) => !st.remote && !jbSkip.has(st.nodeId) && !/^REMOTE\b/i.test(st.termName || '')), ap.buildingsG, jbOpt); // v1.12: per-airport options (aerodrome.json "jetbridges"); never at cargo or remote stands
     for (const [k, part] of [['white', 'jbwhite'], ['dark', 'jbdark'], ['glass', 'jbglass']]) for (const g of JB[k]) B[part].push(place(g, 0, 0, y));
     ap.jetBridges = JB.info;
   }
@@ -787,11 +937,11 @@ export function buildAirportMesh(ap) {
   nightMats.push([mats.glass, new THREE.Color(0xc9a060)]);
   nightMats.push([mats.jglass, new THREE.Color(0xd8a050)]);
   // v1.8b: T3 curtain wall (texture in world metres, warm glow at night) and the jet bridges
+  mats.t3fascia = lam(C('#c3c8cd'), { side: THREE.DoubleSide }); mats.alu = lam(C('#c4cbd1'), { side: THREE.DoubleSide }); // v1.11 brushed aluminium (winged roof); v2.0: at PEN, DPS and KUL too, which have no such glass
   if (B.t3glass.length) {
     const tex = t3GlassTexture();
     mats.t3glass = lam(0xffffff, { map: tex, emissiveMap: tex, emissive: 0x000000 });
-    mats.t3roof = lam(C('#f4f4f1')); mats.t3fascia = lam(C('#c3c8cd'), { side: THREE.DoubleSide });
-    mats.alu = lam(C('#c4cbd1'), { side: THREE.DoubleSide }); // v1.11 brushed aluminium (winged roof)
+    mats.t3roof = lam(C('#f4f4f1'));
     nightMats.push([mats.t3glass, new THREE.Color(0x8c6a40)]);
   }
   if (B.csolar.length || B.twhite.length || B.jewel.length) { // v1.12 (second round): Changi
@@ -805,7 +955,11 @@ export function buildAirportMesh(ap) {
   mats.road = lam(C('#3b3e42')); mats.roadline = lam(C('#e6e6e0')); // v1.14 roads
   mats.jbwhite = lam(C(JETBRIDGE_COLORS.white)); mats.jbdark = lam(C(JETBRIDGE_COLORS.dark)); mats.jbglass = lam(C(JETBRIDGE_COLORS.glass));
   nightMats.push([mats.jbglass, new THREE.Color(0xb88a50)]);
-  for (const [k, list] of Object.entries(B)) if (list.length) add(merge(list), mats[k]);
+  for (const [k, c] of Object.entries(NUS_COLORS)) if (B[`nus_${k}`]) mats[`nus_${k}`] = lam(C(c), { side: THREE.DoubleSide, flatShading: true }); // v2.0
+  if (B.fence) mats.fence = mats.metal;
+  if (B.pond) mats.pond = lam(C('#3c5a52')); // v2.0
+  if (B.obst) { mats.obst = lam(C('#c01818')); nightMats.push([mats.obst, new THREE.Color(0xff2020)]); } // v2.0
+  for (const [k, list] of Object.entries(B)) if (list.length) { yield 'merge ' + k; if (!mats[k]) { console.warn('airport part without a material', ap.id, k); mats[k] = mats.wall; } const m = add(yield* mergeSlices(list, !!(mats[k].map || mats[k].emissiveMap)), mats[k]); if (SMALL.has(k)) m.userData.small = true; }
   // signs (one texture per terminal)
   for (const s of signs) {
     const h = 4.2, w = s.len;
@@ -817,6 +971,7 @@ export function buildAirportMesh(ap) {
     add(place(g, s.a, s.b, y + s.h, ang + Math.PI / 2 * 0), m);
   }
 
+  yield 'lights';
   // ---------------- lights ----------------
   // v1.8c: crisp lights: a hard-edged disc sprite (PT, no mipmaps) at small pixel sizes instead of the soft
   // gaussian DOT, so each light reads as a sharp point and neighbours stay apart at distance.
@@ -834,18 +989,18 @@ export function buildAirportMesh(ap) {
     // v1.14: per landing runway: from the aerodrome ("approachLights", WMKP), else from the real-world table
     // (APPROACH_LIGHTS, v1.14 twenty-fourth round, from each AIP's AD 2.14). Types: cat1 (centre-line barrettes every
     // 30 m to lengthM, crossbars every 150 m widening outward), cat2 (cat1 plus red side-row barrettes over the inner
-    // 270 m), simple (single centre-line lights every 60 m, one 30 m crossbar at 300 m), none. A runway end with
+    // 270 m), simple (single centre-line lights every 60 m, one 30 m crossbar at 300 m), mals (v2.0: the same with bars of five lights), none. A runway end with
     // no entry keeps the generic pattern. (v1.14 twenty-ninth round: an aerodrome's "none" is kept; it used to fall through to cat1.) (barrettes every 30 m from 60 to 900 m, one crossbar at 300 m).
     const ident = v.idents[dir];
     const AA = ap.aero && ap.aero.approachLights && ap.aero.approachLights[ident];
-    const AL = AA ? { type: AA.type === 'simple' || AA.type === 'cat2' || AA.type === 'none' ? AA.type : 'cat1', lengthM: AA.lengthM } : APPROACH_LIGHTS[`${ap.icao} ${ident}`];
+    const AL = AA ? { type: AA.type === 'simple' || AA.type === 'mals' || AA.type === 'cat2' || AA.type === 'none' ? AA.type : 'cat1', lengthM: AA.lengthM } : APPROACH_LIGHTS[`${ap.icao} ${ident}`];
     if (AL) {
       if (AL.type === 'none') continue;
-      const simple = AL.type === 'simple', Lm = AL.lengthM || (simple ? 420 : 900);
+      const mals = AL.type === 'mals', simple = AL.type === 'simple' || mals,  Lm = AL.lengthM || (simple ? 420 : 900);
       for (let d = simple ? 60 : 30; d <= Lm; d += simple ? 60 : 30) {
         const h = 1.5 + d * 0.003;
         // v1.14 (twenty-fourth round): centre-line lights are low intensity: half the brightness of the crossbars
-        for (const bb of simple ? [0] : [-1.5, 0, 1.5]) pushV(v, thrA - sg * d, bb, h, AL_CL);
+        for (const bb of mals ? [-2, -1, 0, 1, 2] : simple ? [0] : [-1.5, 0, 1.5]) pushV(v, thrA - sg * d, bb, h, AL_CL);
         const half = !simple && d % 150 === 0 ? 6 + d / 30 : simple && d === 300 ? 15 : 0;
         for (let bb = 4.5; bb <= half; bb += 1.5) for (const s2 of [-1, 1]) pushV(v, thrA - sg * d, s2 * bb, h, [1, 0.95, 0.85]);
         // CAT II: red side-row barrettes (three lights, 3 m long, inner edge 9 m off the centre line) to 270 m
@@ -902,7 +1057,7 @@ export function buildAirportMesh(ap) {
   const padLightsNear = (x, z) => { const out = []; const i0 = Math.floor(x / PC), j0 = Math.floor(z / PC); for (let i = i0 - 1; i <= i0 + 1; i++) for (let j = j0 - 1; j <= j0 + 1; j++) { const l = pad.get(`${i},${j}`); if (l) out.push(l); } return out; };
   const BLUE = [0.25, 0.45, 1], GRN = [0.3, 1, 0.45], RED = [1, 0.15, 0.1];
   const rgl = []; // runway guard lights (wig-wag pairs, animated)
-  if (ap.aero) graphLights();
+  if (ap.aero) yield* graphLights();
   for (const o of ap.aero ? [] : pairs) {
     if (ap.chart) { // centre-line lights only (edges of a chart's free-form paving are not modelled)
       const L = o.hl * 2; if (L < 8) continue;
@@ -923,7 +1078,7 @@ export function buildAirportMesh(ap) {
   //   connectors from the runway centre line to the holding position; clearance bars (3 amber in-pavement)
   //   ahead of taxiway intersections; runway guard lights (flashing amber pairs) and stop bars (red, across
   //   the taxiway) at every runway holding position.
-  function graphLights() {
+  function* graphLights() {
     // light points sit ≥ 0.65 m up: the paving's polygon offset would hide in-pavement heights at grazing angles
     const lift = (a, b, h, c) => pushN(a, b, h + 0.45, c, h <= 0.3);
     const LT = ap.aero.lights || {}, eSp = LT.edgeSpacingM ?? 50, cSp = LT.centrelineSpacingM ?? eSp / 2, lSp = LT.leadOnSpacingM ?? 15;
@@ -990,6 +1145,7 @@ export function buildAirportMesh(ap) {
       for (const v of [-hw - 3, hw + 3]) { const P2 = W(ga + pa * v, gb + pb * v); rgl.push([P2.x, y + 1.3, P2.z, v < 0 ? 0 : 1]); }
     }
   }
+  yield 'light sets';
   // v1.11: taxiway lights are a dimmer, smaller set than the runway's (real taxiway edge/centre-line lights are
   // far less intense than runway edge lights), and they fade out with distance; the runway set stays.
   const nightSet = (from, to, size, gain, opacity) => {
@@ -1030,6 +1186,7 @@ export function buildAirportMesh(ap) {
   grp.traverse((o) => { if (o.isMesh || o.isPoints) { o.matrixAutoUpdate = false; o.updateMatrix(); } if (o.isMesh) o.layers.set(1); });
   grp.updateMatrixWorld(true);
 
+  yield 'materials';
   // PAPI colours from the pilot eye position
   const colAttr = pg.getAttribute('color');
   const updatePapi = (eye) => {
@@ -1084,8 +1241,9 @@ export function buildAirportMesh(ap) {
     setDistance(cam, fogColor, t);
     if (rgl.length) { const ph = Math.floor(t * 2) % 2; rglSets[0].visible = nightK > 0 && distK < 0.97 && ph === 0; rglSets[1].visible = nightK > 0 && distK < 0.97 && ph === 1; }
     for (const r of rabbits) { if (!r.p.visible) continue; r.p.geometry.setDrawRange(Math.floor(((t * 2) % 1) * r.n), 1); } };
+  yield 'placards';
   // v1.12: taxiway and runway placards at the graph's intersections (src/taxi-placards.js)
-  if (ap.gEdges) { const PL = buildPlacards(ap, W, y); grp.add(PL.group); ap.placards = PL.info; }
+  if (ap.gEdges) { const PL = yield* buildPlacards(ap, W, y); PL.group.userData.small = true; grp.add(PL.group); ap.placards = PL.info; }
   return { group: grp, updatePapi, setNight, updateLights, padLightsNear };
 }
 

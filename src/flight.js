@@ -7,6 +7,9 @@ export const FLAP_TO = 1; // take-off setting
 export const FLAP_NAMES = ['UP', '1', '2', '3'];
 const FLAP_LIFT = [0, 0.75, 0.9, 1];
 const FLAP_DRAG = [0, 0.3, 0.55, 1];
+// v2.0: highest speed (kt) for flap 1–3: a type's own list (vfeN, the turboprops and the Cessna), or the jets' rule:
+// vfe for flap 3, 20 kt more per notch less
+export const flapVfe = (s, n) => (s.vfeN ? s.vfeN[clamp(n, 1, 3) - 1] : s.vfe + (3 - n) * 20);
 const flapCurve = (p, tab) => { const x = clamp(p, 0, 1) * 3, i = Math.min(2, Math.floor(x)); return tab[i] + (tab[i + 1] - tab[i]) * (x - i); };
 
 // Point-mass flight model in wind axes with attitude control.
@@ -30,7 +33,7 @@ export class FlightModel {
     this.onGround = o.onGround ?? true;
     this.throttle = o.throttle ?? 0; this.n1 = this.throttle;
     this.airbrake = 0;
-    this.gearDown = o.gearDown ?? true; this.gearPos = this.gearDown ? 1 : 0;
+    this.gearDown = this.spec.fixedGear || (o.gearDown ?? true); this.gearPos = this.gearDown ? 1 : 0;
     // v1.12 (second round): flaps have four lever positions, UP and 1–3 (flapSel 0–3). Flap 1 for take-off and
     // the start of the approach, 2 for the approach, 3 (full) for final and landing. flapPos is the deflection
     // (0, 1/3, 2/3, 1 of full travel); flapsDown stays true at any setting below UP.
@@ -61,7 +64,12 @@ export class FlightModel {
   // flap placard speed: the type's vfe is for flap 3 (full); flap 2 allows 20 kt more, flap 1 40 kt more, and the
   // limit relaxes as the flaps travel
   get flapTarget() { return FLAP_POS[this.flapSel]; } // deflection the flaps are travelling to
-  flapLimit() { return this.spec.vfe + (1 - this.flapPos) * 60; }
+  flapLimit() {
+    const s = this.spec;
+    if (!s.vfeN) return s.vfe + (1 - this.flapPos) * 60;
+    const x = clamp(this.flapPos * 3, 0, 3), N = s.vfeN;
+    return x <= 1 ? N[0] + (1 - x) * 25 : x <= 2 ? N[0] + (N[1] - N[0]) * (x - 1) : N[1] + (N[2] - N[1]) * (x - 2);
+  }
   // the first notches give most of the lift for little drag; the last mostly adds drag (v1.12 second round)
   flapLift() { return flapCurve(this.flapPos, FLAP_LIFT); }
   flapDrag() { return flapCurve(this.flapPos, FLAP_DRAG); }
@@ -106,6 +114,7 @@ export class FlightModel {
   }
 
   toggleGear() {
+    if (this.spec.fixedGear) { this.emit('gearFixed'); return; } // v2.0: Cessna 180
     if (this.onGround && this.gearDown) { this.emit('gearLocked'); return; }
     this.gearDown = !this.gearDown;
     this.emit('gear', this.gearDown);
@@ -160,6 +169,12 @@ export class FlightModel {
     const V = this.V;
     const q = 0.5 * rho * V * V;
     this.T = s.thrustMax * (s.thrustTune || 1) * (s.idleThrust + (1 - s.idleThrust) * this.n1) * Math.pow(sigma, 0.7) * Math.max(0.55, 1 - 0.0011 * V);
+    // v2.0: propellers: the same power gives less pull the faster it flies (thrust = efficiency x power / speed), up to
+    // the static thrust at the start of the take-off run
+    if (s.powerW) {
+      const P = s.powerW * s.propEff * Math.pow(sigma, s.powerLapse ?? 0.6), T0 = s.thrustMax * Math.pow(sigma, 0.8);
+      this.T = (s.idleThrust + (1 - s.idleThrust) * this.n1) / Math.sqrt(1 / (T0 * T0) + (V * V) / (P * P));
+    }
     const auth = clamp(q / s.qRef, 0.1, 1);
     if (this.onGround) this.stepGround(dt, inp, env, q, auth);
     else this.stepAir(dt, inp, env, q, auth);
@@ -198,7 +213,7 @@ export class FlightModel {
     this.phi = clamp(this.phi + phiDot * dt, -lim, lim);
 
     // translational dynamics
-    const Vc = Math.max(V, 35);
+    const Vc = Math.max(V, s.powerW ? 18 : 35);
     const ca = Math.cos(alpha), sa = Math.sin(alpha);
     const dV = (T * ca - D) / m - G * Math.sin(this.gamma);
     const dG = (L * Math.cos(this.phi) + T * sa - W * Math.cos(this.gamma)) / (m * Vc);

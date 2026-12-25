@@ -42,7 +42,7 @@ export const EDGE_MAP = {
 const STYLE_ALIAS = { cds_twy: 'cul_de_sac' };
 
 // WGS84 metres per degree at a latitude (local tangent plane)
-function wgsScale(lat) {
+export function wgsScale(lat) {
   const a = 6378137, f = 1 / 298.257223563, e2 = f * (2 - f), s = Math.sin(lat * DEG);
   const M = (a * (1 - e2)) / (1 - e2 * s * s) ** 1.5, N = a / Math.sqrt(1 - e2 * s * s);
   return { mE: N * Math.cos(lat * DEG) * DEG, mN: M * DEG };
@@ -120,7 +120,11 @@ export function importV2(v2, o = {}) {
   const iata = (/\/\s*([A-Z]{3})\b/.exec(v2.aerodrome || '') || [])[1] || o.iata;
   // extra edges and one-way use from the structures file (WICC: stands left forward onto Primary Taxiway 2)
   const SX = o.structures || {};
-  if (SX.edges || SX.edgeUse) v2 = { ...v2, edges: [...v2.edges.map((e) => (SX.edgeUse && SX.edgeUse[e.id] ? { ...e, use: SX.edgeUse[e.id] } : e)), ...(SX.edges || []).map((e) => ({ id: e.id, origin_node: e.from, destination_node: e.to, type: e.type, use: e.use }))] };
+  // v2.0: "addNodes" { id: { type, en } } and "dropEdges" [id]: an apron redrawn over the chart's (WIMM), the chart file verbatim
+  if (SX.dropEdges) { const X = new Set(SX.dropEdges); v2 = { ...v2, edges: v2.edges.filter((e) => !X.has(e.id)) }; }
+  if (SX.dropNodes) { const X = new Set(SX.dropNodes); v2 = { ...v2, nodes: v2.nodes.filter((n) => !X.has(n.id)) }; } // v2.0 (WIII)
+  if (SX.addNodes) v2 = { ...v2, nodes: [...v2.nodes, ...Object.entries(SX.addNodes).map(([id, n]) => ({ id, type: n.type, label: id, moved: true, delta_from_arp_m: { east_m: n.en[0], north_m: n.en[1] } }))] };
+  if (SX.edges || SX.edgeUse) v2 = { ...v2, edges: [...v2.edges.map((e) => (SX.edgeUse && SX.edgeUse[e.id] ? { ...e, use: SX.edgeUse[e.id] } : e)), ...(SX.edges || []).map((e) => ({ id: e.id, origin_node: e.from, destination_node: e.to, type: e.type, use: e.use, surface: e.surface, ...(e.taxiway !== undefined ? { taxiway: e.taxiway } : {}) }))] };
   // v1.14: nodes moved off their chart position by the structures file ("nodes": { id: { en: [east, north] } } in chart
   // metres; BDO gates), so the chart file stays a verbatim copy. Their own lat/lon no longer applies
   if (SX.nodes) v2 = { ...v2, nodes: v2.nodes.map((n) => (SX.nodes[n.id] ? { ...n, moved: true, delta_from_arp_m: { east_m: SX.nodes[n.id].en[0], north_m: SX.nodes[n.id].en[1] } } : n)) };
@@ -304,6 +308,10 @@ export function importV2(v2, o = {}) {
     if (!m) { warnings.push(`${icao}: edge ${e.id} has unknown type ${e.type}`); continue; }
     if (!kept.has(e.origin_node) || !kept.has(e.destination_node)) { warnings.push(`${icao}: edge ${e.id} references a missing node`); continue; }
     const out = { id: e.id, label: e.id, baseName: baseName(e.origin_node, e.destination_node), from: e.origin_node, to: e.destination_node, type: m.type, isConnectedToRunway: !!m.isConnectedToRunway, style: STYLE_ALIAS[e.type] || e.type };
+    // v2.0: a traced airport names every taxiway edge itself and gives its real width (m) and surface
+    if (e.taxiway !== undefined) { out.twy = e.taxiway; if (e.taxiway) out.baseName = e.taxiway; }
+    if (e.width_m) out.widthM = e.width_m;
+    if (e.surface === 'concrete') out.surface = 'concrete';
     if (e.use) out.use = e.use;
     if (m.subtype) out.subtype = m.subtype;
     if (m.pad) out.pad = true;
@@ -457,6 +465,7 @@ export function importV2(v2, o = {}) {
   if (SX.nodeBuildings) { // v1.14: the node outlines, in chart metres (the same "en" as a hand-drawn building)
     const extra = [];
     for (const B of SX.nodeBuildings) {
+      if (B.hidden) continue; // v2.0: only taken out of the taxi graph
       const ids = [...bldOf].filter(([, b]) => b === B).map(([id]) => id), nb = new Map(ids.map((id) => [id, []]));
       for (const e of v2.edges) if (bldEdge(e) && nb.has(e.origin_node) && nb.has(e.destination_node)) { nb.get(e.origin_node).push(e.destination_node); nb.get(e.destination_node).push(e.origin_node); }
       let cur = ids.find((id) => nb.get(id).length === 1) || ids[0], prev = null;
@@ -511,7 +520,7 @@ export function importV2(v2, o = {}) {
     for (const [f, w] of [[8, 36], [-70, 36]]) for (const sg of [-1, 1]) put(k, [s.p[0] + s.n[0] * f + s.u[0] * w * sg, s.p[1] + s.n[1] * f + s.u[1] * w * sg]);
   }
   const aprons = [];
-  for (const [k, pts] of groups) {
+  for (const [k, pts] of SX.hullAprons === false ? [] : groups) { // v2.0 (WICC): the structures file draws every apron itself
     if (pts.length < 3) continue;
     const poly = buffer(hull(pts), 12);
     let cx = 0, cy = 0; for (const p of pts) { cx += p[0] / pts.length; cy += p[1] / pts.length; }
@@ -524,7 +533,8 @@ export function importV2(v2, o = {}) {
     aprons.push({ name: A.name, points: ring.map(polarXY), labelAnchor: polarXY([cx, cy]) });
   }
   // perimeter: hull of every node, 350 m out
-  const perim = buffer(hull(nodes.map((n) => XY(n.id))), 350, 2);
+  // (v2.0: or the real boundary, "perimeter": [[east, north] …], WICC)
+  const perim = SX.perimeter ? SX.perimeter.map(toG) : buffer(hull(nodes.map((n) => XY(n.id))), 350, 2);
 
   const graph = {
     schemaVersion: '2.0-arp-polar',
@@ -535,7 +545,14 @@ export function importV2(v2, o = {}) {
       // v1.14: helicopter stands ("helipads": [{ en, radiusM }]; WMKP), painted as a circle with an H
       ...(SX.helipads ? { helipads: SX.helipads.map((h) => ({ position: polarXY(toG(h.en)), radiusM: h.radiusM || 12, headingDeg: h.headingDeg || 0 })) } : {}),
       // v1.14: roads off the airfield (WIMM: the highway behind the terminal), centre lines in the ARP-polar frame
-      ...(SX.roads ? { roads: SX.roads.map((r) => ({ name: r.name, widthM: r.widthM, lanes: r.lanes, points: r.en.map((p) => polarXY(toG(p))) })) } : {}) },
+      ...(SX.shore ? { shore: true } : {}), // v2.0: built out into the sea (DPS)
+      ...(SX.roads ? { roads: SX.roads.map((r) => ({ name: r.name, widthM: r.widthM, lanes: r.lanes, ...(r.bridge ? { bridge: true } : {}), ...(r.flyover ? { flyover: true } : {}), ...(r.oneway ? { oneway: true } : {}), points: r.en.map((p) => polarXY(toG(p))) })) } : {}),
+      // v2.0 (KUL): rail tracks, the perimeter fence, oil palm estates and the AIP obstacles
+      ...Object.fromEntries(['rails', 'fences', 'palms', 'ponds'].filter((k) => SX[k]).map((k) => [k, SX[k].map((r) => ({ ...(r.name ? { name: r.name } : {}), ...(r.flyover ? { flyover: true } : {}), points: r.en.map((p) => polarXY(toG(p))) }))])),
+      ...(SX.woods ? { woods: SX.woods.map((r) => ({ spacingM: r.spacingM, ...(r.row ? { row: true } : {}), points: r.en.map((p) => polarXY(toG(p))) })) } : {}), // v2.0: trees (WIMM)
+      ...(SX.trench ? { trench: { ...SX.trench, en: undefined, points: SX.trench.en.map((p) => polarXY(toG(p))) } } : {}), // v2.0: a road under a taxiway (WIII)
+      ...(SX.holdM ? { holdM: SX.holdM } : {}),
+      ...(SX.masts ? { masts: SX.masts.map((q) => ({ name: q.name, topM: q.topM, ...(q.mark ? { mark: q.mark } : {}), position: polarXY(toG(q.en)) })) } : {}) },
   };
   const v1 = o.v1Spec || {};
   const spec = {

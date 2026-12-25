@@ -30,6 +30,12 @@ export const ENGINE_SOUNDS = {
   // 777-300ER's GE90 (GE: very large, slow fan, the deep buzz-saw at take-off power)
   'RB211-524': { family: 'Rolls-Royce', blades: 33, shaft: 61, buzzOn: 0.68, buzz: 0.065, fan: 0.95, roarF0: 130, roarF1: 1250, roar: 0.66, hiss: 0.032, core0: 5900, core1: 2500, howl: 0.014, howl0: 1000, howl1: 1400, growl: 0.03, growlHz: 6 },
   GE90: { family: 'General Electric', blades: 22, shaft: 39, buzzOn: 0.66, buzz: 0.075, fan: 0.85, roarF0: 105, roarF1: 1050, roar: 0.64, hiss: 0.036, core0: 5400, core1: 2200, howl: 0, growl: 0.03, growlHz: 8 },
+  // v2.0: propellers (prop: blade-pass drone instead of the buzz-saw; rpmMin: idle share of full rpm). PW127: six blades at
+  // 1,200 rpm, 120 Hz. No hiss, compressor whistle (core: 0) or howl and half the airflow noise (wind); instead `fly`, a
+  // low insect-like buzz: rasping tones at the blade-pass rate and an octave below, fluttering once per propeller turn.
+  // O-470: two blades at 2,600 rpm and six cylinders
+  PW127: { family: 'Pratt & Whitney Canada', prop: true, rpmMin: 0.7, blades: 6, shaft: 20, buzz: 0.07, fan: 1.5, roarF0: 130, roarF1: 260, roar: 0.26, hiss: 0, core: 0, core0: 3000, core1: 0, howl: 0, growl: 0.05, growlHz: 6, fly: 0.13, wind: 0.5 },
+  'O-470': { family: 'Continental', prop: true, rpmMin: 0.3, blades: 2, shaft: 43, buzz: 0.12, fan: 1.7, roarF0: 140, roarF1: 420, roar: 0.4, hiss: 0.012, core0: 3000, core1: 200, howl: 0, growl: 0.12, growlHz: 21 },
   'RB211-535': { family: 'Rolls-Royce', blades: 22, shaft: 75, buzzOn: 0.7, buzz: 0.06, fan: 1, roarF0: 150, roarF1: 1400, roar: 0.62, hiss: 0.035, core0: 6500, core1: 2800, howl: 0.012, howl0: 1200, howl1: 1600, growl: 0.02, growlHz: 7 },
 };
 export function engineSound(spec) {
@@ -163,7 +169,15 @@ export class AudioFX {
     e.growl = ctx.createOscillator(); e.growl.frequency.value = 9;
     e.growlG = ctx.createGain(); e.growlG.gain.value = 0;
     e.growl.connect(e.growlG); e.growlG.connect(e.roarG.gain);
-    for (const o of [e.fan, e.fan2, e.buzz, e.core, e.wob, e.howl, e.vib, e.growl]) o.start();
+    // v2.0: turboprop buzz (P.fly): two blade-pass saws slightly apart and one an octave lower, through a low-pass,
+    // the level fluttering at the shaft rate
+    e.fly = [1, 1.009, 0.5].map((k) => { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.k = k; return o; });
+    e.flyF = ctx.createBiquadFilter(); e.flyF.type = 'lowpass'; e.flyF.Q.value = 1.2;
+    e.flyG = ctx.createGain(); e.flyG.gain.value = 0;
+    e.flut = ctx.createOscillator(); e.flutG = ctx.createGain(); e.flutG.gain.value = 0;
+    for (const o of e.fly) o.connect(e.flyF);
+    e.flyF.connect(e.flyG); e.flyG.connect(out); e.flut.connect(e.flutG); e.flutG.connect(e.flyG.gain);
+    for (const o of [e.fan, e.fan2, e.buzz, e.core, e.wob, e.howl, e.vib, e.growl, e.flut, ...e.fly]) o.start();
     return e;
   }
 
@@ -222,7 +236,7 @@ export class AudioFX {
     const t = this.ctx.currentTime;
     const T = (p, v, tc = 0.15) => p.setTargetAtTime(v, t, tc);
     if (!ac || !running) {
-      for (const e of this.engines) { T(e.fanG.gain, 0); T(e.fan2G.gain, 0); T(e.buzzG.gain, 0); T(e.roarG.gain, 0); T(e.hissG.gain, 0); T(e.coreG.gain, 0); T(e.howlG.gain, 0); T(e.growlG.gain, 0); }
+      for (const e of this.engines) { T(e.fanG.gain, 0); T(e.fan2G.gain, 0); T(e.buzzG.gain, 0); T(e.roarG.gain, 0); T(e.hissG.gain, 0); T(e.coreG.gain, 0); T(e.howlG.gain, 0); T(e.growlG.gain, 0); T(e.flyG.gain, 0); T(e.flutG.gain, 0); }
       for (const v of [this.wind, this.buffet, this.gearWind, this.roll]) T(v.g.gain, 0);
       T(this.shaker.gain, 0, 0.05); T(this.warnGain.gain, 0, 0.02); T(this.hydGain.gain, 0); T(this.gearHyd.g.gain, 0); T(this.flapGain.gain, 0);
       this.sfxPrev = null;
@@ -232,27 +246,31 @@ export class AudioFX {
     const n1 = ac.crashed ? 0 : Math.max(0, Math.min(1, ac.n1));
     const N1 = 0.2 + 0.8 * n1; // displayed N1 fraction (idle ~20%)
     const P = this.prof;
-    const shaft = P.shaft * N1; // fan Hz (CFM56-7: 86 Hz at 100 % ~ 5175 rpm)
+    const shaft = P.shaft * (P.prop ? P.rpmMin + (1 - P.rpmMin) * n1 : N1); // fan Hz (CFM56-7: 86 Hz at 100 % ~ 5175 rpm)
     const synth = this.engineSample ? 0.25 : 1;
     for (const e of this.engines) {
       const f = shaft * e.detune;
       T(e.fan.frequency, f * P.blades, 0.25); T(e.fan2.frequency, f * P.blades * 2, 0.25);
       T(e.fanG.gain, synth * P.fan * (0.018 + 0.05 * N1 * N1), 0.3);
       T(e.fan2G.gain, synth * P.fan * 0.012 * N1, 0.3);
-      T(e.buzz.frequency, f, 0.25);
-      T(e.buzzF.frequency, 700 + 2600 * n1, 0.3);
-      const buzz = Math.max(0, (N1 - P.buzzOn) / (1 - P.buzzOn));
+      T(e.buzz.frequency, P.prop ? f * P.blades : f, 0.25);
+      T(e.buzzF.frequency, P.prop ? 320 + 520 * n1 : 700 + 2600 * n1, 0.3);
+      const buzz = P.prop ? 0.45 + 0.55 * n1 : Math.max(0, (N1 - P.buzzOn) / (1 - P.buzzOn));
       T(e.buzzG.gain, synth * (0.004 + P.buzz * buzz * buzz), 0.3);
       T(e.roarF.frequency, P.roarF0 + P.roarF1 * n1 * n1, 0.4);
       T(e.roarG.gain, synth * (0.06 + P.roar * Math.pow(n1, 1.6)), 0.4);
       T(e.hissF.frequency, 1500 + 3500 * n1, 0.4);
-      T(e.hissG.gain, synth * (0.008 + P.hiss * n1), 0.4);
+      T(e.hissG.gain, synth * (P.hiss ? 0.008 + P.hiss * n1 : 0), 0.4);
       T(e.core.frequency, (P.core0 + P.core1 * n1) * e.detune, 0.5);
-      T(e.coreG.gain, synth * (0.006 + 0.004 * (1 - n1)), 0.5);
+      T(e.coreG.gain, synth * (P.core ?? 1) * (0.006 + 0.004 * (1 - n1)), 0.5);
       T(e.howl.frequency, ((P.howl0 || 1000) + (P.howl1 || 0) * n1) * e.detune, 0.5);
       T(e.howlG.gain, synth * P.howl * (0.4 + 0.6 * Math.sin(Math.PI * Math.min(1, 0.25 + n1 * 0.9))), 0.4);
       T(e.growl.frequency, (P.growlHz || 9) * (0.7 + 0.5 * n1) * e.detune, 0.4);
       T(e.growlG.gain, synth * P.growl * n1, 0.4);
+      const fly = synth * (P.fly || 0) * (0.3 + 0.7 * n1);
+      for (const o of e.fly) T(o.frequency, f * P.blades * o.k, 0.25);
+      T(e.flyF.frequency, 500 + 450 * n1, 0.3); T(e.flyG.gain, fly, 0.3);
+      T(e.flut.frequency, f, 0.25); T(e.flutG.gain, fly * 0.35, 0.3);
     }
     if (this.engineSample) {
       T(this.engineSample.src.playbackRate, 0.75 + 0.55 * n1, 0.3);
@@ -260,8 +278,8 @@ export class AudioFX {
     }
     // airflow noise follows indicated airspeed (thinner air up high) and stays in the background
     const v = ac.crashed ? 0 : Math.min(1.3, ac.ias / 140);
-    T(this.wind.g.gain, 0.06 * v * v, 0.4);
-    T(this.wind.f.frequency, 350 + 900 * v, 0.3);
+    T(this.wind.g.gain, 0.06 * (P.wind ?? 1) * v * v, 0.4);
+    T(this.wind.f.frequency, (350 + 900 * v) * (P.wind ?? 1), 0.3);
     T(this.buffet.g.gain, ac.onGround ? 0 : 0.5 * ac.airbrake * v * v + (ac.stallWarn ? 0.4 : 0), 0.2);
     T(this.gearWind.g.gain, ac.onGround ? 0 : 0.12 * ac.gearPos * v * v, 0.3);
     T(this.roll.g.gain, ac.onGround && !ac.crashed ? Math.min(0.5, ac.V / 70) : 0, 0.1);

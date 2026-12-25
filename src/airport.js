@@ -14,6 +14,18 @@ const EMPTY = [];
 // Local frame: a = metres along the active runway (toward idents[0]'s heading), b = metres to its right.
 const DEFAULT_LAYOUT = { side: -1, par: { off: 180 }, exits: [-1, -0.4, 0.4, 1], terminals: [{ name: 'Terminal', pre: '', a: 0, d: 280, n: 5, depth: 70, style: 'melayu' }], look: {} };
 
+// v2.0: items ({ a0, a1, b0, b1 } boxes in the airport frame) in square cells of `cell` metres; at(a, b) gives the
+// items whose box may lie within `reach` of the point (every one that does, and a few more)
+const ROAD_REACH = 420, PAVED_REACH = 150; // largest distances asked for: roads 325 m (a larger one goes through them all), pavement 120 m
+const NO_ITEMS = [];
+function cellIndex(items, cell, reach) {
+  const m = new Map(), key = (i, j) => i * 65536 + j;
+  for (const q of items) for (let i = Math.floor((q.a0 - reach) / cell); i <= Math.floor((q.a1 + reach) / cell); i++) for (let j = Math.floor((q.b0 - reach) / cell); j <= Math.floor((q.b1 + reach) / cell); j++) {
+    const k = key(i, j), l = m.get(k); if (l) l.push(q); else m.set(k, [q]);
+  }
+  return { at: (a, b) => m.get(key(Math.floor(a / cell), Math.floor(b / cell))) || NO_ITEMS };
+}
+
 export class Airport {
   constructor(def) {
     Object.assign(this, def);
@@ -330,14 +342,14 @@ export class Airport {
       r.halves = r.idents[0] === gr.idents[0] ? gr.halves : [gr.halves[1], gr.halves[0]];
       r.graphName = gr.name; rwByName.set(gr.name, r);
     }
-    const widthOf = (e) => e.type === 'runway' ? (rwByName.get(e.runway)?.wid ?? this.width) : TAXI_WIDEN * (e.subtype === 'gate_lead' ? PV.gateLeadWidthM ?? 18 : e.subtype === 'secondary' ? PV.secondaryWidthM ?? 23
+    const widthOf = (e) => e.type === 'runway' ? (rwByName.get(e.runway)?.wid ?? this.width) : TAXI_WIDEN * (e.widthM ? e.widthM : e.subtype === 'gate_lead' ? PV.gateLeadWidthM ?? 18 : e.subtype === 'secondary' ? PV.secondaryWidthM ?? 23
       : e.subtype === 'primary' ? PV.primaryWidthM ?? 23 : PV.taxiwayWidthM ?? 23);
     this.gEdges = G.edges.map((e) => {
       const P = nodes.get(e.from), Q = nodes.get(e.to), d = Math.hypot(Q.a - P.a, Q.b - P.b);
       edges.get(e.from).push({ to: e.to, d, id: e.id }); edges.get(e.to).push({ to: e.from, d, id: e.id });
       // v1.11: a secondary edge ending at a stand is drawn as a gate lead-in (WIMM / WIBB have no gate_lead subtype)
       const sub = e.subtype === 'secondary' && (P.kind === 'gate' || Q.kind === 'gate') ? 'gate_lead' : e.subtype || 'runway';
-      return { id: e.id, baseName: e.baseName, type: e.type, sub, style: e.style || null, rwy: e.runway, toRunway: !!e.isConnectedToRunway, A: P, B: Q, len: d, w: widthOf({ ...e, subtype: sub }) };
+      return { id: e.id, baseName: e.baseName, type: e.type, sub, style: e.style || null, rwy: e.runway, toRunway: !!e.isConnectedToRunway, A: P, B: Q, len: d, w: widthOf({ ...e, subtype: sub }), ...(e.twy !== undefined ? { twy: e.twy } : {}), ...(e.surface ? { surface: e.surface } : {}) };
     });
     this.router = createGroundRouter(G);
     // runway connectors on every runway: stations of runway nodes that a taxiway joins
@@ -372,7 +384,7 @@ export class Airport {
       const tname = n.terminal || 'Apron';
       if (!termIdx.has(tname)) { termIdx.set(tname, this.terminals.length); this.terminals.push({ name: tname, pre: n.apron || '', ti: this.terminals.length, stands: [], graph: true }); }
       const idx = this.stands.length;
-      const st = { idx, name: n.id.replace(/^GATE_/, ''), nodeId: n.id, laneId, term: termIdx.get(tname), apron: n.apron, cargo: /cargo/i.test(n.apron || tname),
+      const st = { idx, name: n.id.replace(/^GATE_/, ''), nodeId: n.id, laneId, term: termIdx.get(tname), apron: n.apron, ...(n.spanM ? { spanM: n.spanM } : {}), cargo: /cargo/i.test(n.apron || tname),
         s: 0, la: ln.a, lb: ln.b, a: g.a, b: g.b, na, nb, ua: -nb, ub: na };
       this.stands.push(st); this.terminals[st.term].stands.push(st);
     }
@@ -387,7 +399,30 @@ export class Airport {
     this.jewelG = S.jewel && S.jewel.position ? { pts: loc(S.jewel.position), r: S.jewel.radiusM || 75, h: S.jewel.heightM || 40 } : null;
     this.perimeter = (S.perimeter || []).map(loc);
     // v1.14: roads off the airfield (WIMM: the toll road behind the terminal), centre lines in the local frame
-    this.roadsG = (S.roads || []).map((r) => ({ name: r.name, w: r.widthM || 20, lanes: r.lanes || 2, pts: r.points.map(loc) }));
+    const roads = (S.roads || []).map((r) => ({ name: r.name, w: r.widthM || 20, lanes: r.lanes || 2, bridge: !!r.bridge, flyover: !!r.flyover, oneway: !!r.oneway, pts: r.points.map(loc) }));
+    // v2.0 (KUL): rails, perimeter fence, obstacles (top in metres AMSL) and oil palm estates, in the local frame
+    this.railsG = (S.rails || []).map((r) => ({ name: r.name, flyover: !!r.flyover, pts: r.points.map(loc) }));
+    this.fencesG = (S.fences || []).map((r) => r.points.map(loc));
+    this.mastsG = (S.masts || []).map((q) => ({ name: q.name, topM: q.topM, mark: q.mark, p: loc(q.position) }));
+    this.palmsG = (S.palms || []).map((r) => { const P = r.points.map(loc), a = P.map((p) => p[0]), b = P.map((p) => p[1]); return { P, a0: Math.min(...a), a1: Math.max(...a), b0: Math.min(...b), b1: Math.max(...b) }; });
+    this.shore = !!S.shore; // v2.0
+    this.pondsG = (S.ponds || []).map((r) => r.points.map(loc)); this.woodsG = (S.woods || []).map((r) => ({ d: r.spacingM || 20, row: !!r.row, pts: r.points.map(loc) })); // v2.0 (KNO)
+    { const t = S.trench; this.trenchG = t ? { pts: t.points.map(loc), w: t.widthM, depth: t.depthM, flat: t.flat, lanes: t.lanes, bridges: t.bridges } : null; } // v2.0 (CGK): src/trench.js
+    this.roadsG = roads.filter((r) => !r.bridge);
+    // v2.0 (KUL): flyovers stand FLY m up, and the ways they join climb to them; hs = height of each vertex
+    const FLY = 7.3, climb = (ways, reach) => {
+      if (!ways.some((r) => r.flyover)) return;
+      const key = (p) => `${Math.round(p[0] / 1.5)},${Math.round(p[1] / 1.5)}`, D = new Map(), ground = ways.filter((r) => !r.flyover);
+      for (const r of ways) if (r.flyover) { r.hs = r.pts.map(() => FLY); for (const p of r.pts) D.set(key(p), 0); }
+      for (let again = true; again;) { again = false; for (const r of ground) for (let k = 0; k + 1 < r.pts.length; k++) { const p = key(r.pts[k]), q = key(r.pts[k + 1]), L = Math.hypot(r.pts[k + 1][0] - r.pts[k][0], r.pts[k + 1][1] - r.pts[k][1]); for (const [u, v] of [[p, q], [q, p]]) if ((D.get(u) ?? 1e9) + L < Math.min(reach, D.get(v) ?? 1e9) - 0.01) { D.set(v, D.get(u) + L); again = true; } } }
+      for (const r of ground) {
+        const P = [], H = [], at = (d) => { const t = Math.max(0, 1 - d / reach); return FLY * t * t * (3 - 2 * t); };
+        r.pts.forEach((p, k) => { const d0 = D.get(key(p)) ?? 1e9; P.push(p); H.push(at(d0)); const q = r.pts[k + 1]; if (!q) return; const d1 = D.get(key(q)) ?? 1e9, L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (Math.min(d0, d1) >= reach) return; const n = Math.ceil(L / 14); for (let i = 1; i < n; i++) { const t = i / n; P.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); H.push(at(Math.min(d0 + L * t, d1 + L * (1 - t)))); } });
+        if (H.some((h) => h > 0.05)) { r.pts = P; r.hs = H; }
+      }
+    };
+    climb(this.roadsG, 120); for (const n of new Set(this.railsG.map((r) => r.name))) climb(this.railsG.filter((r) => r.name === n), n === 'ERL' ? 200 : 90);
+    this.bridgesG = roads.filter((r) => r.bridge); // v2.0: a road on piers over water (DPS): the ground below is left as it is
     // v1.14: helicopter stands (WMKP), painted on their apron
     this.helipadsG = (S.helipads || []).map((h) => ({ p: loc(h.position), r: h.radiusM || 12 }));
     this.nodes = nodes; this.edges = edges;
@@ -465,7 +500,7 @@ export class Airport {
     this.paved = R;
     for (const [e, t] of TJ.trims) e.trim = t; // where edge lights / edge lines start at each end
     this.taxiOutline = { shoulders: TJ.shoulders, chains: outerChains(this, [...orientChains(TJ.chains, (a, b) => this.isPaved(a, b, 0)), ...TJ.laneChains], [...TJ.jpolys, ...TJ.mouths], { own: 11.5 * TAXI_WIDEN }) };
-    this.holds = holdingPoints(this, this.aero.lights?.holdingPositionM ?? 90); // v1.14: marks, stop bars and runway signs
+    this.holds = holdingPoints(this, this.aero.lights?.holdingPositionM ?? this.aero.graph?.structures?.holdM ?? 90); // v1.14: marks, stop bars and runway signs
   }
 
   // Paved mask of a chart airport (aprons, taxiways, stand lead-ins), rasterised once: coverage for exact
@@ -633,8 +668,10 @@ export class Airport {
 
   standName(i) { const s = this.stands[i]; return s ? s.name : String(i + 1); }
   // Random stand (seeded), stands nearest the runway end of interest weigh 1.6×.
-  pickStand(seed, target, exclude = []) {
-    const list = this.stands.filter((s) => !exclude.includes(s.idx) && !s.cargo);
+  // v2.0: a stand with a span limit (KNO's closely spaced ones) takes only aircraft that fit between its neighbours
+  pickStand(seed, target, exclude = [], spanM = 0) {
+    let list = this.stands.filter((s) => !exclude.includes(s.idx) && !s.cargo);
+    const fit = list.filter((s) => !s.spanM || spanM <= s.spanM); if (fit.length) list = fit;
     if (!list.length) return 0;
     const ranked = list.map((s) => ({ s, d: Math.hypot(s.la - target.a, s.lb - target.b) })).sort((p, q) => p.d - q.d);
     const nearN = Math.max(1, Math.ceil(ranked.length / 2));
@@ -762,18 +799,62 @@ export class Airport {
     this.flatR = Math.max(Math.hypot(f.a0, f.b0), Math.hypot(f.a1, f.b0), Math.hypot(f.a0, f.b1), Math.hypot(f.a1, f.b1));
   }
   // v1.14: distance from a local point to the nearest road centre line, minus its half width (Infinity: no roads)
-  roadDist(a, b) {
+  // v2.0: through a grid (cellIndex): exact up to ROAD_REACH, Infinity (or more than ROAD_REACH) beyond it. Going through
+  // every road segment for every terrain height cost 34 µs a point at KUL and stalled frames during the take-off
+  roadDist(a, b, reach = ROAD_REACH) {
+    if (!this.roadsG || !this.roadsG.length) return Infinity;
+    if (!this._roadIx || this._roadIx.src !== this.roadsG) {
+      const items = [];
+      for (const r of this.roadsG) for (let k = 0; k + 1 < r.pts.length; k++) {
+        const [a0, b0] = r.pts[k], [a1, b1] = r.pts[k + 1], w = r.w / 2;
+        items.push({ v: [a0, b0, a1 - a0, b1 - b0, w], a0: Math.min(a0, a1) - w, a1: Math.max(a0, a1) + w, b0: Math.min(b0, b1) - w, b1: Math.max(b0, b1) + w });
+      }
+      this._roadIx = cellIndex(items, 200, ROAD_REACH); this._roadIx.src = this.roadsG; this._roadIx.all = items;
+    }
     let best = Infinity;
-    for (const r of this.roadsG || []) for (let k = 0; k + 1 < r.pts.length; k++) {
-      const [a0, b0] = r.pts[k], [a1, b1] = r.pts[k + 1], da = a1 - a0, db = b1 - b0, l2 = da * da + db * db || 1;
-      const t = Math.max(0, Math.min(1, ((a - a0) * da + (b - b0) * db) / l2));
-      best = Math.min(best, Math.hypot(a - a0 - da * t, b - b0 - db * t) - r.w / 2);
+    for (const { v } of reach > ROAD_REACH ? this._roadIx.all : this._roadIx.at(a, b)) {
+      const x = a - v[0], y = b - v[1], da = v[2], db = v[3];
+      const t = Math.max(0, Math.min(1, (x * da + y * db) / (da * da + db * db || 1)));
+      best = Math.min(best, Math.hypot(x - da * t, y - db * t) - v[4]);
+    }
+    return best;
+  }
+  // v2.0: a mapped oil palm estate at a local point, clear of pavement, buildings, roads and the runway strips
+  palmAt(a, b) {
+    const q = (this.palmsG || []).find((g) => { if (a < g.a0 || a > g.a1 || b < g.b0 || b > g.b1) return false; let c = false; const P = g.P; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > b) !== (P[j][1] > b) && a < ((P[j][0] - P[i][0]) * (b - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; });
+    if (!q || this.roadDist(a, b) < 45) return false;
+    for (const r of this.runways) if (Math.abs(-(a - r.ca) * r.ub + (b - r.cb) * r.ua) < 170 && Math.abs((a - r.ca) * r.ua + (b - r.cb) * r.ub) < r.L2 + 400) return false;
+    return this.pavedDist(a, b) > 90;
+  }
+  // v2.0: distance from a local point to the nearest pavement or building (0 on it)
+  pavedDist(a, b) {
+    const seg = (P) => { let m = Infinity, inside = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+      const [x0, y0] = P[j], [x1, y1] = P[i], dx = x1 - x0, dy = y1 - y0, t = Math.max(0, Math.min(1, ((a - x0) * dx + (b - y0) * dy) / (dx * dx + dy * dy || 1)));
+      m = Math.min(m, Math.hypot(a - x0 - dx * t, b - y0 - dy * t)); if ((y0 > b) !== (y1 > b) && a < ((x1 - x0) * (b - y0)) / (y1 - y0) + x0) inside = !inside; } return inside ? 0 : m; };
+    // v2.0: only the pieces near the point (cellIndex): exact up to PAVED_REACH, Infinity (or more) beyond it
+    const nB = (this.buildingsG || []).length;
+    if (!this._pavedIx || this._pavedIx.n !== this.paved.length || this._pavedIx.nB !== nB) {
+      const box = (P) => { let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity; for (const [x, y] of P) { a0 = Math.min(a0, x); a1 = Math.max(a1, x); b0 = Math.min(b0, y); b1 = Math.max(b1, y); } return { a0, a1, b0, b1 }; };
+      const items = this.paved.map((r) => {
+        if (r.kind !== 'disc' && r.pts) return { r, ...box(r.pts) };
+        const ha = r.kind === 'disc' ? r.r : Math.abs(r.ua) * r.hl + Math.abs(r.ub) * r.hw, hb = r.kind === 'disc' ? r.r : Math.abs(r.ub) * r.hl + Math.abs(r.ua) * r.hw;
+        return { r, a0: r.a - ha, a1: r.a + ha, b0: r.b - hb, b1: r.b + hb };
+      });
+      for (const q of this.buildingsG || []) items.push({ r: { kind: 'building', pts: q.pts }, ...box(q.pts) });
+      this._pavedIx = cellIndex(items, 150, PAVED_REACH); this._pavedIx.n = this.paved.length; this._pavedIx.nB = nB;
+    }
+    let best = Infinity;
+    for (const { r } of this._pavedIx.at(a, b)) {
+      if (r.kind === 'disc') best = Math.min(best, Math.max(0, Math.hypot(a - r.a, b - r.b) - r.r));
+      else if (r.pts) best = Math.min(best, seg(r.pts));
+      else { const x = a - r.a, y = b - r.b; best = Math.min(best, Math.hypot(Math.max(0, Math.abs(x * r.ua + y * r.ub) - r.hl), Math.max(0, Math.abs(y * r.ua - x * r.ub) - r.hw))); }
+      if (best < 45) return best;
     }
     return best;
   }
   inFlat(a, b, margin = 0) {
     const f = this.flat;
-    if (this.roadsG && this.roadsG.length && this.roadDist(a, b) < 25 + margin) return true; // trees and houses stay off the roads
+    if (this.roadsG && this.roadsG.length && this.roadDist(a, b, 25 + margin) < 25 + margin) return true; // trees and houses stay off the roads
     return a >= f.a0 - margin && a <= f.a1 + margin && b >= f.b0 - margin && b <= f.b1 + margin;
   }
   inCorridor(a, b, len = 9000, half = 700) {
@@ -800,7 +881,9 @@ export class Airport {
     const da = Math.max(f.a0 - a, 0, a - f.a1);
     const db = Math.max(f.b0 - b, 0, b - f.b1);
     const dist = Math.hypot(da, db);
-    if (dist < this.blend) {
+    if (this.shore && h < 0 && dist < this.blend) { // v2.0: built out into the sea (DPS): water stays water but for the edge of the pavement
+      h = lerp(this.elev, h, smoothstep(45, 120, this.pavedDist(a, b)));
+    } else if (dist < this.blend) {
       const w = smoothstep(0, this.blend, dist);
       h = lerp(this.elev, h, w);
     }

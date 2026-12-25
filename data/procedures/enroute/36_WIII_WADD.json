@@ -1,0 +1,115 @@
+{
+  "note": "v2.0: WIII to WADD on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY06": {
+        "next": [
+          "CA"
+        ]
+      },
+      "CA": {
+        "next": [
+          "PURWO"
+        ]
+      },
+      "PURWO": {
+        "next": [
+          "RABOL"
+        ]
+      },
+      "RABOL": {
+        "next": [
+          "WADD"
+        ]
+      },
+      "WADD": {
+        "next": [
+          "RWY09"
+        ]
+      }
+    },
+    "02": {
+      "RWY07R": {
+        "next": [
+          "PW"
+        ]
+      },
+      "PW": {
+        "next": [
+          "PURWO"
+        ]
+      },
+      "PURWO": {
+        "next": [
+          "RABOL"
+        ]
+      },
+      "RABOL": {
+        "next": [
+          "WADD"
+        ]
+      },
+      "WADD": {
+        "next": [
+          "RWY09"
+        ]
+      }
+    },
+    "03": {
+      "RWY06": {
+        "next": [
+          "CA"
+        ]
+      },
+      "CA": {
+        "next": [
+          "PROGO"
+        ]
+      },
+      "PROGO": {
+        "next": [
+          "KIDUL"
+        ]
+      },
+      "KIDUL": {
+        "next": [
+          "WADD"
+        ]
+      },
+      "WADD": {
+        "next": [
+          "RWY09"
+        ]
+      }
+    },
+    "04": {
+      "RWY07R": {
+        "next": [
+          "PW"
+        ]
+      },
+      "PW": {
+        "next": [
+          "PURWO"
+        ]
+      },
+      "PURWO": {
+        "next": [
+          "RABOL"
+        ]
+      },
+      "RABOL": {
+        "next": [
+          "WADD"
+        ]
+      },
+      "WADD": {
+        "next": [
+          "RWY27"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

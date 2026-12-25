@@ -1,0 +1,64 @@
+{
+  "note": "v2.0: BDO to HLP for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL until the airchart is supplied). One route only: to runway 06 the way round is 16-24 % over the direct line.",
+  "direct": true,
+  "speed_kt": [
+    190,
+    220
+  ],
+  "route": {
+    "01": {
+      "RWY29": {
+        "next": [
+          "BDO29A"
+        ]
+      },
+      "BDO29A": {
+        "next": [
+          "BDOHLP1"
+        ]
+      },
+      "BDOHLP1": {
+        "next": [
+          "HLP24E"
+        ]
+      },
+      "HLP24E": {
+        "next": [
+          "HLP24F"
+        ]
+      },
+      "HLP24F": {
+        "next": [
+          "WIHH"
+        ]
+      },
+      "WIHH": {
+        "next": [
+          "RWY24"
+        ]
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "BDO29A",
+      "latitude": "S6 52.515",
+      "longitude": "E107 30.210"
+    },
+    {
+      "name": "BDOHLP1",
+      "latitude": "S6 33.560",
+      "longitude": "E107 16.951"
+    },
+    {
+      "name": "HLP24E",
+      "latitude": "S6 14.604",
+      "longitude": "E107 3.692"
+    },
+    {
+      "name": "HLP24F",
+      "latitude": "S6 12.720",
+      "longitude": "E107 0.600"
+    }
+  ]
+}

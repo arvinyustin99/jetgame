@@ -1,51 +1,94 @@
 {
-    "note": "MDC to Melonguane (MNA, v1.14 thirtieth round). Two runway combinations at Manado: 01 the RWY 36 departure PEDNO 1B (TANEG PUPAG) to GUPKA, 02 the RWY 18 departure PEDNO 1A (OLBET YUCHE GUSNA) to MIMUS; both stop short of the FL230/FL240 fixes (cruise below FL200), then direct SANGI and the fictional SANGI 1B arrival (MN184 MN183 MN182 MN181) to RWY 18. Manado SIDs: the user's WAMM chart (2026-12-21); island procedures fictional.",
-    "base_leg": true,
-    "route": {
-        "01": {
-            "RWY36": {
-                "next": [
-                    "GUPKA"
-                ]
-            },
-            "GUPKA": {
-                "next": [
-                    "SANGI"
-                ]
-            },
-            "SANGI": {
-                "next": [
-                    "WAMN"
-                ]
-            },
-            "WAMN": {
-                "next": [
-                    "RWY18"
-                ]
-            }
-        },
-        "02": {
-            "RWY18": {
-                "next": [
-                    "MIMUS"
-                ]
-            },
-            "MIMUS": {
-                "next": [
-                    "SANGI"
-                ]
-            },
-            "SANGI": {
-                "next": [
-                    "WAMN"
-                ]
-            },
-            "WAMN": {
-                "next": [
-                    "RW18"
-                ]
-            }
-        }
+  "note": "v2.0: MDC to MNA for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL).",
+  "direct": true,
+  "speed_kt": [
+    190,
+    220
+  ],
+  "route": {
+    "01": {
+      "RWY36": {
+        "next": [
+          "MDC36A"
+        ]
+      },
+      "MDC36A": {
+        "next": [
+          "MDCMNA1"
+        ]
+      },
+      "MDCMNA1": {
+        "next": [
+          "MDCMNA2"
+        ]
+      },
+      "MDCMNA2": {
+        "next": [
+          "MDCMNA3"
+        ]
+      },
+      "MDCMNA3": {
+        "next": [
+          "MDCMNA4"
+        ]
+      },
+      "MDCMNA4": {
+        "next": [
+          "MNA18E"
+        ]
+      },
+      "MNA18E": {
+        "next": [
+          "MNA18F"
+        ]
+      },
+      "MNA18F": {
+        "next": [
+          "WAMN"
+        ]
+      },
+      "WAMN": {
+        "next": [
+          "RWY18"
+        ]
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "MDC36A",
+      "latitude": "N1 37.670",
+      "longitude": "E124 55.736"
     },
-    "waypoints": []
+    {
+      "name": "MDCMNA1",
+      "latitude": "N2 8.726",
+      "longitude": "E125 15.621"
+    },
+    {
+      "name": "MDCMNA2",
+      "latitude": "N2 39.781",
+      "longitude": "E125 35.506"
+    },
+    {
+      "name": "MDCMNA3",
+      "latitude": "N3 10.836",
+      "longitude": "E125 55.391"
+    },
+    {
+      "name": "MDCMNA4",
+      "latitude": "N3 41.892",
+      "longitude": "E126 15.276"
+    },
+    {
+      "name": "MNA18E",
+      "latitude": "N4 12.947",
+      "longitude": "E126 35.161"
+    },
+    {
+      "name": "MNA18F",
+      "latitude": "N4 11.035",
+      "longitude": "E126 40.209"
+    }
+  ]
 }

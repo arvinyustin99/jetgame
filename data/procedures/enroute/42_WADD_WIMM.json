@@ -1,0 +1,101 @@
+{
+  "note": "v2.0: WADD to WIMM on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY27": {
+        "next": [
+          "SRONO"
+        ]
+      },
+      "SRONO": {
+        "next": [
+          "OKANG"
+        ]
+      },
+      "OKANG": {
+        "next": [
+          "WAWAN"
+        ]
+      },
+      "WAWAN": {
+        "next": [
+          "BUNIK"
+        ]
+      },
+      "BUNIK": {
+        "next": [
+          "ISROR"
+        ]
+      },
+      "ISROR": {
+        "next": [
+          "AVKUR"
+        ]
+      },
+      "AVKUR": {
+        "next": [
+          "MEDIA"
+        ]
+      },
+      "MEDIA": {
+        "next": [
+          "WIMM"
+        ]
+      },
+      "WIMM": {
+        "next": [
+          "RWY05"
+        ]
+      }
+    },
+    "02": {
+      "RWY27": {
+        "next": [
+          "SRONO"
+        ]
+      },
+      "SRONO": {
+        "next": [
+          "OKANG"
+        ]
+      },
+      "OKANG": {
+        "next": [
+          "WAWAN"
+        ]
+      },
+      "WAWAN": {
+        "next": [
+          "BUNIK"
+        ]
+      },
+      "BUNIK": {
+        "next": [
+          "ISROR"
+        ]
+      },
+      "ISROR": {
+        "next": [
+          "TUSNU"
+        ]
+      },
+      "TUSNU": {
+        "next": [
+          "AKPAG"
+        ]
+      },
+      "AKPAG": {
+        "next": [
+          "WIMM"
+        ]
+      },
+      "WIMM": {
+        "next": [
+          "RWY23"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

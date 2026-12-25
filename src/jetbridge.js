@@ -31,7 +31,7 @@ export const JETBRIDGE = {
 
 export const JETBRIDGE_COLORS = { white: 0xd6d9dc, dark: 0x2a2c30, glass: 0x5d7486 };
 
-export function buildJetBridges(stands, buildings, opts = {}) {
+export function* buildJetBridges(stands, buildings, opts = {}) {
   const K = { ...JETBRIDGE, ...opts };
   const out = { white: [], dark: [], glass: [], info: [] };
 
@@ -80,7 +80,9 @@ export function buildJetBridges(stands, buildings, opts = {}) {
     return best;
   };
 
+  let nSt = 0;
   for (const st of stands) {
+    if (++nSt % 8 === 0) yield 'jet bridges';
     if (st.cargo) continue;
     const na = st.na, nb = st.nb, ua = -nb, ub = na; // nose direction, aircraft right
     const own = buildings.filter((bd) => bd.name && st.termName && bd.name.toUpperCase() === st.termName.toUpperCase());

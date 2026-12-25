@@ -231,9 +231,9 @@ export class Hud {
     const tgt = mission && mission.nextTarget(ac);
     if (tgt) {
       const isBox = tgt.kind === 'box';
-      const col = isBox ? (tgt.box.kind === 'approach' ? CYAN : MAGENTA) : tgt.kind === 'taxi' ? '#4dff7a' : CYAN;
+      const col = isBox ? ((tgt.box.kind === 'approach' || tgt.box.blue) ? CYAN : MAGENTA) : tgt.kind === 'taxi' ? '#4dff7a' : CYAN;
       // approach boxes are named by their range ("1.5 NM"), so tag them to keep the code apart from the distance
-      const code = isBox && tgt.box.kind === 'approach' ? `${tgt.label} BOX` : tgt.label;
+      const code = isBox && (tgt.box.kind === 'approach' || tgt.box.blue) ? `${tgt.label} BOX` : tgt.label;
       const lines = [code, fmtDist(tgt.dist)];
       const p = this.projPoint(cam, tgt.x, tgt.y, tgt.z);
       const onScreen = !p.behind && p.x > 50 && p.x < w - 50 && p.y > 70 && p.y < h - 70;
@@ -288,7 +288,7 @@ export class Hud {
     if (ac.gearPos > 0.05) vmax = Math.min(vmax, spec.vle);
     bands.push({ from: vmax, to: 999, color: RED });
     const bugs = [];
-    if (tgt && tgt.kind === 'box') bugs.push({ v: (tgt.spd[0] + tgt.spd[1]) / 2, lo: tgt.spd[0], hi: tgt.spd[1], color: tgt.box.kind === 'approach' ? CYAN : MAGENTA });
+    if (tgt && tgt.kind === 'box') bugs.push({ v: (tgt.spd[0] + tgt.spd[1]) / 2, lo: tgt.spd[0], hi: tgt.spd[1], color: (tgt.box.kind === 'approach' || tgt.box.blue) ? CYAN : MAGENTA });
     if (mission && (mission.phase === 'TAKEOFF') && ac.onGround) {
       // v1.6: V1 / VR / V2 bugs from the type's takeoff speeds
       bugs.push({ v: spec.v1 || spec.vr - 5, label: '1', color: CYAN });
@@ -313,7 +313,7 @@ export class Hud {
     // -------- altitude tape --------
     const axp = cx + 390 * s - tapeW;
     const altBugs = [];
-    if (tgt && tgt.kind === 'box') altBugs.push({ v: tgt.altFt, lo: tgt.altFt - tgt.box.h / FT / 2, hi: tgt.altFt + tgt.box.h / FT / 2, color: tgt.box.kind === 'approach' ? CYAN : MAGENTA });
+    if (tgt && tgt.kind === 'box') altBugs.push({ v: tgt.altFt, lo: tgt.altFt - tgt.box.h / FT / 2, hi: tgt.altFt + tgt.box.h / FT / 2, color: (tgt.box.kind === 'approach' || tgt.box.blue) ? CYAN : MAGENTA });
     const altBands = [];
     if (ac.ground) altBands.push({ from: -9999, to: ac.ground.h / FT, color: '#b8742c' });
     this.tape(axp, ty, tapeW, tapeH, altFt, 0.26 * s, 100, 500, 'right', altBands, altBugs, (v) => String(Math.round(v)), Math.round(altFt / 10) * 10, 'ALT');

@@ -1,0 +1,54 @@
+{
+  "note": "v2.0: SBG to BTJ for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL).",
+  "direct": true,
+  "speed_kt": [
+    190,
+    220
+  ],
+  "route": {
+    "01": {
+      "RWY10": {
+        "next": [
+          "SBG10A2"
+        ]
+      },
+      "SBG10A2": {
+        "next": [
+          "SBG10B"
+        ]
+      },
+      "SBG10B": {
+        "next": [
+          "BTJ17F"
+        ]
+      },
+      "BTJ17F": {
+        "next": [
+          "WITT"
+        ]
+      },
+      "WITT": {
+        "next": [
+          "RWY17"
+        ]
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "SBG10A2",
+      "latitude": "N5 52.048",
+      "longitude": "E95 23.531"
+    },
+    {
+      "name": "SBG10B",
+      "latitude": "N5 47.783",
+      "longitude": "E95 25.169"
+    },
+    {
+      "name": "BTJ17F",
+      "latitude": "N5 39.194",
+      "longitude": "E95 23.613"
+    }
+  ]
+}

@@ -1,51 +1,54 @@
 {
-    "note": "MDC to Siau (BRG, v1.14 thirtieth round). Two runway combinations at Manado: 01 the RWY 36 departure PEDNO 1B (TANEG PUPAG) to GUPKA, 02 the RWY 18 departure PEDNO 1A (OLBET YUCHE) to GUSNA (7,500 ft; MIMUS asks FL150, above this 11,000 ft hop); both stop short of the FL230/FL240 fixes (cruise below FL200), then into the fictional SITAR 1B arrival (SU344 SU343 SU342 SU341) to RWY 02, which bends south-west of Tagulandang, between Ruang and Pasige, onto the final. 01 joins it at SU343 and 02 at SU344 (from GUPKA to SU344 is an 83° turn there, from GUSNA to SITAR 107°). Manado SIDs: the user's WAMM chart (2026-12-21); island procedures fictional.",
-    "base_leg": true,
-    "route": {
-        "01": {
-            "RWY36": {
-                "next": [
-                    "GUPKA"
-                ]
-            },
-            "GUPKA": {
-                "next": [
-                    "SU343"
-                ]
-            },
-            "SU343": {
-                "next": [
-                    "WAMO"
-                ]
-            },
-            "WAMO": {
-                "next": [
-                    "RWY02"
-                ]
-            }
-        },
-        "02": {
-            "RWY18": {
-                "next": [
-                    "GUSNA"
-                ]
-            },
-            "GUSNA": {
-                "next": [
-                    "SU344"
-                ]
-            },
-            "SU344": {
-                "next": [
-                    "WAMO"
-                ]
-            },
-            "WAMO": {
-                "next": [
-                    "RWY02"
-                ]
-            }
-        }
+  "note": "v2.0: MDC to BRG for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL).",
+  "direct": true,
+  "speed_kt": [
+    190,
+    220
+  ],
+  "route": {
+    "01": {
+      "RWY36": {
+        "next": [
+          "MDC36A"
+        ]
+      },
+      "MDC36A": {
+        "next": [
+          "MDCBRG1"
+        ]
+      },
+      "MDCBRG1": {
+        "next": [
+          "BRG02F"
+        ]
+      },
+      "BRG02F": {
+        "next": [
+          "WAMO"
+        ]
+      },
+      "WAMO": {
+        "next": [
+          "RWY02"
+        ]
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "MDC36A",
+      "latitude": "N1 37.670",
+      "longitude": "E124 55.736"
     },
-    "waypoints": []
+    {
+      "name": "MDCBRG1",
+      "latitude": "N2 3.433",
+      "longitude": "E125 8.798"
+    },
+    {
+      "name": "BRG02F",
+      "latitude": "N2 29.196",
+      "longitude": "E125 21.859"
+    }
+  ]
 }

@@ -1,0 +1,73 @@
+{
+  "note": "v2.0: WAAA to WADD on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY03": {
+        "next": [
+          "LIPOT"
+        ]
+      },
+      "LIPOT": {
+        "next": [
+          "PEDET"
+        ]
+      },
+      "PEDET": {
+        "next": [
+          "WADD"
+        ]
+      },
+      "WADD": {
+        "next": [
+          "RWY27"
+        ]
+      }
+    },
+    "02": {
+      "RWY03": {
+        "next": [
+          "ENDOG"
+        ]
+      },
+      "ENDOG": {
+        "next": [
+          "PEDET"
+        ]
+      },
+      "PEDET": {
+        "next": [
+          "WADD"
+        ]
+      },
+      "WADD": {
+        "next": [
+          "RWY27"
+        ]
+      }
+    },
+    "03": {
+      "RWY21": {
+        "next": [
+          "ENDOG"
+        ]
+      },
+      "ENDOG": {
+        "next": [
+          "PEDET"
+        ]
+      },
+      "PEDET": {
+        "next": [
+          "WADD"
+        ]
+      },
+      "WADD": {
+        "next": [
+          "RWY27"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

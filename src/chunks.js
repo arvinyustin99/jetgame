@@ -3,6 +3,7 @@ import { mulberry32, hash2, smoothstep, srgbToLinear } from './util.js';
 import { applyLandcover } from './landcover.js';
 import { project, WEST } from './geo.js';
 import { VOLCANOES } from './steam.js';
+import { HouseMap } from './houses.js';
 
 // v1.12 (second round): terrain shown finer around airports in dramatic country (BDO: the Bandung basin ringed by
 // volcanoes, 60 m heights). Inside r the camera keeps the 50 m grid up to 1,800 m above the ground and the 100 m grid
@@ -14,8 +15,13 @@ export const DETAIL_ZONES = [{ id: 'BDO', lat: -6.9006, lon: 107.5765, r: 45000,
 // and nothing under 200 m from cruise height). Beyond the props its 4 km tile holds the 100 m grid, in one draw call.
 export const VOLCANO_TILES = { core: 6000, dist: [3400, 26000, 45000], props: 6500 };
 
+// v2.0: regions with a 100 m ground (src/landcover.js REGION-…): from any height their tiles keep the 100 m grid to the first distance
+// and the 200 m grid to the second (elsewhere, from cruise, 200 m to 17 km and 400 m beyond)
+export const REGION_TILES = [14500, 60000];
+
 // Streams terrain tiles around the camera. Tiles inside the visible radius are
 // built (nearest first, within a per-frame time budget); tiles beyond it are freed.
+const PALM_MS = 2; // ms a frame for the oil palm trees of a tile
 export class TerrainChunks {
   constructor(scene, field) {
     this.scene = scene;
@@ -33,6 +39,7 @@ export class TerrainChunks {
     this.treeGeo = makeTreeGeometry();
     this.treeMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
     this.bldGeo = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
+    this.houses = new HouseMap(field.airports || []); // v2.0: the real houses round SUB, KJT, DPS and LOP
     this.bldMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
     // v1.11 oil palm estates (field.palmBlock): a cheap layer of flat 100 m block tiles painted with the
     // brick-pattern crowns, shown below 10,000 ft only (above it the estates are just the terrain colour), and
@@ -97,6 +104,9 @@ export class TerrainChunks {
     const V = VOLCANO_TILES, vols = VOLCANOES.filter((v) => Math.hypot(v.x - cx, v.z - cz) < reach + V.core + S);
     const cone = (x0, z0, sz) => vols.some((v) => Math.hypot(Math.max(x0 - v.x, 0, v.x - (x0 + sz)), Math.max(z0 - v.z, 0, v.z - (z0 + sz))) < V.core);
     const coneLod = (d, pad) => Math.max(minLod - 1, d < V.dist[0] + pad ? 0 : d < V.dist[1] + pad ? 1 : d < V.dist[2] + pad ? 2 : 3);
+    const regs = this.field.landcover ? this.field.landcover.regions.filter((L) => cx > L.x0 - reach && cx < L.x1 + reach && cz > L.z0 - reach && cz < L.z1 + reach) : [];
+    const inReg = (x0, z0, sz) => regs.some((L) => x0 + sz > L.x0 && x0 < L.x1 && z0 + sz > L.z0 && z0 < L.z1);
+    const regLod = (d, pad, lo) => Math.min(lo, d < REGION_TILES[0] + pad ? 1 : d < REGION_TILES[1] + pad ? 2 : 3);
     const r = Math.ceil(reach / S) + 1;
     const IX = Math.floor(cx / S), IZ = Math.floor(cz / S);
     const want = [], wanted = new Set();
@@ -108,12 +118,13 @@ export class TerrainChunks {
         if (D > reach || !visible(X0, Z0, S, D, fr)) continue;
         const kB = 'B' + this.key(jx, jz), D3 = Math.hypot(D, camAgl);
         const vol = vols.length > 0 && cone(X0, Z0, S); // v1.19
-        const cl = Math.max(minLod, lodOf(D3, 0));
+        const reg = regs.length > 0 && inReg(X0, Z0, S), cl = Math.max(minLod, lodOf(D3, 0));
         const bigNow = this.map.has(kB);
         if (this.allowBig && (vol ? D > (bigNow ? V.props - 800 : V.props) : (bigNow ? Math.max(minLod, lodOf(D3, -800)) : cl) >= 2) && D > (view ? view.ring : 0) + s) {
           // whole 4 km cell is in a coarse LOD: one 4 km tile with the same vertex spacing (LOD2: 20 segments,
           // 200 m; LOD3: 10 segments, 400 m) instead of four 2 km tiles — a quarter of the draw calls
-          const need = vol ? Math.max(1, coneLod(D3, 0)) : Math.max(2, cl), relax = vol ? Math.max(1, coneLod(D3, 800)) : Math.max(2, minLod, lodOf(D3, 800));
+          let need = vol ? Math.max(1, coneLod(D3, 0)) : Math.max(2, cl), relax = vol ? Math.max(1, coneLod(D3, 800)) : Math.max(2, minLod, lodOf(D3, 800));
+          if (reg && !vol) { need = regLod(D3, 0, need); relax = regLod(D3, 800, relax); }
           wanted.add(kB);
           const c = this.map.get(kB);
           if (!c) want.push({ ix: jx, iz: jz, lod: need, d: D, k: kB, big: true });
@@ -130,8 +141,10 @@ export class TerrainChunks {
           wanted.add(k);
           const c = this.map.get(k);
           const d3 = Math.hypot(d, camAgl);
-          const lodNeed = vol ? coneLod(d3, 0) : Math.max(minLod, lodOf(d3, 0));
-          const lodRelax = vol ? coneLod(d3, 800) : Math.max(minLod, lodOf(d3, 800));
+          const lodCap = reg && !vol && minLod > 0; // v2.0
+          let lodNeed = vol ? coneLod(d3, 0) : Math.max(minLod, lodOf(d3, 0));
+          let lodRelax = vol ? coneLod(d3, 800) : Math.max(minLod, lodOf(d3, 800));
+          if (lodCap) { lodNeed = regLod(d3, 0, lodNeed); lodRelax = regLod(d3, 800, lodRelax); }
           const needDecor = decorOk && d < this.decorDist;
           if (c && !c.water && !c.cached) this.palmLayers(c, d, camAgl);
           if (!c) want.push({ ix, iz, lod: lodNeed, d, k, decor: needDecor });
@@ -180,6 +193,7 @@ export class TerrainChunks {
     this.stats.culled = culled;
     this.stats.cached = cached;
     this.stats.evicted += evicted;
+    this.stepPalms(force);
     want.sort((a, b) => a.d - b.d);
     const t0 = performance.now();
     let built = 0;
@@ -211,14 +225,14 @@ export class TerrainChunks {
     const wantP = agl < this.palmTreeAgl && d < this.palmTreeDist, dropP = agl > this.palmTreeAgl + 100 || d > this.palmTreeDist + 500;
     if (c.palmT && dropT) this.dropPalm(c, 'palmT');
     if (c.palm3 && dropP) this.dropPalm(c, 'palm3');
-    if (this._palmBuilt === this.frameNo) return;
+    if (this._palmBuilt === this.frameNo || this.palmJob) return;
     if (wantT && c.palmT === undefined) { this._palmBuilt = this.frameNo; this.buildPalm(c, false); }
     else if (wantP && c.palm3 === undefined) { this._palmBuilt = this.frameNo; this.buildPalm(c, true); }
   }
   palmBlocks(c) {
     if (c.blocks) return c.blocks;
     const f = this.field, n = this.size / 100, out = [];
-    if (f.palmZone && f.palmZone((c.ix + 0.5) * this.size, (c.iz + 0.5) * this.size) + f.palmZone(c.ix * this.size, c.iz * this.size) > 0)
+    if (f.palmZone && f.palmZone((c.ix + 0.5) * this.size, (c.iz + 0.5) * this.size) + f.palmZone(c.ix * this.size, c.iz * this.size) > 0 || (f.palmAirport && f.palmAirport((c.ix + 0.5) * this.size, (c.iz + 0.5) * this.size, this.size)))
       for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const bx = c.ix * n + i, bz = c.iz * n + j; if (f.palmBlock(bx, bz)) out.push([bx, bz]); }
     return (c.blocks = out);
   }
@@ -241,26 +255,46 @@ export class TerrainChunks {
       g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
       g.setIndex(idx); g.computeVertexNormals();
       mesh = new THREE.Mesh(g, this.palmTileMat);
-    } else { // the same brick pattern as the texture: 11 trees a row (9.1 m), 13 rows (7.7 m), odd rows half offset
-      const pts = [];
-      for (const [bx, bz] of blocks) for (let r = 0; r < 13; r++) for (let t = 0; t < 11; t++) {
-        const x = bx * 100 + (t + (r & 1 ? 0.75 : 0.25)) * (100 / 11), z = bz * 100 + (r + 0.5) * (100 / 13);
-        pts.push(x, z, hash2(bx * 13 + r, bz * 11 + t, 47));
-      }
-      const n = pts.length / 3, im = new THREE.InstancedMesh(this.palmGeo, this.palmMat, n);
-      const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
-      for (let i = 0; i < n; i++) {
-        const x = pts[i * 3], z = pts[i * 3 + 1], k = pts[i * 3 + 2];
-        p.set(x - x0, f.height(x, z) - 0.5, z - z0); const s = 0.85 + k * 0.3; sc.set(s, s, s);
-        q.setFromAxisAngle(_Y, k * 6.28); m4.compose(p, q, sc); im.setMatrixAt(i, m4);
-        col.setRGB(srgbToLinear(0.20 + k * 0.06), srgbToLinear(0.36 + k * 0.08), srgbToLinear(0.14 + k * 0.04)); im.setColorAt(i, col);
-      }
-      im.computeBoundingSphere();
-      mesh = im;
-    }
+    } else { this.palmJob = { k: this.key(c.ix, c.iz), blocks, i: 0, n: 0, im: null, lo: 1e9, hi: -1e9 }; return; }
     mesh.position.set(x0, 0, z0); mesh.updateMatrix(); mesh.matrixAutoUpdate = false; mesh.layers.set(1);
     this.group.add(mesh);
     c[trees ? 'palm3' : 'palmT'] = mesh;
+  }
+  // v2.0: the trees of a tile, a slice of PALM_MS a frame, standing on the tile's ground mesh as drawn. A tile has up to
+  // 34,000 trees; asking the terrain model for each one's height, all in one frame, held the KUL take-off for 0.5-1.2 s.
+  // The same brick pattern as the texture: 11 trees a row (9.1 m), 13 rows (7.7 m), odd rows half offset.
+  stepPalms(all = false) {
+    const J = this.palmJob;
+    if (!J) return;
+    const c = this.map.get(J.k);
+    if (!c || !c.mesh) { this.palmJob = null; if (J.im) J.im.dispose(); return; } // the tile went away meanwhile
+    const x0 = c.ix * this.size, z0 = c.iz * this.size, t0 = performance.now();
+    if (!J.im) {
+      J.im = new THREE.InstancedMesh(this.palmGeo, this.palmMat, J.blocks.length * 143);
+      J.im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(J.im.count * 3), 3);
+    }
+    const M = J.im.instanceMatrix.array, K = J.im.instanceColor.array;
+    const P = c.mesh.geometry.attributes.position.array, sg = c.segs, w = sg + 1, st = this.size / sg;
+    while (J.i < J.blocks.length) {
+      const [bx, bz] = J.blocks[J.i++];
+      for (let r = 0; r < 13; r++) for (let t = 0; t < 11; t++) {
+        const x = bx * 100 + (t + (r & 1 ? 0.75 : 0.25)) * (100 / 11) - x0, z = bz * 100 + (r + 0.5) * (100 / 13) - z0, k = hash2(bx * 13 + r, bz * 11 + t, 47);
+        const gx = Math.min(sg - 1, Math.max(0, Math.floor(x / st))), gz = Math.min(sg - 1, Math.max(0, Math.floor(z / st))), fx = x / st - gx, fz = z / st - gz, v = gz * w + gx;
+        const h10 = P[v * 3 + 4], h01 = P[(v + w) * 3 + 1];
+        const e = fx + fz <= 1 ? P[v * 3 + 1] : P[(v + w + 1) * 3 + 1], h = fx + fz <= 1 ? e + (h10 - e) * fx + (h01 - e) * fz : e + (h01 - e) * (1 - fx) + (h10 - e) * (1 - fz);
+        if (h < J.lo) J.lo = h; if (h > J.hi) J.hi = h;
+        const s = 0.85 + k * 0.3, a = k * 6.28, cs = Math.cos(a) * s, sn = Math.sin(a) * s, o = J.n * 16; // turn about y, one scale
+        M[o] = cs; M[o + 2] = -sn; M[o + 5] = s; M[o + 8] = sn; M[o + 10] = cs; M[o + 12] = x; M[o + 13] = h - 0.5; M[o + 14] = z; M[o + 15] = 1;
+        K[J.n * 3] = srgbToLinear(0.20 + k * 0.06); K[J.n * 3 + 1] = srgbToLinear(0.36 + k * 0.08); K[J.n * 3 + 2] = srgbToLinear(0.14 + k * 0.04);
+        J.n++;
+      }
+      if (!all && performance.now() - t0 > PALM_MS) return;
+    }
+    const im = J.im, R = this.size / 2;
+    im.boundingSphere = new THREE.Sphere(new THREE.Vector3(R, (J.lo + J.hi) / 2, R), Math.hypot(R, R) + (J.hi - J.lo) / 2 + 15);
+    im.position.set(x0, 0, z0); im.updateMatrix(); im.matrixAutoUpdate = false; im.layers.set(1); im.visible = !c.cached;
+    this.group.add(im);
+    c.palm3 = im; this.palmJob = null;
   }
   dropPalm(c, key) {
     const m = c[key];
@@ -423,13 +457,14 @@ export class TerrainChunks {
       if (w <= 0.02 || rnd() > w) continue;
       const h = f.height(x, z);
       if (h < 3) continue;
-      if (f.nearAirport(x, z, 250) || f.inCorridor(x, z)) continue;
+      if (f.nearAirport(x, z, 250) || f.inCorridor(x, z) || this.houses.covers(x, z)) continue;
       const small = lu ? !lu.big : st > 0.5 && cw < 0.3; // village houses: low and small (Java clay tiles, kampung zinc)
       const hh = small ? 5 + rnd() * 3 : 7 + Math.pow(rnd(), 2.2) * 70 * (lu ? 0.25 : cw) + rnd() * 6;
       const wd = small ? 8 + rnd() * 10 : 12 + rnd() * 26, dp = small ? 8 + rnd() * 10 : 12 + rnd() * 26;
       blds.push([x, h - 2, z, wd, hh, dp, rnd(), small ? (java > 0.5 ? -1 - rnd() : -3 - rnd()) : rnd()]);
     }
     const out = [];
+    const real = this.houses.mesh(c.ix, c.iz, (x, z) => f.height(x, z)); if (real) out.push(real);
     if (trees.length) {
       const im = new THREE.InstancedMesh(this.treeGeo, this.treeMat, trees.length);
       trees.forEach((t, i) => {
@@ -552,7 +587,7 @@ function palmBlockTexture() {
 }
 
 // broad-leaved tropical tree: low-poly round crown on a short trunk
-function makeTreeGeometry() {
+export function makeTreeGeometry() {
   const crown = new THREE.IcosahedronGeometry(5, 0).scale(1, 0.72, 1).translate(0, 10, 0);
   const trunk = new THREE.CylinderGeometry(0.6, 0.8, 7, 5).translate(0, 3.5, 0);
   const g = mergeSimple([crown.index ? crown : indexed(crown), trunk]);

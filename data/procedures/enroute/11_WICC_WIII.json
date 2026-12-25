@@ -1,59 +1,64 @@
 {
-    "note": "v1.16: joins the 25L arrival at UBNUX (01) and the 06 arrival at ONILI (02); ADJIS is not on the new arrivals.",
-    "route": {
-        "01": {
-            "RWY29": {
-                "next": [
-                    "WICC"
-                ]
-            },
-            "WICC": {
-                "next": [
-                    "DAGUM"
-                ]
-            },
-            "DAGUM": {
-                "next": [
-                    "UBNUX"
-                ]
-            },
-            "UBNUX": {
-                "next": [
-                    "WIII"
-                ]
-            },
-            "WIII": {
-                "next": [
-                    "RW25L"
-                ]
-            }
-        },
-        "02": {
-            "RWY29": {
-                "next": [
-                    "WICC"
-                ]
-            },
-            "WICC": {
-                "next": [
-                    "DAGUM"
-                ]
-            },
-            "DAGUM": {
-                "next": [
-                    "ONILI"
-                ]
-            },
-            "ONILI": {
-                "next": [
-                    "WIII"
-                ]
-            },
-            "WIII": {
-                "next": [
-                    "RWY06"
-                ]
-            }
-        }
+  "note": "v2.0: BDO to CGK for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL).",
+  "direct": true,
+  "speed_kt": [
+    190,
+    220
+  ],
+  "route": {
+    "01": {
+      "RWY29": {
+        "next": [
+          "BDO29A"
+        ]
+      },
+      "BDO29A": {
+        "next": [
+          "BDOCGK1"
+        ]
+      },
+      "BDOCGK1": {
+        "next": [
+          "CGK25LE"
+        ]
+      },
+      "CGK25LE": {
+        "next": [
+          "CGK25LF"
+        ]
+      },
+      "CGK25LF": {
+        "next": [
+          "WIII"
+        ]
+      },
+      "WIII": {
+        "next": [
+          "RWY25L"
+        ]
+      }
     }
+  },
+  "waypoints": [
+    {
+      "name": "BDO29A",
+      "latitude": "S6 52.515",
+      "longitude": "E107 30.210"
+    },
+    {
+      "name": "BDOCGK1",
+      "latitude": "S6 28.882",
+      "longitude": "E107 12.418"
+    },
+    {
+      "name": "CGK25LE",
+      "latitude": "S6 5.250",
+      "longitude": "E106 54.625"
+    },
+    {
+      "name": "CGK25LF",
+      "latitude": "S6 4.001",
+      "longitude": "E106 49.757"
+    }
+  ]
 }

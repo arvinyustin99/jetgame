@@ -96,7 +96,7 @@ export function buildProcedureData(dir = path.join(ROOT, 'data', 'procedures')) 
   for (const f of ls('enroute').filter((f) => /^(\d+_)?[A-Z]{4}_[A-Z]{4}\.json$/.test(f))) {
     const m = /^(?:(\d+)_)?([A-Z]{4})_([A-Z]{4})\.json$/.exec(f), key = `${m[2]}_${m[3]}`, o = m[2], d = m[3];
     const j = JSON.parse(fs.readFileSync(path.join(dir, 'enroute', f), 'utf8'));
-    D.enroute[key] = { routes: j.route, pairId: m[1] || null, file: f, speedKt: Array.isArray(j.speed_kt) ? j.speed_kt.map(Number) : null, stepMaxFt: Number.isFinite(j.step_max_ft) ? j.step_max_ft : null, skipFixes: Array.isArray(j.skip_fixes) ? j.skip_fixes : null, stepName: typeof j.step_name === 'string' ? j.step_name : null, ...(j.base_leg === true ? { baseLeg: true } : {}) }; // v1.12 (second round): route-wide speed band
+    D.enroute[key] = { routes: j.route, pairId: m[1] || null, file: f, speedKt: Array.isArray(j.speed_kt) ? j.speed_kt.map(Number) : null, stepMaxFt: Number.isFinite(j.step_max_ft) ? j.step_max_ft : null, skipFixes: Array.isArray(j.skip_fixes) ? j.skip_fixes : null, stepName: typeof j.step_name === 'string' ? j.step_name : null, ...(j.base_leg === true ? { baseLeg: true } : {}), ...(j.direct === true ? { direct: true } : {}) }; // v1.12 (second round): route-wide speed band
     // v1.12 (second round): fixes named only in a next list count too (WIII_WIMM 02: GOBAS → MDN, MDN has no node)
     for (const r of Object.values(j.route)) for (const [k, n] of Object.entries(r)) { wanted.add(k); for (const x of n.next || []) wanted.add(x); }
     for (const w of j.waypoints || []) {

@@ -258,6 +258,57 @@ export const AIRCRAFT = {
   }),
   // 777-300ER. Boeing: 73.86 × 64.8 × 18.5 m, wing 436.8 m², MTOW 351,535 kg, 2 × GE90-115B (513.9 kN), wheelbase 31.2 m,
   // track 11.0 m. Seat counts of Qatar Airways' Qsuite version (42 / 312).
+  // v2.0: propeller aircraft for short runways. prop: flown with speeds and boxes of their own (mission.js propBox:
+  // boxKt climb / cruise speeds, IAS; approach boxes scaled by VREF). powerW: shaft power, all engines; propEff the
+  // propellers' efficiency; vfeN the limits for flap 1 / 2 / 3; ceiling the certified maximum altitude.
+  // powerW and thrustMax are raised over the data sheet as asked: the ATRs by 10 % and then 20 % (x 1.32), the Cessna by 20 %.
+  // ATR 72-600: ATR data sheet: 27.17 x 27.05 x 7.65 m, wing 61 m2, MTOW 23,000 kg, 2 x PW127M 2,475 shp, VMO 250 kt,
+  // ceiling 25,000 ft, cruise 275 kt true; flaps 15 / 25 / 35 degrees
+  at76: type({
+    id: 'at76', maker: 'ATR', name: '72-600', category: 'Twin turboprop, regional', prop: true,
+    mass: 21500, mtow: 23000, wingArea: 61, span: 27.05, length: 27.17, height: 7.65, oswald: 0.8,
+    engineName: 'PW127M', engineMaker: 'Pratt & Whitney Canada', engineFamily: 'prop',
+    thrustMax: 102960, powerW: 2 * 2437e3, propEff: 0.82, powerLapse: 0.6, propRps: 20, idleThrust: 0.012, spoolUp: 1.4, spoolDown: 1.1,
+    cd0: 0.027, cdFlaps: 0.06, cdGear: 0.022, cdSpoiler: 0.05, cl0Clean: 0.35, cl0Flaps: 1.55, stallAoaClean: 14, stallAoaFlaps: 14,
+    vmo: 250, vfe: 150, vfeN: [185, 165, 150], vle: 185, v1: 105, vr: 108, v2: 114, vref: 107, flapsUpSpeed: 140,
+    boxKt: [165, 210], maxPitchRate: 4.5, maxRollRate: 17, bankHold: 30, bankLimit: 45, tailstrikePitch: 8,
+    muBrake: 0.42, qRef: 1700, gearTime: 6, flapTime: 8, minRunway: 1290, cruiseKt: 275, ceiling: 25000,
+    wheelbase: 10.79, cgHeight: 2.05, noseToCg: 11.61, // as measured on the model
+    winglet: 'none', wingletName: 'None', geo: { fusR: 1.4, sweep: 0.2, engX: 4.1, fan: 1.0, track: 2.05, wheelR: 0.36, stab: 7.2, doors: [4.2] },
+    glb: 'at76', modelCredit: '"ATR 72 - 600" by Oyan3D (Sketchfab), CC-BY-4.0',
+    operator: 'Wings Air (all-economy)', cabin: [{ cls: 'Y', name: 'Economy', layout: 'AC DF', rows: [1, 18], pitch: 30, exits: [1] }],
+  }),
+  // ATR 42-600: 22.67 x 24.57 x 7.59 m, wing 54.5 m2, MTOW 18,600 kg, 2 x PW127M 2,400 shp, cruise 300 kt true
+  at46: type({
+    id: 'at46', maker: 'ATR', name: '42-600', category: 'Twin turboprop, regional', prop: true,
+    mass: 17000, mtow: 18600, wingArea: 54.5, span: 24.57, length: 22.67, height: 7.59, oswald: 0.8,
+    engineName: 'PW127M', engineMaker: 'Pratt & Whitney Canada', engineFamily: 'prop',
+    thrustMax: 95040, powerW: 2 * 2363e3, propEff: 0.82, powerLapse: 0.6, propRps: 20, idleThrust: 0.012, spoolUp: 1.4, spoolDown: 1.1,
+    cd0: 0.0255, cdFlaps: 0.06, cdGear: 0.022, cdSpoiler: 0.05, cl0Clean: 0.35, cl0Flaps: 1.6, stallAoaClean: 14, stallAoaFlaps: 14,
+    vmo: 250, vfe: 150, vfeN: [180, 160, 150], vle: 185, v1: 98, vr: 102, v2: 108, vref: 100, flapsUpSpeed: 132,
+    boxKt: [165, 210], maxPitchRate: 4.8, maxRollRate: 18, bankHold: 30, bankLimit: 45, tailstrikePitch: 10,
+    muBrake: 0.42, qRef: 1500, gearTime: 6, flapTime: 8, minRunway: 1100, cruiseKt: 300, ceiling: 25000,
+    wheelbase: 8.77, cgHeight: 2.25, noseToCg: 9.43, // as measured on the model
+    winglet: 'none', wingletName: 'None', geo: { fusR: 1.4, sweep: 0.2, engX: 4.06, fan: 1.0, track: 2.05, wheelR: 0.38, stab: 7.0, doors: [4.2] },
+    glb: 'at46', modelCredit: '"ATR 42-600" by AF267 (Sketchfab), CC-BY-4.0',
+    operator: 'Japan Air Commuter (all-economy)', cabin: [{ cls: 'Y', name: 'Economy', layout: 'AC DF', rows: [1, 12], pitch: 30, exits: [1] }],
+  }),
+  // Cessna 180 Skywagon: 7.85 x 10.9 x 2.36 m, wing 16.2 m2, MTOW 1,270 kg, Continental O-470 230 hp (a piston engine, so
+  // it is not on the turboprop schedule), never-exceed 167 kt, ceiling 17,700 ft, cruise 141 kt; flaps 10 / 20 / 40 degrees
+  c180: type({
+    id: 'c180', maker: 'Cessna', name: '180 Skywagon', category: 'Single piston, tail wheel', prop: true, fixedGear: true,
+    mass: 1160, mtow: 1270, wingArea: 16.2, span: 10.9, length: 7.85, height: 2.36, oswald: 0.75,
+    engines: 1, engineName: 'O-470', engineMaker: 'Continental', engineFamily: 'prop',
+    thrustMax: 4440, powerW: 205.8e3, propEff: 0.8, powerLapse: 1.05, propRps: 43, idleThrust: 0.02, spoolUp: 0.5, spoolDown: 0.5,
+    cd0: 0.029, cdFlaps: 0.055, cdGear: 0, cdSpoiler: 0.05, cl0Clean: 0.3, cl0Flaps: 0.8, stallAoaClean: 14.5, stallAoaFlaps: 14,
+    vmo: 167, vfe: 87, vfeN: [96, 91, 87], vle: 167, v1: 50, vr: 55, v2: 62, vref: 62, flapsUpSpeed: 75,
+    boxKt: [85, 130], maxPitchRate: 6, maxRollRate: 26, bankHold: 35, bankLimit: 55, tailstrikePitch: 14,
+    muBrake: 0.35, qRef: 480, gearTime: 1, flapTime: 4, minRunway: 400, cruiseKt: 141, ceiling: 17700,
+    wheelbase: 5.95, cgHeight: 1.74, noseToCg: 1.95, // as measured on the model
+    winglet: 'none', wingletName: 'None', geo: { fusR: 0.6, sweep: 0, engX: 1, fan: 0.6, track: 1.2, wheelR: 0.45, stab: 3.2, doors: [1.6] },
+    glb: 'c180', modelCredit: '"Cessna 180 Skywagon (Bush version)" by helijah (Sketchfab), Sketchfab Standard licence',
+    operator: 'Private', cabin: [{ cls: 'Y', name: 'Cabin', layout: 'A C', rows: [1, 2], pitch: 34 }],
+  }),
   b77w: type({
     id: 'b77w', name: '777-300ER', category: 'Wide-body twinjet, stretched',
     mass: 245000, mtow: 351535, wingArea: 436.8, span: 64.8, length: 73.86, height: 18.5, oswald: 0.82,
@@ -378,6 +429,7 @@ export const weatherId = (id) => (id === 'cb' || id === 'cumulonimbus' ? 'cloudy
 // Final approach boxes, distance from threshold on a 3 deg glide path.
 // Fixed daily departures on top of the popularity-weighted slot schedule (v1.6): Jakarta ⇄ Singapore at
 // 05:00, 09:00, 11:00, 14:00 and 19:00 both ways. tod = sky preset used for that departure time.
+const NARROW = ['b738', 'a20n', 'b38m', 'b739'], MIXED = ['b738', 'a20n', 'b38m', 'b739', 'b788', 'a359', 'b772', 'l101'], PROPS = ['at76', 'at76', 'at46'];
 export const FIXED_DEPARTURES = [
   { route: 'CGK-SIN', flight: 951, times: [[300, 'dawn'], [540, 'morning'], [660, 'noon'], [840, 'afternoon'], [1140, 'night']], aircraft: ['a20n', 'b772', 'b738', 'b788', 'a359'] },
   { route: 'SIN-CGK', flight: 952, times: [[300, 'dawn'], [540, 'morning'], [660, 'noon'], [840, 'afternoon'], [1140, 'night']], aircraft: ['b739', 'b788', 'a20n', 'b772', 'b38m'] },
@@ -389,14 +441,63 @@ export const FIXED_DEPARTURES = [
   { route: 'MDC-CGK', flight: 741, only: true, times: [[510, 'morning'], [1090, 'daybreak']], pool: ['b788', 'l101', 'a359', 'b772', 'b739', 'b38m', 'a20n'] },
   { route: 'MDC-UPG', flight: 620, only: true, times: [[720, 'noon'], [1230, 'night']], pool: ['b788', 'l101', 'b739', 'b38m', 'a20n', 'b738'] },
   { route: 'UPG-MDC', flight: 621, only: true, times: [[720, 'noon'], [1230, 'night']], pool: ['b788', 'l101', 'b739', 'b38m', 'a20n', 'b738'] },
-  { route: 'MDC-BRG', flight: 730, only: true, days: [0, 3], times: [[540, 'morning']] },
-  { route: 'BRG-MDC', flight: 731, only: true, days: [0, 3], times: [[630, 'morning']] },
-  { route: 'MDC-NAH', flight: 732, only: true, days: [0, 3], times: [[600, 'morning']] },
-  { route: 'NAH-MDC', flight: 733, only: true, days: [0, 3], times: [[720, 'noon']] },
-  { route: 'MDC-MNA', flight: 734, only: true, days: [0, 3], times: [[780, 'noon']] },
-  { route: 'MNA-MDC', flight: 735, only: true, days: [0, 3], times: [[900, 'afternoon']] },
-  { route: 'MDC-IAX', flight: 736, only: true, days: [0, 3], times: [[840, 'afternoon']] },
-  { route: 'IAX-MDC', flight: 737, only: true, days: [0, 3], times: [[990, 'afternoon']] },
+  { route: 'MDC-BRG', flight: 730, only: true, times: [[540, 'morning']], pool: PROPS },
+  { route: 'BRG-MDC', flight: 731, only: true, times: [[630, 'morning']], pool: PROPS },
+  { route: 'MDC-NAH', flight: 732, only: true, times: [[600, 'morning']], pool: PROPS },
+  { route: 'NAH-MDC', flight: 733, only: true, times: [[720, 'noon']], pool: PROPS },
+  { route: 'MDC-MNA', flight: 734, only: true, times: [[780, 'noon']], pool: PROPS },
+  { route: 'MNA-MDC', flight: 735, only: true, times: [[900, 'afternoon']], pool: PROPS },
+  { route: 'MDC-IAX', flight: 736, only: true, times: [[840, 'afternoon']], pool: PROPS },
+  { route: 'IAX-MDC', flight: 737, only: true, times: [[990, 'afternoon']], pool: PROPS },
+  // v2.0: three flights a day each way at sunrise, in the afternoon and at night, narrow and wide-bodies (Bandung takes
+  // narrow-bodies only); Singapore to Kertajati on Saturdays and Sundays, morning and sunset
+  { route: 'CGK-SUB', flight: 800, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: MIXED },
+  { route: 'SUB-CGK', flight: 806, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: MIXED },
+  { route: 'SIN-SUB', flight: 812, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: MIXED },
+  { route: 'SUB-SIN', flight: 818, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: MIXED },
+  { route: 'CGK-DPS', flight: 824, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: MIXED },
+  { route: 'DPS-CGK', flight: 830, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: MIXED },
+  { route: 'SIN-DPS', flight: 836, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: MIXED },
+  { route: 'DPS-SIN', flight: 842, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: MIXED },
+  { route: 'UPG-DPS', flight: 848, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: MIXED },
+  { route: 'DPS-UPG', flight: 854, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: MIXED },
+  { route: 'SUB-DPS', flight: 860, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: MIXED },
+  { route: 'DPS-SUB', flight: 866, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: MIXED },
+  { route: 'BDO-DPS', flight: 872, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: NARROW },
+  { route: 'DPS-BDO', flight: 878, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: NARROW },
+  { route: 'BDO-SUB', flight: 884, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: NARROW },
+  { route: 'SUB-BDO', flight: 890, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: NARROW },
+  { route: 'KNO-DPS', flight: 896, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: MIXED },
+  { route: 'DPS-KNO', flight: 902, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: MIXED },
+  { route: 'SIN-KJT', flight: 908, only: true, days: [6, 0], times: [[510, 'morning'], [1085, 'daybreak']], pool: MIXED },
+  { route: 'KJT-SIN', flight: 912, only: true, days: [6, 0], times: [[510, 'morning'], [1085, 'daybreak']], pool: MIXED },
+  // v2.0: turboprop routes, every day (PROPS: ATR 72-600 and ATR 42-600, by what the runways take)
+  { route: 'CGK-BDO', flight: 1200, only: true, times: [[420, 'sunrise'], [840, 'afternoon']], pool: PROPS },
+  { route: 'BDO-CGK', flight: 1204, only: true, times: [[510, 'morning'], [930, 'afternoon']], pool: PROPS },
+  { route: 'KNO-SBG', flight: 1208, only: true, times: [[480, 'morning']], pool: PROPS },
+  { route: 'SBG-KNO', flight: 1212, only: true, times: [[570, 'morning']], pool: PROPS },
+  { route: 'BTJ-SBG', flight: 1216, only: true, times: [[540, 'morning']], pool: PROPS },
+  { route: 'SBG-BTJ', flight: 1220, only: true, times: [[630, 'morning']], pool: PROPS },
+  { route: 'BTJ-PEN', flight: 1224, only: true, times: [[600, 'morning']], pool: PROPS },
+  { route: 'PEN-BTJ', flight: 1228, only: true, times: [[690, 'noon']], pool: PROPS },
+  { route: 'YIA-SOC', flight: 1232, only: true, times: [[690, 'noon']], pool: PROPS },
+  { route: 'SOC-YIA', flight: 1236, only: true, times: [[780, 'noon']], pool: PROPS },
+  { route: 'KNO-DTB', flight: 1240, only: true, times: [[420, 'sunrise']], pool: PROPS },
+  { route: 'DTB-KNO', flight: 1244, only: true, times: [[510, 'morning']], pool: PROPS },
+  { route: 'KNO-FLZ', flight: 1248, only: true, times: [[480, 'morning']], pool: PROPS },
+  { route: 'FLZ-KNO', flight: 1252, only: true, times: [[570, 'morning']], pool: PROPS },
+  { route: 'FLZ-GNS', flight: 1256, only: true, times: [[540, 'morning']], pool: PROPS },
+  { route: 'GNS-FLZ', flight: 1260, only: true, times: [[630, 'morning']], pool: PROPS },
+  { route: 'KNO-GNS', flight: 1264, only: true, times: [[600, 'morning']], pool: PROPS },
+  { route: 'GNS-KNO', flight: 1268, only: true, times: [[690, 'noon']], pool: PROPS },
+  { route: 'PDG-GNS', flight: 1272, only: true, times: [[690, 'noon']], pool: PROPS },
+  { route: 'GNS-PDG', flight: 1276, only: true, times: [[780, 'noon']], pool: PROPS },
+  { route: 'PDG-FLZ', flight: 1280, only: true, times: [[420, 'sunrise']], pool: PROPS },
+  { route: 'FLZ-PDG', flight: 1284, only: true, times: [[510, 'morning']], pool: PROPS },
+  { route: 'MNA-IAX', flight: 1288, only: true, times: [[480, 'morning']], pool: PROPS },
+  { route: 'IAX-MNA', flight: 1292, only: true, times: [[570, 'morning']], pool: PROPS },
+  { route: 'HLP-BDO', flight: 1296, only: true, times: [[480, 'morning'], [870, 'afternoon']], pool: PROPS },
+  { route: 'BDO-HLP', flight: 1300, only: true, times: [[570, 'morning'], [960, 'afternoon']], pool: PROPS },
 ];
 export const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -411,7 +512,9 @@ export const APPROACH_BOXES = [
 
 // v1.14: airports whose apron takes narrow-body types only: the flight schedule, the parked traffic and the aircraft
 // picker of the Airport scenario leave the wide-bodies out there
-export const NARROW_BODY_ONLY = new Set(['BDO', 'MNA', 'NAH', 'BRG', 'IAX']); // v1.14 (twenty-seventh round): + the North Sulawesi island fields (1,300-1,600 m runways)
+export const NARROW_BODY_ONLY = new Set(['BDO', 'MNA', 'NAH', 'BRG', 'IAX', 'GNS', 'FLZ', 'SBG', 'DTB', 'HLP']); // v1.14 (twenty-seventh round): + the North Sulawesi island fields (1,300-1,600 m runways)
+// v2.0: small fields without boarding bridges, with turboprops only on their stands (Silangit, Sibolga, Nias, Miangas, Siau)
+export const PROPS_ONLY = new Set(['DTB', 'FLZ', 'GNS', 'IAX', 'BRG']);
 export const isWideBody = (a) => a.geo.fusR >= 2.5;
 export const aircraftAllowed = (a, ...airportIds) => !isWideBody(a) || !airportIds.some((id) => NARROW_BODY_ONLY.has(id));
 
@@ -428,7 +531,7 @@ export const STAGES = [
     // landing, runway, SID / STAR and gate, each of them may be random
     id: 'custom', custom: true, placeholder: true,
     name: 'Airport scenario',
-    subtitle: 'CGK · SIN · PKU · KNO · PDG · BDO · YIA · UPG · PEN · MDC · MNA · NAH · BRG · IAX — pick the mode, runway, SID / STAR and gate (or random)',
+    subtitle: 'CGK · SIN · PKU · KNO · PDG · BDO · YIA · UPG · PEN · MDC · MNA · NAH · BRG · IAX · SUB · KJT · DPS · LOP · KUL · DTB · GNS · FLZ · SOC · BTJ · SBG · HLP — pick the mode, runway, SID / STAR and gate (or random)',
     desc: 'Taxi from a gate to the runway, take off and fly a SID, or fly a STAR, land and taxi to a gate, at any of these airports. Taxi routes come from the airport\'s node-and-edge graph.',
     from: 'CGK', to: 'CGK', start: { type: 'none' }, route: [], approach: false, minutes: '3–10',
   },

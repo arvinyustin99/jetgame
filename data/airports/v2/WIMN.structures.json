@@ -1,0 +1,394 @@
+{
+ "note": "v2.0: Raja Sisingamangaraja XII (WIMN) from tools/osm-airports.mjs: OpenStreetMap outlines and roofs measured on Esri World Imagery, in metres east / north of the ARP (\"en\"). Runway 09/27 2650 m x 45 m; taxiway widths from the owner's brief.",
+ "noseAlongLead": true,
+ "cargoVillage": false,
+ "runwayWidthM": {
+  "all": 45
+ },
+ "stands": {
+  "G-1": {
+   "terminal": "TERMINAL",
+   "apron": "M"
+  },
+  "G-2": {
+   "terminal": "TERMINAL",
+   "apron": "M"
+  },
+  "G-3": {
+   "terminal": "TERMINAL",
+   "apron": "M"
+  },
+  "G-4": {
+   "terminal": "TERMINAL",
+   "apron": "M"
+  },
+  "G-5": {
+   "terminal": "TERMINAL",
+   "apron": "M"
+  }
+ },
+ "aprons": [
+  {
+   "name": "APRON 1",
+   "en": [
+    [
+     973.1,
+     82.5
+    ],
+    [
+     1033.3,
+     80.8
+    ],
+    [
+     1033,
+     41.6
+    ],
+    [
+     974,
+     44.1
+    ]
+   ]
+  },
+  {
+   "name": "APRON 2",
+   "en": [
+    [
+     -34.6,
+     242
+    ],
+    [
+     214.4,
+     233.1
+    ],
+    [
+     211.6,
+     153.5
+    ],
+    [
+     -37.4,
+     162.4
+    ]
+   ]
+  },
+  {
+   "name": "OLD APRON LINK",
+   "en": [
+    [
+     1039.9,
+     -26.2
+    ],
+    [
+     1043,
+     43.7
+    ],
+    [
+     1021,
+     44.7
+    ],
+    [
+     1017.9,
+     -25.2
+    ]
+   ]
+  },
+  {
+   "name": "APRON EXTENSION",
+   "en": [
+    [
+     -33.2,
+     266.7
+    ],
+    [
+     216.6,
+     255.6
+    ],
+    [
+     215.5,
+     230.7
+    ],
+    [
+     -34.3,
+     241.8
+    ]
+   ]
+  }
+ ],
+ "buildings": [
+  {
+   "name": "TERMINAL",
+   "style": "nus-body",
+   "height": 8,
+   "roof": {
+    "glass": true,
+    "sign": true
+   },
+   "en": [
+    [
+     126.7,
+     327.7
+    ],
+    [
+     193.6,
+     324.7
+    ],
+    [
+     192.3,
+     295.7
+    ],
+    [
+     125.4,
+     298.7
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-hip",
+   "height": 6,
+   "roof": {
+    "baseM": 8,
+    "color": "blue"
+   },
+   "en": [
+    [
+     122.9,
+     331.9
+    ],
+    [
+     197.8,
+     328.5
+    ],
+    [
+     196.1,
+     291.6
+    ],
+    [
+     121.2,
+     294.9
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-hip",
+   "height": 7,
+   "roof": {
+    "baseM": 11,
+    "color": "tile"
+   },
+   "en": [
+    [
+     141.5,
+     324
+    ],
+    [
+     178.5,
+     322.4
+    ],
+    [
+     177.4,
+     298.4
+    ],
+    [
+     140.5,
+     300.1
+    ]
+   ]
+  },
+  {
+   "name": "TERMINAL KERB",
+   "style": "nus-canopy",
+   "height": 5,
+   "roof": {
+    "color": "white"
+   },
+   "en": [
+    [
+     135.3,
+     340.3
+    ],
+    [
+     186.2,
+     338.1
+    ],
+    [
+     185.8,
+     329.1
+    ],
+    [
+     134.9,
+     331.3
+    ]
+   ]
+  },
+  {
+   "name": "OFFICES",
+   "style": "nus-gable",
+   "height": 6,
+   "roof": {
+    "color": "blue"
+   },
+   "en": [
+    [
+     -52.6,
+     324.7
+    ],
+    [
+     -8.7,
+     322.7
+    ],
+    [
+     -9.6,
+     302.7
+    ],
+    [
+     -53.5,
+     304.7
+    ]
+   ]
+  },
+  {
+   "name": "FIRE STATION",
+   "style": "nus-gable",
+   "height": 7,
+   "roof": {
+    "color": "red",
+    "doors": true
+   },
+   "en": [
+    [
+     12.1,
+     339.8
+    ],
+    [
+     40.1,
+     338.6
+    ],
+    [
+     39.3,
+     320.6
+    ],
+    [
+     11.3,
+     321.8
+    ]
+   ]
+  },
+  {
+   "name": "OLD TERMINAL",
+   "style": "nus-gable",
+   "height": 6,
+   "roof": {
+    "color": "blue"
+   },
+   "en": [
+    [
+     759,
+     140.4
+    ],
+    [
+     794,
+     138.9
+    ],
+    [
+     793,
+     116.9
+    ],
+    [
+     758,
+     118.4
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-gable",
+   "height": 5,
+   "roof": {
+    "color": "blue"
+   },
+   "en": [
+    [
+     991.6,
+     126.1
+    ],
+    [
+     1013.6,
+     125.1
+    ],
+    [
+     1012.8,
+     107.1
+    ],
+    [
+     990.8,
+     108.1
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-hiphouse",
+   "height": 7,
+   "roof": {
+    "color": "tile"
+   },
+   "en": [
+    [
+     95.6,
+     299.3
+    ],
+    [
+     95.8,
+     324.8
+    ],
+    [
+     110,
+     324.7
+    ],
+    [
+     109.8,
+     299.2
+    ]
+   ]
+  }
+ ],
+ "tower": {
+  "en": [
+   81.2,
+   318.7
+  ],
+  "heightM": 22
+ },
+ "approachLights": {
+  "27": {
+   "type": "none"
+  },
+  "09": {
+   "type": "simple",
+   "lengthM": 420
+  }
+ },
+ "entries": {
+  "RWY09": [
+   "RWY09_27_CDS_2",
+   "RWY09_27_CDS",
+   "RWY09_27_A",
+   "RWY09_27_A_2",
+   "RWY09_27_A_3",
+   "RWY09_27_B",
+   "RWY09_27_B_2",
+   "RWY09_27_B_3"
+  ],
+  "RWY27": [
+   "RWY09_27_CDS_3",
+   "RWY09_27_CDS_4",
+   "RWY09_27_A",
+   "RWY09_27_A_2",
+   "RWY09_27_A_3",
+   "RWY09_27_B",
+   "RWY09_27_B_2",
+   "RWY09_27_B_3"
+  ]
+ }
+}

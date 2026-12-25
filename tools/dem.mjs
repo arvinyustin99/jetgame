@@ -24,6 +24,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { execFileSync } from 'node:child_process';
+import { repair } from './dem-repair.mjs';
 import { WEST, EAST, M_PER_DEG_LON, M_PER_DEG_LAT } from '../src/geo.js';
 
 const args = process.argv.slice(2);
@@ -108,6 +109,7 @@ for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
   const h = Math.max(0, Math.round(sum / (SUB * SUB)));
   data[j * W + i] = h; if (h > hi) hi = h; if (h > 0) land++;
 }
+if (WORLD) console.log(`  ${repair(data, W, H, bounds)} bad cells filled (tools/dem-repair.mjs)`);
 const delta = new Int16Array(W * H);
 for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const k = j * W + i; delta[k] = data[k] - (i ? data[k - 1] : j ? data[k - W] : 0); }
 const packed = zlib.deflateRawSync(Buffer.from(delta.buffer), { level: 9 });

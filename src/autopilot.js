@@ -1,5 +1,6 @@
 import { DEG, FT, KT, NM, FPM, clamp, wrapPi, angDiffDeg } from './util.js';
 import { isWideBody } from './config.js';
+import { flapVfe } from './flight.js';
 
 // Test autopilot: drives the same inputs a player would. Enabled with ?autopilot
 // in the URL (or window.__jlAutopilot = true). Used to verify stages are flyable.
@@ -11,8 +12,9 @@ export class Autopilot {
     if (!m || ac.crashed || m.done) return;
     const ias = ac.ias / KT;
     const ph = m.phase;
+    const K = s.prop ? s.vref / 145 : 1; // v2.0: propeller types: the jets' approach speeds and sink rates scaled by VREF
     let pitchCmd = 0, rollCmd = 0, thr = inp.throttle, brk = 0, wb = 0;
-    const speedHold = (tgt) => { this.ti = clamp((this.ti || 0) + (tgt - ias) * dt * 0.004, -0.3, 0.5); thr = clamp(0.28 + (tgt - ias) * 0.03 + this.ti, 0, 1); if (ias > tgt + 10) brk = clamp((ias - tgt - 10) / 15, 0, 1); };
+    const speedHold = (tgt) => { this.ti = clamp((this.ti || 0) + (tgt - ias) * dt * 0.004, -0.3, 0.5); thr = clamp((s.prop ? 0.45 : 0.28) + (tgt - ias) * 0.03 + this.ti, 0, 1); if (ias > tgt + 10) brk = clamp((ias - tgt - 10) / 15, 0, 1); };
     const steerTo = (tx, tz, maxBankDeg) => {
       const brg = Math.atan2(tx - ac.x, -(tz - ac.z));
       const err = wrapPi(brg - ac.psi) / DEG;
@@ -80,22 +82,22 @@ export class Autopilot {
       const ap = m.dep; const lb = ap.toLocal(ac.x, ac.z).b * (m.depDir ? -1 : 1);
       const herr = angDiffDeg(ap.runwayHeading(m.depDir), ac.psi / DEG);
       rollCmd = clamp(herr / 6 - lb / 10, -1, 1);
-      if (ias > s.vr) pitchCmd = ac.theta < 9 * DEG ? 0.6 : 0;
+      if (ias > s.vr) pitchCmd = ac.theta < Math.min(9, s.tailstrikePitch - 1.2) * DEG ? 0.6 : 0;
     } else if (!ac.onGround && (ph === 'TAKEOFF' || ph === 'ENROUTE' || ph === 'APPROACH' || ph === 'LANDING')) {
       const agl = ac.agl / FT;
-      if (ac.gearDown && agl > 80 && ph !== 'APPROACH' && ph !== 'LANDING') ac.toggleGear();
+      if (ac.gearDown && !s.fixedGear && agl > 80 && ph !== 'APPROACH' && ph !== 'LANDING') ac.toggleGear();
       const b = m.boxes[m.boxIdx];
       // v1.14 (twenty-seventh round): a route box slower than the clean speed (a STAR base leg onto a close final, WAMO
       // SU342 180 kt / SU341 160 kt) is flown with flaps 1, or 2 under 165 kt; it stalled clean at 150-170 kt
       const boxKt = b && b.spd && ph === 'ENROUTE' ? (b.spd[0] + b.spd[1]) / 2 : Infinity;
-      const boxFlap = boxKt < 165 ? 2 : boxKt < (s.flapsUpSpeed || 185) + 15 ? 1 : 0;
-      if (boxFlap > ac.flapSel && ias < s.vfe + (3 - (ac.flapSel + 1)) * 20 - 5) ac.setFlapSel(ac.flapSel + 1);
-      if (ac.flapsDown && ac.flapSel > boxFlap && ((agl > 700 && ias > Math.min(172, s.vfe - 12)) || ias > s.vfe - 6) && ph !== 'APPROACH' && ph !== 'LANDING') ac.setFlaps(false);
+      const boxFlap = boxKt < 165 * K ? 2 : boxKt < (s.flapsUpSpeed || 185) + 15 ? 1 : 0;
+      if (boxFlap > ac.flapSel && ias < flapVfe(s, ac.flapSel + 1) - 5) ac.setFlapSel(ac.flapSel + 1);
+      if (ac.flapsDown && ac.flapSel > boxFlap && ((agl > 700 && ias > (s.prop ? s.flapsUpSpeed : Math.min(172, s.vfe - 12))) || ias > flapVfe(s, s.vfeN ? ac.flapSel : 3) - 6) && ph !== 'APPROACH' && ph !== 'LANDING') ac.setFlaps(false);
       if (ph === 'APPROACH' || ph === 'LANDING' || (b && b.kind === 'approach')) {
         const info = m.arr.approachInfo(m.arrDir, ac.x, ac.y + 1, ac.z);
         // v1.12 (second round): flaps 1 / 2 / 3 at 11 / 8 / 6 NM, each under its limit
         const flapWant = info.dGS < 6 * NM ? 3 : info.dGS < 8 * NM ? 2 : info.dGS < 11 * NM ? 1 : 0;
-        if (flapWant > ac.flapSel && ias < s.vfe + (3 - (ac.flapSel + 1)) * 20 - 5) ac.setFlapSel(ac.flapSel + 1);
+        if (flapWant > ac.flapSel && ias < flapVfe(s, ac.flapSel + 1) - 5) ac.setFlapSel(ac.flapSel + 1);
         if (info.dGS < 7 * NM && !ac.gearDown) ac.toggleGear();
         // localizer tracking
         const rh = m.arr.runwayHeading(m.arrDir);
@@ -107,7 +109,7 @@ export class Autopilot {
         // glide path
         // below the glide slope (the 12 NM fix is at 3,500 ft above the field): hold altitude until it is captured
         const gp = info.gsDots < -0.7 && info.dGS > 5 * NM ? 0 : -3 * DEG + clamp(-info.gsDots * 0.35 * 5, -2.5, 2.5) * DEG; // v1.11: gain 2.2 → 5 (it settled ~0.5 dot low: 160 ft at 8 NM)
-        const tgtSpd = info.dGS > 6 * NM ? 175 : info.dGS > 3 * NM ? 155 : s.vref + 5;
+        const tgtSpd = info.dGS > 6 * NM ? 175 * K : info.dGS > 3 * NM ? 155 * K : s.vref + 5;
         // v1.14: the pilot's technique. Below 500 ft aim at a spot SHORT m before the PAPI aim point; at CUT ft
         // throttle off and the nose up to 5° at most, so the float (losing lift, not pushing the nose down)
         // carries it onto the marks. Tried in KNO / CGK test landings: at 150 kt a 3° path sinks ~800 fpm, so a
@@ -115,7 +117,7 @@ export class Autopilot {
         // 737-800, 60 ft gave 267–274 fpm on the marks
         // heavy jets (wide-bodies) up to 7°: they fly the approach about 2.5° nose up, so 5° left them little flare
         // (A350-1000 403 fpm, 777-300ER 523 fpm); the lowest tail strike among them is 9° (777-300ER)
-        const SHORT = 150, VMIN = 500, VMAX = 850, CUT = 60, TH = isWideBody(s) ? 7 : 5, END = 10;
+        const SHORT = 150, VMIN = 500 * K, VMAX = 850 * K, CUT = s.prop ? 60 * K * K : 60, TH = isWideBody(s) ? 7 : 5, END = 10 * K;
         if (agl > 500 && !this.flareStarted) {
           pitchCmd = pitchTo(gp);
           speedHold(tgtSpd);
@@ -140,6 +142,8 @@ export class Autopilot {
         // descents follow the planned ≤ 2,000 fpm profile (routes.js planDescent); 2,500 fpm is the most it asks
         let vsCmd = clamp(dh / Math.max(tte * 0.8, 10), (ac.y > 3000 ? -2500 : -2000) * FPM, 2500 * FPM);
         if (ac.flapsDown || ac.gearDown) vsCmd = Math.min(vsCmd, 2500 * FPM);
+        // v2.0: propeller types climb on what speed they have: no steeper than keeps them in the box's window
+        if (s.prop && vsCmd > 0) vsCmd = Math.min(vsCmd, 1800 * FPM) * clamp((ias - (m.boxIdx ? b.spd[0] : s.v2 + 12) + 4) / 12, 0.1, 1);
         const gc = Math.asin(clamp(vsCmd / ac.V, -0.4, 0.4));
         pitchCmd = pitchTo(gc);
         speedHold((b.spd[0] + b.spd[1]) / 2);
@@ -169,7 +173,7 @@ export class Autopilot {
   // and starts the turn onto the next leg before the fix: a full fly-by lead when the corner it cuts stays
   // inside CUT, otherwise a shorter lead that cuts about CUT and rejoins the new leg after the fix.
   trackLegs(m, ac) {
-    const CUT = 60, BANK = 35 * DEG, ROLLIN = 1.5;
+    const CUT = 60, SHORT_CUT = 1200, BANK = 35 * DEG, ROLLIN = 1.5;
     const i = m.boxIdx, C = m.boxes[i], N = m.boxes[i + 1];
     if (this.legIdx !== i) { this.legIdx = i; if (!m.boxes[i - 1]) this.legFrom = { x: ac.x, z: ac.z }; }
     const P = m.boxes[i - 1] || this.legFrom || { x: ac.x, z: ac.z };
@@ -179,7 +183,10 @@ export class Autopilot {
       const cn = course(C, N), th = Math.abs(wrapPi(cn - c));
       const r = (ac.V * ac.V) / (9.81 * Math.tan(BANK));
       // + the distance flown while the bank rolls in (~5 s from wings level to 30°)
-      const lead = Math.min(r * Math.tan(th / 2), Math.sqrt(2 * r * CUT)) + ac.V * ROLLIN * Math.min(1, th / (20 * DEG));
+      // v2.0: a sharp turn onto a leg too short to settle on again (KNO-BDO NIBAS: 103°, then 2 NM to ZUFKA) starts
+      // early enough to roll out on it; a box passed up to 1 NM on the inside counts (mission.js scoreBox)
+      const cut = th > 45 * DEG && r < 6500 && Math.hypot(N.x - C.x, N.z - C.z) < 4 * r ? SHORT_CUT : CUT; // not at cruise speed, where it would pass more than 1 NM inside (PEN-PKU SUKAT)
+      const lead = Math.min(r * Math.tan(th / 2), Math.sqrt(2 * r * cut)) + ac.V * ROLLIN * Math.min(1, th / (20 * DEG));
       const togo = (C.x - ac.x) * Math.sin(c) - (C.z - ac.z) * Math.cos(c);
       if (togo < lead) { A = C; B = N; c = cn; if (this.turnIdx !== i) { this.turnIdx = i; this.turning = true; } }
     }

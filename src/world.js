@@ -3,7 +3,7 @@ import { SoftPuffs } from './softpuffs.js';
 import { receiveCloudShadow, patch as patchCloudShadow } from './cloudshadow.js';
 import { applyLandcover, LC } from './landcover.js';
 import { TerrainChunks } from './chunks.js';
-import { buildAirportMesh } from './airport-mesh.js';
+import { AirportMesh, streamAirports } from './airport-stream.js'; // v2.0
 import { mulberry32, hash2, clamp, smoothstep, lerp, DEG } from './util.js';
 import { TOD, LIGHT_KEYS, SKY_STEP, SKY_EASE } from './config.js';
 import { FIN_LIGHT, LOGO_LIGHT } from './aircraft-lights.js';
@@ -152,6 +152,7 @@ export class World {
     scene.add(this.sky);
 
     this.waterMat = new THREE.MeshPhongMaterial({ color: 0x2a6f95, specular: 0x8fb4d0, shininess: 70 });
+    if (field.lcSlots) field.lcSlots.uni.uLcWater.value = this.waterMat.color; // v2.0
     this.water = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), this.waterMat);
     this.water.renderOrder = -1;
     scene.add(this.water);
@@ -161,14 +162,13 @@ export class World {
     this.lakes = buildLakes(field, this.waterMat);
     scene.add(this.lakes);
     this.airportMeshes = airports.map((ap) => {
-      const m = buildAirportMesh(ap);
-      m.ap = ap;
+      const m = new AirportMesh(ap, (o) => this.compile && this.compile(o));
       scene.add(m.group);
       return m;
     });
-    this.clouds = new Clouds(scene);
-    this.deck = new CloudDeck(scene); // v1.7: the dispersed night cloud layer, 5,000–8,000 ft
+    this.clouds = new Clouds(scene, (x, z) => this.cloudy.relief.cell(Math.floor(x / 3000), Math.floor(z / 3000)).mt);
     this.cloudy = new CloudyLayer(scene, field, airports); // v1.14 weather (weather.js)
+    this.deck = new CloudDeck(scene, this.cloudy); // v1.7: the dispersed night cloud layer, 5,000–8,000 ft
     this.steam = new Steam(scene, field); // v1.18: over the volcanoes, in every weather
     this.wxId = 'fair'; this.wx = null; this.wxBelow = 0; this.wxDisk = 1; this.sunVeil = 0; // sunVeil: cloud layers in front of the sun's disk
     this.cityLights = buildCityLights(field);
@@ -176,9 +176,9 @@ export class World {
     this.skylines = new Skylines(scene, field);
     this.bridges = buildBridges(field);
     scene.add(this.bridges);
-    for (const o of [this.sky, this.water, this.clouds.group, this.deck.group, this.cloudy.group, this.steam.mesh, this.chunks.group, this.cityLights, this.lakes, this.far.mesh, this.skylines.group, this.bridges]) toWorldLayer(o);
+    for (const o of [this.sky, this.water, this.clouds.group, this.deck.group, this.cloudy.group, this.cloudy.fields.quad, this.cloudy.fields.solid, this.cloudy.lenses.mesh, this.steam.mesh, this.chunks.group, this.cityLights, this.lakes, this.far.mesh, this.skylines.group, this.bridges]) toWorldLayer(o);
     // v1.21: whatever the sun lights in this layer takes the shadows of the clouds
-    for (const o of [this.water, this.lakes, this.far.mesh, this.skylines.group, this.bridges, ...this.airportMeshes.map((m) => m.group)]) receiveCloudShadow(o);
+    for (const o of [this.water, this.lakes, this.far.mesh, this.skylines.group, this.bridges]) receiveCloudShadow(o);
     for (const m of [this.chunks.material, this.chunks.treeMat, this.chunks.bldMat, this.chunks.palmTileMat, this.chunks.palmMat, this.skylines.mat]) patchCloudShadow(m);
     this.radius = 12000;
     this.fogFar = 12000;
@@ -406,6 +406,7 @@ export class World {
     this.sun.position.copy(cp).addScaledVector(this.lightDir, 1000);
     this.sun.target.position.copy(cp);
     if (this.clouds.group.visible) this.clouds.update(cp, R, this.scene.fog, this.lightDir, Math.min(1.2, this.sun.intensity / 2.3), this.cbLight());
+    this.cloudy.updateNight(cp, this.nightK || 0, this.scene.fog, this.lightDir, this.cbLight(), (this.wx ? this._wxLit : null) || this.tod.cloud, force); // v2.0: collars round the mountains, clear summits
     this.deck.update(cp, F);
     this.steam.update(cp, dt, this.scene.fog, this.lightDir, Math.min(1.2, this.sun.intensity / 2.3), ...this.steamTint(), !!this.wx);
     if (this.wx) {
@@ -439,7 +440,7 @@ export class World {
     this.far.update(cp, Rf - 1500, farOn, force, fwd ? { fx: this.coverFwd.fx, fz: this.coverFwd.fz, cos: Math.cos(halfH), ring: this.terrain.ring - 300 } : null);
     this.skylines.update(cp, F);
     // airports beyond the haze are hidden (17 airports in the world)
-    for (const am of this.airportMeshes) am.group.visible = Math.hypot(am.ap.x - cp.x, am.ap.z - cp.z) < F + 4000;
+    streamAirports(this.airportMeshes, cp, F, force || allAround);
     return pending;
   }
 
@@ -506,6 +507,23 @@ class LightSet {
     }
     this.grid = { S, G };
   }
+  // v2.0: the towns of the regions (100 m cells, landcover.js REGION-…): the 400 m sheet misses most of them
+  *regions() {
+    const { S, G } = this.grid, lc = this.f.landcover; if (S !== lc.world) return;
+    for (const L of lc.regions) {
+      const n = new Uint8Array(S.w * S.h), touched = new Set();
+      for (let j = 0, q = 0; j < L.h; j++) {
+        for (let i = 0; i < L.w; i++, q++) {
+          const c = L.cls[q]; if (c !== LC.BUILT && c !== LC.ROOFS) continue;
+          const x = L.x0 + ((i + hash2(i, j, 51)) / L.w) * (L.x1 - L.x0), z = L.z0 + ((j + hash2(i, j, 53)) / L.h) * (L.z1 - L.z0);
+          if (hash2(i, j, 57) < 0.7) this.add(x, z, 0.3);
+          const k = Math.floor(((z - S.z0) / (S.z1 - S.z0)) * S.h) * S.w + Math.floor(((x - S.x0) / (S.x1 - S.x0)) * S.w); n[k]++; touched.add(k);
+        }
+        if (j % 200 === 199) yield;
+      }
+      for (const k of touched) if (n[k] > 1) G[k] = Math.max(G[k], Math.min(255, 50 + n[k] * 18));
+    }
+  }
   // villages and small towns the sheets are too coarse for (v1.7; Java, densely settled, much more often); v1.21: only in open
   // country, not in the forest, and a faint tile each
   *villages(R) {
@@ -562,7 +580,7 @@ function buildCityLights(field) {
 function* addLights(field, group, S, seed, R, x0) {
   const L = new LightSet(field, seed);
   yield* L.sheet(S, x0);
-  yield* L.villages(R);
+  yield* L.villages(R); yield* L.regions();
   group.add(...L.points(group.material));
   group.userData.count += L.pos.length / 3;
   field.lcSlots.setNight(S, L.grid.G);
@@ -572,7 +590,7 @@ function* eastCityLights(field, group) {
   if (field.landcover.east) yield* addLights(field, group, field.landcover.east, 4244, { x0: SEAM_X + 1500, z0: E.Z0, x1: E.X0 + (E.W - 1) * E.C, z1: E.Z0 + (E.H - 1) * E.C }, SEAM_X);
 }
 
-// Lake surfaces (Toba at 905 m, Maninjau, Singkarak, Kerinci, Ranau, Laut Tawar) share the sea's water material.
+// Lake surfaces (Maninjau, Singkarak, Kerinci, Ranau, Laut Tawar) share the sea's water material.
 function buildLakes(field, mat) {
   const grp = new THREE.Group();
   for (const L of field.lakes) {
@@ -587,6 +605,7 @@ function buildLakes(field, mat) {
     m.userData.lake = L.name;
     grp.add(m);
   }
+  for (const L of field.shoreLakes || []) grp.add(L.mesh(mat)); // v2.0: Lake Toba (src/lakes.js)
   return grp;
 }
 
@@ -626,7 +645,7 @@ class FarTerrain {
       sh.fragmentShader = 'uniform vec2 uCam; uniform float uInner; uniform vec2 uFwd; uniform float uCos; uniform float uRing; varying vec2 vFarL;\n' + sh.fragmentShader.replace('void main() {',
         'void main() {\n vec2 dv = vFarL - uCam; float dl = length(dv);\n if (dl < uRing || (dl < uInner && dot(dv, uFwd) > uCos * dl)) discard;');
     };
-    applyLandcover(mat, field.lcSlots); // v1.12: the whole-map satellite ground reads from cruise altitude
+    applyLandcover(mat, field.lcSlots, true); // v1.12: the whole-map satellite ground reads from cruise altitude
     this.mesh = new THREE.Mesh(geo, mat);
     this.mesh.frustumCulled = false;
     this.mesh.visible = false;
@@ -672,6 +691,7 @@ class FarTerrain {
           if (far < 1) for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) lo = Math.min(lo, f.natural(x + di * st * 0.5, z + dj * st * 0.5));
           // land stays above the sea surface, except where the detailed ground in the cell reaches the sea (it would
           // stand above the detail tiles' sea floor there, painted with the water colour: Singapore Strait)
+          const sl = f.macro(x, z).sl; if (sl) lo = Math.max(lo, sl.level - 15); // v2.0: not down to the bed of Lake Toba
           const hl = lerp(Math.min(h, lo) - 30, h - 5, far);
           h = lo < 0 && far < 1 ? hl : Math.max(3, hl);
         }
@@ -877,7 +897,7 @@ function deckTexture(seed) {
 }
 
 class CloudDeck {
-  constructor(scene) {
+  constructor(scene, cloudy) {
     this.group = new THREE.Group();
     this.group.visible = false;
     // two sheets, at the base and the top of the layer (a third sheet in between cost +15–27 % GPU time at night
@@ -885,6 +905,7 @@ class CloudDeck {
     this.layers = [[5200, 14000, 11], [8000, 17000, 37]].map(([ft, tile, seed]) => {
       const tex = deckTexture(seed);
       const mat = cloudStencil(new THREE.MeshBasicMaterial({ map: tex, color: 0x2a3142, transparent: true, depthWrite: false, fog: true, side: THREE.DoubleSide }));
+      mat.onBeforeCompile = (sh) => cloudy.openHigh(sh); mat.customProgramCacheKey = () => 'night-deck'; // v2.0: open over high ground: it lay over the summits below 8,000 ft
       const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), mat);
       m.frustumCulled = false;
       m.renderOrder = 2;
@@ -913,25 +934,26 @@ class CloudDeck {
 
 // v1.21: soft puffs with the light of the towers (softpuffs.js) instead of flat, evenly tinted sprites; same places and sizes
 class Clouds {
-  constructor(scene) {
-    this.cell = 4000; this.key = null; this.op = 1;
+  constructor(scene, high) { // high(x, z): 0 flat ... 1 mountains
+    this.high = high; this.night = 0; this.cell = 4000; this.key = null; this.op = 1;
     this.soft = new SoftPuffs((2 * Math.ceil(22000 / this.cell) + 3) ** 2 * 11, true);
     this.soft.mesh.renderOrder = 0; this.soft.mesh.layers.set(WORLD_LAYER);
     this.group = new THREE.Group(); this.group.add(this.soft.mesh);
     scene.add(this.group);
   }
   // s = resolved/interpolated time-of-day state
-  setTint(s) { if (Math.abs(this.op - s.cloudOpacity) > 0.01) { this.op = s.cloudOpacity; this.key = null; } this.tint = s.cloud; }
+  setTint(s) { if (Math.abs(this.op - s.cloudOpacity) > 0.01) { this.op = s.cloudOpacity; this.key = null; } if (Math.abs(this.night - s.night) > 0.1 || (this.night !== s.night && s.night % 1 === 0)) { this.night = s.night; this.key = null; } this.tint = s.cloud; }
   // light: world.js cbLight
   update(cp, R, fog, dir, sunK, light) {
     const c = this.cell, D = Math.min(R, 22000), r = Math.ceil(D / c) + 1, ix0 = Math.floor(cp.x / c), iz0 = Math.floor(cp.z / c), key = ix0 + ',' + iz0 + ',' + r;
     if (key !== this.key) {
       this.key = key;
-      const list = [], op = Math.min(1, this.op * CLOUD_ALPHA * 1.1);
+      const list = [], op0 = Math.min(1, this.op * CLOUD_ALPHA * 1.1);
       for (let iz = iz0 - r; iz <= iz0 + r; iz++) for (let ix = ix0 - r; ix <= ix0 + r; ix++) {
         const h = hash2(ix, iz, 5);
         if (h > 0.34) continue;
-        const rnd = mulberry32(Math.floor(h * 1e9)), cx = (ix + 0.2 + rnd() * 0.6) * c, cz = (iz + 0.2 + rnd() * 0.6) * c, cy = 1500 + rnd() * 1300;
+        const rnd = mulberry32(Math.floor(h * 1e9)), cx = (ix + 0.2 + rnd() * 0.6) * c, cz = (iz + 0.2 + rnd() * 0.6) * c, cy = 1500 + rnd() * 1300, op = op0 * (1 - (this.night > 0 ? this.night * this.high(cx, cz) : 0)); // v2.0: by night none over the mountains, whose summits stand clear
+        if (op < 0.02) continue;
         const n = 4 + Math.floor(rnd() * 5), size = 260 + rnd() * 420, Rh = size * 1.25;
         const add = (x, y, z, s, asp) => list.push(cx + x, cy + y, cz + z, s, asp, Math.floor(rnd() * 4), 0.5, op, x, y, z, Rh);
         for (let i = 0; i < n; i++) { const x = (rnd() - 0.5) * size * 1.6, y = (rnd() - 0.3) * size * 0.35, z = (rnd() - 0.5) * size * 1.6; add(x, y, z, size * (0.7 + rnd() * 0.7) * 0.64, 1.5); }

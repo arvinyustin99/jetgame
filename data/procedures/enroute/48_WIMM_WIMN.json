@@ -1,0 +1,74 @@
+{
+  "note": "v2.0: KNO to DTB for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL).",
+  "direct": true,
+  "speed_kt": [
+    190,
+    220
+  ],
+  "route": {
+    "01": {
+      "RWY23": {
+        "next": [
+          "KNO23A"
+        ]
+      },
+      "KNO23A": {
+        "next": [
+          "KNODTB1"
+        ]
+      },
+      "KNODTB1": {
+        "next": [
+          "KNODTB2"
+        ]
+      },
+      "KNODTB2": {
+        "next": [
+          "DTB09E"
+        ]
+      },
+      "DTB09E": {
+        "next": [
+          "DTB09F"
+        ]
+      },
+      "DTB09F": {
+        "next": [
+          "WIMN"
+        ]
+      },
+      "WIMN": {
+        "next": [
+          "RWY09"
+        ]
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "KNO23A",
+      "latitude": "N3 34.716",
+      "longitude": "E98 48.693"
+    },
+    {
+      "name": "KNODTB1",
+      "latitude": "N3 9.529",
+      "longitude": "E98 47.994"
+    },
+    {
+      "name": "KNODTB2",
+      "latitude": "N2 44.342",
+      "longitude": "E98 47.295"
+    },
+    {
+      "name": "DTB09E",
+      "latitude": "N2 19.155",
+      "longitude": "E98 46.595"
+    },
+    {
+      "name": "DTB09F",
+      "latitude": "N2 16.067",
+      "longitude": "E98 48.459"
+    }
+  ]
+}

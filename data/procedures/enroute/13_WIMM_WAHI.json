@@ -1,5 +1,6 @@
 {
-    "note": "KNO to YIA (v1.14). Route 01: the Flight Plan Database routing WIMM MDN A585 HLM W17 CLP WAHI (all 32 plans, FL350, 1,018 NM): MEDIA, PKU, JATAM, PLB, DOMIL, DOLTA, then LUTKI and DAGUM (west and south of the Jakarta terminal area, as CGK-YIA) to Cilacap VOR and the CLP arrival. Route 02: B469 down the east side of Sumatra to BIKAL, KIMON, Cirebon (CA), then Cilacap and the CLP arrival. No second routing was found online; route 02 is modelled. Route 02 joins B469 from PUGER, where the RWY 05 departure (KURDE GOVDO PUGER) ends.",
+    "note": "KNO to YIA (v1.14). Route 01: the Flight Plan Database routing WIMM MDN A585 HLM W17 CLP WAHI (all 32 plans, FL350, 1,018 NM): MEDIA, PKU, JATAM, PLB, DOMIL, DOLTA, then LUTKI and DAGUM (west and south of the Jakarta terminal area, as CGK-YIA) to Cilacap VOR and the CLP arrival. Route 02: B469 down the east side of Sumatra to BIKAL, KIMON, Cirebon (CA), then Cilacap and the CLP arrival. No second routing was found online; route 02 is modelled. Route 02 joins B469 from PUGER, where the RWY 05 departure (KURDE GOVDO PUGER) ends. v2.0: base_leg keeps the charted base leg to RWY 29 (DEHEN, HK502), as CGK to YIA; without it the last boxes were BOTAX and 2.5 NM and the autopilot came down over the sea.",
+    "base_leg": true,
     "route": {
         "01": {
             "WIMM": {

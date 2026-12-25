@@ -1,0 +1,64 @@
+{
+  "note": "v2.0: IAX to MNA for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL).",
+  "direct": true,
+  "speed_kt": [
+    190,
+    220
+  ],
+  "route": {
+    "01": {
+      "RWY21": {
+        "next": [
+          "IAX21A"
+        ]
+      },
+      "IAX21A": {
+        "next": [
+          "IAXMNA1"
+        ]
+      },
+      "IAXMNA1": {
+        "next": [
+          "IAXMNA2"
+        ]
+      },
+      "IAXMNA2": {
+        "next": [
+          "MNA18F"
+        ]
+      },
+      "MNA18F": {
+        "next": [
+          "WAMN"
+        ]
+      },
+      "WAMN": {
+        "next": [
+          "RWY18"
+        ]
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "IAX21A",
+      "latitude": "N5 29.797",
+      "longitude": "E126 32.641"
+    },
+    {
+      "name": "IAXMNA1",
+      "latitude": "N5 3.543",
+      "longitude": "E126 35.164"
+    },
+    {
+      "name": "IAXMNA2",
+      "latitude": "N4 37.289",
+      "longitude": "E126 37.687"
+    },
+    {
+      "name": "MNA18F",
+      "latitude": "N4 11.035",
+      "longitude": "E126 40.209"
+    }
+  ]
+}

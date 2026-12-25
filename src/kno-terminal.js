@@ -162,6 +162,15 @@ export function buildKnoTerminal(footprint, opts = {}) {
   const sof = geo(bot), nrm = sof.attributes.normal; // lit from above like the T3 soffit (light off the apron)
   for (let i = 0; i < nrm.count; i++) nrm.setXYZ(i, 0, 1, 0);
   out.soffit.push(sof);
+  // v2.0: skylight slots lengthways, `skylights` rows across the roof, every 18 m
+  if (K.skylights) {
+    const lo = Math.min(...R.map(vOf)), hi = Math.max(...R.map(vOf)), n = K.skylights;
+    for (let i = 0; i < n; i++) for (let u2 = u0 + 24; u2 < u1 - 24; u2 += 18) {
+      const v = lo + ((hi - lo) * (i + 0.5)) / n, k = unitAt(u2), at = (du2, dv) => [U[0] * (u2 + du2) + V[0] * (v + dv), U[1] * (u2 + du2) + V[1] * (v + dv)];
+      if (unitAt(u2 - 6) !== unitAt(u2 + 6)) continue;
+      emit(at(-6, -1), at(6, -1), at(6, 1), k, true); emit(at(-6, -1), at(6, 1), at(-6, 1), k, true);
+    }
+  }
   out.skylight.push(geo(sky));
 
   // ---- fascia: the roof edge band all round, and a rib where two units meet

@@ -1,0 +1,51 @@
+{
+  "note": "v2.0: WADD to WARR on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY27": {
+        "next": [
+          "SRONO"
+        ]
+      },
+      "SRONO": {
+        "next": [
+          "MOVMO"
+        ]
+      },
+      "MOVMO": {
+        "next": [
+          "WARR"
+        ]
+      },
+      "WARR": {
+        "next": [
+          "RWY28"
+        ]
+      }
+    },
+    "02": {
+      "RWY27": {
+        "next": [
+          "SRONO"
+        ]
+      },
+      "SRONO": {
+        "next": [
+          "OKANG"
+        ]
+      },
+      "OKANG": {
+        "next": [
+          "WARR"
+        ]
+      },
+      "WARR": {
+        "next": [
+          "RWY28"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

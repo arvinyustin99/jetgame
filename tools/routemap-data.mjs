@@ -42,6 +42,9 @@ export function buildRouteMapData(dir = 'data') {
   // v1.14: outlines and levels of the lakes on the east sheet of the map (data/lakes-east.json, tools/lakes-east.mjs)
   const lakeFile = path.join(dir, 'lakes-east.json');
   if (fs.existsSync(lakeFile)) coast.lakes = JSON.parse(fs.readFileSync(lakeFile, 'utf8')).lakes;
+  // v2.0: exact lake outlines on the west sheet (data/lakes-west.json, tools/lakes-west.mjs; src/lakes.js)
+  const westFile = path.join(dir, 'lakes-west.json');
+  if (fs.existsSync(westFile)) coast.lakesWest = JSON.parse(fs.readFileSync(westFile, 'utf8')).lakes;
   const apFile = path.join(dir, 'airports.json');
   const apData = fs.existsSync(apFile) ? JSON.parse(fs.readFileSync(apFile, 'utf8')).airports : {};
   // v1.11: routes added after the main waypoint file was locked (read-only) come from data/route_waypoints_extra.json

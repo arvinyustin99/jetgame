@@ -145,6 +145,65 @@ export class Minimap {
 
   cycle() { this.zoom = (this.zoom + 1) % this.zooms.length; }
 
+  // v2.0: the airports are drawn into a layer twice as wide as the map, which is drawn again only once the aircraft
+  // has moved a quarter of its width (650 m on the ground), at another zoom or with other airports in view
+  blitAirports(aps, ac, scale, W, H, dpr) {
+    const ids = aps.map((q) => q.id).join(), w = W * 2, h = H * 2;
+    let L = this.apLayer;
+    if (!L || L.scale !== scale || L.ids !== ids || L.W !== W || L.H !== H || L.dpr !== dpr || Math.abs(ac.x - L.cx) * scale > W / 2 || Math.abs(ac.z - L.cz) * scale > H / 2) {
+      const cv = (L && L.cv) || document.createElement('canvas');
+      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+      L = this.apLayer = { cv, scale, ids, W, H, dpr, cx: ac.x, cz: ac.z };
+      const x = cv.getContext('2d');
+      x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
+      this.drawAirports(x, aps, scale, (wx, wz) => [w / 2 + (wx - L.cx) * scale, h / 2 + (wz - L.cz) * scale]);
+    }
+    const px = (v) => Math.round(v * dpr) / dpr; // whole pixels: sharp edges
+    this.x.imageSmoothingEnabled = false;
+    this.x.drawImage(L.cv, px(-W / 2 + (L.cx - ac.x) * scale), px(-H / 2 + (L.cz - ac.z) * scale), w, h);
+  }
+  drawAirports(x, aps, scale, P) {
+    for (const ap of aps) {
+      // real layout: every runway, taxiways, aprons (oriented boxes in the airport frame)
+      // v2.0: as a few cached paths in the airport frame (KUL has 6,450 pieces: drawn one by one they took 7-11 ms a frame)
+      if (!ap._mmPaved) ap._mmPaved = pavedPaths(ap);
+      const [ox, oy] = P(ap.toWorld(0, 0).x, ap.toWorld(0, 0).z), [ax, ay] = P(ap.toWorld(1, 0).x, ap.toWorld(1, 0).z), [bx, by] = P(ap.toWorld(0, 1).x, ap.toWorld(0, 1).z);
+      x.save(); x.transform(ax - ox, ay - oy, bx - ox, by - oy, ox, oy);
+      for (const q of ap._mmPaved) if (scale >= 0.004 || q.runway) { x.fillStyle = q.fill; x.fill(q.path); }
+      x.restore();
+      // chart airports: aprons, taxiways and buildings drawn from the chart (cached paths in the airport frame)
+      if (ap.chart && scale >= 0.004) {
+        if (!ap._mmPaths) ap._mmPaths = chartPaths(ap.chart, ap.taxiStrips);
+        const pth = ap._mmPaths;
+        x.save();
+        x.transform(ax - ox, ay - oy, bx - ox, by - oy, ox, oy);
+        x.fillStyle = '#6f7277'; x.fill(pth.paved, 'evenodd');
+        if (pth.wide) x.fill(pth.wide);
+        if (pth.strips) { x.strokeStyle = '#6f7277'; x.lineWidth = ap.chart.stripW; x.lineCap = 'round'; x.stroke(pth.strips); }
+        if (scale > 0.02) { x.fillStyle = '#c9c2b4'; x.fill(pth.bld); }
+        x.restore();
+      }
+      x.lineWidth = Math.max(1, 2 * Math.min(1, scale * 20));
+      for (const rw of ap.runways) {
+        const p0 = ap.rwPoint(rw, -rw.L2), p1 = ap.rwPoint(rw, rw.L2);
+        const a = ap.toWorld(p0.a, p0.b), b = ap.toWorld(p1.a, p1.b);
+        x.strokeStyle = rw.main ? '#fff' : 'rgba(255,255,255,0.55)';
+        x.beginPath(); x.moveTo(...P(a.x, a.z)); x.lineTo(...P(b.x, b.z)); x.stroke();
+      }
+      // terminals
+      if (scale > 0.02 && ap.buildingsG) for (const q of ap.buildingsG) {
+        x.fillStyle = '#6b4a33'; x.beginPath();
+        q.pts.forEach(([a, b], i) => { const w = ap.toWorld(a, b); const pp = P(w.x, w.z); i ? x.lineTo(...pp) : x.moveTo(...pp); });
+        x.closePath(); x.fill();
+      }
+      if (scale > 0.02 && !ap.chart && !ap.aero) for (const T of ap.terminals) {
+        const f0 = T.faceA(T.s0 + 45), f1 = T.faceA(T.s1 - 45);
+        const q = [f0, f1, { a: f1.a + T.na * T.depth, b: f1.b + T.nb * T.depth }, { a: f0.a + T.na * T.depth, b: f0.b + T.nb * T.depth }].map((p) => { const w = ap.toWorld(p.a, p.b); return P(w.x, w.z); });
+        x.fillStyle = '#c9c2b4'; x.beginPath(); q.forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.closePath(); x.fill();
+      }
+    }
+  }
+
   draw() {
     const g = this.g, ac = g.ac;
     const c = this.c, x = this.x;
@@ -196,55 +255,9 @@ export class Minimap {
       if (ap._mmReach == null) ap._mmReach = Math.max(0, ...ap.runways.map((rw) => Math.hypot(rw.ca, rw.cb) + rw.L2));
       if (Math.hypot(ap.x - ac.x, ap.z - ac.z) > viewR + ap._mmReach) continue;
       shownAps.push(ap);
-      // real layout: every runway, taxiways, aprons (oriented boxes in the airport frame)
-      const order = ['poly', 'disc', 'apron', 'jpoly', 'lane', 'taxiway', 'pad', 'runway'];
-      for (const kind of order) for (const r of ap.paved) {
-        if (r.kind !== kind) continue;
-        if (kind === 'poly' || kind === 'disc' || kind === 'jpoly') { // v1.8 graph aerodromes: apron polygons, junction polygons (taxiway colour)
-          if (scale < 0.004) continue;
-          x.fillStyle = kind === 'poly' ? '#8a8d91' : '#5b5e63'; x.beginPath();
-          if (kind !== 'disc') r.pts.forEach(([a, b], i) => { const w = ap.toWorld(a, b); const q = P(w.x, w.z); i ? x.lineTo(...q) : x.moveTo(...q); });
-          else { const w = ap.toWorld(r.a, r.b); const q = P(w.x, w.z); x.arc(q[0], q[1], Math.max(0.5, r.r * scale), 0, Math.PI * 2); }
-          x.closePath(); x.fill(); continue;
-        }
-        if (scale < 0.004 && kind !== 'runway') continue; // zoomed far out: runways only
-        const pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([su, sv]) => { const w = ap.toWorld(r.a + su * r.hl * r.ua - sv * r.hw * r.ub, r.b + su * r.hl * r.ub + sv * r.hw * r.ua); return P(w.x, w.z); });
-        const sty = r.edge && r.edge.style && ap.aero && ap.aero.edgeStyles && ap.aero.edgeStyles[r.edge.style]; // v1.12: v2 edge colours
-        x.fillStyle = kind === 'runway' ? (r.main ? '#2a2c30' : '#3a3c40') : sty ? sty.mapColor : kind === 'apron' ? '#8a8d91' : '#5b5e63';
-        x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.closePath(); x.fill();
-      }
-      // chart airports: aprons, taxiways and buildings drawn from the chart (cached paths in the airport frame)
-      if (ap.chart && scale >= 0.004) {
-        const o = ap.toWorld(0, 0), ea = ap.toWorld(1, 0), eb = ap.toWorld(0, 1);
-        const [ox, oy] = P(o.x, o.z), [ax, ay] = P(ea.x, ea.z), [bx, by] = P(eb.x, eb.z);
-        if (!ap._mmPaths) ap._mmPaths = chartPaths(ap.chart, ap.taxiStrips);
-        const pth = ap._mmPaths;
-        x.save();
-        x.setTransform(ax - ox, ay - oy, bx - ox, by - oy, ox, oy);
-        x.fillStyle = '#6f7277'; x.fill(pth.paved, 'evenodd');
-        if (pth.wide) x.fill(pth.wide);
-        if (pth.strips) { x.strokeStyle = '#6f7277'; x.lineWidth = ap.chart.stripW; x.lineCap = 'round'; x.stroke(pth.strips); }
-        if (scale > 0.02) { x.fillStyle = '#c9c2b4'; x.fill(pth.bld); }
-        x.restore();
-      }
-      x.lineWidth = Math.max(1, 2 * Math.min(1, scale * 20));
-      for (const rw of ap.runways) {
-        const p0 = ap.rwPoint(rw, -rw.L2), p1 = ap.rwPoint(rw, rw.L2);
-        const a = ap.toWorld(p0.a, p0.b), b = ap.toWorld(p1.a, p1.b);
-        x.strokeStyle = rw.main ? '#fff' : 'rgba(255,255,255,0.55)';
-        x.beginPath(); x.moveTo(...P(a.x, a.z)); x.lineTo(...P(b.x, b.z)); x.stroke();
-      }
-      // terminals
-      if (scale > 0.02 && ap.buildingsG) for (const q of ap.buildingsG) {
-        x.fillStyle = '#6b4a33'; x.beginPath();
-        q.pts.forEach(([a, b], i) => { const w = ap.toWorld(a, b); const pp = P(w.x, w.z); i ? x.lineTo(...pp) : x.moveTo(...pp); });
-        x.closePath(); x.fill();
-      }
-      if (scale > 0.02 && !ap.chart && !ap.aero) for (const T of ap.terminals) {
-        const f0 = T.faceA(T.s0 + 45), f1 = T.faceA(T.s1 - 45);
-        const q = [f0, f1, { a: f1.a + T.na * T.depth, b: f1.b + T.nb * T.depth }, { a: f0.a + T.na * T.depth, b: f0.b + T.nb * T.depth }].map((p) => { const w = ap.toWorld(p.a, p.b); return P(w.x, w.z); });
-        x.fillStyle = '#c9c2b4'; x.beginPath(); q.forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.closePath(); x.fill();
-      }
+    }
+    if (shownAps.length) this.blitAirports(shownAps, ac, scale, W, H, dpr);
+    for (const ap of shownAps) {
       if (!onGround) {
         x.fillStyle = '#fff'; x.font = '600 11px system-ui, sans-serif'; x.textAlign = 'left'; x.textBaseline = 'middle';
         const p = P(ap.x, ap.z); x.fillText(ap.id, p[0] + 10, p[1] - 10);
@@ -282,7 +295,7 @@ export class Minimap {
           x.fillStyle = '#5fe6ff'; x.fillRect(Math.round(c0[0]) - 2, Math.round(c0[1]) - 2, 5, 5);
           return;
         }
-        const col = b.done ? (b.result && b.result.pts > 0 ? '#4dff7a' : '#ff4a4a') : next ? '#ffffff' : b.kind === 'approach' ? '#5fe6ff' : '#ff5ce1';
+        const col = b.done ? (b.result && b.result.pts > 0 ? '#4dff7a' : '#ff4a4a') : next ? '#ffffff' : b.kind === 'approach' || b.blue ? '#5fe6ff' : '#ff5ce1';
         const r = next ? 6 + 2 * pulse : b.done ? 4 : 5.5; // v1.14 (twenty-fourth round): a third smaller (was 9 + 3 · pulse / 5 / 8)
         // square "box" icon rotated to the box orientation
         x.save();
@@ -333,7 +346,7 @@ export class Minimap {
           const rx = W / 2 - pad, ry = H / 2 - pad - 9;
           const t = 1 / Math.max(Math.abs(Math.cos(ang)) / rx, Math.abs(Math.sin(ang)) / ry);
           const ax = cxp + Math.cos(ang) * t, ay = cyp + 4 + Math.sin(ang) * t;
-          const col = b.kind === 'approach' ? '#5fe6ff' : '#ff5ce1';
+          const col = b.kind === 'approach' || b.blue ? '#5fe6ff' : '#ff5ce1';
           x.save(); x.translate(ax, ay); x.rotate(ang);
           x.fillStyle = col; x.strokeStyle = '#000'; x.lineWidth = 1.5;
           x.beginPath(); x.moveTo(10, 0); x.lineTo(-6, -8); x.lineTo(-3, 0); x.lineTo(-6, 8); x.closePath(); x.fill(); x.stroke();
@@ -393,4 +406,25 @@ function chartPaths(C, wide) {
   let widePath = null; // v1.14: the widened taxiways
   if (wide) { widePath = new Path2D(); for (const q of wide) { const s = new Path2D(); ring(s, q.pts); widePath.addPath(s); } }
   return { paved, bld, strips, wide: widePath };
+}
+
+// v2.0: an airport's pavement as paths in the airport frame (metres), one per kind and colour in drawing order. All rings
+// turn the same way, so overlapping pieces of one path do not cancel out.
+function pavedPaths(ap) {
+  const out = [], by = new Map();
+  for (const kind of ['poly', 'disc', 'apron', 'jpoly', 'lane', 'taxiway', 'pad', 'runway']) for (const r of ap.paved) {
+    if (r.kind !== kind) continue;
+    const sty = r.edge && r.edge.style && ap.aero && ap.aero.edgeStyles && ap.aero.edgeStyles[r.edge.style]; // v1.12: v2 edge colours
+    const own = kind === 'poly' || kind === 'disc' || kind === 'jpoly'; // v1.8 graph aerodromes: apron polygons, junction polygons (taxiway colour)
+    const fill = own ? (kind === 'poly' ? '#8a8d91' : '#5b5e63') : kind === 'runway' ? (r.main ? '#2a2c30' : '#3a3c40') : sty ? sty.mapColor : kind === 'apron' ? '#8a8d91' : '#5b5e63';
+    let q = by.get(kind + fill);
+    if (!q) { q = { path: new Path2D(), fill, runway: kind === 'runway' }; by.set(kind + fill, q); out.push(q); }
+    if (kind === 'disc') { q.path.moveTo(r.a + r.r, r.b); q.path.arc(r.a, r.b, r.r, 0, Math.PI * 2); q.path.closePath(); continue; }
+    let pts = own ? r.pts : [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([su, sv]) => [r.a + su * r.hl * r.ua - sv * r.hw * r.ub, r.b + su * r.hl * r.ub + sv * r.hw * r.ua]);
+    let area = 0;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) area += pts[j][0] * pts[i][1] - pts[i][0] * pts[j][1];
+    if (area < 0) pts = [...pts].reverse();
+    pts.forEach(([a, b], i) => (i ? q.path.lineTo(a, b) : q.path.moveTo(a, b))); q.path.closePath();
+  }
+  return out;
 }

@@ -9,6 +9,6 @@ const Z = {
 };
 let n = 0; const bad = [];
 for (const z in Z) for (const t of Z[z].split(';')) { const [, c, la, lo] = t.match(/^(.*) (-?[\d.]+) (-?[\d.]+)$/); n++; const g = zoneAt(+la, +lo); if (g !== +z) bad.push(`${c} UTC+${g}, should be +${z}`); }
-const E = new Set(['SIN', 'PEN', 'UPG', 'MDC', 'MNA', 'NAH', 'BRG', 'IAX']);
+const E = new Set(['SIN', 'PEN', 'UPG', 'MDC', 'MNA', 'NAH', 'BRG', 'IAX', 'DPS', 'LOP', 'KUL']);
 for (const a of AIRPORTS) { n++; const g = zoneAt(a.lat, a.lon); if (g !== (E.has(a.id) ? 8 : 7)) bad.push(`${a.id} UTC+${g}`); }
 console.log(bad.length ? 'FAIL\n' + bad.join('\n') : `PASS: ${n} places`); process.exit(bad.length ? 1 : 0);

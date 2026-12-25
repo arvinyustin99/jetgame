@@ -1,0 +1,111 @@
+{
+  "note": "v2.0: HLP to BDO for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL until the airchart is supplied).",
+  "direct": true,
+  "speed_kt": [
+    190,
+    220
+  ],
+  "route": {
+    "01": {
+      "RWY06": {
+        "next": [
+          "HLP06A"
+        ]
+      },
+      "HLP06A": {
+        "next": [
+          "HLP06B"
+        ]
+      },
+      "HLP06B": {
+        "next": [
+          "HLPBDO1"
+        ]
+      },
+      "HLPBDO1": {
+        "next": [
+          "BDO11F"
+        ]
+      },
+      "BDO11F": {
+        "next": [
+          "WICC"
+        ]
+      },
+      "WICC": {
+        "next": [
+          "RWY11"
+        ]
+      }
+    },
+    "02": {
+      "RWY24": {
+        "next": [
+          "HLP24A"
+        ]
+      },
+      "HLP24A": {
+        "next": [
+          "HLP24B"
+        ]
+      },
+      "HLP24B": {
+        "next": [
+          "HLPBDO12"
+        ]
+      },
+      "HLPBDO12": {
+        "next": [
+          "BDO11F"
+        ]
+      },
+      "BDO11F": {
+        "next": [
+          "WICC"
+        ]
+      },
+      "WICC": {
+        "next": [
+          "RWY11"
+        ]
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "HLP06A",
+      "latitude": "S6 13.978",
+      "longitude": "E106 57.860"
+    },
+    {
+      "name": "HLP06B",
+      "latitude": "S6 16.687",
+      "longitude": "E107 1.557"
+    },
+    {
+      "name": "HLPBDO1",
+      "latitude": "S6 34.105",
+      "longitude": "E107 14.457"
+    },
+    {
+      "name": "BDO11F",
+      "latitude": "S6 51.523",
+      "longitude": "E107 27.358"
+    },
+    {
+      "name": "HLP24A",
+      "latitude": "S6 17.586",
+      "longitude": "E106 50.006"
+    },
+    {
+      "name": "HLP24B",
+      "latitude": "S6 20.573",
+      "longitude": "E106 49.733"
+    },
+    {
+      "name": "HLPBDO12",
+      "latitude": "S6 36.048",
+      "longitude": "E107 8.545"
+    }
+  ]
+}

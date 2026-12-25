@@ -1,0 +1,51 @@
+{
+  "note": "v2.0: WICC to WARR on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY11": {
+        "next": [
+          "PIALA"
+        ]
+      },
+      "PIALA": {
+        "next": [
+          "BA"
+        ]
+      },
+      "BA": {
+        "next": [
+          "WARR"
+        ]
+      },
+      "WARR": {
+        "next": [
+          "RWY10"
+        ]
+      }
+    },
+    "02": {
+      "RWY11": {
+        "next": [
+          "CLP"
+        ]
+      },
+      "CLP": {
+        "next": [
+          "BA"
+        ]
+      },
+      "BA": {
+        "next": [
+          "WARR"
+        ]
+      },
+      "WARR": {
+        "next": [
+          "RWY10"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

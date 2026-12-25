@@ -1,0 +1,54 @@
+{
+  "note": "v2.0: SOC to YIA for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL).",
+  "direct": true,
+  "speed_kt": [
+    190,
+    220
+  ],
+  "route": {
+    "01": {
+      "RWY26": {
+        "next": [
+          "SOC26A"
+        ]
+      },
+      "SOC26A": {
+        "next": [
+          "SOCYIA1"
+        ]
+      },
+      "SOCYIA1": {
+        "next": [
+          "YIA29F"
+        ]
+      },
+      "YIA29F": {
+        "next": [
+          "WAHI"
+        ]
+      },
+      "WAHI": {
+        "next": [
+          "RWY29"
+        ]
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "SOC26A",
+      "latitude": "S7 31.998",
+      "longitude": "E110 40.803"
+    },
+    {
+      "name": "SOCYIA1",
+      "latitude": "S7 44.518",
+      "longitude": "E110 25.851"
+    },
+    {
+      "name": "YIA29F",
+      "latitude": "S7 57.038",
+      "longitude": "E110 10.898"
+    }
+  ]
+}

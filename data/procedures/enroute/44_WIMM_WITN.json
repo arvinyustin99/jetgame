@@ -1,0 +1,191 @@
+{
+  "note": "v2.0: KNO to SBG for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL).",
+  "direct": true,
+  "speed_kt": [
+    190,
+    220
+  ],
+  "route": {
+    "01": {
+      "RWY23": {
+        "next": [
+          "KNO23A"
+        ]
+      },
+      "KNO23A": {
+        "next": [
+          "KNO23B"
+        ]
+      },
+      "KNO23B": {
+        "next": [
+          "KNOSBG1"
+        ]
+      },
+      "KNOSBG1": {
+        "next": [
+          "KNOSBG2"
+        ]
+      },
+      "KNOSBG2": {
+        "next": [
+          "KNOSBG3"
+        ]
+      },
+      "KNOSBG3": {
+        "next": [
+          "KNOSBG4"
+        ]
+      },
+      "KNOSBG4": {
+        "next": [
+          "KNOSBG5"
+        ]
+      },
+      "KNOSBG5": {
+        "next": [
+          "SBG28F"
+        ]
+      },
+      "SBG28F": {
+        "next": [
+          "WITN"
+        ]
+      },
+      "WITN": {
+        "next": [
+          "RWY28"
+        ]
+      }
+    },
+    "02": {
+      "RWY05": {
+        "next": [
+          "KNO05A"
+        ]
+      },
+      "KNO05A": {
+        "next": [
+          "KNO05B"
+        ]
+      },
+      "KNO05B": {
+        "next": [
+          "KNOSBG12"
+        ]
+      },
+      "KNOSBG12": {
+        "next": [
+          "KNOSBG22"
+        ]
+      },
+      "KNOSBG22": {
+        "next": [
+          "KNOSBG32"
+        ]
+      },
+      "KNOSBG32": {
+        "next": [
+          "KNOSBG42"
+        ]
+      },
+      "KNOSBG42": {
+        "next": [
+          "KNOSBG52"
+        ]
+      },
+      "KNOSBG52": {
+        "next": [
+          "SBG28F"
+        ]
+      },
+      "SBG28F": {
+        "next": [
+          "WITN"
+        ]
+      },
+      "WITN": {
+        "next": [
+          "RWY28"
+        ]
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "KNO23A",
+      "latitude": "N3 34.716",
+      "longitude": "E98 48.693"
+    },
+    {
+      "name": "KNO23B",
+      "latitude": "N3 35.974",
+      "longitude": "E98 44.296"
+    },
+    {
+      "name": "KNOSBG1",
+      "latitude": "N3 58.485",
+      "longitude": "E98 12.049"
+    },
+    {
+      "name": "KNOSBG2",
+      "latitude": "N4 20.997",
+      "longitude": "E97 39.802"
+    },
+    {
+      "name": "KNOSBG3",
+      "latitude": "N4 43.508",
+      "longitude": "E97 7.555"
+    },
+    {
+      "name": "KNOSBG4",
+      "latitude": "N5 6.020",
+      "longitude": "E96 35.308"
+    },
+    {
+      "name": "KNOSBG5",
+      "latitude": "N5 28.531",
+      "longitude": "E96 3.061"
+    },
+    {
+      "name": "SBG28F",
+      "latitude": "N5 51.042",
+      "longitude": "E95 30.814"
+    },
+    {
+      "name": "KNO05A",
+      "latitude": "N3 41.829",
+      "longitude": "E98 55.770"
+    },
+    {
+      "name": "KNO05B",
+      "latitude": "N3 46.208",
+      "longitude": "E98 54.480"
+    },
+    {
+      "name": "KNOSBG12",
+      "latitude": "N4 7.014",
+      "longitude": "E98 20.535"
+    },
+    {
+      "name": "KNOSBG22",
+      "latitude": "N4 27.820",
+      "longitude": "E97 46.591"
+    },
+    {
+      "name": "KNOSBG32",
+      "latitude": "N4 48.625",
+      "longitude": "E97 12.647"
+    },
+    {
+      "name": "KNOSBG42",
+      "latitude": "N5 9.431",
+      "longitude": "E96 38.703"
+    },
+    {
+      "name": "KNOSBG52",
+      "latitude": "N5 30.237",
+      "longitude": "E96 4.759"
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "note": "v2.0: PDG to GNS for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL).",
+  "direct": true,
+  "speed_kt": [
+    190,
+    220
+  ],
+  "route": {
+    "01": {
+      "RWY33": {
+        "next": [
+          "PDG33A"
+        ]
+      },
+      "PDG33A": {
+        "next": [
+          "PDGGNS1"
+        ]
+      },
+      "PDGGNS1": {
+        "next": [
+          "PDGGNS2"
+        ]
+      },
+      "PDGGNS2": {
+        "next": [
+          "PDGGNS3"
+        ]
+      },
+      "PDGGNS3": {
+        "next": [
+          "PDGGNS4"
+        ]
+      },
+      "PDGGNS4": {
+        "next": [
+          "GNS27F"
+        ]
+      },
+      "GNS27F": {
+        "next": [
+          "WIMB"
+        ]
+      },
+      "WIMB": {
+        "next": [
+          "RWY27"
+        ]
+      }
+    },
+    "02": {
+      "RWY33": {
+        "next": [
+          "PDG33A"
+        ]
+      },
+      "PDG33A": {
+        "next": [
+          "PDGGNS12"
+        ]
+      },
+      "PDGGNS12": {
+        "next": [
+          "PDGGNS22"
+        ]
+      },
+      "PDGGNS22": {
+        "next": [
+          "PDGGNS32"
+        ]
+      },
+      "PDGGNS32": {
+        "next": [
+          "PDGGNS42"
+        ]
+      },
+      "PDGGNS42": {
+        "next": [
+          "GNS09E2"
+        ]
+      },
+      "GNS09E2": {
+        "next": [
+          "GNS09F"
+        ]
+      },
+      "GNS09F": {
+        "next": [
+          "WIMB"
+        ]
+      },
+      "WIMB": {
+        "next": [
+          "RWY09"
+        ]
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "PDG33A",
+      "latitude": "S0 42.818",
+      "longitude": "E100 14.911"
+    },
+    {
+      "name": "PDGGNS1",
+      "latitude": "S0 20.348",
+      "longitude": "E99 46.525"
+    },
+    {
+      "name": "PDGGNS2",
+      "latitude": "N0 2.121",
+      "longitude": "E99 18.139"
+    },
+    {
+      "name": "PDGGNS3",
+      "latitude": "N0 24.591",
+      "longitude": "E98 49.753"
+    },
+    {
+      "name": "PDGGNS4",
+      "latitude": "N0 47.060",
+      "longitude": "E98 21.367"
+    },
+    {
+      "name": "GNS27F",
+      "latitude": "N1 9.530",
+      "longitude": "E97 52.980"
+    },
+    {
+      "name": "PDGGNS12",
+      "latitude": "S0 21.153",
+      "longitude": "E99 41.844"
+    },
+    {
+      "name": "PDGGNS22",
+      "latitude": "N0 0.512",
+      "longitude": "E99 8.777"
+    },
+    {
+      "name": "PDGGNS32",
+      "latitude": "N0 22.177",
+      "longitude": "E98 35.710"
+    },
+    {
+      "name": "PDGGNS42",
+      "latitude": "N0 43.841",
+      "longitude": "E98 2.643"
+    },
+    {
+      "name": "GNS09E2",
+      "latitude": "N1 5.506",
+      "longitude": "E97 29.576"
+    },
+    {
+      "name": "GNS09F",
+      "latitude": "N1 10.418",
+      "longitude": "E97 31.784"
+    }
+  ]
+}

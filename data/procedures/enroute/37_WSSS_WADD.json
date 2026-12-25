@@ -1,0 +1,163 @@
+{
+  "note": "v2.0: WSSS to WADD on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY20R": {
+        "next": [
+          "KIRDA"
+        ]
+      },
+      "KIRDA": {
+        "next": [
+          "GUKNO"
+        ]
+      },
+      "GUKNO": {
+        "next": [
+          "LAKUN"
+        ]
+      },
+      "LAKUN": {
+        "next": [
+          "MASRI"
+        ]
+      },
+      "MASRI": {
+        "next": [
+          "RAFIS"
+        ]
+      },
+      "RAFIS": {
+        "next": [
+          "SUMDI"
+        ]
+      },
+      "SUMDI": {
+        "next": [
+          "RAMPY"
+        ]
+      },
+      "RAMPY": {
+        "next": [
+          "UDONO"
+        ]
+      },
+      "UDONO": {
+        "next": [
+          "WADD"
+        ]
+      },
+      "WADD": {
+        "next": [
+          "RWY09"
+        ]
+      }
+    },
+    "02": {
+      "RWY02L": {
+        "next": [
+          "ANITO"
+        ]
+      },
+      "ANITO": {
+        "next": [
+          "GUKNO"
+        ]
+      },
+      "GUKNO": {
+        "next": [
+          "LAKUN"
+        ]
+      },
+      "LAKUN": {
+        "next": [
+          "MASRI"
+        ]
+      },
+      "MASRI": {
+        "next": [
+          "RAFIS"
+        ]
+      },
+      "RAFIS": {
+        "next": [
+          "SUMDI"
+        ]
+      },
+      "SUMDI": {
+        "next": [
+          "RAMPY"
+        ]
+      },
+      "RAMPY": {
+        "next": [
+          "UDONO"
+        ]
+      },
+      "UDONO": {
+        "next": [
+          "WADD"
+        ]
+      },
+      "WADD": {
+        "next": [
+          "RWY09"
+        ]
+      }
+    },
+    "03": {
+      "RWY20R": {
+        "next": [
+          "KIRDA"
+        ]
+      },
+      "KIRDA": {
+        "next": [
+          "GUKNO"
+        ]
+      },
+      "GUKNO": {
+        "next": [
+          "LAKUN"
+        ]
+      },
+      "LAKUN": {
+        "next": [
+          "MASRI"
+        ]
+      },
+      "MASRI": {
+        "next": [
+          "RAFIS"
+        ]
+      },
+      "RAFIS": {
+        "next": [
+          "SUMDI"
+        ]
+      },
+      "SUMDI": {
+        "next": [
+          "RAMPY"
+        ]
+      },
+      "RAMPY": {
+        "next": [
+          "UDONO"
+        ]
+      },
+      "UDONO": {
+        "next": [
+          "WADD"
+        ]
+      },
+      "WADD": {
+        "next": [
+          "RWY27"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

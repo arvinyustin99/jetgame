@@ -131,6 +131,7 @@ function smoothDescent(boxes) {
 // minimum if higher), STAR altitudes maximums (the box is capped and then planDescent smooths the descent);
 // speeds are maximums. Charted fixes without coordinates are left out (flown direct).
 const CLIMB_FT_PER_NM = 320; // planned climb: 1,000 ft at the runway end, then ≈ 2,500 fpm at 250–290 kt
+const PROP_CLIMB_FT_PER_NM = 210, PROP_CEIL_FT = 26000; // v2.0: the direct routes (turboprops): about 650 fpm at 190 kt low down, less the higher they are
 const CRUISE_TAS = 450;
 const FINAL_KEEP_NM = 9; // STAR fixes closer than this to the threshold give way to the approach boxes
 // v1.14: a STAR with a charted base leg inside FINAL_KEEP_NM (WAHI RWY 29: DEHEN 5 NM south of the centreline, then
@@ -202,7 +203,7 @@ function procedureBoxes(P, r, Av, depDir, Bv, arrDir) {
     const p = project(q.pos.lat, q.pos.lon), x = Math.round(p.x), z = Math.round(p.z);
     if (q.role === 'star' && Math.hypot(x - thrB.x, z - thrB.z) < FINAL_KEEP_NM * NM && !(ic && ic.keep.has(q.id))) continue;
     d += Math.hypot(x - px, z - pz) / NM; px = x; pz = z;
-    const climb = Math.min(cruise, elevFt + 1000 + d * CLIMB_FT_PER_NM);
+    const climb = Math.min(cruise, elevFt + (P.plan.direct ? 500 + PROP_CEIL_FT * (1 - Math.exp((-d * PROP_CLIMB_FT_PER_NM) / PROP_CEIL_FT)) : 1000 + d * CLIMB_FT_PER_NM));
     let alt, spd, tas = null;
     if (q.role === 'sid' || q.role === 'star') {
       alt = q.role === 'sid' ? Math.max(q.altFt || 0, climb, prevAlt) : Math.min(q.altFt ?? cruise, climb);
@@ -229,7 +230,10 @@ function procedureBoxes(P, r, Av, depDir, Bv, arrDir) {
       restr: [q.alt || atLvl, q.spd].filter(Boolean).join(' ') || null, altMode: q.altMode || (atLvl ? 'at' : null), lat: q.pos.lat, lon: q.pos.lon, rAlt: q.altFt || q.atFt || null, rSpd: q.spdKt || null, inh: q.inherited || [], desc: q.role === 'sid' ? P.dep.best.proc : q.role === 'star' ? P.arr.best.proc : 'Enroute' });
   }
   // the last box is the approach entry: the STAR's last fix outside the finals, or a 12 NM fix on the centreline
-  if (!P.arr || !boxes.length || boxes[boxes.length - 1].kind !== 'star') {
+  if (P.plan.direct && boxes.length) { // v2.0: a direct route's last fix is on the final already (7-10 NM), on the 3° path
+    const b = boxes[boxes.length - 1];
+    b.kind = 'iaf'; b.alt = Math.round(glidePathAlt(Bv, Math.hypot(b.x - thrB.x, b.z - thrB.z)) / FT / 100) * 100; b.tas = null; b.spd = [160, 200];
+  } else if (!P.arr || !boxes.length || boxes[boxes.length - 1].kind !== 'star') {
     const p = Bv.toWorld(tB - sgB * 12 * NM, 0);
     boxes.push({ name: `${Bv.ident(arrDir)} 12NM`, x: Math.round(p.x), z: Math.round(p.z), alt: 3500, spd: [180, 220], kind: 'iaf', verified: false, tas: null });
   } else boxes[boxes.length - 1].kind = 'iaf';
@@ -251,8 +255,8 @@ const TERRAIN_MARGIN_FT = 1000, TERRAIN_MOUNT_FT = 1500, MOUNTAIN_FT = 3000, TER
 const STEP_MIN_NM = 6, TERRAIN_CAPPED_FT = 500;
 // v1.12 (second round): a route may name its step-down point ("step_name", KNO-PDG RANAH: ranah Minang, the Minangkabau
 // homeland) instead of "STEP 8500"
-function terrainFloors(boxes, start, end, stepMax = Infinity, stepName = null) {
-  const dem = sharedDem();
+function terrainFloors(boxes, start, end, stepMax = Infinity, stepName = null, climbStep = false) {
+  const dem = sharedDem(), stepNm = climbStep ? 3 : STEP_MIN_NM; // v2.0: a slow climber's point over the ridge may lie closer to its fixes
   if (!dem.list.length) return;
   const pts = [start, ...boxes, end];
   const east = pts.some((p) => p.x > WEST.x1); if (east) dem.enableEast(); // v1.14: a route onto the east sheet of the map
@@ -285,13 +289,19 @@ function terrainFloors(boxes, start, end, stepMax = Infinity, stepName = null) {
       if (!rq && !rp) continue;
       const canP = i - 1 > 0 && pts[i - 1].kind !== 'iaf', canQ = i < pts.length - 1 && q.kind !== 'iaf';
       // raise the lower adjustable end (the one the descent or climb is heading to), by the least that clears
-      const useQ = canQ && (!canP || q.alt <= p.alt);
-      const b = useQ ? q : canP ? p : null, req = useQ ? rq : rp;
+      // v2.0: a direct (turboprop) route in the climb gets a point over the ridge where one fits (below), otherwise the end
+      // that needs the smaller lift is raised: its slow climb leaves ridges close to the higher fix, and lifting the
+      // first fix over those asked for 56,100 ft (FLZ-KNO)
+      const fits = Math.min(tq, 1 - tq) * L / NM >= stepNm && mq <= q.alt;
+      const useQ = canQ && (!canP || q.alt <= p.alt || (climbStep && (fits || rq - q.alt <= rp - p.alt)));
+      // v2.0: a ridge close to the approach entry, which cannot move, is not cleared by lifting the fix before it ever
+      // higher (DPS-BDO: RIFKA 5,200 → 12,200 ft): that fix goes no higher than the ridge itself needs
+      const b = useQ ? q : canP ? p : null, req = useQ ? rq : q.kind === 'iaf' ? Math.min(rp, mp) : rp;
       if (!b || req <= b.alt) continue;
       // a step-down point over the ridge, when it is well away from both fixes, at or below the higher one and the
       // descent (or climb) from it to the lower fix stays within 3°
       const ts = useQ ? tq : tp, msRaw = Math.ceil((useQ ? mq : mp) / 100) * 100, ms = Math.min(msRaw, stepMax), low = b, toLowNm = (useQ ? 1 - ts : ts) * L / NM;
-      if (ts * L / NM >= STEP_MIN_NM && (1 - ts) * L / NM >= STEP_MIN_NM && ms <= Math.max(p.alt, q.alt) && (ms - low.alt) / toLowNm <= DESC_FT_PER_NM) {
+      if (ts * L / NM >= stepNm && (1 - ts) * L / NM >= stepNm && ms <= Math.max(p.alt, q.alt) && (ms - low.alt) / toLowNm <= DESC_FT_PER_NM) {
         const x = Math.round(p.x + dx * ts), z = Math.round(p.z + dz * ts), g = unproject(x, z), hi = p.alt >= q.alt ? p : q;
         const step = { name: stepName || `STEP ${ms}`, x, z, alt: ms, spd: hi.spd ? [...hi.spd] : [240, 270], kind: q.kind === 'iaf' ? p.kind : q.kind, verified: false, tas: null,
           lat: +g.lat.toFixed(6), lon: +g.lon.toFixed(6), restr: `≥${ms}`, rAlt: null, rSpd: null, inh: [], terrainStep: true, stepCapped: ms < msRaw, desc: `Terrain step-down: ${ms} ft until past the ridge` };
@@ -323,7 +333,7 @@ function buildRoute(r, A, B, routeId = null) {
   const sgA = depDir ? -1 : 1;
   const thrB = Bv.toWorld(thrA, 0);
   planDescent(boxes, Bv, thrB);
-  terrainFloors(boxes, { ...Av.toWorld(sgA * Av.L2, 0), alt: A.elev / FT + 500 }, { ...Bv.toWorld(thrA - sgB * finFrom * NM, 0), alt: glidePathAlt(Bv, finFrom * NM) / FT }, (P && P.plan && P.plan.stepMaxFt) || Infinity, (P && P.plan && P.plan.stepName) || null);
+  terrainFloors(boxes, { ...Av.toWorld(sgA * Av.L2, 0), alt: A.elev / FT + 500 }, { ...Bv.toWorld(thrA - sgB * finFrom * NM, 0), alt: glidePathAlt(Bv, finFrom * NM) / FT }, (P && P.plan && P.plan.stepMaxFt) || Infinity, (P && P.plan && P.plan.stepName) || null, !!(P && P.plan && P.plan.direct));
   // v1.12 (second round): an enroute file's route-wide speed band ("speed_kt": [240, 265], KNO-PDG and PDG-PKU):
   // every box asking more than its top flies the band; slower boxes (below FL100, the approach) are kept
   const band = P && P.plan && P.plan.speedKt;
@@ -353,10 +363,13 @@ function buildRoute(r, A, B, routeId = null) {
     if (Math.abs(ab.nm - nm) < 1.5 && !af.has(ab.nm)) af.set(ab.nm, { box: ab.nm, nm: +nm.toFixed(1), code: q.id });
   }
   // v1.14: after a charted base leg the approach boxes start inside the intercept fix
+  // v2.0: the glide path is met from below: a final box is never above the charted fix before it (BDO PRIMA 4,800 ft,
+  // then NIBAS, where the 3° path is still at 5,180 ft)
+  const entry = boxes[boxes.length - 1], entryFt = entry && entry.kind === 'iaf' ? entry.alt : Infinity;
   const finals = APPROACH_BOXES.filter((ab) => !ic || ab.nm < ic.nm - 0.5).map((ab) => {
     const f = af.get(ab.nm), nm = f ? f.nm : ab.nm;
     const p = Bv.toWorld(thrA - sgB * nm * NM, 0);
-    return { x: p.x, z: p.z, alt: glidePathAlt(Bv, nm * NM) / FT, spd: ab.spd, name: f ? f.code : `${ab.nm} NM`, nm, box: ab.nm, real: !!f };
+    return { x: p.x, z: p.z, alt: Math.min(glidePathAlt(Bv, nm * NM) / FT, entryFt), spd: ab.spd, name: f ? f.code : `${ab.nm} NM`, nm, box: ab.nm, real: !!f };
   });
   const diff = difficulty([...boxes, ...finals]);
   const cruise = /^FL/.test(r.cruise) ? +r.cruise.slice(2) * 100 : parseInt(r.cruise, 10) || Math.max(...boxes.map((b) => b.alt));
@@ -371,7 +384,7 @@ function buildRoute(r, A, B, routeId = null) {
   return {
     chartWp,
     id: r.id, from: A.id, to: B.id, variant: 'real', variantLabel: r.airway || 'Direct', airway: r.airway,
-    source: P ? 'Charted SID/STAR' : SRC_LABEL(r.src && r.src.type), sourceType: P ? 'procedures' : r.src ? r.src.type : '', sourceRef: r.src ? r.src.reference : '', sourceNote: r.src ? r.src.note : '',
+    source: P && P.plan.direct ? 'Direct (turboprop)' : P ? 'Charted SID/STAR' : SRC_LABEL(r.src && r.src.type), sourceType: P ? 'procedures' : r.src ? r.src.type : '', sourceRef: r.src ? r.src.reference : '', sourceNote: r.src ? r.src.note : '',
     routeString, via, depDir, arrDir, depRwy: Av.idents[depDir], arrRwy: Bv.idents[arrDir],
     enroute: P ? P.plan.routeId : null, enrouteChain: P ? P.plan.chain : null,
     sid: P && P.dep ? P.dep.best.proc : null, star: P && P.arr ? P.arr.best.proc : null,
@@ -547,7 +560,7 @@ export function prepareStages(stages, airports, routes) {
     if (st.arrRwy) st.arrDir = Math.max(0, ap(st.to).idents.indexOf(st.arrRwy));
     // stands are picked the same way as in Pilot Mode (random, 1.6× weight near the runway end), with a fixed seed
     if (st.start.type === 'gate') {
-      st.start.gate = A.pickStand(st.gateSeed || 1, A.departureTarget(st.depDir || 0));
+      st.start.gate = A.pickStand(st.gateSeed || 1, A.departureTarget(st.depDir || 0), [], AIRCRAFT[st.aircraft]?.span || 0);
       st.subtitle = `${A.id} ${A.name.replace(/ Intl$/, '')} · gate ${A.standName(st.start.gate)} → RWY ${A.ident(st.depDir || 0)}`;
     }
     if (st.sid) {
@@ -585,7 +598,7 @@ export function scenarioProfiles(stages, airports) {
 // procedures (WIII, WIBB, WIMM), a mode (taxi gate → runway, take-off flying a SID, landing flying a STAR to a
 // gate), the runway, the SID / STAR and the gate; any of them may be "random". Returns the options available and
 // builds the stage; random picks use `seed` (a new one per start, so every start is a new combination).
-export const CUSTOM_AIRPORTS = ['CGK', 'SIN', 'PKU', 'KNO', 'PDG', 'BDO', 'YIA', 'UPG', 'PEN', 'MDC', 'MNA', 'NAH', 'BRG', 'IAX']; // v1.12 (second round): + PDG (WIEE) and BDO (WICC); v1.14: + YIA (WAHI), UPG (WAAA), PEN (WMKP); twenty-seventh round: + Manado (WAMM) and the North Sulawesi islands (WAMN, WAMH, WAMO, WAMS); v1.21: + SIN (WSSS)
+export const CUSTOM_AIRPORTS = ['CGK', 'SIN', 'PKU', 'KNO', 'PDG', 'BDO', 'YIA', 'UPG', 'PEN', 'MDC', 'MNA', 'NAH', 'BRG', 'IAX', 'SUB', 'KJT', 'DPS', 'LOP', 'KUL', 'DTB', 'GNS', 'FLZ', 'SOC', 'BTJ', 'SBG', 'HLP']; // v1.12 (second round): + PDG (WIEE) and BDO (WICC); v1.14: + YIA (WAHI), UPG (WAAA), PEN (WMKP); twenty-seventh round: + Manado (WAMM) and the North Sulawesi islands (WAMN, WAMH, WAMO, WAMS); v1.21: + SIN (WSSS)
 export function customOptions(A) {
   if (!A || !A.icao) return null;
   const o = procedureOptions(PROCEDURES, A.icao);
@@ -599,6 +612,7 @@ export function customOptions(A) {
   };
 }
 function rnd(seed) { let x = (seed >>> 0) || 1; return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; }
+const SHORT_BASE = { 'WICA 32': { nm: 6, side: -1 } }; // nm: where the bend meets the final; side: -1 = north-east
 export function buildCustomStage(opts, airports) {
   const A = airports.find((a) => a.id === opts.ap);
   const O = customOptions(A);
@@ -664,6 +678,16 @@ export function buildCustomStage(opts, airports) {
       boxes.push({ name: `${V.ident(dir)} 11NM`, x: Math.round(f1.x), z: Math.round(f1.z), alt: 99999, kind: 'iaf', verified: false, rSpd: null, desc: 'vectors to final' });
     }
   }
+  // v2.0: no STAR and a mountain on the extended centre line (KJT 32: Ciremai, 3,078 m, 20 NM out): a base leg from the lowland side
+  const sb = !boxes.length && SHORT_BASE[`${A.icao} ${rw}`];
+  if (sb) { // straight for the last nm miles; outside them a 90° arc of blue boxes, 1.5 NM (30°) apart, on the 3° path
+    const R = 3 / (Math.PI / 6) / 2, at = (out, lat) => { const p = V.toWorld(thrA - sg * out * NM, sb.side * lat * NM); return { x: Math.round(p.x), z: Math.round(p.z) }; };
+    boxes.push({ name: `${V.ident(dir)} BASE`, ...at(sb.nm + R, R + 4), alt: 99999, kind: 'star', verified: false, rSpd: null, desc: 'base leg' });
+    for (const k of [3, 2, 1]) {
+      const t = (k * Math.PI) / 6, d = sb.nm + 1.5 * k;
+      boxes.push({ name: `${d} NM`, ...at(sb.nm + R * Math.sin(t), R * (1 - Math.cos(t))), alt: 99999, bendAlt: Math.round((elevFt + (Math.tan(3 * DEG) * (d * NM + V.aimDist)) / FT) / 10) * 10, ias: 170 + 10 * k, blue: true, kind: 'iaf', verified: false, rSpd: null, desc: 'turn to final' });
+    }
+  }
   const p12 = V.toWorld(thrA - sg * 12 * NM, 0);
   if (!boxes.length || Math.hypot(boxes[boxes.length - 1].x - thrB.x, boxes[boxes.length - 1].z - thrB.z) > 25 * NM)
     boxes.push({ name: `${V.ident(dir)} 12NM`, x: Math.round(p12.x), z: Math.round(p12.z), alt: 3500, kind: 'iaf', verified: false, rSpd: null });
@@ -673,9 +697,10 @@ export function buildCustomStage(opts, airports) {
     const b = boxes[i], legNm = Math.hypot(nx - b.x, nz - b.z) / NM;
     const cap = nxtAlt == null ? elevFt + legNm * 300 : nxtAlt + legNm * 300;
     b.alt = Math.round(Math.max(nxtAlt ?? elevFt + (ic ? 1000 : 1500), Math.min(b.alt, cap, 24000)) / 100) * 100;
+    if (b.bendAlt) b.alt = b.bendAlt;
     nxtAlt = b.alt; nx = b.x; nz = b.z;
   }
-  for (const b of boxes) b.spd = iasWindow(b.alt, b.alt < 10000 ? (b.kind === 'iaf' ? 210 : 250) : 280, b.rSpd);
+  for (const b of boxes) b.spd = iasWindow(b.alt, b.ias ? b.ias : b.alt < 10000 ? (b.kind === 'iaf' ? 210 : 250) : 280, b.rSpd);
   boxes[boxes.length - 1].kind = 'iaf';
   planDescent(boxes, V, thrB);
   const f0 = boxes[0], f1 = boxes[1] || thrB;
@@ -686,5 +711,5 @@ export function buildCustomStage(opts, airports) {
   return { ...base, name: 'Airport scenario · Landing', subtitle: `${A.id} ${name} · ${proc ? proc.label : 'straight-in'} · RWY ${rw} → gate ${A.standName(gate)}`,
     desc: `Airborne 8 NM before ${f0.name}. Fly ${proc ? proc.label : 'the approach'} (${boxes.map((b) => b.name).join(' → ')}), the finals to runway ${rw}, land and taxi to gate ${A.standName(gate)}.`,
     arrRwy: rw, arrDir: dir, start: { type: 'air', x: Math.round(sx), z: Math.round(sz), alt: startAlt, hdg, ias: startAlt >= 10000 ? 280 : 240, flaps: false, gear: false, thrust: 0.35 },
-    boxes, approach: true, arrGate: gate, finalsFrom: ic ? ic.nm : null };
+    boxes, approach: true, arrGate: gate, finalsFrom: ic ? ic.nm : sb ? sb.nm + 1 : null };
 }

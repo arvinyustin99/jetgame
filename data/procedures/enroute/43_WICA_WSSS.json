@@ -1,0 +1,86 @@
+{
+  "note": "v2.0: WICA to WSSS on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY32": {
+        "next": [
+          "SIRAW"
+        ]
+      },
+      "SIRAW": {
+        "next": [
+          "AMPEL"
+        ]
+      },
+      "AMPEL": {
+        "next": [
+          "EGUKO"
+        ]
+      },
+      "EGUKO": {
+        "next": [
+          "LAKUN"
+        ]
+      },
+      "LAKUN": {
+        "next": [
+          "GUKNO"
+        ]
+      },
+      "GUKNO": {
+        "next": [
+          "UGEBO"
+        ]
+      },
+      "UGEBO": {
+        "next": [
+          "WSSS"
+        ]
+      },
+      "WSSS": {
+        "next": [
+          "RWY20R"
+        ]
+      }
+    },
+    "02": {
+      "RWY14": {
+        "next": [
+          "CA"
+        ]
+      },
+      "CA": {
+        "next": [
+          "EGUKO"
+        ]
+      },
+      "EGUKO": {
+        "next": [
+          "LAKUN"
+        ]
+      },
+      "LAKUN": {
+        "next": [
+          "GUKNO"
+        ]
+      },
+      "GUKNO": {
+        "next": [
+          "UGEBO"
+        ]
+      },
+      "UGEBO": {
+        "next": [
+          "WSSS"
+        ]
+      },
+      "WSSS": {
+        "next": [
+          "RWY20R"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

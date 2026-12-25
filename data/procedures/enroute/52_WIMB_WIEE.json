@@ -1,0 +1,161 @@
+{
+  "note": "v2.0: GNS to PDG for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL).",
+  "direct": true,
+  "speed_kt": [
+    190,
+    220
+  ],
+  "route": {
+    "01": {
+      "RWY09": {
+        "next": [
+          "GNS09A"
+        ]
+      },
+      "GNS09A": {
+        "next": [
+          "GNSPDG1"
+        ]
+      },
+      "GNSPDG1": {
+        "next": [
+          "GNSPDG2"
+        ]
+      },
+      "GNSPDG2": {
+        "next": [
+          "GNSPDG3"
+        ]
+      },
+      "GNSPDG3": {
+        "next": [
+          "GNSPDG4"
+        ]
+      },
+      "GNSPDG4": {
+        "next": [
+          "PDG15F"
+        ]
+      },
+      "PDG15F": {
+        "next": [
+          "WIEE"
+        ]
+      },
+      "WIEE": {
+        "next": [
+          "RWY15"
+        ]
+      }
+    },
+    "02": {
+      "RWY27": {
+        "next": [
+          "GNS27A"
+        ]
+      },
+      "GNS27A": {
+        "next": [
+          "GNS27B2"
+        ]
+      },
+      "GNS27B2": {
+        "next": [
+          "GNSPDG12"
+        ]
+      },
+      "GNSPDG12": {
+        "next": [
+          "GNSPDG22"
+        ]
+      },
+      "GNSPDG22": {
+        "next": [
+          "GNSPDG32"
+        ]
+      },
+      "GNSPDG32": {
+        "next": [
+          "GNSPDG42"
+        ]
+      },
+      "GNSPDG42": {
+        "next": [
+          "PDG15F"
+        ]
+      },
+      "PDG15F": {
+        "next": [
+          "WIEE"
+        ]
+      },
+      "WIEE": {
+        "next": [
+          "RWY15"
+        ]
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "GNS09A",
+      "latitude": "N1 9.781",
+      "longitude": "E97 46.984"
+    },
+    {
+      "name": "GNSPDG1",
+      "latitude": "N0 48.358",
+      "longitude": "E98 16.084"
+    },
+    {
+      "name": "GNSPDG2",
+      "latitude": "N0 26.936",
+      "longitude": "E98 45.183"
+    },
+    {
+      "name": "GNSPDG3",
+      "latitude": "N0 5.513",
+      "longitude": "E99 14.282"
+    },
+    {
+      "name": "GNSPDG4",
+      "latitude": "S0 15.910",
+      "longitude": "E99 43.381"
+    },
+    {
+      "name": "PDG15F",
+      "latitude": "S0 37.333",
+      "longitude": "E100 12.480"
+    },
+    {
+      "name": "GNS27A",
+      "latitude": "N1 10.167",
+      "longitude": "E97 37.780"
+    },
+    {
+      "name": "GNS27B2",
+      "latitude": "N1 6.262",
+      "longitude": "E97 35.414"
+    },
+    {
+      "name": "GNSPDG12",
+      "latitude": "N0 45.543",
+      "longitude": "E98 6.827"
+    },
+    {
+      "name": "GNSPDG22",
+      "latitude": "N0 24.824",
+      "longitude": "E98 38.241"
+    },
+    {
+      "name": "GNSPDG32",
+      "latitude": "N0 4.105",
+      "longitude": "E99 9.654"
+    },
+    {
+      "name": "GNSPDG42",
+      "latitude": "S0 16.614",
+      "longitude": "E99 41.067"
+    }
+  ]
+}

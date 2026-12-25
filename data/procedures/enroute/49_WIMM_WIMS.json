@@ -1,0 +1,151 @@
+{
+  "note": "v2.0: KNO to FLZ for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL).",
+  "direct": true,
+  "speed_kt": [
+    190,
+    220
+  ],
+  "route": {
+    "01": {
+      "RWY23": {
+        "next": [
+          "KNO23A"
+        ]
+      },
+      "KNO23A": {
+        "next": [
+          "KNOFLZ1"
+        ]
+      },
+      "KNOFLZ1": {
+        "next": [
+          "KNOFLZ2"
+        ]
+      },
+      "KNOFLZ2": {
+        "next": [
+          "KNOFLZ3"
+        ]
+      },
+      "KNOFLZ3": {
+        "next": [
+          "FLZ12F"
+        ]
+      },
+      "FLZ12F": {
+        "next": [
+          "WIMS"
+        ]
+      },
+      "WIMS": {
+        "next": [
+          "RWY12"
+        ]
+      }
+    },
+    "02": {
+      "RWY05": {
+        "next": [
+          "KNO05A"
+        ]
+      },
+      "KNO05A": {
+        "next": [
+          "KNO05B2"
+        ]
+      },
+      "KNO05B2": {
+        "next": [
+          "KNOFLZ12"
+        ]
+      },
+      "KNOFLZ12": {
+        "next": [
+          "KNOFLZ22"
+        ]
+      },
+      "KNOFLZ22": {
+        "next": [
+          "KNOFLZ32"
+        ]
+      },
+      "KNOFLZ32": {
+        "next": [
+          "FLZ12E"
+        ]
+      },
+      "FLZ12E": {
+        "next": [
+          "FLZ12F"
+        ]
+      },
+      "FLZ12F": {
+        "next": [
+          "WIMS"
+        ]
+      },
+      "WIMS": {
+        "next": [
+          "RWY12"
+        ]
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "KNO23A",
+      "latitude": "N3 34.716",
+      "longitude": "E98 48.693"
+    },
+    {
+      "name": "KNOFLZ1",
+      "latitude": "N3 5.887",
+      "longitude": "E98 47.631"
+    },
+    {
+      "name": "KNOFLZ2",
+      "latitude": "N2 37.058",
+      "longitude": "E98 46.568"
+    },
+    {
+      "name": "KNOFLZ3",
+      "latitude": "N2 8.228",
+      "longitude": "E98 45.506"
+    },
+    {
+      "name": "FLZ12F",
+      "latitude": "N1 39.399",
+      "longitude": "E98 44.443"
+    },
+    {
+      "name": "KNO05A",
+      "latitude": "N3 41.829",
+      "longitude": "E98 55.770"
+    },
+    {
+      "name": "KNO05B2",
+      "latitude": "N3 40.571",
+      "longitude": "E99 0.168"
+    },
+    {
+      "name": "KNOFLZ12",
+      "latitude": "N3 11.460",
+      "longitude": "E98 55.831"
+    },
+    {
+      "name": "KNOFLZ22",
+      "latitude": "N2 42.350",
+      "longitude": "E98 51.494"
+    },
+    {
+      "name": "KNOFLZ32",
+      "latitude": "N2 13.239",
+      "longitude": "E98 47.157"
+    },
+    {
+      "name": "FLZ12E",
+      "latitude": "N1 44.129",
+      "longitude": "E98 42.820"
+    }
+  ]
+}

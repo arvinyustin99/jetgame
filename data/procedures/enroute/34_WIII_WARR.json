@@ -1,0 +1,78 @@
+{
+  "note": "v2.0: WIII to WARR on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY06": {
+        "next": [
+          "CA"
+        ]
+      },
+      "CA": {
+        "next": [
+          "BA"
+        ]
+      },
+      "BA": {
+        "next": [
+          "WARR"
+        ]
+      },
+      "WARR": {
+        "next": [
+          "RWY10"
+        ]
+      }
+    },
+    "02": {
+      "RWY07R": {
+        "next": [
+          "PW"
+        ]
+      },
+      "PW": {
+        "next": [
+          "PIALA"
+        ]
+      },
+      "PIALA": {
+        "next": [
+          "BA"
+        ]
+      },
+      "BA": {
+        "next": [
+          "WARR"
+        ]
+      },
+      "WARR": {
+        "next": [
+          "RWY10"
+        ]
+      }
+    },
+    "03": {
+      "RWY25L": {
+        "next": [
+          "CA"
+        ]
+      },
+      "CA": {
+        "next": [
+          "BA"
+        ]
+      },
+      "BA": {
+        "next": [
+          "WARR"
+        ]
+      },
+      "WARR": {
+        "next": [
+          "RWY10"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

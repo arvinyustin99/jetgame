@@ -118,7 +118,9 @@ for (const gate of gates) {
     }
     check(res.edges.slice(firstDep).every((id) => { const e = edgeById.get(id); return (e.type === 'runway' && e.runway === half.runway) || padHop(e); }), `${tag}: departure runway used before the end`);
     // entered at an entry node (first departure-runway node in path)
-    const firstRwyNode = res.nodes.find((n) => R.nodes.get(n).type === 'runway' && R.nodes.get(n).runway === half.runway);
+    // v2.0: a runway node left at once on a taxiway is a crossing of the runway in use (KUL only)
+    const firstRwyNode = res.nodes.find((n, i) => R.nodes.get(n).type === 'runway' && R.nodes.get(n).runway === half.runway && (i === res.nodes.length - 1 || edgeById.get(res.edges[i]).type === 'runway' || padHop(edgeById.get(res.edges[i]))));
+    check(!res.crossedOwn || R.config.crossOwnRunway, `${tag}: crosses the departure runway`);
     check(half.entryNodeIds.includes(firstRwyNode) || firstRwyNode === half.thrNodeId, `${tag}: entered departure runway at ${firstRwyNode}`);
     if (res.omittedThreshold) {
       const e = graph.edges.find((x) => x.type === 'runway' && ((x.from === last && x.to === half.thrNodeId) || (x.to === last && x.from === half.thrNodeId)));
@@ -198,6 +200,13 @@ for (const rw of halfDesigs) {
 for (const u of arrUnreach) check(/behind/.test(u) || !/exit=auto/.test(u), `unexpected arrival failure: ${u}`);
 console.log(`arrivals: ${arrOk}/${arrCount} found; ${arrUnreach.length} rejected (exit behind start):`);
 for (const u of [...new Set(arrUnreach.map((s) => s.replace(/->GATE_\w+/, '->*').replace(/to GATE_\w+/, 'to *')))]) console.log('  ' + u);
+
+// ---------------- roads ----------------
+// v2.0: no road on the ground crosses a taxiway or a runway
+{ const Q = (n) => [Math.sin((n.bearingDeg * Math.PI) / 180) * n.distanceM, Math.cos((n.bearingDeg * Math.PI) / 180) * n.distanceM], N = new Map(graph.nodes.map((n) => [n.id, Q(n)]));
+  const side = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])), cut = (p, q, a, b) => side(p, q, a) * side(p, q, b) <= 0 && side(a, b, p) * side(a, b, q) <= 0;
+  for (const r of graph.structures?.roads || []) { if (r.flyover || !r.points) continue; const P = r.points.map(Q);
+    const on = graph.edges.find((e) => N.get(e.from) && N.get(e.to) && P.some((q, k) => k && cut(P[k - 1], q, N.get(e.from), N.get(e.to)))); check(!on, `${icao}: road ${r.name || ''} crosses ${on && (on.baseName || on.id)}`); } }
 
 // ---------------- timing ----------------
 // warm repeat

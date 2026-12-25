@@ -623,10 +623,10 @@
         "altitude": "4000",
         "airspeed": "190kt",
         "next": [
-          "RW20L"
+          "RW02R"
         ]
       },
-      "RW20L": {
+      "RW02R": {
         "altitude": null,
         "airspeed": null,
         "next": []

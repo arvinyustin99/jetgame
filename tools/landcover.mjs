@@ -11,6 +11,7 @@
 // its position; airfield = the runway strip). Settings used (keep them when re-running):
 //   WIII (CGK) and WIMM (KNO): 12 km box, zoom 15, 10 m cells (the defaults), embedded at 40 m (v1.12 second round: embedM edited from 20)
 //   WICC (BDO): node tools/landcover.mjs WICC --size=40000 --zoom=14 --cell=20 --embed=40   (20 km radius, the volcano ring)
+//   WIHH (HLP): the same with --dry=3000,60
 //   WAHI (YIA) and every other airport: node tools/landcover.mjs <ICAO> --size=40000 --zoom=14 --cell=20 --embed=40   (the same)
 //   --world: zoom 10 (≈ 150 m/px), 4×4 sub-samples per 400 m cell; run `node tools/dem.mjs --world` first (grid, open sea)
 //
@@ -301,6 +302,20 @@ async function main() {
       if (wet && cls[j * W + i] !== 1) { cls[j * W + i] = 1; sea++; }
     }
     console.log(`sea from ${demFile}: ${sea} cells set to water`);
+  }
+  // v2.0: --dry=RADIUS,CELLS: near the airport, water patches of fewer than CELLS cells become built-up ground (blue roofs
+  // and shadows between buildings read as ponds at Halim)
+  const dry = (args.find((q) => q.startsWith('--dry=')) || '').slice(6).split(',').map(Number);
+  if (dry.length === 2) {
+    const seen = new Uint8Array(W * H), rc = dry[0] / CELL; let n = 0;
+    for (let k0 = 0; k0 < W * H; k0++) {
+      if (cls[k0] !== 1 || seen[k0]) continue;
+      const comp = [k0]; seen[k0] = 1;
+      for (let q = 0; q < comp.length; q++) { const i = comp[q] % W, j = (comp[q] - i) / W; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = i + a, y = j + b; if (x < 0 || y < 0 || x >= W || y >= H) continue; const k = y * W + x; if (cls[k] === 1 && !seen[k]) { seen[k] = 1; comp.push(k); } } }
+      if (comp.length >= dry[1] || Math.hypot((k0 % W) - W / 2, Math.floor(k0 / W) - H / 2) > rc) continue;
+      for (const k of comp) cls[k] = 5; n += comp.length;
+    }
+    console.log(`dry: ${n} cells of small water patches set to built-up`);
   }
   // the airfield: inside the hull of the graph (+120 m) the real pavement and buildings become mown grass, so only
   // the generated airport shows on top

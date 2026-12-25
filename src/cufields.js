@@ -85,17 +85,24 @@ export const CU_SHAPE = `uniform sampler2D tMap; uniform sampler2D tCu; uniform 
 // v1.21: a volume like the towers, no longer the surface of a height map (whose steep sides showed streaks and a dotted rim close by).
 // The height maps give the overall shape; 3D noise pushes the place where they are read about, so the sides bulge, overhang and fray.
 const HN = 72, HC = 1500, HM = HN * HC; // the hats' map: 72 x 72 nodes of 1.5 km (weather.js HAT)
+const BAND_MS = 1; // ms of JavaScript a frame for the night map (placeBand)
 const NT = 4800, ND = 1200; // m, tiles of the noise: billows, detail (NT / ND whole)
 const MARCH = `precision highp float; precision highp sampler3D;
   layout(location = 0) out vec4 oCol; layout(location = 1) out vec4 oDep; in vec2 vUv;
   uniform vec3 uF; uniform vec3 uR; uniform vec3 uU; uniform float uCamY; uniform float uLogF; uniform sampler3D tNoise; uniform vec2 uO4;
   uniform vec3 uL; uniform vec3 uSun; uniform vec3 uMoon; uniform vec3 uAmbT; uniform vec3 uAmbB; uniform float uSunE; uniform vec3 uFloor; uniform vec3 uFog; uniform vec2 uHaze;
+  uniform sampler2D tBand; uniform vec2 uBO; uniform vec3 uDN; // v2.0: the cloud over high ground by night (nightclouds.js), A its density; uDN: how much of the day's, the night's; z: 1 = there are fields too
   uniform vec2 uSlab; uniform sampler2D tHat; uniform vec2 uHO; // the hats over high ground (weather.js Relief): R how much, G base, B thickness (km)
   const float FAR = 170000.0;
+  float gDen; // the density of the cloud found last (cloud())
   ${SUNLIGHT}
   ${CU_SHAPE}
   // distance (m, roughly) to the cloud, negative inside; far from any cover 1e4. crease: 0 in the folds ... 1 on the billows; m: how thick the cloud is there, height in it
   float cloud(vec2 p, float y, float t, bool fine, out float crease, out vec2 m) {
+    gDen = 1.0; crease = 0.5; m = vec2(0.0);
+    if (uDN.z < 0.5) { // open air: no noise to look up
+      float h = 0.0; if (uDN.x > 0.0) h = textureLod(tHat, p / ${f1(HM)} + uHO, 0.0).r; if (uDN.y > 0.0) h = max(h, textureLod(tBand, p / ${f1(HM)} + uBO, 0.0).r); if (h < 0.003 || dot(p, p) > 2.8e9) return 1e4;
+    }
     float px = t * uPix; vec3 w = vec3(p.x + uO4.x, y, p.y + uO4.y); crease = 0.5; m = vec2(0.0);
     vec3 n = px > 250.0 ? vec3(0.47) : textureLod(tNoise, w / ${f1(NT)}, max(0.0, log2(px * 1.6 / ${f1(NT / CB.noise.size)}))).rgb;
     float b = n.r * 0.5 + n.g * 0.33 + n.b * 0.17, k = 1.0 - smoothstep(50.0, 250.0, px), d = 1e4; vec2 q = p + (n.gb - 0.5) * 800.0 * k;
@@ -105,17 +112,20 @@ const MARCH = `precision highp float; precision highp sampler3D;
       float lo = BASE + 60.0 - (BASE + 20.0 - s.y) * ${f1(FADE / POUCH)}; // the pouches hang about 1,000 ft down, thinner and thinner
       d = max(max(y - top, lo - y) * 0.6, (0.09 - s.z) * 2600.0); m = vec2(s.z, (y - BASE) / T);
     }
-    vec4 H = textureLod(tHat, q / ${f1(HM)} + uHO, 0.0); H.r *= 1.0 - smoothstep(44000.0, 52000.0, length(p));
-    if (H.r > 0.02) {
-      float a = textureLod(tCu, (q + uO1) / ${f1(TILE / 2)}, max(0.0, log2(px * ${(TN * 2 / TILE).toFixed(6)}))).r, l = textureLod(tLobe, (p + uO3) / ${f1(LOBE)}, max(0.0, log2(px * ${(256 / LOBE).toFixed(5)}))).r, th = max(H.b * 1000.0, 250.0), lo = H.g * 1000.0;
-      float e = max(max(y - lo - th * (0.4 + 0.8 * a), lo + 60.0 - ${f1(FADE)} * l - y) * 0.6, (0.24 - 0.2 * a - H.r) * 2200.0);
-      if (e < d) { d = e; m = vec2(min(1.0, H.r * 1.2), (y - lo) / th); }
+    float near = 1.0 - smoothstep(44000.0, 52000.0, length(p)), amp = 1.0;
+    for (int i = 0; i < 2; i++) { // the day's hats, the night's collars and veils
+      float dn = i == 0 ? uDN.x : uDN.y; if (dn < 0.01 || near <= 0.0) continue;
+      vec4 H = i == 0 ? textureLod(tHat, q / ${f1(HM)} + uHO, 0.0) : textureLod(tBand, q / ${f1(HM)} + uBO, 0.0); H.r *= near * dn; if (H.r <= 0.02) continue;
+      float veil = 1.0 - smoothstep(0.3, 0.9, H.a);
+      float a = textureLod(tCu, (q + uO1) / ${f1(TILE / 2)}, max(0.0, log2(px * ${(TN * 2 / TILE).toFixed(6)}))).r, l = textureLod(tLobe, (p + uO3) / ${f1(LOBE)}, max(0.0, log2(px * ${(256 / LOBE).toFixed(5)}))).r, th = max(H.b * 1000.0, i == 0 ? 250.0 : 120.0), lo = H.g * 1000.0;
+      float e = max(max(y - lo - th * (0.4 + 0.8 * a), lo + 60.0 - ${f1(FADE)} * l * (1.0 - 0.75 * veil) - y) * 0.6, (0.24 - 0.2 * a - H.r) * 2200.0);
+      if (e < d) { d = e; m = vec2(min(1.0, H.r * 1.2), (y - lo) / th); gDen = H.a; amp = i == 0 ? 1.0 : 0.65 - 0.4 * veil; }
     }
     if (d > 9000.0) return d;
-    d -= (b - 0.47) * 760.0 * (0.25 + 0.75 * k) * (0.15 + 0.85 * smoothstep(0.0, 0.35, m.y)); crease = b;
+    d -= (b - 0.47) * 760.0 * amp * (0.25 + 0.75 * k) * (0.15 + 0.85 * smoothstep(0.0, 0.35, m.y)); crease = b;
     if (fine && k > 0.05 && d < 260.0) {
       vec3 f3 = textureLod(tNoise, w.zxy / ${f1(ND)}, max(0.0, log2(px * 1.6 / ${f1(ND / CB.noise.size)}))).rgb;
-      float f = f3.r * 0.5 + f3.g * 0.32 + f3.b * 0.18; d -= (f - 0.47) * 300.0 * k * smoothstep(260.0, 130.0, d); crease = b * 0.5 + f * 0.5;
+      float f = f3.r * 0.5 + f3.g * 0.32 + f3.b * 0.18; d -= (f - 0.47) * 300.0 * amp * k * smoothstep(260.0, 130.0, d); crease = b * 0.5 + f * 0.5;
     }
     return d;
   }
@@ -147,8 +157,9 @@ const MARCH = `precision highp float; precision highp sampler3D;
     for (int i = 0; i < 90; i++) {
       bool end = t >= t1 || i == 89; float px = t * uPix, d = end ? 1.0 : cloud(rd.xz * t, uCamY + rd.y * t, t, true, x, m);
       if (d < 0.0) {
+        float thin = step(gDen, 0.9), den = mix(1.0, gDen * max(abs(rd.y), 0.025), thin); // a veil is as see-through at a slant as from straight above, or it would close the view of the runway on the approach
         if (!back && dp > 0.0 && t - tp > 1.5 * max(20.0, px)) { for (int r = 0; r < 4; r++) { float g = 0.5 * (tp + t); if (cloud(rd.xz * g, uCamY + rd.y * g, g, true, x, m) < 0.0) t = g; else tp = g; } back = true; continue; } // the step went too far in: back to the surface, or the uneven steps show as dots
-        float ds = max(40.0, px * 0.6), ab = Ti * (1.0 - exp(-${CB.extinction.toFixed(3)} * clamp(-d / 170.0, 0.02, 1.0) * exp(-max(0.1 - m.y, 0.0) * T / 42.0) * smoothstep(60.0, 450.0, t) * ds)); // Beer-Lambert; thin round the camera
+        float ds = mix(max(40.0, px * 0.6), 40.0 / max(abs(rd.y), 0.08), thin), ab = Ti * (1.0 - exp(-${CB.extinction.toFixed(3)} * den * clamp(-d / 170.0, 0.02, 1.0) * exp(-max(0.1 - m.y, 0.0) * T / 42.0) * smoothstep(60.0, 450.0, t) * ds)); // Beer-Lambert; thin round the camera
         td += ab * t; cr += ab * x; mm += ab * m; tw += ab; Ti -= ab; dp = -1.0; back = false; t += ds;
         if (Ti > 0.02) continue;
         Ti = 0.0; end = true;
@@ -174,9 +185,11 @@ export class CuFields {
     this.at = { x: 0, z: 0 };
     const v3 = () => ({ value: new THREE.Vector3() }), v2 = () => ({ value: new THREE.Vector2() }), col = () => ({ value: new THREE.Color() });
     this.u = { uF: v3(), uR: v3(), uU: v3(), tMap: { value: this.map }, tCu: { value: null }, tLobe: { value: null }, uMO: v2(), uO1: v2(), uO2: v2(), uO3: v2(), uRow: { value: 0 }, uW: { value: new THREE.Vector2(Math.cos(WIND), Math.sin(WIND)) },
-      uCamY: { value: 0 }, uPix: { value: 0 }, uLogF: { value: 1 }, uL: v3(), uFog: col(), uHaze: v2(), tNoise: { value: null }, uO4: v2(), uSun: col(), uMoon: col(), uAmbT: col(), uAmbB: col(), uSunE: { value: 0 }, uFloor: col(), uSlab: v2(), uHO: v2(), tHat: { value: null } };
+      uCamY: { value: 0 }, uPix: { value: 0 }, uLogF: { value: 1 }, uL: v3(), uFog: col(), uHaze: v2(), tNoise: { value: null }, uO4: v2(), uSun: col(), uMoon: col(), uAmbT: col(), uAmbB: col(), uSunE: { value: 0 }, uFloor: col(), uSlab: v2(), uHO: v2(), tHat: { value: null }, tBand: { value: null }, uBO: v2(), uDN: v3() };
     this.hat = new THREE.DataTexture(new Uint16Array(HN * HN * 4), HN, HN, THREE.RGBAFormat, THREE.HalfFloatType); this.hat.magFilter = this.hat.minFilter = THREE.LinearFilter; this.u.tHat.value = this.hat;
     this.hats = false; this.hatAt = { x: 0, z: 0, lo: 0, hi: 0 };
+    this.band = new THREE.DataTexture(new Uint16Array(HN * HN * 4), HN, HN, THREE.RGBAFormat, THREE.HalfFloatType); this.band.magFilter = this.band.minFilter = THREE.LinearFilter; this.u.tBand.value = this.band;
+    this.bands = false; this.bandAt = { x: 0, z: 0, lo: 0, hi: 0 }; this.bandKey = null; this.job = null; this.dayK = 1; this.nightK = 0;
     const quad = new THREE.PlaneGeometry(2, 2);
     this.pass = new THREE.Mesh(quad, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, uniforms: this.u, vertexShader: VERT, fragmentShader: MARCH })); this.pass.frustumCulled = false;
     this.scene = new THREE.Scene(); this.scene.add(this.pass); this.cam = new THREE.Camera();
@@ -189,7 +202,7 @@ export class CuFields {
     this.quad.frustumCulled = false; this.quad.renderOrder = 1; this.quad.visible = false; this.solid = solidQuad(this.quad, stencil); group.add(this.quad, this.solid);
     this.sz = new THREE.Vector2(); this.v = new THREE.Vector3();
   }
-  reset(seed = this.seed) { this.seed = seed; this.key = null; this.any = false; }
+  reset(seed = this.seed) { this.seed = seed; this.key = null; this.any = false; this.bandKey = null; this.job = null; this.bands = false; }
   // cover and kind at a place; none over ground above 300-450 m
   sample(x, z, out = this._o) {
     cuAt(x, z, this.seed, out);
@@ -221,6 +234,21 @@ export class CuFields {
     }
     A.x = ix0 * 2 * HC; A.z = iz0 * 2 * HC; this.hat.needsUpdate = true;
   }
+  // the same for the night, a few rows a frame (BAND_MS) into a copy, or all at once (now)
+  placeBand(ix0, iz0, now) {
+    const key = ix0 + ',' + iz0, half = THREE.DataUtils.toHalfFloat, R = this.relief;
+    if (key !== this.bandKey && !this.job) this.job = { key, a0: ix0 * 2 - HN / 2, b0: iz0 * 2 - HN / 2, j: 0, D: new Uint16Array(HN * HN * 4), lo: 1e5, hi: 0 };
+    const J = this.job, t = performance.now(); if (!J) return;
+    for (; J.j < HN && (now || performance.now() - t < BAND_MS); J.j++) for (let i = 0; i < HN; i++) {
+      const a = J.a0 + i, b = J.b0 + J.j, q = R.band(a, b), k = (J.j * HN + i) * 4; let y = q.base, th = q.th, den = q.den;
+      if (q.w) { J.lo = Math.min(J.lo, y); J.hi = Math.max(J.hi, y + th * 1.2); }
+      else { let c = 0; y = th = den = 0; for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) { const o = R.band(a + u, b + v); if (o.w) { y += o.base; th += o.th; den += o.den; c++; } } if (c) { y /= c; th /= c; den /= c; } } // the rim stays level
+      J.D[k] = half(q.w); J.D[k + 1] = half(y / 1000); J.D[k + 2] = half(th / 1000); J.D[k + 3] = half(den);
+    }
+    if (J.j < HN) return;
+    this.band.image.data.set(J.D); this.band.needsUpdate = true; this.bands = J.hi > 0; this.bandKey = J.key; this.job = null;
+    Object.assign(this.bandAt, { x: (J.a0 + HN / 2) * HC, z: (J.b0 + HN / 2) * HC, lo: J.lo, hi: J.hi });
+  }
   // 0 ... 1: how much of the sky over p these fields close, at its height
   gloom(p) {
     if (!this.any || !this.show) return 0;
@@ -238,7 +266,9 @@ export class CuFields {
   // a: { light (world.js cbLight), lit (their colour by night), fog (THREE.Fog) }
   render(r, cam, k, a) {
     this.quad.visible = this.solid.visible = false;
-    if (!(this.any || this.hats) || !this.show) return;
+    const hats = this.hats && this.dayK > 0.01, bands = this.bands && this.nightK > 0.01;
+    if (!(this.any || hats || bands || !this.warm) || !this.show) return; // warm: once while a flight loads, so nothing is baked or compiled at dusk
+    this.warm = true;
     cam.updateMatrixWorld();
     const u = this.u, e = cam.matrixWorld.elements, cp = this.v.setFromMatrixPosition(cam.matrixWorld), th = Math.tan(cam.fov * DEG / 2);
     u.uF.value.set(-e[8], -e[9], -e[10]); u.uR.value.set(e[0], e[1], e[2]).multiplyScalar(th * cam.aspect); u.uU.value.set(e[4], e[5], e[6]).multiplyScalar(th);
@@ -253,7 +283,8 @@ export class CuFields {
     this.origin(u, cp.x, cp.z);
     u.uCamY.value = cp.y; u.uPix.value = 2 * th / h; u.uLogF.value = 1 / Math.log2(cam.far + 1);
     const L = a.light; u.uL.value.copy(L.dir); u.uSun.value.copy(L.sun); u.uMoon.value.copy(L.moon); u.uAmbT.value.copy(L.ambTop); u.uAmbB.value.copy(L.ambBase); u.uSunE.value = L.elev * DEG;
-    const A = this.hatAt, lo = Math.min(this.any ? CU.base : 1e5, this.hats ? A.lo : 1e5), hi = Math.max(this.any ? CU.top : 0, this.hats ? A.hi : 0); u.uSlab.value.set(lo - FADE, hi + 250);
+    const A = this.hatAt, B = this.bandAt, lo = Math.min(this.any ? CU.base : 1e5, hats ? A.lo : 1e5, bands ? B.lo : 1e5), hi = Math.max(this.any ? CU.top : 0, hats ? A.hi : 0, bands ? B.hi : 0); u.uSlab.value.set(lo - FADE, hi + 250);
+    u.uDN.value.set(hats ? this.dayK : 0, bands ? this.nightK : 0, this.any ? 1 : 0); u.uBO.value.set((cp.x - B.x) / HM + 0.5, (cp.z - B.z) / HM + 0.5);
     u.uHO.value.set((cp.x - A.x) / HM + 0.5, (cp.z - A.z) / HM + 0.5);
     u.uFloor.value.copy(a.lit).multiplyScalar(0.8 * (1 - smoothstep(-9, -3, L.elev))); if (!u.tNoise.value) u.tNoise.value = noiseTexture();
     u.uO4.value.set(((cp.x % NT) + NT) % NT, ((cp.z % NT) + NT) % NT); u.uFog.value.copy(a.fog.color);

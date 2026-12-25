@@ -1,0 +1,64 @@
+{
+  "note": "v2.0: GNS to FLZ for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL).",
+  "direct": true,
+  "speed_kt": [
+    190,
+    220
+  ],
+  "route": {
+    "01": {
+      "RWY09": {
+        "next": [
+          "GNS09A"
+        ]
+      },
+      "GNS09A": {
+        "next": [
+          "GNSFLZ1"
+        ]
+      },
+      "GNSFLZ1": {
+        "next": [
+          "FLZ12E2"
+        ]
+      },
+      "FLZ12E2": {
+        "next": [
+          "FLZ12F"
+        ]
+      },
+      "FLZ12F": {
+        "next": [
+          "WIMS"
+        ]
+      },
+      "WIMS": {
+        "next": [
+          "RWY12"
+        ]
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "GNS09A",
+      "latitude": "N1 9.781",
+      "longitude": "E97 46.984"
+    },
+    {
+      "name": "GNSFLZ1",
+      "latitude": "N1 24.474",
+      "longitude": "E98 13.215"
+    },
+    {
+      "name": "FLZ12E2",
+      "latitude": "N1 39.166",
+      "longitude": "E98 39.446"
+    },
+    {
+      "name": "FLZ12F",
+      "latitude": "N1 39.399",
+      "longitude": "E98 44.443"
+    }
+  ]
+}

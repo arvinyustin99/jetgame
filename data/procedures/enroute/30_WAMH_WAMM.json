@@ -1,50 +1,84 @@
 {
-    "note": "Naha (NAH) to MDC (v1.14 thirtieth round): the fictional TAHUN 1A (NH151 NH152 MAROR KALON TAHUN) from RWY 15, then two runway combinations at Manado: 01 direct VIKOP and the PEDNO 1C arrival to RWY 18 (VIKOP NOBES MULAN), 02 direct ALGIV and the PEDNO 1D arrival to RWY 36 (ALGIV SUSIM KARSO MENOT). Manado STARs: the user's WAMM chart (2026-12-21).",
-    "route": {
-        "01": {
-            "RWY15": {
-                "next": [
-                    "TAHUN"
-                ]
-            },
-            "TAHUN": {
-                "next": [
-                    "VIKOP"
-                ]
-            },
-            "VIKOP": {
-                "next": [
-                    "WAMM"
-                ]
-            },
-            "WAMM": {
-                "next": [
-                    "RWY18"
-                ]
-            }
-        },
-        "02": {
-            "RWY15": {
-                "next": [
-                    "TAHUN"
-                ]
-            },
-            "TAHUN": {
-                "next": [
-                    "ALGIV"
-                ]
-            },
-            "ALGIV": {
-                "next": [
-                    "WAMM"
-                ]
-            },
-            "WAMM": {
-                "next": [
-                    "RWY36"
-                ]
-            }
-        }
+  "note": "v2.0: NAH to MDC for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL). NAH15B (FICTIONAL) takes the low climb round the mountains of Sangihe over the sea.",
+  "direct": true,
+  "speed_kt": [
+    190,
+    220
+  ],
+  "route": {
+    "01": {
+      "RWY15": {
+        "next": [
+          "NAH15A"
+        ]
+      },
+      "NAH15A": {
+        "next": [
+          "NAH15B"
+        ]
+      },
+      "NAH15B": {
+        "next": [
+          "NAHMDC1"
+        ]
+      },
+      "NAHMDC1": {
+        "next": [
+          "NAHMDC2"
+        ]
+      },
+      "NAHMDC2": {
+        "next": [
+          "NAHMDC3"
+        ]
+      },
+      "NAHMDC3": {
+        "next": [
+          "MDC18F"
+        ]
+      },
+      "MDC18F": {
+        "next": [
+          "WAMM"
+        ]
+      },
+      "WAMM": {
+        "next": [
+          "RWY18"
+        ]
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "NAH15A",
+      "latitude": "N3 37.250",
+      "longitude": "E125 33.786"
     },
-    "waypoints": []
+    {
+      "name": "NAH15B",
+      "latitude": "N3 27.710",
+      "longitude": "E125 36.924"
+    },
+    {
+      "name": "NAHMDC1",
+      "latitude": "N3 8.854",
+      "longitude": "E125 24.323"
+    },
+    {
+      "name": "NAHMDC2",
+      "latitude": "N2 40.458",
+      "longitude": "E125 14.861"
+    },
+    {
+      "name": "NAHMDC3",
+      "latitude": "N2 12.063",
+      "longitude": "E125 5.398"
+    },
+    {
+      "name": "MDC18F",
+      "latitude": "N1 43.667",
+      "longitude": "E124 55.935"
+    }
+  ]
 }

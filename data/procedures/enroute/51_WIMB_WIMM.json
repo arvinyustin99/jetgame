@@ -1,0 +1,151 @@
+{
+  "note": "v2.0: GNS to KNO for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL).",
+  "direct": true,
+  "speed_kt": [
+    190,
+    220
+  ],
+  "route": {
+    "01": {
+      "RWY09": {
+        "next": [
+          "GNS09A"
+        ]
+      },
+      "GNS09A": {
+        "next": [
+          "GNS09B"
+        ]
+      },
+      "GNS09B": {
+        "next": [
+          "GNSKNO1"
+        ]
+      },
+      "GNSKNO1": {
+        "next": [
+          "GNSKNO2"
+        ]
+      },
+      "GNSKNO2": {
+        "next": [
+          "GNSKNO3"
+        ]
+      },
+      "GNSKNO3": {
+        "next": [
+          "KNO05F"
+        ]
+      },
+      "KNO05F": {
+        "next": [
+          "WIMM"
+        ]
+      },
+      "WIMM": {
+        "next": [
+          "RWY05"
+        ]
+      }
+    },
+    "02": {
+      "RWY27": {
+        "next": [
+          "GNS27A"
+        ]
+      },
+      "GNS27A": {
+        "next": [
+          "GNS27B"
+        ]
+      },
+      "GNS27B": {
+        "next": [
+          "GNSKNO12"
+        ]
+      },
+      "GNSKNO12": {
+        "next": [
+          "GNSKNO22"
+        ]
+      },
+      "GNSKNO22": {
+        "next": [
+          "GNSKNO32"
+        ]
+      },
+      "GNSKNO32": {
+        "next": [
+          "KNO05F"
+        ]
+      },
+      "KNO05F": {
+        "next": [
+          "WIMM"
+        ]
+      },
+      "WIMM": {
+        "next": [
+          "RWY05"
+        ]
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "GNS09A",
+      "latitude": "N1 9.781",
+      "longitude": "E97 46.984"
+    },
+    {
+      "name": "GNS09B",
+      "latitude": "N1 13.686",
+      "longitude": "E97 49.350"
+    },
+    {
+      "name": "GNSKNO1",
+      "latitude": "N1 47.879",
+      "longitude": "E98 3.127"
+    },
+    {
+      "name": "GNSKNO2",
+      "latitude": "N2 22.072",
+      "longitude": "E98 16.904"
+    },
+    {
+      "name": "GNSKNO3",
+      "latitude": "N2 56.265",
+      "longitude": "E98 30.680"
+    },
+    {
+      "name": "KNO05F",
+      "latitude": "N3 30.459",
+      "longitude": "E98 44.457"
+    },
+    {
+      "name": "GNS27A",
+      "latitude": "N1 10.167",
+      "longitude": "E97 37.780"
+    },
+    {
+      "name": "GNS27B",
+      "latitude": "N1 14.255",
+      "longitude": "E97 35.749"
+    },
+    {
+      "name": "GNSKNO12",
+      "latitude": "N1 48.306",
+      "longitude": "E97 52.926"
+    },
+    {
+      "name": "GNSKNO22",
+      "latitude": "N2 22.357",
+      "longitude": "E98 10.103"
+    },
+    {
+      "name": "GNSKNO32",
+      "latitude": "N2 56.408",
+      "longitude": "E98 27.280"
+    }
+  ]
+}

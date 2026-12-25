@@ -1,0 +1,101 @@
+{
+  "note": "v2.0: WARR to WSSS on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY28": {
+        "next": [
+          "LASEM"
+        ]
+      },
+      "LASEM": {
+        "next": [
+          "SUMDI"
+        ]
+      },
+      "SUMDI": {
+        "next": [
+          "RAFIS"
+        ]
+      },
+      "RAFIS": {
+        "next": [
+          "MASRI"
+        ]
+      },
+      "MASRI": {
+        "next": [
+          "LAKUN"
+        ]
+      },
+      "LAKUN": {
+        "next": [
+          "GUKNO"
+        ]
+      },
+      "GUKNO": {
+        "next": [
+          "UGEBO"
+        ]
+      },
+      "UGEBO": {
+        "next": [
+          "WSSS"
+        ]
+      },
+      "WSSS": {
+        "next": [
+          "RWY20R"
+        ]
+      }
+    },
+    "02": {
+      "RWY10": {
+        "next": [
+          "LASEM"
+        ]
+      },
+      "LASEM": {
+        "next": [
+          "SUMDI"
+        ]
+      },
+      "SUMDI": {
+        "next": [
+          "RAFIS"
+        ]
+      },
+      "RAFIS": {
+        "next": [
+          "MASRI"
+        ]
+      },
+      "MASRI": {
+        "next": [
+          "LAKUN"
+        ]
+      },
+      "LAKUN": {
+        "next": [
+          "GUKNO"
+        ]
+      },
+      "GUKNO": {
+        "next": [
+          "UGEBO"
+        ]
+      },
+      "UGEBO": {
+        "next": [
+          "WSSS"
+        ]
+      },
+      "WSSS": {
+        "next": [
+          "RWY20R"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

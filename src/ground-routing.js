@@ -58,6 +58,12 @@ export const CROSS_ROLL_DEG_PER_M = 20; // a crossed runway is left as soon as p
 // v1.14: aerodromes where a straight crossing is not worth a detour: when the route that rolls along the crossed
 // runway (the rule before v1.14: off at another node than on, no cost per metre) is shorter, it is taken instead
 export const CROSS_ROLL_IF_SHORTER = ['WSSS'];
+// v2.0: aerodromes where the runway in use may itself be crossed, straight over and only when nothing else leads to
+// the goal: at KUL every link from Terminal 2 to 14R/32L (P1-P4) meets its first kilometre, so a departure from 32L
+// or a landing on 14R has to cross it at C2-P2 or C3-P3.
+export const CROSS_OWN_RUNWAY = ['WMKK'];
+export const UTURN_LAST = ['WIII']; // v2.0: the rule below here too (its rapid exits lie on their real curves)
+export const UTURN_OFF_DEG = 150, UTURN_OFF_M = 2000; // v2.0, the same aerodromes: a rapid exit for the opposite direction only when no other exit is left
 export const THR_OMIT_M = 250;
 export const SHARP_DEG = 45;
 export const DIST_DEG_PER_M = 0.15;
@@ -93,6 +99,8 @@ export function createGroundRouter(graphJson, opts = {}) {
     crossPenaltyDeg: opts.crossPenaltyDeg ?? CROSS_PENALTY_DEG,
     maxCrossM: opts.maxCrossM ?? MAX_CROSS_M,
     crossRollDegPerM: opts.crossRollDegPerM ?? CROSS_ROLL_DEG_PER_M,
+    crossOwnRunway: opts.crossOwnRunway ?? CROSS_OWN_RUNWAY.includes(graphJson.metadata?.icao),
+    uturnLast: [...CROSS_OWN_RUNWAY, ...UTURN_LAST].includes(graphJson.metadata?.icao),
     crossRollIfShorter: opts.crossRollIfShorter ?? CROSS_ROLL_IF_SHORTER.includes(graphJson.metadata?.icao),
     thrOmitM: opts.thrOmitM ?? THR_OMIT_M,
     rolloutConeDeg: opts.rolloutConeDeg ?? 60,
@@ -318,8 +326,10 @@ export function createGroundRouter(graphJson, opts = {}) {
 
   const out = { cross: -1 };
   let rollCross = false; // true while searching under the earlier crossing rule (see crossRollIfShorter)
+  let crossOwn = false; // true while searching with the runway in use open for crossing (see crossOwnRunway)
   const shorter = (search) => (q) => {
-    const res = search(q);
+    let res = search(q);
+    if (!res.ok && cfg.crossOwnRunway) { crossOwn = true; try { res = search(q); if (res.ok) res.crossedOwn = true; } finally { crossOwn = false; } }
     if (!cfg.crossRollIfShorter) return res;
     rollCross = true;
     try {
@@ -384,6 +394,7 @@ export function createGroundRouter(graphJson, opts = {}) {
           case D_CROSS:
             np = crossStep(stCross[s], cur, k, to, D_CROSS, D_NORMAL, out); cross = out.cross;
             if (lv === LV_RUNWAY && !rollCross) pen = eLen[k] * cfg.crossRollDegPerM;
+            if (lv === LV_RUNWAY && eRwy[k] === depRwy) np = -1;
             break;
           case D_DEPRWY:
             if (lv === LV_RUNWAY && eRwy[k] === depRwy && turnBetween(adjHead[p], towardThr) <= cfg.depConeDeg) np = D_DEPRWY;
@@ -397,6 +408,7 @@ export function createGroundRouter(graphJson, opts = {}) {
         if (lv !== LV_RUNWAY && nRwy[to] !== -1 && !(ph === D_DEPRWY && np === D_DEPRWY)) {
           if (lv !== LV_NORMAL || np !== D_NORMAL) continue;
           if (nRwy[to] === depRwy) {
+            if (crossOwn) relax(to, k, D_CROSS, orMask(mask, edgeBit(bits, k)), to * 2 + sideOf(depRwy, cur), adjHead[p], t0 + effort((inH === inH) ? turnBetween(inH, adjHead[p]) : 0) + cfg.crossPenaltyDeg + eLen[k] * cfg.distDegPerM, d0 + eLen[k], s, 0, b0, g0 + ((inH === inH) ? turnBetween(inH, adjHead[p]) : 0));
             if (!(h.entries.has(to) || to === thr)) continue;
             np = D_DEPRWY;
           } else {
@@ -494,16 +506,17 @@ export function createGroundRouter(graphJson, opts = {}) {
           case A_CROSS:
             np = crossStep(stCross[s], cur, k, to, A_CROSS, A_NORMAL, out); cross = out.cross;
             if (lv === LV_RUNWAY && !rollCross) pen = eLen[k] * cfg.crossRollDegPerM;
+            if (lv === LV_RUNWAY && eRwy[k] === lRwy) np = -1;
             break;
         }
         if (np < 0) continue;
         if (lv !== LV_RUNWAY && nRwy[to] !== -1 && np !== A_BACK) {
           if (lv !== LV_NORMAL || np !== A_NORMAL) continue;
-          if (nRwy[to] === lRwy || nRwy[to] < 0) continue; // never re-enter the landing runway
+          if ((nRwy[to] === lRwy && !crossOwn) || nRwy[to] < 0) continue; // never re-enter the landing runway
           np = A_CROSS; cross = to * 2 + sideOf(nRwy[to], cur); pen = cfg.crossPenaltyDeg;
         }
         const head = adjHead[p], turn = turnBetween(inH, head);
-        if (np === A_ROLL || np === A_BACK) roll = eLen[k]; else if (ph === A_ROLL && turn > SHARP_OFF_DEG) roll = SHARP_OFF_M;
+        if (np === A_ROLL || np === A_BACK) roll = eLen[k]; else if (ph === A_ROLL && turn > SHARP_OFF_DEG) roll = cfg.uturnLast && turn > UTURN_OFF_DEG ? UTURN_OFF_M : SHARP_OFF_M;
         relax(to, k, np, orMask(mask, edgeBit(bits, k)), cross, head, t0 + eLen[k] + effort(turn) * ARR_M_PER_EFFORT + pen / cfg.distDegPerM, d0 + eLen[k], s, 0, b0 + roll, g0 + turn);
       }
     }

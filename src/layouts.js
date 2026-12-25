@@ -96,6 +96,28 @@ export const LAYOUTS = {
     terminals: [{ name: 'Terminal', pre: '', a: 0, d: 190, n: 1, depth: 25, style: 'modern' }],
     look: { roof: '#2f6fb3', roof2: '#255a91', wall: '#f4f4f1', glass: '#5b7f9c', sign: 'MIANGAS', style: 'modern' },
   },
+  // v2.0: traced from the map (tools/osm-airports.mjs, data/airports/v2/<ICAO>.structures.json, src/nusantara-buildings.js)
+  SUB: {
+    side: -1, par: { off: 190 }, exits: [-1, 1],
+    terminals: [{ name: 'Terminal', pre: '', a: 700, d: 600, n: 13, depth: 90, style: 'modern' }],
+    look: { roof: '#e8e1cb', roof2: '#a7adb1', wall: '#ece8dd', glass: '#4f6f86', sign: 'JUANDA', style: 'modern' },
+  },
+  DPS: {
+    side: -1, par: { off: 183 }, exits: [-1, 1],
+    terminals: [{ name: 'Terminal', pre: '', a: 0, d: 370, n: 18, depth: 90, style: 'modern' }],
+    look: { roof: '#a4573a', roof2: '#a7adb1', wall: '#e6dccb', glass: '#4f6f86', sign: 'I GUSTI NGURAH RAI', style: 'modern' },
+  },
+  // v2.0: Kuala Lumpur (WMKK.structures.json draws the real terminals)
+  KUL: {
+    side: -1, par: { off: 210 }, exits: [-1, 1],
+    terminals: [{ name: 'Terminal', pre: '', a: 0, d: 700, n: 20, depth: 120, style: 'modern' }],
+    look: { roof: '#d8d0b8', roof2: '#a7adb1', wall: '#e9e5da', glass: '#54748a', sign: 'KUALA LUMPUR INTERNATIONAL AIRPORT', style: 'modern' },
+  },
+  LOP: {
+    side: 1, par: { off: 190 }, exits: [-1, 1],
+    terminals: [{ name: 'Terminal', pre: '', a: 0, d: 450, n: 7, depth: 120, style: 'modern' }],
+    look: { roof: '#f2f2ee', roof2: '#a7adb1', wall: '#efece4', glass: '#547489', sign: 'LOMBOK INTERNATIONAL AIRPORT', style: 'modern' },
+  },
   // Kualanamu: one 3,750 m runway, terminal with a long curved roof north-west of it, rail link to Medan.
   KNO: {
     side: -1, par: { off: 200 }, exits: [-1, -0.56, -0.18, 0.22, 0.6, 1],
@@ -113,6 +135,22 @@ export const LAYOUTS = {
     side: -1, par: { off: 200 }, exits: [-1, -0.58, -0.2, 0.2, 0.58, 1],
     terminals: [{ name: 'Terminal', pre: '', a: 150, d: 330, n: 8, depth: 90, style: 'melayu' }],
     look: { roof: '#2f6f8f', roof2: '#245a74', wall: '#f1ede4', glass: '#5b7f9c', accent: '#e0b23c', sign: 'HANG NADIM', style: 'melayu' },
+  },
+  // v2.0: Nias, Sibolga and Sabang (WIMB / WIMS / WITN.structures.json draw the real buildings)
+  GNS: {
+    side: 1, par: null, exits: [-1, 1], pads: true,
+    terminals: [{ name: 'Terminal', pre: '', a: 0, d: 150, n: 4, depth: 50, style: 'gable' }],
+    look: { roof: '#4f8fc4', roof2: '#3a6f9a', wall: '#f1ede4', glass: '#5b7f9c', accent: '#d8b04a', sign: 'BINAKA', style: 'gable' },
+  },
+  FLZ: {
+    side: -1, par: null, exits: [-1, 1], pads: true,
+    terminals: [{ name: 'Terminal', pre: '', a: 0, d: 120, n: 3, depth: 40, style: 'gable' }],
+    look: { roof: '#e8eaea', roof2: '#a7adb1', wall: '#f1ede4', glass: '#5b7f9c', accent: '#d8b04a', sign: 'DR. FERDINAND LUMBAN TOBING', style: 'gable' },
+  },
+  SBG: {
+    side: 1, par: null, exits: [-1, 1], pads: true,
+    terminals: [{ name: 'Terminal', pre: '', a: 0, d: 120, n: 3, depth: 40, style: 'gable' }],
+    look: { roof: '#a4573a', roof2: '#7a3a26', wall: '#f4f1ea', glass: '#5b7f9c', accent: '#d8b04a', sign: 'MAIMUN SALEH', style: 'gable' },
   },
   // Radin Inten II, Lampung: the terminal front carries the Lampung siger (crown).
   TKG: {

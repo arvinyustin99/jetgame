@@ -1234,18 +1234,18 @@
     "city": "Bandung"
    },
    "distance_nm": 66,
-   "path_nm": 81,
+   "path_nm": 78,
    "est_flight_duration_min": 35,
    "daily_flights_avg": 1,
    "ats_airway": "direct",
    "departure_runway": "07R",
    "arrival_runway": "11",
-   "cruise_level": "FL130",
-   "route_string": "WIII/07R ADJIS LUTKI DAGUM WICC/11",
+   "cruise_level": "9000 ft",
+   "route_string": "WIII/07R WICC/11",
    "source": {
-    "type": "extrapolated",
+    "type": "game procedures (v2.0)",
     "reference": "data/procedures/enroute/11_WIII_WICC.json",
-    "note": "DIYAN (runway 07R), IDNAP (07L) or NUREN (25L), over the Purwakarta hills, then the CC500 arrival into the Bandung basin"
+    "note": "Straight from runway 07R or 25L to the runway 11 final, for turboprops (fixes fictional)"
    },
    "waypoints": [
     {
@@ -1284,57 +1284,6 @@
     },
     {
      "sequence": 3,
-     "code": "ADJIS",
-     "description": "Enroute fix ADJIS",
-     "phase": "Climb",
-     "airway": "direct",
-     "position": {
-      "latitude": -6.40998,
-      "longitude": 106.95333
-     },
-     "altitude_ft": 10200,
-     "flight_level": "10200 FT",
-     "recommended_airspeed_kts": 290,
-     "airspeed_type": "IAS",
-     "verified": true,
-     "source": "Flight Plan Database navdata"
-    },
-    {
-     "sequence": 4,
-     "code": "LUTKI",
-     "description": "Enroute fix LUTKI",
-     "phase": "STAR / Descent",
-     "airway": "direct",
-     "position": {
-      "latitude": -6.6295,
-      "longitude": 107.20639
-     },
-     "altitude_ft": 11500,
-     "flight_level": "FL115",
-     "recommended_airspeed_kts": 290,
-     "airspeed_type": "IAS",
-     "verified": true,
-     "source": "Flight Plan Database navdata"
-    },
-    {
-     "sequence": 5,
-     "code": "DAGUM",
-     "description": "Enroute fix DAGUM",
-     "phase": "STAR / Descent",
-     "airway": "direct",
-     "position": {
-      "latitude": -6.79767,
-      "longitude": 107.27563
-     },
-     "altitude_ft": 8000,
-     "flight_level": "8000 FT",
-     "recommended_airspeed_kts": 250,
-     "airspeed_type": "IAS",
-     "verified": true,
-     "source": "Flight Plan Database navdata"
-    },
-    {
-     "sequence": 6,
      "code": "BDO11",
      "description": "Initial approach fix, 12 NM final runway 11 (extrapolated)",
      "phase": "Final Approach",
@@ -1351,7 +1300,7 @@
      "source": "extrapolated"
     },
     {
-     "sequence": 7,
+     "sequence": 4,
      "code": "WICC",
      "description": "Husein Sastranegara International Airport (Arrival, runway 11)",
      "phase": "Final Approach",
@@ -1385,18 +1334,18 @@
     "city": "Jakarta / Tangerang"
    },
    "distance_nm": 66,
-   "path_nm": 88,
+   "path_nm": 82,
    "est_flight_duration_min": 35,
    "daily_flights_avg": 1,
    "ats_airway": "direct",
    "departure_runway": "29",
    "arrival_runway": "25L",
-   "cruise_level": "FL140",
-   "route_string": "WICC/29 DAGUM ADJIS WIII/25L",
+   "cruise_level": "8000 ft",
+   "route_string": "WICC/29 WIII/25L",
    "source": {
-    "type": "extrapolated",
+    "type": "game procedures (v2.0)",
     "reference": "data/procedures/enroute/11_WICC_WIII.json",
-    "note": "Departure out of the Bandung basin to DAGUM, then the Soekarno-Hatta arrival at UBNUX (25L) or ONILI (06)"
+    "note": "Straight from runway 29 to the runway 25L final, for turboprops (fixes fictional)"
    },
    "waypoints": [
     {
@@ -1435,40 +1384,6 @@
     },
     {
      "sequence": 3,
-     "code": "DAGUM",
-     "description": "Enroute fix DAGUM",
-     "phase": "SID / Initial Climb",
-     "airway": "direct",
-     "position": {
-      "latitude": -6.79767,
-      "longitude": 107.27563
-     },
-     "altitude_ft": 8700,
-     "flight_level": "8700 FT",
-     "recommended_airspeed_kts": 250,
-     "airspeed_type": "IAS",
-     "verified": true,
-     "source": "Flight Plan Database navdata"
-    },
-    {
-     "sequence": 4,
-     "code": "ADJIS",
-     "description": "Enroute fix ADJIS",
-     "phase": "STAR / Descent",
-     "airway": "direct",
-     "position": {
-      "latitude": -6.40998,
-      "longitude": 106.95333
-     },
-     "altitude_ft": 11800,
-     "flight_level": "FL118",
-     "recommended_airspeed_kts": 290,
-     "airspeed_type": "IAS",
-     "verified": true,
-     "source": "Flight Plan Database navdata"
-    },
-    {
-     "sequence": 5,
      "code": "CGK25LJ2",
      "description": "Arrival join point, 30° intercept to the runway 25L final (extrapolated)",
      "phase": "STAR / Descent",
@@ -1485,7 +1400,7 @@
      "source": "extrapolated"
     },
     {
-     "sequence": 6,
+     "sequence": 4,
      "code": "CGK25L",
      "description": "Initial approach fix, 12 NM final runway 25L (extrapolated)",
      "phase": "Final Approach",
@@ -1502,7 +1417,7 @@
      "source": "extrapolated"
     },
     {
-     "sequence": 7,
+     "sequence": 5,
      "code": "WIII",
      "description": "Soekarno-Hatta International Airport (Arrival, runway 25L)",
      "phase": "Final Approach",
@@ -4940,12 +4855,12 @@
    "ats_airway": "direct",
    "departure_runway": "36",
    "arrival_runway": "36",
-   "cruise_level": "FL190",
+   "cruise_level": "FL130",
    "route_string": "WAMM/36 WAMN/36",
    "source": {
-    "type": "game procedures (v1.14)",
+    "type": "game route (v2.0)",
     "reference": "data/procedures/enroute/31_WAMM_WAMN.json",
-    "note": "PEDNO 1B (RWY 36) to GUPKA or PEDNO 1A (RWY 18) to MIMUS, then the SANGI 1B arrival to RWY 18"
+    "note": "Turboprop route: straight from a fix off the runway to the final, no SID or STAR"
    },
    "waypoints": [
     {
@@ -5040,12 +4955,12 @@
    "ats_airway": "direct",
    "departure_runway": "18",
    "arrival_runway": "18",
-   "cruise_level": "FL180",
+   "cruise_level": "FL120",
    "route_string": "WAMN/18 WAMM/18",
    "source": {
-    "type": "game procedures (v1.14)",
+    "type": "game route (v2.0)",
     "reference": "data/procedures/enroute/31_WAMN_WAMM.json",
-    "note": "MELOS 1A departure from RWY 36, then the PEDNO 1C arrival to RWY 18 or PEDNO 1D to RWY 36"
+    "note": "Turboprop route: straight from a fix off the runway to the final, no SID or STAR"
    },
    "waypoints": [
     {
@@ -5140,12 +5055,12 @@
    "ats_airway": "direct",
    "departure_runway": "36",
    "arrival_runway": "33",
-   "cruise_level": "FL190",
+   "cruise_level": "FL110",
    "route_string": "WAMM/36 WAMH/33",
    "source": {
-    "type": "game procedures (v1.14)",
+    "type": "game route (v2.0)",
     "reference": "data/procedures/enroute/30_WAMM_WAMH.json",
-    "note": "PEDNO 1B (RWY 36) to GUPKA or PEDNO 1A (RWY 18) to MIMUS, then the AWU1B arrival to RWY 33"
+    "note": "Turboprop route: straight from a fix off the runway to the final, no SID or STAR"
    },
    "waypoints": [
     {
@@ -5240,12 +5155,12 @@
    "ats_airway": "direct",
    "departure_runway": "15",
    "arrival_runway": "18",
-   "cruise_level": "FL180",
+   "cruise_level": "10000 ft",
    "route_string": "WAMH/15 WAMM/18",
    "source": {
-    "type": "game procedures (v1.14)",
+    "type": "game route (v2.0)",
     "reference": "data/procedures/enroute/30_WAMH_WAMM.json",
-    "note": "TAHUN 1A departure from RWY 15, then the PEDNO 1C arrival to RWY 18 or PEDNO 1D to RWY 36"
+    "note": "Turboprop route: straight from a fix off the runway to the final, no SID or STAR"
    },
    "waypoints": [
     {
@@ -5340,12 +5255,12 @@
    "ats_airway": "direct",
    "departure_runway": "36",
    "arrival_runway": "02",
-   "cruise_level": "FL110",
+   "cruise_level": "9000 ft",
    "route_string": "WAMM/36 WAMO/02",
    "source": {
-    "type": "game procedures (v1.14)",
+    "type": "game route (v2.0)",
     "reference": "data/procedures/enroute/32_WAMM_WAMO.json",
-    "note": "PEDNO 1B (RWY 36) to GUPKA or PEDNO 1A (RWY 18) to GUSNA, then the SITAR 1B arrival south-west of Tagulandang to RWY 02"
+    "note": "Turboprop route: straight from a fix off the runway to the final, no SID or STAR"
    },
    "waypoints": [
     {
@@ -5440,12 +5355,12 @@
    "ats_airway": "direct",
    "departure_runway": "20",
    "arrival_runway": "18",
-   "cruise_level": "FL110",
+   "cruise_level": "8000 ft",
    "route_string": "WAMO/20 WAMM/18",
    "source": {
-    "type": "game procedures (v1.14)",
+    "type": "game route (v2.0)",
     "reference": "data/procedures/enroute/32_WAMO_WAMM.json",
-    "note": "KARAQ 1A departure from RWY 20, then the PEDNO 1C arrival to RWY 18 or PEDNO 1D to RWY 36"
+    "note": "Turboprop route: straight from a fix off the runway to the final, no SID or STAR"
    },
    "waypoints": [
     {
@@ -5540,12 +5455,12 @@
    "ats_airway": "direct",
    "departure_runway": "36",
    "arrival_runway": "03",
-   "cruise_level": "FL190",
+   "cruise_level": "FL150",
    "route_string": "WAMM/36 WAMS/03",
    "source": {
-    "type": "game procedures (v1.14)",
+    "type": "game route (v2.0)",
     "reference": "data/procedures/enroute/33_WAMM_WAMS.json",
-    "note": "PEDNO 1B (RWY 36) to GUPKA or PEDNO 1A (RWY 18) to MIMUS, then the BORDR 1B arrival to RWY 03"
+    "note": "Turboprop route: straight from a fix off the runway to the final, no SID or STAR"
    },
    "waypoints": [
     {
@@ -5640,12 +5555,12 @@
    "ats_airway": "direct",
    "departure_runway": "21",
    "arrival_runway": "18",
-   "cruise_level": "FL180",
+   "cruise_level": "FL140",
    "route_string": "WAMS/21 WAMM/18",
    "source": {
-    "type": "game procedures (v1.14)",
+    "type": "game route (v2.0)",
     "reference": "data/procedures/enroute/33_WAMS_WAMM.json",
-    "note": "MNGAS 1A departure from RWY 21, then the PEDNO 1C arrival to RWY 18 or PEDNO 1D to RWY 36"
+    "note": "Turboprop route: straight from a fix off the runway to the final, no SID or STAR"
    },
    "waypoints": [
     {
@@ -6128,6 +6043,4593 @@
      },
      "altitude_ft": 300,
      "flight_level": "300 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "CGK-SUB",
+   "corridor": "Java trunk",
+   "origin": {
+    "iata": "CGK",
+    "icao": "WIII",
+    "airport": "Soekarno-Hatta International Airport",
+    "city": "Jakarta / Tangerang"
+   },
+   "destination": {
+    "iata": "SUB",
+    "icao": "WARR",
+    "airport": "Juanda International Airport",
+    "city": "Surabaya"
+   },
+   "distance_nm": 373,
+   "path_nm": 375,
+   "est_flight_duration_min": 73,
+   "daily_flights_avg": 3,
+   "ats_airway": "T1 / W16",
+   "departure_runway": "07R",
+   "arrival_runway": "10",
+   "cruise_level": "FL350",
+   "route_string": "WIII/07R WARR/10",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/34_WIII_WARR.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIII",
+     "description": "Soekarno-Hatta International Airport (Departure, runway 07R)",
+     "phase": "SID / Initial Climb",
+     "airway": "T1 / W16",
+     "position": {
+      "latitude": -6.13646,
+      "longitude": 106.659
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "CGK07RD",
+     "description": "Departure fix, runway 07R heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -6.0794,
+      "longitude": 106.79819
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "SUB10",
+     "description": "Initial approach fix, 12 NM final runway 10 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -7.34532,
+      "longitude": 112.57461
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WARR",
+     "description": "Juanda International Airport (Arrival, runway 10)",
+     "phase": "Final Approach",
+     "airway": "T1 / W16",
+     "position": {
+      "latitude": -7.37985,
+      "longitude": 112.7869
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "SUB-CGK",
+   "corridor": "Java trunk",
+   "origin": {
+    "iata": "SUB",
+    "icao": "WARR",
+    "airport": "Juanda International Airport",
+    "city": "Surabaya"
+   },
+   "destination": {
+    "iata": "CGK",
+    "icao": "WIII",
+    "airport": "Soekarno-Hatta International Airport",
+    "city": "Jakarta / Tangerang"
+   },
+   "distance_nm": 373,
+   "path_nm": 375,
+   "est_flight_duration_min": 73,
+   "daily_flights_avg": 3,
+   "ats_airway": "T1 / W16",
+   "departure_runway": "28",
+   "arrival_runway": "25L",
+   "cruise_level": "FL360",
+   "route_string": "WARR/28 WIII/25L",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/34_WARR_WIII.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WARR",
+     "description": "Juanda International Airport (Departure, runway 28)",
+     "phase": "SID / Initial Climb",
+     "airway": "T1 / W16",
+     "position": {
+      "latitude": -7.37985,
+      "longitude": 112.7869
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "SUB28D",
+     "description": "Departure fix, runway 28 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -7.35611,
+      "longitude": 112.6409
+     },
+     "altitude_ft": 2900,
+     "flight_level": "2900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "CGK25L",
+     "description": "Initial approach fix, 12 NM final runway 25L (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -6.05399,
+      "longitude": 106.86012
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WIII",
+     "description": "Soekarno-Hatta International Airport (Arrival, runway 25L)",
+     "phase": "Final Approach",
+     "airway": "T1 / W16",
+     "position": {
+      "latitude": -6.13646,
+      "longitude": 106.659
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "SIN-SUB",
+   "corridor": "Singapore - Java",
+   "origin": {
+    "iata": "SIN",
+    "icao": "WSSS",
+    "airport": "Singapore Changi Airport",
+    "city": "Singapore"
+   },
+   "destination": {
+    "iata": "SUB",
+    "icao": "WARR",
+    "airport": "Juanda International Airport",
+    "city": "Surabaya"
+   },
+   "distance_nm": 743,
+   "path_nm": 751,
+   "est_flight_duration_min": 126,
+   "daily_flights_avg": 3,
+   "ats_airway": "M635",
+   "departure_runway": "20C",
+   "arrival_runway": "10",
+   "cruise_level": "FL370",
+   "route_string": "WSSS/20C WARR/10",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/35_WSSS_WARR.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WSSS",
+     "description": "Singapore Changi Airport (Departure, runway 20C)",
+     "phase": "SID / Initial Climb",
+     "airway": "M635",
+     "position": {
+      "latitude": 1.34546,
+      "longitude": 103.992
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "SIN20CD",
+     "description": "Departure fix, runway 20C heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 1.20605,
+      "longitude": 103.93338
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "SUB10",
+     "description": "Initial approach fix, 12 NM final runway 10 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -7.34532,
+      "longitude": 112.57461
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WARR",
+     "description": "Juanda International Airport (Arrival, runway 10)",
+     "phase": "Final Approach",
+     "airway": "M635",
+     "position": {
+      "latitude": -7.37985,
+      "longitude": 112.7869
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "SUB-SIN",
+   "corridor": "Singapore - Java",
+   "origin": {
+    "iata": "SUB",
+    "icao": "WARR",
+    "airport": "Juanda International Airport",
+    "city": "Surabaya"
+   },
+   "destination": {
+    "iata": "SIN",
+    "icao": "WSSS",
+    "airport": "Singapore Changi Airport",
+    "city": "Singapore"
+   },
+   "distance_nm": 743,
+   "path_nm": 754,
+   "est_flight_duration_min": 126,
+   "daily_flights_avg": 3,
+   "ats_airway": "M635",
+   "departure_runway": "28",
+   "arrival_runway": "02C",
+   "cruise_level": "FL360",
+   "route_string": "WARR/28 WSSS/02C",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/35_WARR_WSSS.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WARR",
+     "description": "Juanda International Airport (Departure, runway 28)",
+     "phase": "SID / Initial Climb",
+     "airway": "M635",
+     "position": {
+      "latitude": -7.37985,
+      "longitude": 112.7869
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "SUB28D",
+     "description": "Departure fix, runway 28 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -7.35611,
+      "longitude": 112.6409
+     },
+     "altitude_ft": 2900,
+     "flight_level": "2900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "SIN02CJ2",
+     "description": "Arrival join point, 30° intercept to the runway 02C final (extrapolated)",
+     "phase": "STAR / Descent",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 1.06201,
+      "longitude": 103.918
+     },
+     "altitude_ft": 5100,
+     "flight_level": "5100 FT",
+     "recommended_airspeed_kts": 220,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "SIN02C",
+     "description": "Initial approach fix, 12 NM final runway 02C (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 1.14463,
+      "longitude": 103.90756
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 5,
+     "code": "WSSS",
+     "description": "Singapore Changi Airport (Arrival, runway 02C)",
+     "phase": "Final Approach",
+     "airway": "M635",
+     "position": {
+      "latitude": 1.34546,
+      "longitude": 103.992
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "CGK-DPS",
+   "corridor": "Java - Bali",
+   "origin": {
+    "iata": "CGK",
+    "icao": "WIII",
+    "airport": "Soekarno-Hatta International Airport",
+    "city": "Jakarta / Tangerang"
+   },
+   "destination": {
+    "iata": "DPS",
+    "icao": "WADD",
+    "airport": "I Gusti Ngurah Rai International Airport",
+    "city": "Denpasar, Bali"
+   },
+   "distance_nm": 530,
+   "path_nm": 533,
+   "est_flight_duration_min": 96,
+   "daily_flights_avg": 3,
+   "ats_airway": "T1 / W16",
+   "departure_runway": "07R",
+   "arrival_runway": "09",
+   "cruise_level": "FL370",
+   "route_string": "WIII/07R WADD/09",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/36_WIII_WADD.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIII",
+     "description": "Soekarno-Hatta International Airport (Departure, runway 07R)",
+     "phase": "SID / Initial Climb",
+     "airway": "T1 / W16",
+     "position": {
+      "latitude": -6.13646,
+      "longitude": 106.659
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "CGK07RD",
+     "description": "Departure fix, runway 07R heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -6.0794,
+      "longitude": 106.79819
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "DPS09",
+     "description": "Initial approach fix, 12 NM final runway 09 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -8.75691,
+      "longitude": 114.95176
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WADD",
+     "description": "I Gusti Ngurah Rai International Airport (Arrival, runway 09)",
+     "phase": "Final Approach",
+     "airway": "T1 / W16",
+     "position": {
+      "latitude": -8.7484,
+      "longitude": 115.16746
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "DPS-CGK",
+   "corridor": "Java - Bali",
+   "origin": {
+    "iata": "DPS",
+    "icao": "WADD",
+    "airport": "I Gusti Ngurah Rai International Airport",
+    "city": "Denpasar, Bali"
+   },
+   "destination": {
+    "iata": "CGK",
+    "icao": "WIII",
+    "airport": "Soekarno-Hatta International Airport",
+    "city": "Jakarta / Tangerang"
+   },
+   "distance_nm": 530,
+   "path_nm": 534,
+   "est_flight_duration_min": 96,
+   "daily_flights_avg": 3,
+   "ats_airway": "T1 / W16",
+   "departure_runway": "27",
+   "arrival_runway": "25L",
+   "cruise_level": "FL360",
+   "route_string": "WADD/27 WIII/25L",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/36_WADD_WIII.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WADD",
+     "description": "I Gusti Ngurah Rai International Airport (Departure, runway 27)",
+     "phase": "SID / Initial Climb",
+     "airway": "T1 / W16",
+     "position": {
+      "latitude": -8.7484,
+      "longitude": 115.16746
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "DPS27D",
+     "description": "Departure fix, runway 27 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -8.75426,
+      "longitude": 115.01912
+     },
+     "altitude_ft": 2900,
+     "flight_level": "2900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "CGK25L",
+     "description": "Initial approach fix, 12 NM final runway 25L (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -6.05399,
+      "longitude": 106.86012
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WIII",
+     "description": "Soekarno-Hatta International Airport (Arrival, runway 25L)",
+     "phase": "Final Approach",
+     "airway": "T1 / W16",
+     "position": {
+      "latitude": -6.13646,
+      "longitude": 106.659
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "SIN-DPS",
+   "corridor": "Singapore - Bali",
+   "origin": {
+    "iata": "SIN",
+    "icao": "WSSS",
+    "airport": "Singapore Changi Airport",
+    "city": "Singapore"
+   },
+   "destination": {
+    "iata": "DPS",
+    "icao": "WADD",
+    "airport": "I Gusti Ngurah Rai International Airport",
+    "city": "Denpasar, Bali"
+   },
+   "distance_nm": 902,
+   "path_nm": 912,
+   "est_flight_duration_min": 149,
+   "daily_flights_avg": 3,
+   "ats_airway": "M635",
+   "departure_runway": "20C",
+   "arrival_runway": "09",
+   "cruise_level": "FL370",
+   "route_string": "WSSS/20C WADD/09",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/37_WSSS_WADD.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WSSS",
+     "description": "Singapore Changi Airport (Departure, runway 20C)",
+     "phase": "SID / Initial Climb",
+     "airway": "M635",
+     "position": {
+      "latitude": 1.34546,
+      "longitude": 103.992
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "SIN20CD",
+     "description": "Departure fix, runway 20C heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 1.20605,
+      "longitude": 103.93338
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "DPS09",
+     "description": "Initial approach fix, 12 NM final runway 09 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -8.75691,
+      "longitude": 114.95176
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WADD",
+     "description": "I Gusti Ngurah Rai International Airport (Arrival, runway 09)",
+     "phase": "Final Approach",
+     "airway": "M635",
+     "position": {
+      "latitude": -8.7484,
+      "longitude": 115.16746
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "DPS-SIN",
+   "corridor": "Singapore - Bali",
+   "origin": {
+    "iata": "DPS",
+    "icao": "WADD",
+    "airport": "I Gusti Ngurah Rai International Airport",
+    "city": "Denpasar, Bali"
+   },
+   "destination": {
+    "iata": "SIN",
+    "icao": "WSSS",
+    "airport": "Singapore Changi Airport",
+    "city": "Singapore"
+   },
+   "distance_nm": 902,
+   "path_nm": 915,
+   "est_flight_duration_min": 149,
+   "daily_flights_avg": 3,
+   "ats_airway": "M635",
+   "departure_runway": "27",
+   "arrival_runway": "02C",
+   "cruise_level": "FL360",
+   "route_string": "WADD/27 WSSS/02C",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/37_WADD_WSSS.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WADD",
+     "description": "I Gusti Ngurah Rai International Airport (Departure, runway 27)",
+     "phase": "SID / Initial Climb",
+     "airway": "M635",
+     "position": {
+      "latitude": -8.7484,
+      "longitude": 115.16746
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "DPS27D",
+     "description": "Departure fix, runway 27 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -8.75426,
+      "longitude": 115.01912
+     },
+     "altitude_ft": 2900,
+     "flight_level": "2900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "SIN02CJ2",
+     "description": "Arrival join point, 30° intercept to the runway 02C final (extrapolated)",
+     "phase": "STAR / Descent",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 1.06201,
+      "longitude": 103.918
+     },
+     "altitude_ft": 5100,
+     "flight_level": "5100 FT",
+     "recommended_airspeed_kts": 220,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "SIN02C",
+     "description": "Initial approach fix, 12 NM final runway 02C (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 1.14463,
+      "longitude": 103.90756
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 5,
+     "code": "WSSS",
+     "description": "Singapore Changi Airport (Arrival, runway 02C)",
+     "phase": "Final Approach",
+     "airway": "M635",
+     "position": {
+      "latitude": 1.34546,
+      "longitude": 103.992
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "UPG-DPS",
+   "corridor": "Sulawesi - Bali",
+   "origin": {
+    "iata": "UPG",
+    "icao": "WAAA",
+    "airport": "Sultan Hasanuddin International Airport",
+    "city": "Makassar / Maros"
+   },
+   "destination": {
+    "iata": "DPS",
+    "icao": "WADD",
+    "airport": "I Gusti Ngurah Rai International Airport",
+    "city": "Denpasar, Bali"
+   },
+   "distance_nm": 342,
+   "path_nm": 345,
+   "est_flight_duration_min": 69,
+   "daily_flights_avg": 3,
+   "ats_airway": "direct",
+   "departure_runway": "21",
+   "arrival_runway": "27",
+   "cruise_level": "FL360",
+   "route_string": "WAAA/21 WADD/27",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/38_WAAA_WADD.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WAAA",
+     "description": "Sultan Hasanuddin International Airport (Departure, runway 21)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": -5.08016,
+      "longitude": 119.551
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "UPG21D",
+     "description": "Departure fix, runway 21 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -5.20775,
+      "longitude": 119.47733
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "DPS27",
+     "description": "Initial approach fix, 12 NM final runway 27 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -8.73978,
+      "longitude": 115.38315
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WADD",
+     "description": "I Gusti Ngurah Rai International Airport (Arrival, runway 27)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": -8.7484,
+      "longitude": 115.16746
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "DPS-UPG",
+   "corridor": "Sulawesi - Bali",
+   "origin": {
+    "iata": "DPS",
+    "icao": "WADD",
+    "airport": "I Gusti Ngurah Rai International Airport",
+    "city": "Denpasar, Bali"
+   },
+   "destination": {
+    "iata": "UPG",
+    "icao": "WAAA",
+    "airport": "Sultan Hasanuddin International Airport",
+    "city": "Makassar / Maros"
+   },
+   "distance_nm": 342,
+   "path_nm": 344,
+   "est_flight_duration_min": 69,
+   "daily_flights_avg": 3,
+   "ats_airway": "direct",
+   "departure_runway": "09",
+   "arrival_runway": "03",
+   "cruise_level": "FL350",
+   "route_string": "WADD/09 WAAA/03",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/38_WADD_WAAA.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WADD",
+     "description": "I Gusti Ngurah Rai International Airport (Departure, runway 09)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": -8.7484,
+      "longitude": 115.16746
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "DPS09D",
+     "description": "Departure fix, runway 09 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -8.74249,
+      "longitude": 115.3158
+     },
+     "altitude_ft": 2900,
+     "flight_level": "2900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "UPG03",
+     "description": "Initial approach fix, 12 NM final runway 03 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -5.2655,
+      "longitude": 119.44397
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WAAA",
+     "description": "Sultan Hasanuddin International Airport (Arrival, runway 03)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": -5.08016,
+      "longitude": 119.551
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "SUB-DPS",
+   "corridor": "Java - Bali",
+   "origin": {
+    "iata": "SUB",
+    "icao": "WARR",
+    "airport": "Juanda International Airport",
+    "city": "Surabaya"
+   },
+   "destination": {
+    "iata": "DPS",
+    "icao": "WADD",
+    "airport": "I Gusti Ngurah Rai International Airport",
+    "city": "Denpasar, Bali"
+   },
+   "distance_nm": 164,
+   "path_nm": 167,
+   "est_flight_duration_min": 43,
+   "daily_flights_avg": 3,
+   "ats_airway": "direct",
+   "departure_runway": "10",
+   "arrival_runway": "09",
+   "cruise_level": "FL230",
+   "route_string": "WARR/10 WADD/09",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/39_WARR_WADD.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WARR",
+     "description": "Juanda International Airport (Departure, runway 10)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": -7.37985,
+      "longitude": 112.7869
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "SUB10D",
+     "description": "Departure fix, runway 10 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -7.40354,
+      "longitude": 112.93292
+     },
+     "altitude_ft": 2900,
+     "flight_level": "2900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "DPS09",
+     "description": "Initial approach fix, 12 NM final runway 09 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -8.75691,
+      "longitude": 114.95176
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WADD",
+     "description": "I Gusti Ngurah Rai International Airport (Arrival, runway 09)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": -8.7484,
+      "longitude": 115.16746
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "DPS-SUB",
+   "corridor": "Java - Bali",
+   "origin": {
+    "iata": "DPS",
+    "icao": "WADD",
+    "airport": "I Gusti Ngurah Rai International Airport",
+    "city": "Denpasar, Bali"
+   },
+   "destination": {
+    "iata": "SUB",
+    "icao": "WARR",
+    "airport": "Juanda International Airport",
+    "city": "Surabaya"
+   },
+   "distance_nm": 164,
+   "path_nm": 166,
+   "est_flight_duration_min": 43,
+   "daily_flights_avg": 3,
+   "ats_airway": "direct",
+   "departure_runway": "27",
+   "arrival_runway": "28",
+   "cruise_level": "FL230",
+   "route_string": "WADD/27 WARR/28",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/39_WADD_WARR.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WADD",
+     "description": "I Gusti Ngurah Rai International Airport (Departure, runway 27)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": -8.7484,
+      "longitude": 115.16746
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "DPS27D",
+     "description": "Departure fix, runway 27 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -8.75426,
+      "longitude": 115.01912
+     },
+     "altitude_ft": 2900,
+     "flight_level": "2900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "SUB28",
+     "description": "Initial approach fix, 12 NM final runway 28 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -7.41428,
+      "longitude": 112.99923
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WARR",
+     "description": "Juanda International Airport (Arrival, runway 28)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": -7.37985,
+      "longitude": 112.7869
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "BDO-DPS",
+   "corridor": "Java - Bali",
+   "origin": {
+    "iata": "BDO",
+    "icao": "WICC",
+    "airport": "Husein Sastranegara International Airport",
+    "city": "Bandung"
+   },
+   "destination": {
+    "iata": "DPS",
+    "icao": "WADD",
+    "airport": "I Gusti Ngurah Rai International Airport",
+    "city": "Denpasar, Bali"
+   },
+   "distance_nm": 465,
+   "path_nm": 465,
+   "est_flight_duration_min": 86,
+   "daily_flights_avg": 3,
+   "ats_airway": "T1 / W17",
+   "departure_runway": "11",
+   "arrival_runway": "09",
+   "cruise_level": "FL370",
+   "route_string": "WICC/11 WADD/09",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/40_WICC_WADD.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WICC",
+     "description": "Husein Sastranegara International Airport (Departure, runway 11)",
+     "phase": "SID / Initial Climb",
+     "airway": "T1 / W17",
+     "position": {
+      "latitude": -6.90062,
+      "longitude": 107.5765
+     },
+     "altitude_ft": 2400,
+     "flight_level": "2400 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "BDO11D",
+     "description": "Departure fix, runway 11 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -6.94799,
+      "longitude": 107.71281
+     },
+     "altitude_ft": 5300,
+     "flight_level": "5300 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "DPS09",
+     "description": "Initial approach fix, 12 NM final runway 09 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -8.75691,
+      "longitude": 114.95176
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WADD",
+     "description": "I Gusti Ngurah Rai International Airport (Arrival, runway 09)",
+     "phase": "Final Approach",
+     "airway": "T1 / W17",
+     "position": {
+      "latitude": -8.7484,
+      "longitude": 115.16746
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "DPS-BDO",
+   "corridor": "Java - Bali",
+   "origin": {
+    "iata": "DPS",
+    "icao": "WADD",
+    "airport": "I Gusti Ngurah Rai International Airport",
+    "city": "Denpasar, Bali"
+   },
+   "destination": {
+    "iata": "BDO",
+    "icao": "WICC",
+    "airport": "Husein Sastranegara International Airport",
+    "city": "Bandung"
+   },
+   "distance_nm": 465,
+   "path_nm": 465,
+   "est_flight_duration_min": 86,
+   "daily_flights_avg": 3,
+   "ats_airway": "T1 / W17",
+   "departure_runway": "27",
+   "arrival_runway": "29",
+   "cruise_level": "FL360",
+   "route_string": "WADD/27 WICC/29",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/40_WADD_WICC.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WADD",
+     "description": "I Gusti Ngurah Rai International Airport (Departure, runway 27)",
+     "phase": "SID / Initial Climb",
+     "airway": "T1 / W17",
+     "position": {
+      "latitude": -8.7484,
+      "longitude": 115.16746
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "DPS27D",
+     "description": "Departure fix, runway 27 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -8.75426,
+      "longitude": 115.01912
+     },
+     "altitude_ft": 2900,
+     "flight_level": "2900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "BDO29",
+     "description": "Initial approach fix, 12 NM final runway 29 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -6.96999,
+      "longitude": 107.77616
+     },
+     "altitude_ft": 5900,
+     "flight_level": "5900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WICC",
+     "description": "Husein Sastranegara International Airport (Arrival, runway 29)",
+     "phase": "Final Approach",
+     "airway": "T1 / W17",
+     "position": {
+      "latitude": -6.90062,
+      "longitude": 107.5765
+     },
+     "altitude_ft": 2400,
+     "flight_level": "2400 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "BDO-SUB",
+   "corridor": "Java trunk",
+   "origin": {
+    "iata": "BDO",
+    "icao": "WICC",
+    "airport": "Husein Sastranegara International Airport",
+    "city": "Bandung"
+   },
+   "destination": {
+    "iata": "SUB",
+    "icao": "WARR",
+    "airport": "Juanda International Airport",
+    "city": "Surabaya"
+   },
+   "distance_nm": 312,
+   "path_nm": 312,
+   "est_flight_duration_min": 65,
+   "daily_flights_avg": 3,
+   "ats_airway": "W17",
+   "departure_runway": "11",
+   "arrival_runway": "10",
+   "cruise_level": "FL310",
+   "route_string": "WICC/11 WARR/10",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/41_WICC_WARR.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WICC",
+     "description": "Husein Sastranegara International Airport (Departure, runway 11)",
+     "phase": "SID / Initial Climb",
+     "airway": "W17",
+     "position": {
+      "latitude": -6.90062,
+      "longitude": 107.5765
+     },
+     "altitude_ft": 2400,
+     "flight_level": "2400 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "BDO11D",
+     "description": "Departure fix, runway 11 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -6.94799,
+      "longitude": 107.71281
+     },
+     "altitude_ft": 5300,
+     "flight_level": "5300 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "SUB10",
+     "description": "Initial approach fix, 12 NM final runway 10 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -7.34532,
+      "longitude": 112.57461
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WARR",
+     "description": "Juanda International Airport (Arrival, runway 10)",
+     "phase": "Final Approach",
+     "airway": "W17",
+     "position": {
+      "latitude": -7.37985,
+      "longitude": 112.7869
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "SUB-BDO",
+   "corridor": "Java trunk",
+   "origin": {
+    "iata": "SUB",
+    "icao": "WARR",
+    "airport": "Juanda International Airport",
+    "city": "Surabaya"
+   },
+   "destination": {
+    "iata": "BDO",
+    "icao": "WICC",
+    "airport": "Husein Sastranegara International Airport",
+    "city": "Bandung"
+   },
+   "distance_nm": 312,
+   "path_nm": 312,
+   "est_flight_duration_min": 65,
+   "daily_flights_avg": 3,
+   "ats_airway": "W17",
+   "departure_runway": "28",
+   "arrival_runway": "29",
+   "cruise_level": "FL320",
+   "route_string": "WARR/28 WICC/29",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/41_WARR_WICC.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WARR",
+     "description": "Juanda International Airport (Departure, runway 28)",
+     "phase": "SID / Initial Climb",
+     "airway": "W17",
+     "position": {
+      "latitude": -7.37985,
+      "longitude": 112.7869
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "SUB28D",
+     "description": "Departure fix, runway 28 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -7.35611,
+      "longitude": 112.6409
+     },
+     "altitude_ft": 2900,
+     "flight_level": "2900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "BDO29",
+     "description": "Initial approach fix, 12 NM final runway 29 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -6.96999,
+      "longitude": 107.77616
+     },
+     "altitude_ft": 5900,
+     "flight_level": "5900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WICC",
+     "description": "Husein Sastranegara International Airport (Arrival, runway 29)",
+     "phase": "Final Approach",
+     "airway": "W17",
+     "position": {
+      "latitude": -6.90062,
+      "longitude": 107.5765
+     },
+     "altitude_ft": 2400,
+     "flight_level": "2400 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "KNO-DPS",
+   "corridor": "Sumatra - Bali",
+   "origin": {
+    "iata": "KNO",
+    "icao": "WIMM",
+    "airport": "Kualanamu International Airport",
+    "city": "Medan / Deli Serdang"
+   },
+   "destination": {
+    "iata": "DPS",
+    "icao": "WADD",
+    "airport": "I Gusti Ngurah Rai International Airport",
+    "city": "Denpasar, Bali"
+   },
+   "distance_nm": 1227,
+   "path_nm": 1238,
+   "est_flight_duration_min": 195,
+   "daily_flights_avg": 3,
+   "ats_airway": "W12 / T5",
+   "departure_runway": "05",
+   "arrival_runway": "09",
+   "cruise_level": "FL370",
+   "route_string": "WIMM/05 WADD/09",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/42_WIMM_WADD.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIMM",
+     "description": "Kualanamu International Airport (Departure, runway 05)",
+     "phase": "SID / Initial Climb",
+     "airway": "W12 / T5",
+     "position": {
+      "latitude": 3.63787,
+      "longitude": 98.87053
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "KNO05D",
+     "description": "Departure fix, runway 05 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 3.74438,
+      "longitude": 98.97653
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "DPS09",
+     "description": "Initial approach fix, 12 NM final runway 09 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -8.75691,
+      "longitude": 114.95176
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WADD",
+     "description": "I Gusti Ngurah Rai International Airport (Arrival, runway 09)",
+     "phase": "Final Approach",
+     "airway": "W12 / T5",
+     "position": {
+      "latitude": -8.7484,
+      "longitude": 115.16746
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "DPS-KNO",
+   "corridor": "Sumatra - Bali",
+   "origin": {
+    "iata": "DPS",
+    "icao": "WADD",
+    "airport": "I Gusti Ngurah Rai International Airport",
+    "city": "Denpasar, Bali"
+   },
+   "destination": {
+    "iata": "KNO",
+    "icao": "WIMM",
+    "airport": "Kualanamu International Airport",
+    "city": "Medan / Deli Serdang"
+   },
+   "distance_nm": 1227,
+   "path_nm": 1242,
+   "est_flight_duration_min": 195,
+   "daily_flights_avg": 3,
+   "ats_airway": "W12 / T5",
+   "departure_runway": "27",
+   "arrival_runway": "23",
+   "cruise_level": "FL360",
+   "route_string": "WADD/27 WIMM/23",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/42_WADD_WIMM.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WADD",
+     "description": "I Gusti Ngurah Rai International Airport (Departure, runway 27)",
+     "phase": "SID / Initial Climb",
+     "airway": "W12 / T5",
+     "position": {
+      "latitude": -8.7484,
+      "longitude": 115.16746
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "DPS27D",
+     "description": "Departure fix, runway 27 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -8.75426,
+      "longitude": 115.01912
+     },
+     "altitude_ft": 2900,
+     "flight_level": "2900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "KNO23J",
+     "description": "Arrival join point, 30° intercept to the runway 23 final (extrapolated)",
+     "phase": "STAR / Descent",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 3.81347,
+      "longitude": 99.10412
+     },
+     "altitude_ft": 5100,
+     "flight_level": "5100 FT",
+     "recommended_airspeed_kts": 220,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "KNO23",
+     "description": "Initial approach fix, 12 NM final runway 23 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 3.79164,
+      "longitude": 99.02358
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 5,
+     "code": "WIMM",
+     "description": "Kualanamu International Airport (Arrival, runway 23)",
+     "phase": "Final Approach",
+     "airway": "W12 / T5",
+     "position": {
+      "latitude": 3.63787,
+      "longitude": 98.87053
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "SIN-KJT",
+   "corridor": "Singapore - Java",
+   "origin": {
+    "iata": "SIN",
+    "icao": "WSSS",
+    "airport": "Singapore Changi Airport",
+    "city": "Singapore"
+   },
+   "destination": {
+    "iata": "KJT",
+    "icao": "WICA",
+    "airport": "Kertajati International Airport",
+    "city": "Majalengka"
+   },
+   "distance_nm": 541,
+   "path_nm": 545,
+   "est_flight_duration_min": 97,
+   "daily_flights_avg": 0.6,
+   "ats_airway": "M635",
+   "departure_runway": "20C",
+   "arrival_runway": "14",
+   "cruise_level": "FL370",
+   "route_string": "WSSS/20C WICA/14",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/43_WSSS_WICA.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WSSS",
+     "description": "Singapore Changi Airport (Departure, runway 20C)",
+     "phase": "SID / Initial Climb",
+     "airway": "M635",
+     "position": {
+      "latitude": 1.34546,
+      "longitude": 103.992
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "SIN20CD",
+     "description": "Departure fix, runway 20C heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 1.20605,
+      "longitude": 103.93338
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "KJT14",
+     "description": "Initial approach fix, 12 NM final runway 14 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -6.4837,
+      "longitude": 108.02785
+     },
+     "altitude_ft": 3600,
+     "flight_level": "3600 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WICA",
+     "description": "Kertajati International Airport (Arrival, runway 14)",
+     "phase": "Final Approach",
+     "airway": "M635",
+     "position": {
+      "latitude": -6.64739,
+      "longitude": 108.16558
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "KJT-SIN",
+   "corridor": "Singapore - Java",
+   "origin": {
+    "iata": "KJT",
+    "icao": "WICA",
+    "airport": "Kertajati International Airport",
+    "city": "Majalengka"
+   },
+   "destination": {
+    "iata": "SIN",
+    "icao": "WSSS",
+    "airport": "Singapore Changi Airport",
+    "city": "Singapore"
+   },
+   "distance_nm": 541,
+   "path_nm": 546,
+   "est_flight_duration_min": 97,
+   "daily_flights_avg": 0.6,
+   "ats_airway": "M635",
+   "departure_runway": "32",
+   "arrival_runway": "02C",
+   "cruise_level": "FL360",
+   "route_string": "WICA/32 WSSS/02C",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/43_WICA_WSSS.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WICA",
+     "description": "Kertajati International Airport (Departure, runway 32)",
+     "phase": "SID / Initial Climb",
+     "airway": "M635",
+     "position": {
+      "latitude": -6.64739,
+      "longitude": 108.16558
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "KJT32D",
+     "description": "Departure fix, runway 32 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -6.53482,
+      "longitude": 108.07085
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "SIN02C",
+     "description": "Initial approach fix, 12 NM final runway 02C (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 1.14463,
+      "longitude": 103.90756
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WSSS",
+     "description": "Singapore Changi Airport (Arrival, runway 02C)",
+     "phase": "Final Approach",
+     "airway": "M635",
+     "position": {
+      "latitude": 1.34546,
+      "longitude": 103.992
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "KNO-SBG",
+   "corridor": "North Sumatra - Aceh",
+   "origin": {
+    "iata": "KNO",
+    "icao": "WIMM",
+    "airport": "Kualanamu International Airport",
+    "city": "Medan / Deli Serdang"
+   },
+   "destination": {
+    "iata": "SBG",
+    "icao": "WITN",
+    "airport": "Maimun Saleh Airport",
+    "city": "Sabang, Weh island"
+   },
+   "distance_nm": 250,
+   "path_nm": 259,
+   "est_flight_duration_min": 73,
+   "daily_flights_avg": 1,
+   "ats_airway": "direct",
+   "departure_runway": "23",
+   "arrival_runway": "28",
+   "cruise_level": "FL140",
+   "route_string": "WIMM/23 WITN/28",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/44_WIMM_WITN.json",
+    "note": "Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIMM",
+     "description": "Kualanamu International Airport (Departure, runway 23)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 3.63787,
+      "longitude": 98.87053
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "KNO23D",
+     "description": "Departure fix, runway 23 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 3.53136,
+      "longitude": 98.76456
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "SBG28",
+     "description": "Initial approach fix, 12 NM final runway 28 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 5.84611,
+      "longitude": 95.54662
+     },
+     "altitude_ft": 3900,
+     "flight_level": "3900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WITN",
+     "description": "Maimun Saleh Airport (Arrival, runway 28)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": 5.87476,
+      "longitude": 95.33934
+     },
+     "altitude_ft": 400,
+     "flight_level": "400 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "SBG-KNO",
+   "corridor": "North Sumatra - Aceh",
+   "origin": {
+    "iata": "SBG",
+    "icao": "WITN",
+    "airport": "Maimun Saleh Airport",
+    "city": "Sabang, Weh island"
+   },
+   "destination": {
+    "iata": "KNO",
+    "icao": "WIMM",
+    "airport": "Kualanamu International Airport",
+    "city": "Medan / Deli Serdang"
+   },
+   "distance_nm": 250,
+   "path_nm": 264,
+   "est_flight_duration_min": 73,
+   "daily_flights_avg": 1,
+   "ats_airway": "direct",
+   "departure_runway": "10",
+   "arrival_runway": "05",
+   "cruise_level": "FL150",
+   "route_string": "WITN/10 WIMM/05",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/44_WITN_WIMM.json",
+    "note": "Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WITN",
+     "description": "Maimun Saleh Airport (Departure, runway 10)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 5.87476,
+      "longitude": 95.33934
+     },
+     "altitude_ft": 400,
+     "flight_level": "400 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "SBG10D",
+     "description": "Departure fix, runway 10 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 5.85528,
+      "longitude": 95.48029
+     },
+     "altitude_ft": 3200,
+     "flight_level": "3200 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "KNO05J2",
+     "description": "Arrival join point, 30° intercept to the runway 05 final (extrapolated)",
+     "phase": "STAR / Descent",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 3.46224,
+      "longitude": 98.63702
+     },
+     "altitude_ft": 5100,
+     "flight_level": "5100 FT",
+     "recommended_airspeed_kts": 220,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "KNO05",
+     "description": "Initial approach fix, 12 NM final runway 05 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 3.48408,
+      "longitude": 98.71753
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 5,
+     "code": "WIMM",
+     "description": "Kualanamu International Airport (Arrival, runway 05)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": 3.63787,
+      "longitude": 98.87053
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "BTJ-SBG",
+   "corridor": "Aceh",
+   "origin": {
+    "iata": "BTJ",
+    "icao": "WITT",
+    "airport": "Sultan Iskandar Muda International Airport",
+    "city": "Banda Aceh"
+   },
+   "destination": {
+    "iata": "SBG",
+    "icao": "WITN",
+    "airport": "Maimun Saleh Airport",
+    "city": "Sabang, Weh island"
+   },
+   "distance_nm": 22,
+   "path_nm": 42,
+   "est_flight_duration_min": 17,
+   "daily_flights_avg": 1,
+   "ats_airway": "direct",
+   "departure_runway": "35",
+   "arrival_runway": "28",
+   "cruise_level": "6000 ft",
+   "route_string": "WITT/35 WITN/28",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/45_WITT_WITN.json",
+    "note": "Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WITT",
+     "description": "Sultan Iskandar Muda International Airport (Departure, runway 35)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 5.52573,
+      "longitude": 95.41985
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "BTJ35D",
+     "description": "Departure fix, runway 35 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 5.66947,
+      "longitude": 95.3902
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "SBG28J",
+     "description": "Arrival join point, 30° intercept to the runway 28 final (extrapolated)",
+     "phase": "STAR / Descent",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 5.79495,
+      "longitude": 95.61267
+     },
+     "altitude_ft": 5500,
+     "flight_level": "5500 FT",
+     "recommended_airspeed_kts": 220,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "SBG28",
+     "description": "Initial approach fix, 12 NM final runway 28 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 5.84611,
+      "longitude": 95.54662
+     },
+     "altitude_ft": 3900,
+     "flight_level": "3900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 5,
+     "code": "WITN",
+     "description": "Maimun Saleh Airport (Arrival, runway 28)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": 5.87476,
+      "longitude": 95.33934
+     },
+     "altitude_ft": 400,
+     "flight_level": "400 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "SBG-BTJ",
+   "corridor": "Aceh",
+   "origin": {
+    "iata": "SBG",
+    "icao": "WITN",
+    "airport": "Maimun Saleh Airport",
+    "city": "Sabang, Weh island"
+   },
+   "destination": {
+    "iata": "BTJ",
+    "icao": "WITT",
+    "airport": "Sultan Iskandar Muda International Airport",
+    "city": "Banda Aceh"
+   },
+   "distance_nm": 22,
+   "path_nm": 31,
+   "est_flight_duration_min": 17,
+   "daily_flights_avg": 1,
+   "ats_airway": "direct",
+   "departure_runway": "10",
+   "arrival_runway": "17",
+   "cruise_level": "4000 ft",
+   "route_string": "WITN/10 WITT/17",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/45_WITN_WITT.json",
+    "note": "Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WITN",
+     "description": "Maimun Saleh Airport (Departure, runway 10)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 5.87476,
+      "longitude": 95.33934
+     },
+     "altitude_ft": 400,
+     "flight_level": "400 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "SBG10D",
+     "description": "Departure fix, runway 10 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 5.85528,
+      "longitude": 95.48029
+     },
+     "altitude_ft": 3200,
+     "flight_level": "3200 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "BTJ17",
+     "description": "Initial approach fix, 12 NM final runway 17 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 5.73473,
+      "longitude": 95.37673
+     },
+     "altitude_ft": 3600,
+     "flight_level": "3600 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WITT",
+     "description": "Sultan Iskandar Muda International Airport (Arrival, runway 17)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": 5.52573,
+      "longitude": 95.41985
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "BTJ-PEN",
+   "corridor": "Aceh - Penang",
+   "origin": {
+    "iata": "BTJ",
+    "icao": "WITT",
+    "airport": "Sultan Iskandar Muda International Airport",
+    "city": "Banda Aceh"
+   },
+   "destination": {
+    "iata": "PEN",
+    "icao": "WMKP",
+    "airport": "Penang International Airport",
+    "city": "Penang / Bayan Lepas"
+   },
+   "distance_nm": 291,
+   "path_nm": 302,
+   "est_flight_duration_min": 83,
+   "daily_flights_avg": 1,
+   "ats_airway": "direct",
+   "departure_runway": "17",
+   "arrival_runway": "04",
+   "cruise_level": "FL150",
+   "route_string": "WITT/17 WMKP/04",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/46_WITT_WMKP.json",
+    "note": "Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WITT",
+     "description": "Sultan Iskandar Muda International Airport (Departure, runway 17)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 5.52573,
+      "longitude": 95.41985
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "BTJ17D",
+     "description": "Departure fix, runway 17 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 5.382,
+      "longitude": 95.44948
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "PEN04",
+     "description": "Initial approach fix, 12 NM final runway 04 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 5.13614,
+      "longitude": 100.134
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WMKP",
+     "description": "Penang International Airport (Arrival, runway 04)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": 5.29714,
+      "longitude": 100.277
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "PEN-BTJ",
+   "corridor": "Aceh - Penang",
+   "origin": {
+    "iata": "PEN",
+    "icao": "WMKP",
+    "airport": "Penang International Airport",
+    "city": "Penang / Bayan Lepas"
+   },
+   "destination": {
+    "iata": "BTJ",
+    "icao": "WITT",
+    "airport": "Sultan Iskandar Muda International Airport",
+    "city": "Banda Aceh"
+   },
+   "distance_nm": 291,
+   "path_nm": 305,
+   "est_flight_duration_min": 83,
+   "daily_flights_avg": 1,
+   "ats_airway": "direct",
+   "departure_runway": "22",
+   "arrival_runway": "35",
+   "cruise_level": "FL140",
+   "route_string": "WMKP/22 WITT/35",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/46_WMKP_WITT.json",
+    "note": "Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WMKP",
+     "description": "Penang International Airport (Departure, runway 22)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 5.29714,
+      "longitude": 100.277
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "PEN22D",
+     "description": "Departure fix, runway 22 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 5.18605,
+      "longitude": 100.17832
+     },
+     "altitude_ft": 2900,
+     "flight_level": "2900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "BTJ35J",
+     "description": "Arrival join point, 30° intercept to the runway 35 final (extrapolated)",
+     "phase": "STAR / Descent",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 5.25445,
+      "longitude": 95.51845
+     },
+     "altitude_ft": 5200,
+     "flight_level": "5200 FT",
+     "recommended_airspeed_kts": 220,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "BTJ35",
+     "description": "Initial approach fix, 12 NM final runway 35 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 5.31673,
+      "longitude": 95.46293
+     },
+     "altitude_ft": 3600,
+     "flight_level": "3600 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 5,
+     "code": "WITT",
+     "description": "Sultan Iskandar Muda International Airport (Arrival, runway 35)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": 5.52573,
+      "longitude": 95.41985
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "YIA-SOC",
+   "corridor": "Central Java",
+   "origin": {
+    "iata": "YIA",
+    "icao": "WAHI",
+    "airport": "Yogyakarta International Airport",
+    "city": "Kulon Progo / Yogyakarta"
+   },
+   "destination": {
+    "iata": "SOC",
+    "icao": "WAHQ",
+    "airport": "Adi Soemarmo International Airport",
+    "city": "Surakarta (Solo)"
+   },
+   "distance_nm": 48,
+   "path_nm": 53,
+   "est_flight_duration_min": 24,
+   "daily_flights_avg": 1,
+   "ats_airway": "direct",
+   "departure_runway": "11",
+   "arrival_runway": "08",
+   "cruise_level": "7000 ft",
+   "route_string": "WAHI/11 WAHQ/08",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/47_WAHI_WAHQ.json",
+    "note": "Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WAHI",
+     "description": "Yogyakarta International Airport (Departure, runway 11)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": -7.90531,
+      "longitude": 110.05725
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "YIA11D",
+     "description": "Departure fix, runway 11 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -7.95634,
+      "longitude": 110.19736
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "SOC08",
+     "description": "Initial approach fix, 12 NM final runway 08 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -7.56253,
+      "longitude": 110.54896
+     },
+     "altitude_ft": 3900,
+     "flight_level": "3900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WAHQ",
+     "description": "Adi Soemarmo International Airport (Arrival, runway 08)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": -7.51607,
+      "longitude": 110.75715
+     },
+     "altitude_ft": 400,
+     "flight_level": "400 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "SOC-YIA",
+   "corridor": "Central Java",
+   "origin": {
+    "iata": "SOC",
+    "icao": "WAHQ",
+    "airport": "Adi Soemarmo International Airport",
+    "city": "Surakarta (Solo)"
+   },
+   "destination": {
+    "iata": "YIA",
+    "icao": "WAHI",
+    "airport": "Yogyakarta International Airport",
+    "city": "Kulon Progo / Yogyakarta"
+   },
+   "distance_nm": 48,
+   "path_nm": 56,
+   "est_flight_duration_min": 24,
+   "daily_flights_avg": 1,
+   "ats_airway": "direct",
+   "departure_runway": "26",
+   "arrival_runway": "29",
+   "cruise_level": "6000 ft",
+   "route_string": "WAHQ/26 WAHI/29",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/47_WAHQ_WAHI.json",
+    "note": "Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WAHQ",
+     "description": "Adi Soemarmo International Airport (Departure, runway 26)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": -7.51607,
+      "longitude": 110.75715
+     },
+     "altitude_ft": 400,
+     "flight_level": "400 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "SOC26D",
+     "description": "Departure fix, runway 26 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -7.54791,
+      "longitude": 110.61453
+     },
+     "altitude_ft": 3300,
+     "flight_level": "3300 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "YIA29J",
+     "description": "Arrival join point, 30° intercept to the runway 29 final (extrapolated)",
+     "phase": "STAR / Descent",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -7.96514,
+      "longitude": 110.34337
+     },
+     "altitude_ft": 5100,
+     "flight_level": "5100 FT",
+     "recommended_airspeed_kts": 220,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "YIA29",
+     "description": "Initial approach fix, 12 NM final runway 29 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -7.97932,
+      "longitude": 110.26051
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 5,
+     "code": "WAHI",
+     "description": "Yogyakarta International Airport (Arrival, runway 29)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": -7.90531,
+      "longitude": 110.05725
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "KNO-DTB",
+   "corridor": "North Sumatra",
+   "origin": {
+    "iata": "KNO",
+    "icao": "WIMM",
+    "airport": "Kualanamu International Airport",
+    "city": "Medan / Deli Serdang"
+   },
+   "destination": {
+    "iata": "DTB",
+    "icao": "WIMN",
+    "airport": "Raja Sisingamangaraja XII International Airport",
+    "city": "Siborong-Borong / Lake Toba"
+   },
+   "distance_nm": 83,
+   "path_nm": 100,
+   "est_flight_duration_min": 32,
+   "daily_flights_avg": 1,
+   "ats_airway": "direct",
+   "departure_runway": "23",
+   "arrival_runway": "09",
+   "cruise_level": "9000 ft",
+   "route_string": "WIMM/23 WIMN/09",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/48_WIMM_WIMN.json",
+    "note": "Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIMM",
+     "description": "Kualanamu International Airport (Departure, runway 23)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 3.63787,
+      "longitude": 98.87053
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "KNO23D",
+     "description": "Departure fix, runway 23 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 3.53136,
+      "longitude": 98.76456
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "DTB09J",
+     "description": "Arrival join point, 30° intercept to the runway 09 final (extrapolated)",
+     "phase": "Cruise",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 2.31415,
+      "longitude": 98.70424
+     },
+     "altitude_ft": 9000,
+     "flight_level": "9000 FT",
+     "recommended_airspeed_kts": 220,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "DTB09",
+     "description": "Initial approach fix, 12 NM final runway 09 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 2.26928,
+      "longitude": 98.77445
+     },
+     "altitude_ft": 8200,
+     "flight_level": "8200 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 5,
+     "code": "WIMN",
+     "description": "Raja Sisingamangaraja XII International Airport (Arrival, runway 09)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": 2.25969,
+      "longitude": 98.98618
+     },
+     "altitude_ft": 4700,
+     "flight_level": "4700 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "DTB-KNO",
+   "corridor": "North Sumatra",
+   "origin": {
+    "iata": "DTB",
+    "icao": "WIMN",
+    "airport": "Raja Sisingamangaraja XII International Airport",
+    "city": "Siborong-Borong / Lake Toba"
+   },
+   "destination": {
+    "iata": "KNO",
+    "icao": "WIMM",
+    "airport": "Kualanamu International Airport",
+    "city": "Medan / Deli Serdang"
+   },
+   "distance_nm": 83,
+   "path_nm": 95,
+   "est_flight_duration_min": 32,
+   "daily_flights_avg": 1,
+   "ats_airway": "direct",
+   "departure_runway": "27",
+   "arrival_runway": "05",
+   "cruise_level": "8000 ft",
+   "route_string": "WIMN/27 WIMM/05",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/48_WIMN_WIMM.json",
+    "note": "Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIMN",
+     "description": "Raja Sisingamangaraja XII International Airport (Departure, runway 27)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 2.25969,
+      "longitude": 98.98618
+     },
+     "altitude_ft": 4700,
+     "flight_level": "4700 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "DTB27D",
+     "description": "Departure fix, runway 27 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 2.26626,
+      "longitude": 98.84106
+     },
+     "altitude_ft": 7500,
+     "flight_level": "7500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "KNO05",
+     "description": "Initial approach fix, 12 NM final runway 05 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 3.48408,
+      "longitude": 98.71753
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WIMM",
+     "description": "Kualanamu International Airport (Arrival, runway 05)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": 3.63787,
+      "longitude": 98.87053
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "KNO-FLZ",
+   "corridor": "North Sumatra",
+   "origin": {
+    "iata": "KNO",
+    "icao": "WIMM",
+    "airport": "Kualanamu International Airport",
+    "city": "Medan / Deli Serdang"
+   },
+   "destination": {
+    "iata": "FLZ",
+    "icao": "WIMS",
+    "airport": "Dr. Ferdinand Lumban Tobing Airport",
+    "city": "Sibolga / Pinangsori"
+   },
+   "distance_nm": 125,
+   "path_nm": 133,
+   "est_flight_duration_min": 42,
+   "daily_flights_avg": 1,
+   "ats_airway": "direct",
+   "departure_runway": "23",
+   "arrival_runway": "12",
+   "cruise_level": "FL110",
+   "route_string": "WIMM/23 WIMS/12",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/49_WIMM_WIMS.json",
+    "note": "Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIMM",
+     "description": "Kualanamu International Airport (Departure, runway 23)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 3.63787,
+      "longitude": 98.87053
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "KNO23D",
+     "description": "Departure fix, runway 23 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 3.53136,
+      "longitude": 98.76456
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "FLZ12",
+     "description": "Initial approach fix, 12 NM final runway 12 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 1.67531,
+      "longitude": 98.71324
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WIMS",
+     "description": "Dr. Ferdinand Lumban Tobing Airport (Arrival, runway 12)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": 1.55744,
+      "longitude": 98.88676
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "FLZ-KNO",
+   "corridor": "North Sumatra",
+   "origin": {
+    "iata": "FLZ",
+    "icao": "WIMS",
+    "airport": "Dr. Ferdinand Lumban Tobing Airport",
+    "city": "Sibolga / Pinangsori"
+   },
+   "destination": {
+    "iata": "KNO",
+    "icao": "WIMM",
+    "airport": "Kualanamu International Airport",
+    "city": "Medan / Deli Serdang"
+   },
+   "distance_nm": 125,
+   "path_nm": 132,
+   "est_flight_duration_min": 42,
+   "daily_flights_avg": 1,
+   "ats_airway": "direct",
+   "departure_runway": "30",
+   "arrival_runway": "05",
+   "cruise_level": "10000 ft",
+   "route_string": "WIMS/30 WIMM/05",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/49_WIMS_WIMM.json",
+    "note": "Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIMS",
+     "description": "Dr. Ferdinand Lumban Tobing Airport (Departure, runway 30)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 1.55744,
+      "longitude": 98.88676
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "FLZ30D",
+     "description": "Departure fix, runway 30 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 1.63786,
+      "longitude": 98.76837
+     },
+     "altitude_ft": 2900,
+     "flight_level": "2900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "KNO05",
+     "description": "Initial approach fix, 12 NM final runway 05 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 3.48408,
+      "longitude": 98.71753
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WIMM",
+     "description": "Kualanamu International Airport (Arrival, runway 05)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": 3.63787,
+      "longitude": 98.87053
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "FLZ-GNS",
+   "corridor": "Nias",
+   "origin": {
+    "iata": "FLZ",
+    "icao": "WIMS",
+    "airport": "Dr. Ferdinand Lumban Tobing Airport",
+    "city": "Sibolga / Pinangsori"
+   },
+   "destination": {
+    "iata": "GNS",
+    "icao": "WIMB",
+    "airport": "Binaka Airport",
+    "city": "Gunungsitoli, Nias"
+   },
+   "distance_nm": 75,
+   "path_nm": 80,
+   "est_flight_duration_min": 30,
+   "daily_flights_avg": 1,
+   "ats_airway": "direct",
+   "departure_runway": "30",
+   "arrival_runway": "27",
+   "cruise_level": "8000 ft",
+   "route_string": "WIMS/30 WIMB/27",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/50_WIMS_WIMB.json",
+    "note": "Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIMS",
+     "description": "Dr. Ferdinand Lumban Tobing Airport (Departure, runway 30)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 1.55744,
+      "longitude": 98.88676
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "FLZ30D",
+     "description": "Departure fix, runway 30 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 1.63786,
+      "longitude": 98.76837
+     },
+     "altitude_ft": 2900,
+     "flight_level": "2900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "GNS27",
+     "description": "Initial approach fix, 12 NM final runway 27 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 1.15743,
+      "longitude": 97.91618
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WIMB",
+     "description": "Binaka Airport (Arrival, runway 27)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": 1.16623,
+      "longitude": 97.70637
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "GNS-FLZ",
+   "corridor": "Nias",
+   "origin": {
+    "iata": "GNS",
+    "icao": "WIMB",
+    "airport": "Binaka Airport",
+    "city": "Gunungsitoli, Nias"
+   },
+   "destination": {
+    "iata": "FLZ",
+    "icao": "WIMS",
+    "airport": "Dr. Ferdinand Lumban Tobing Airport",
+    "city": "Sibolga / Pinangsori"
+   },
+   "distance_nm": 75,
+   "path_nm": 83,
+   "est_flight_duration_min": 30,
+   "daily_flights_avg": 1,
+   "ats_airway": "direct",
+   "departure_runway": "09",
+   "arrival_runway": "12",
+   "cruise_level": "9000 ft",
+   "route_string": "WIMB/09 WIMS/12",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/50_WIMB_WIMS.json",
+    "note": "Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIMB",
+     "description": "Binaka Airport (Departure, runway 09)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 1.16623,
+      "longitude": 97.70637
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "GNS09D",
+     "description": "Departure fix, runway 09 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 1.16023,
+      "longitude": 97.84961
+     },
+     "altitude_ft": 2900,
+     "flight_level": "2900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "FLZ12J",
+     "description": "Arrival join point, 30° intercept to the runway 12 final (extrapolated)",
+     "phase": "STAR / Descent",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 1.68141,
+      "longitude": 98.63015
+     },
+     "altitude_ft": 5100,
+     "flight_level": "5100 FT",
+     "recommended_airspeed_kts": 220,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "FLZ12",
+     "description": "Initial approach fix, 12 NM final runway 12 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 1.67531,
+      "longitude": 98.71324
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 5,
+     "code": "WIMS",
+     "description": "Dr. Ferdinand Lumban Tobing Airport (Arrival, runway 12)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": 1.55744,
+      "longitude": 98.88676
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "KNO-GNS",
+   "corridor": "Nias",
+   "origin": {
+    "iata": "KNO",
+    "icao": "WIMM",
+    "airport": "Kualanamu International Airport",
+    "city": "Medan / Deli Serdang"
+   },
+   "destination": {
+    "iata": "GNS",
+    "icao": "WIMB",
+    "airport": "Binaka Airport",
+    "city": "Gunungsitoli, Nias"
+   },
+   "distance_nm": 164,
+   "path_nm": 174,
+   "est_flight_duration_min": 52,
+   "daily_flights_avg": 1,
+   "ats_airway": "direct",
+   "departure_runway": "23",
+   "arrival_runway": "27",
+   "cruise_level": "FL120",
+   "route_string": "WIMM/23 WIMB/27",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/51_WIMM_WIMB.json",
+    "note": "Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIMM",
+     "description": "Kualanamu International Airport (Departure, runway 23)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 3.63787,
+      "longitude": 98.87053
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "KNO23D",
+     "description": "Departure fix, runway 23 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 3.53136,
+      "longitude": 98.76456
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "GNS27J",
+     "description": "Arrival join point, 30° intercept to the runway 27 final (extrapolated)",
+     "phase": "STAR / Descent",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 1.19601,
+      "longitude": 97.99
+     },
+     "altitude_ft": 5100,
+     "flight_level": "5100 FT",
+     "recommended_airspeed_kts": 220,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "GNS27",
+     "description": "Initial approach fix, 12 NM final runway 27 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 1.15743,
+      "longitude": 97.91618
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 5,
+     "code": "WIMB",
+     "description": "Binaka Airport (Arrival, runway 27)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": 1.16623,
+      "longitude": 97.70637
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "GNS-KNO",
+   "corridor": "Nias",
+   "origin": {
+    "iata": "GNS",
+    "icao": "WIMB",
+    "airport": "Binaka Airport",
+    "city": "Gunungsitoli, Nias"
+   },
+   "destination": {
+    "iata": "KNO",
+    "icao": "WIMM",
+    "airport": "Kualanamu International Airport",
+    "city": "Medan / Deli Serdang"
+   },
+   "distance_nm": 164,
+   "path_nm": 171,
+   "est_flight_duration_min": 52,
+   "daily_flights_avg": 1,
+   "ats_airway": "direct",
+   "departure_runway": "09",
+   "arrival_runway": "05",
+   "cruise_level": "FL130",
+   "route_string": "WIMB/09 WIMM/05",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/51_WIMB_WIMM.json",
+    "note": "Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIMB",
+     "description": "Binaka Airport (Departure, runway 09)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 1.16623,
+      "longitude": 97.70637
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "GNS09D",
+     "description": "Departure fix, runway 09 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 1.16023,
+      "longitude": 97.84961
+     },
+     "altitude_ft": 2900,
+     "flight_level": "2900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "KNO05",
+     "description": "Initial approach fix, 12 NM final runway 05 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 3.48408,
+      "longitude": 98.71753
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WIMM",
+     "description": "Kualanamu International Airport (Arrival, runway 05)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": 3.63787,
+      "longitude": 98.87053
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "PDG-GNS",
+   "corridor": "Nias",
+   "origin": {
+    "iata": "PDG",
+    "icao": "WIEE",
+    "airport": "Minangkabau International Airport",
+    "city": "Padang / Padang Pariaman"
+   },
+   "destination": {
+    "iata": "GNS",
+    "icao": "WIMB",
+    "airport": "Binaka Airport",
+    "city": "Gunungsitoli, Nias"
+   },
+   "distance_nm": 194,
+   "path_nm": 197,
+   "est_flight_duration_min": 59,
+   "daily_flights_avg": 1,
+   "ats_airway": "direct",
+   "departure_runway": "33",
+   "arrival_runway": "27",
+   "cruise_level": "FL120",
+   "route_string": "WIEE/33 WIMB/27",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/52_WIEE_WIMB.json",
+    "note": "Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIEE",
+     "description": "Minangkabau International Airport (Departure, runway 33)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": -0.78692,
+      "longitude": 100.281
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "PDG33D",
+     "description": "Departure fix, runway 33 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -0.65277,
+      "longitude": 100.22155
+     },
+     "altitude_ft": 2900,
+     "flight_level": "2900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "GNS27",
+     "description": "Initial approach fix, 12 NM final runway 27 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 1.15743,
+      "longitude": 97.91618
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WIMB",
+     "description": "Binaka Airport (Arrival, runway 27)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": 1.16623,
+      "longitude": 97.70637
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "GNS-PDG",
+   "corridor": "Nias",
+   "origin": {
+    "iata": "GNS",
+    "icao": "WIMB",
+    "airport": "Binaka Airport",
+    "city": "Gunungsitoli, Nias"
+   },
+   "destination": {
+    "iata": "PDG",
+    "icao": "WIEE",
+    "airport": "Minangkabau International Airport",
+    "city": "Padang / Padang Pariaman"
+   },
+   "distance_nm": 194,
+   "path_nm": 197,
+   "est_flight_duration_min": 59,
+   "daily_flights_avg": 1,
+   "ats_airway": "direct",
+   "departure_runway": "09",
+   "arrival_runway": "15",
+   "cruise_level": "FL130",
+   "route_string": "WIMB/09 WIEE/15",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/52_WIMB_WIEE.json",
+    "note": "Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIMB",
+     "description": "Binaka Airport (Departure, runway 09)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 1.16623,
+      "longitude": 97.70637
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "GNS09D",
+     "description": "Departure fix, runway 09 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 1.16023,
+      "longitude": 97.84961
+     },
+     "altitude_ft": 2900,
+     "flight_level": "2900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "PDG15",
+     "description": "Initial approach fix, 12 NM final runway 15 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -0.59186,
+      "longitude": 100.19456
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WIEE",
+     "description": "Minangkabau International Airport (Arrival, runway 15)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": -0.78692,
+      "longitude": 100.281
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "PDG-FLZ",
+   "corridor": "West Sumatra",
+   "origin": {
+    "iata": "PDG",
+    "icao": "WIEE",
+    "airport": "Minangkabau International Airport",
+    "city": "Padang / Padang Pariaman"
+   },
+   "destination": {
+    "iata": "FLZ",
+    "icao": "WIMS",
+    "airport": "Dr. Ferdinand Lumban Tobing Airport",
+    "city": "Sibolga / Pinangsori"
+   },
+   "distance_nm": 164,
+   "path_nm": 165,
+   "est_flight_duration_min": 52,
+   "daily_flights_avg": 1,
+   "ats_airway": "direct",
+   "departure_runway": "33",
+   "arrival_runway": "30",
+   "cruise_level": "FL120",
+   "route_string": "WIEE/33 WIMS/30",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/53_WIEE_WIMS.json",
+    "note": "Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIEE",
+     "description": "Minangkabau International Airport (Departure, runway 33)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": -0.78692,
+      "longitude": 100.281
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "PDG33D",
+     "description": "Departure fix, runway 33 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -0.65277,
+      "longitude": 100.22155
+     },
+     "altitude_ft": 2900,
+     "flight_level": "2900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "FLZ30",
+     "description": "Initial approach fix, 12 NM final runway 30 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 1.43955,
+      "longitude": 99.06027
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WIMS",
+     "description": "Dr. Ferdinand Lumban Tobing Airport (Arrival, runway 30)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": 1.55744,
+      "longitude": 98.88676
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "FLZ-PDG",
+   "corridor": "West Sumatra",
+   "origin": {
+    "iata": "FLZ",
+    "icao": "WIMS",
+    "airport": "Dr. Ferdinand Lumban Tobing Airport",
+    "city": "Sibolga / Pinangsori"
+   },
+   "destination": {
+    "iata": "PDG",
+    "icao": "WIEE",
+    "airport": "Minangkabau International Airport",
+    "city": "Padang / Padang Pariaman"
+   },
+   "distance_nm": 164,
+   "path_nm": 165,
+   "est_flight_duration_min": 52,
+   "daily_flights_avg": 1,
+   "ats_airway": "direct",
+   "departure_runway": "12",
+   "arrival_runway": "15",
+   "cruise_level": "FL130",
+   "route_string": "WIMS/12 WIEE/15",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/53_WIMS_WIEE.json",
+    "note": "Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIMS",
+     "description": "Dr. Ferdinand Lumban Tobing Airport (Departure, runway 12)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 1.55744,
+      "longitude": 98.88676
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "FLZ12D",
+     "description": "Departure fix, runway 12 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 1.477,
+      "longitude": 99.00515
+     },
+     "altitude_ft": 2900,
+     "flight_level": "2900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "PDG15",
+     "description": "Initial approach fix, 12 NM final runway 15 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -0.59186,
+      "longitude": 100.19456
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WIEE",
+     "description": "Minangkabau International Airport (Arrival, runway 15)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": -0.78692,
+      "longitude": 100.281
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "MNA-IAX",
+   "corridor": "Talaud - Miangas",
+   "origin": {
+    "iata": "MNA",
+    "icao": "WAMN",
+    "airport": "Melangguane Airport",
+    "city": "Melonguane, Talaud"
+   },
+   "destination": {
+    "iata": "IAX",
+    "icao": "WAMS",
+    "airport": "Miangas Airport",
+    "city": "Miangas"
+   },
+   "distance_nm": 93,
+   "path_nm": 96,
+   "est_flight_duration_min": 35,
+   "daily_flights_avg": 1,
+   "ats_airway": "direct",
+   "departure_runway": "36",
+   "arrival_runway": "03",
+   "cruise_level": "8000 ft",
+   "route_string": "WAMN/36 WAMS/03",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/54_WAMN_WAMS.json",
+    "note": "Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WAMN",
+     "description": "Melangguane Airport (Departure, runway 36)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 4.01027,
+      "longitude": 126.67319
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "MNA36D",
+     "description": "Departure fix, runway 36 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 4.15049,
+      "longitude": 126.67074
+     },
+     "altitude_ft": 2800,
+     "flight_level": "2800 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "IAX03",
+     "description": "Initial approach fix, 12 NM final runway 03 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 5.38046,
+      "longitude": 126.47856
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WAMS",
+     "description": "Miangas Airport (Arrival, runway 03)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": 5.5601,
+      "longitude": 126.57981
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "IAX-MNA",
+   "corridor": "Talaud - Miangas",
+   "origin": {
+    "iata": "IAX",
+    "icao": "WAMS",
+    "airport": "Miangas Airport",
+    "city": "Miangas"
+   },
+   "destination": {
+    "iata": "MNA",
+    "icao": "WAMN",
+    "airport": "Melangguane Airport",
+    "city": "Melonguane, Talaud"
+   },
+   "distance_nm": 93,
+   "path_nm": 95,
+   "est_flight_duration_min": 35,
+   "daily_flights_avg": 1,
+   "ats_airway": "direct",
+   "departure_runway": "21",
+   "arrival_runway": "18",
+   "cruise_level": "9000 ft",
+   "route_string": "WAMS/21 WAMN/18",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/54_WAMS_WAMN.json",
+    "note": "Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WAMS",
+     "description": "Miangas Airport (Departure, runway 21)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": 5.5601,
+      "longitude": 126.57981
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "IAX21D",
+     "description": "Departure fix, runway 21 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 5.43856,
+      "longitude": 126.5113
+     },
+     "altitude_ft": 2800,
+     "flight_level": "2800 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "MNA18",
+     "description": "Initial approach fix, 12 NM final runway 18 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 4.2171,
+      "longitude": 126.66957
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WAMN",
+     "description": "Melangguane Airport (Arrival, runway 18)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": 4.01027,
+      "longitude": 126.67319
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "HLP-BDO",
+   "corridor": "Jakarta - West Java",
+   "origin": {
+    "iata": "HLP",
+    "icao": "WIHH",
+    "airport": "Halim Perdanakusuma International Airport",
+    "city": "Jakarta"
+   },
+   "destination": {
+    "iata": "BDO",
+    "icao": "WICC",
+    "airport": "Husein Sastranegara International Airport",
+    "city": "Bandung"
+   },
+   "distance_nm": 56,
+   "path_nm": 64,
+   "est_flight_duration_min": 30,
+   "daily_flights_avg": 2,
+   "ats_airway": "direct",
+   "departure_runway": "06",
+   "arrival_runway": "11",
+   "cruise_level": "7000 ft",
+   "route_string": "WIHH/06 WICC/11",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/55_WIHH_WICC.json",
+    "note": "Straight from Halim to the final at Bandung, for turboprops (fixes fictional until the chart is supplied)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIHH",
+     "description": "Halim Perdanakusuma International Airport (Departure, runway 06)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": -6.26659,
+      "longitude": 106.89113
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "HLP06D",
+     "description": "Departure fix, runway 06 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -6.20503,
+      "longitude": 107.02512
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "BDO11",
+     "description": "Initial approach fix, 12 NM final runway 11 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -6.83118,
+      "longitude": 107.3769
+     },
+     "altitude_ft": 5900,
+     "flight_level": "5900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WICC",
+     "description": "Husein Sastranegara International Airport (Arrival, runway 11)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": -6.90062,
+      "longitude": 107.5765
+     },
+     "altitude_ft": 2400,
+     "flight_level": "2400 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "BDO-HLP",
+   "corridor": "Jakarta - West Java",
+   "origin": {
+    "iata": "BDO",
+    "icao": "WICC",
+    "airport": "Husein Sastranegara International Airport",
+    "city": "Bandung"
+   },
+   "destination": {
+    "iata": "HLP",
+    "icao": "WIHH",
+    "airport": "Halim Perdanakusuma International Airport",
+    "city": "Jakarta"
+   },
+   "distance_nm": 56,
+   "path_nm": 70,
+   "est_flight_duration_min": 30,
+   "daily_flights_avg": 2,
+   "ats_airway": "direct",
+   "departure_runway": "29",
+   "arrival_runway": "24",
+   "cruise_level": "6000 ft",
+   "route_string": "WICC/29 WIHH/24",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/55_WICC_WIHH.json",
+    "note": "Straight from Bandung to the final at Halim, for turboprops (fixes fictional until the chart is supplied)"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WICC",
+     "description": "Husein Sastranegara International Airport (Departure, runway 29)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": -6.90062,
+      "longitude": 107.5765
+     },
+     "altitude_ft": 2400,
+     "flight_level": "2400 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "BDO29D",
+     "description": "Departure fix, runway 29 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -6.85322,
+      "longitude": 107.44022
+     },
+     "altitude_ft": 5300,
+     "flight_level": "5300 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "HLP24J2",
+     "description": "Arrival join point, 30° intercept to the runway 24 final (extrapolated)",
+     "phase": "STAR / Descent",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -6.1846,
+      "longitude": 107.16936
+     },
+     "altitude_ft": 5200,
+     "flight_level": "5200 FT",
+     "recommended_airspeed_kts": 220,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "HLP24",
+     "description": "Initial approach fix, 12 NM final runway 24 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -6.17706,
+      "longitude": 107.08594
+     },
+     "altitude_ft": 3600,
+     "flight_level": "3600 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 5,
+     "code": "WIHH",
+     "description": "Halim Perdanakusuma International Airport (Arrival, runway 24)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": -6.26659,
+      "longitude": 106.89113
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
      "recommended_airspeed_kts": 145,
      "airspeed_type": "IAS",
      "verified": true,

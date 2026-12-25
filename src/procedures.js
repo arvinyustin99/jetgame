@@ -254,7 +254,7 @@ export function planProcedures(D, orig, dst, wantRoute = null) {
   if (chain[chain.length - 1] !== dst) chain.push(dst);
   // v1.12 (second round): a first or last enroute fix on the airport itself (WIBB_WIEE: PKU VOR, 1.4 NM from the
   // runway 36 threshold) is not a departure / arrival waypoint: the SID or STAR starts / ends past it
-  const near = (n, R) => fix[n] && Object.values(R || {}).some((t) => distNm(fix[n], t) < 5);
+  const near = (n, R) => !er.direct && fix[n] && Object.values(R || {}).some((t) => distNm(fix[n], t) < 5);
   if (chain.length > 3 && near(chain[1], D.airports[orig]?.runways)) { issues.push(`route ${routeId}: ${chain[1]} is on ${orig}; the SID joins ${chain[2]}`); chain.splice(1, 1); }
   if (chain.length > 3 && near(chain[chain.length - 2], D.airports[dst]?.runways)) { issues.push(`route ${routeId}: ${chain[chain.length - 2]} is on ${dst}; the STAR ends the route`); chain.splice(chain.length - 2, 1); }
   const dWp = chain[1], d2 = chain[2] !== dst ? chain[2] : null, d3 = d2 && chain[3] !== dst ? chain[3] : null;
@@ -273,22 +273,24 @@ export function planProcedures(D, orig, dst, wantRoute = null) {
   const only = (R, rw) => (rw && R[rw] ? [rw] : Object.keys(R).sort());
   if (force.dep && !Ro[force.dep]) issues.push(`route ${routeId}: departure runway ${force.dep} is not a runway of ${orig}`);
   if (force.arr && !Rd[force.arr]) issues.push(`route ${routeId}: arrival runway ${force.arr} is not a runway of ${dst}`);
+  // v2.0: "direct": true in the enroute file (the turboprop routes) flies the file's own fixes from runway to runway,
+  // without the airports' SIDs and STARs
   const dep = only(Ro, force.dep).map((rw) => {
-    const c = sidCandidates(Po, rw, dWp, d2, fix, Ro[rw], d3);
+    const c = er.direct ? [] : sidCandidates(Po, rw, dWp, d2, fix, Ro[rw], d3);
     // v1.12 (second round): a runway-bound route whose runway has no SID (WIII_WIMM 02 from 06) flies direct
-    if (rw === force.dep && !c.some((x) => x.ok) && fix[dWp]) c.push(rank({ proc: `RW${rw} direct`, branch: [], join: 0, how: 'direct (no SID from this runway)',
+    if (rw === force.dep && !c.some((x) => x.ok) && fix[dWp]) c.push(rank({ proc: `RW${rw} direct`, branch: [], join: 0, how: er.direct ? 'direct' : 'direct (no SID from this runway)',
       seq: [{ id: `RW${rw}`, pos: Ro[rw], alt: null, spd: null, kind: 'rwy' }, { id: dWp, pos: fix[dWp], alt: null, spd: null, kind: 'enroute' }], next: d2 && fix[d2] ? { id: d2, pos: fix[d2] } : null }));
     const best = c.find((x) => x.ok) || null;
     return { rw, candidates: c, best, status: best ? 'ok' : c.length ? 'turn too sharp' : 'no SID from this runway' };
   });
   const arr = only(Rd, force.arr).map((rw) => {
-    const c = starCandidates(Pd, rw, aWp, a0, fix, Rd[rw], a00);
-    if (rw === force.arr && !c.some((x) => x.ok) && fix[aWp]) c.push(rank({ proc: `RW${rw} direct`, branch: [], join: 0, star: true, how: 'direct (no STAR to this runway)',
+    const c = er.direct ? [] : starCandidates(Pd, rw, aWp, a0, fix, Rd[rw], a00);
+    if (rw === force.arr && !c.some((x) => x.ok) && fix[aWp]) c.push(rank({ proc: `RW${rw} direct`, branch: [], join: 0, star: true, how: er.direct ? 'direct' : 'direct (no STAR to this runway)',
       seq: [{ id: aWp, pos: fix[aWp], alt: null, spd: null, kind: 'enroute' }, { id: `RW${rw}`, pos: Rd[rw], alt: null, spd: null, kind: 'rwy' }], prev: a0 && fix[a0] ? { id: a0, pos: fix[a0] } : null }));
     const best = c.find((x) => x.ok) || null;
     return { rw, candidates: c, best, status: best ? 'ok' : c.length ? 'turn too sharp' : 'no STAR to this runway' };
   });
-  return { orig, dst, routeId, routeIds: ids, chain, routeNodes: route, speedKt: er.speedKt || null, stepMaxFt: er.stepMaxFt || null, skipFixes: er.skipFixes || null, stepName: er.stepName || null, baseLeg: !!er.baseLeg, D: dWp, A: aWp, dep, arr, issues, noPos, fix, Ro, Rd, Po, Pd, force };
+  return { orig, dst, routeId, routeIds: ids, chain, routeNodes: route, speedKt: er.speedKt || null, stepMaxFt: er.stepMaxFt || null, skipFixes: er.skipFixes || null, stepName: er.stepName || null, baseLeg: !!er.baseLeg, direct: !!er.direct, D: dWp, A: aWp, dep, arr, issues, noPos, fix, Ro, Rd, Po, Pd, force };
 }
 
 // A2 / A3: keep the wanted runway if it has a procedure, otherwise one of the runways that do, picked with

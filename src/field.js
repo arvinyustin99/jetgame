@@ -3,6 +3,7 @@ import { clamp, lerp, smoothstep, hash2, srgbToLinear } from './util.js';
 import { Landcover, LandcoverSlots, LC, LC_LIN, TEX_K } from './landcover.js';
 import { sharedDem } from './dem.js';
 import { project, WEST, EAST, decodeRing, LAT0, LON0, M_PER_DEG_LAT, M_PER_DEG_LON } from './geo.js';
+import { ShoreLake } from './lakes.js';
 import { SPINES, PEAKS, PLATEAUS, LAKES, CITIES, CITIES_NORTH, CITIES_EAST, SETTLED } from './region.js';
 
 const lin = (r, g, b) => [srgbToLinear(r), srgbToLinear(g), srgbToLinear(b)];
@@ -347,11 +348,13 @@ export class TerrainField extends MapGrid {
     this.buildDistance();
     this.buildDetail(coast && coast.detail);
     this.buildLakes();
+    this.shoreLakes = ((coast && coast.lakesWest) || []).map((L) => new ShoreLake(L)); // v2.0
+    this.landcover.shoreLakes = this.shoreLakes;
     this.buildRelief();
     this.buildCities([...CITIES, ...CITIES_NORTH]);
     this.land = null; // only needed while building
     this.buildMs = Math.round((typeof performance !== 'undefined' ? performance : Date).now() - t0);
-    this.S = { b: 0, d: 0, lk: 0, lv: 0, c: 0, s: 0, f: 0 };
+    this.S = { b: 0, d: 0, lk: 0, lv: 0, c: 0, s: 0, f: 0, sl: null, sd: 0 };
   }
 
   // ---------------------------------------------------------------- route corridors
@@ -494,7 +497,14 @@ export class TerrainField extends MapGrid {
     this.base = base;
   }
 
-  macro(x, z) { return x > SEAM_X && this.east ? this.east.macro(x, z) : super.macro(x, z); }
+  macro(x, z) {
+    if (x > SEAM_X && this.east) { const S = this.east.macro(x, z); S.sl = null; return S; }
+    const S = super.macro(x, z);
+    // v2.0: the lakes with an exact shore (src/lakes.js): S.sl the lake, S.sd the metres to its shore (+ on the water)
+    S.sl = null;
+    for (const L of this.shoreLakes) { const d = L.dist(x, z); if (d > -L.reach + 1) { S.sl = L; S.sd = d; S.lk = d > 0 ? 1 : 0; S.lv = L.level; break; } }
+    return S;
+  }
 
   // v1.14: the east sheet (Borneo, Sulawesi, Maluku, Papua): its measured heights, satellite ground and 2 km grid. Nothing
   // of it exists until world.js asks for it (the camera within 250 km, World.stepEast), so the start-up and the flights
@@ -528,7 +538,8 @@ export class TerrainField extends MapGrid {
     if (dm && dm.h < 1.5 && S.d > 0.3 && !wet) dm.h = 1.5 + 2 * smoothstep(0.3, 2, S.d); // low flat ground inland
     if (dm) h = dm.h > 0 ? lerp(h, dm.h, dm.w) : lerp(h, Math.min(h, dm.h), dm.w);
     if (S.f && !wet) h = S.d < 0 ? Math.min(h, -1.2 - 10 * smoothstep(0, 0.8, -S.d)) : Math.max(h, 1.2 + 2.5 * smoothstep(0, 0.25, S.d));
-    if (S.lv > 0) {
+    if (S.sl) h = Math.max(S.sl.level - 15, S.sl.ground(h, S.sd)); // a shallow bed: the far terrain's 3 km triangles
+    else if (S.lv > 0) {
       if (h < S.lv + 12) h = S.lv + 12;
       if (S.lk > 0.01) h = lerp(h, S.lv - 15, smoothstep(0.3, 0.6, S.lk));
     }
@@ -591,7 +602,8 @@ export class TerrainField extends MapGrid {
       if (h > cap) h = lerp(cap + (h - cap) * 0.12, h, keep);
     }
     // lakes: rim above the water, flat bed below it
-    if (S.lv > 0) {
+    if (S.sl) h = S.sl.ground(h, S.sd); // v2.0
+    else if (S.lv > 0) {
       if (h < S.lv + 12) h = S.lv + 12 + (h - S.lv - 12) * 0.15;
       if (S.lk > 0.01) h = lerp(h, S.lv - 18, smoothstep(0.3, 0.6, S.lk));
     }
@@ -676,8 +688,11 @@ export class TerrainField extends MapGrid {
     const h = this.height(cx, cz);
     return h > 2 && h < 160 && this.forest(cx, cz) < 0.35 && this.cityWeight(cx, cz) < 0.25;
   }
+  // v2.0: the airports with mapped estates (KUL), and the estate at a point
+  palmAirport(x, z, margin = 0) { for (const q of this.apQuick) if (q.ap.palmsG && q.ap.palmsG.length && Math.hypot(x - q.x, z - q.z) < 9000 + margin) return q.ap; return null; }
   palmBlock(bx, bz) {
     const x = (bx + 0.5) * 100, z = (bz + 0.5) * 100;
+    const pa = this.palmAirport(x, z); if (pa) { const l = pa.toLocal(x, z); return pa.palmAt(l.a, l.b); }
     if (!this.palmEstate(x, z) || hash2(bx, bz, 43) < 0.06) return false; // a few blocks: mill, housing, replanting
     const h = this.height(x, z), wa = this.waterAt(x, z);
     if (h < 2 || h > 170 || (wa !== null && h < wa + 3)) return false;
@@ -698,6 +713,7 @@ export class TerrainField extends MapGrid {
   // white coral sand and a fringing reef
   archipelago(x, z) {
     const lat = LAT0 - z / M_PER_DEG_LAT, lon = LON0 + x / M_PER_DEG_LON;
+    if (lon > 96.9 && lon < 98.1) return 0.6 * smoothstep(0.42, 0.5, lat) * (1 - smoothstep(1.55, 1.62, lat)); // v2.0: Nias and the Hinako islands, narrower reefs
     return smoothstep(0.35, 0.75, lat) * (1 - smoothstep(5.9, 6.2, lat)) * smoothstep(123.6, 124.0, lon) * (1 - smoothstep(127.3, 127.6, lon));
   }
   // The fringing reef of the archipelago: on the detailed coast, the sea within a few hundred metres of the shore is drawn

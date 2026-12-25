@@ -1,0 +1,118 @@
+{
+  "note": "v2.0: WSSS to WICA on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY20R": {
+        "next": [
+          "KIRDA"
+        ]
+      },
+      "KIRDA": {
+        "next": [
+          "GUKNO"
+        ]
+      },
+      "GUKNO": {
+        "next": [
+          "LAKUN"
+        ]
+      },
+      "LAKUN": {
+        "next": [
+          "EGUKO"
+        ]
+      },
+      "EGUKO": {
+        "next": [
+          "ORIZA"
+        ]
+      },
+      "ORIZA": {
+        "next": [
+          "WICA"
+        ]
+      },
+      "WICA": {
+        "next": [
+          "RWY14"
+        ]
+      }
+    },
+    "02": {
+      "RWY02L": {
+        "next": [
+          "ANITO"
+        ]
+      },
+      "ANITO": {
+        "next": [
+          "GUKNO"
+        ]
+      },
+      "GUKNO": {
+        "next": [
+          "LAKUN"
+        ]
+      },
+      "LAKUN": {
+        "next": [
+          "EGUKO"
+        ]
+      },
+      "EGUKO": {
+        "next": [
+          "ORIZA"
+        ]
+      },
+      "ORIZA": {
+        "next": [
+          "WICA"
+        ]
+      },
+      "WICA": {
+        "next": [
+          "RWY14"
+        ]
+      }
+    },
+    "03": {
+      "RWY20R": {
+        "next": [
+          "KIRDA"
+        ]
+      },
+      "KIRDA": {
+        "next": [
+          "GUKNO"
+        ]
+      },
+      "GUKNO": {
+        "next": [
+          "LAKUN"
+        ]
+      },
+      "LAKUN": {
+        "next": [
+          "EGUKO"
+        ]
+      },
+      "EGUKO": {
+        "next": [
+          "ORIZA"
+        ]
+      },
+      "ORIZA": {
+        "next": [
+          "WICA"
+        ]
+      },
+      "WICA": {
+        "next": [
+          "RWY32"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

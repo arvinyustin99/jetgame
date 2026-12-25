@@ -53,8 +53,8 @@
    "ourairports_ident": "WIHH",
    "gps_code": "WIHH",
    "name": "Halim Perdanakusuma International Airport",
-   "lat": -6.266989,
-   "lon": 106.890318,
+   "lat": -6.266592,
+   "lon": 106.891134,
    "elevation_ft": 84,
    "runways": [
     {
@@ -62,14 +62,14 @@
      "he": "24",
      "length_ft": 9843.0,
      "width_ft": 148.0,
-     "le_lat": -6.27223014831543,
-     "le_lon": 106.87899780273438,
-     "he_lat": -6.260980129241943,
-     "he_lon": 106.90299987792969,
-     "le_hdgT": 65.5,
+     "le_lat": -6.2722216,
+     "le_lon": 106.8788513,
+     "he_lat": -6.2609626,
+     "he_lon": 106.9034174,
      "surface": "ASP"
     }
-   ]
+   ],
+   "source_v20": "v2.0: runway ends measured on Esri World Imagery and OpenStreetMap (tools/osm-airports.mjs), the full 2,990 m of pavement; the painted threshold of 24 lies about 200 m in"
   },
   "KNO": {
    "iata": "KNO",
@@ -260,23 +260,23 @@
    "ourairports_ident": "WITT",
    "gps_code": "WITT",
    "name": "Sultan Iskandar Muda International Airport",
-   "lat": 5.525087,
-   "lon": 95.41997,
+   "lat": 5.525733,
+   "lon": 95.419847,
    "elevation_ft": 65,
    "runways": [
     {
      "le": "17",
      "he": "35",
-     "length_ft": 9843.0,
-     "width_ft": 148.0,
-     "le_lat": 5.534570217132568,
-     "le_lon": 95.41809844970703,
-     "he_lat": 5.512479782104492,
-     "he_lon": 95.42269897460938,
-     "le_hdgT": 168.3,
+     "length_ft": 9843,
+     "width_ft": 148,
+     "le_lat": 5.5389805,
+     "le_lon": 95.4171101,
+     "he_lat": 5.5124859,
+     "he_lon": 95.4225833,
      "surface": "ASP"
     }
-   ]
+   ],
+   "source_v125": "v2.0: thresholds measured on Esri World Imagery and OpenStreetMap (tools/osm-airports.mjs); elevation from OurAirports"
   },
   "BKS": {
    "iata": "BKS",
@@ -328,24 +328,24 @@
    "iata": "DTB",
    "ourairports_ident": "WIMN",
    "gps_code": "WIMN",
-   "name": "Silangit Airport",
-   "lat": 2.25973,
-   "lon": 98.991898,
+   "name": "Raja Sisingamangaraja XII International Airport",
+   "lat": 2.259687,
+   "lon": 98.98618,
    "elevation_ft": 4700,
    "runways": [
     {
-     "le": "09",
-     "he": "27",
-     "length_ft": 7875.0,
-     "width_ft": 98.0,
-     "le_lat": 2.260080099105835,
-     "le_lon": 98.97859954833984,
-     "he_lat": 2.259390115737915,
-     "he_lon": 98.9990005493164,
-     "le_hdgT": 93.0,
+     "le": "27",
+     "he": "09",
+     "length_ft": 8694,
+     "width_ft": 148,
+     "le_lat": 2.2591544,
+     "le_lon": 98.9980802,
+     "he_lat": 2.2602191,
+     "he_lon": 98.97428,
      "surface": "ASP"
     }
-   ]
+   ],
+   "source_v125": "v2.0: thresholds measured on Esri World Imagery and OpenStreetMap (tools/osm-airports.mjs); elevation from OurAirports"
   },
   "TNJ": {
    "iata": "TNJ",
@@ -484,7 +484,7 @@
      "surface": "ASP"
     }
    ],
-   "source_v17": "AIP Indonesia WAHI aerodrome chart (supplied YIA.png): THR 11 07\u00b054'00.93\"S 110\u00b002'36.28\"E, THR 29 07\u00b054'37.29\"S 110\u00b004'15.92\"E, 3,250 x 45 m"
+   "source_v17": "AIP Indonesia WAHI aerodrome chart (supplied YIA.png): THR 11 07°54'00.93\"S 110°02'36.28\"E, THR 29 07°54'37.29\"S 110°04'15.92\"E, 3,250 x 45 m"
   },
   "JOG": {
    "iata": "JOG",
@@ -507,30 +507,30 @@
      "surface": "ASP"
     }
    ],
-   "source_v17": "SkyVector WAHH: 09 S7\u00b047.31' E110\u00b025.32', 27 S7\u00b047.27' E110\u00b026.52', 2,200 x 45 m; chart JOG.png"
+   "source_v17": "SkyVector WAHH: 09 S7°47.31' E110°25.32', 27 S7°47.27' E110°26.52', 2,200 x 45 m; chart JOG.png"
   },
   "SOC": {
    "iata": "SOC",
    "ourairports_ident": "WAHQ",
    "gps_code": "WAHQ",
    "name": "Adi Soemarmo International Airport",
-   "lat": -7.516,
-   "lon": 110.7575,
+   "lat": -7.516068,
+   "lon": 110.757152,
    "elevation_ft": 421,
    "runways": [
     {
-     "le": "08",
-     "he": "26",
-     "length_ft": 8530.0,
-     "width_ft": 148.0,
-     "le_lat": -7.5186,
-     "le_lon": 110.745,
-     "he_lat": -7.5135,
-     "he_lon": 110.768,
+     "le": "26",
+     "he": "08",
+     "length_ft": 8530,
+     "width_ft": 148,
+     "le_lat": -7.513519,
+     "le_lon": 110.7685942,
+     "he_lat": -7.5186175,
+     "he_lon": 110.7457089,
      "surface": "ASP"
     }
    ],
-   "source_v17": "OurAirports/sprinkle WAHQ thresholds; 2,600 x 45 m (chart SOC.png)"
+   "source_v125": "v2.0: thresholds measured on Esri World Imagery and OpenStreetMap (tools/osm-airports.mjs); elevation from OurAirports"
   },
   "SRG": {
    "iata": "SRG",
@@ -553,7 +553,7 @@
      "surface": "ASP"
     }
    ],
-   "source_v17": "SkyVector WAHS: 13 S6\u00b057.74' E110\u00b021.80', 31 S6\u00b058.64' E110\u00b022.86'; chart SRG.png (2,680 m, 2,560 m usable)"
+   "source_v17": "SkyVector WAHS: 13 S6°57.74' E110°21.80', 31 S6°58.64' E110°22.86'; chart SRG.png (2,680 m, 2,560 m usable)"
   },
   "PCB": {
    "iata": "PCB",
@@ -576,30 +576,31 @@
      "surface": "ASP"
     }
    ],
-   "source_v17": "SkyVector WIHP: 18 S6\u00b019.68' E106\u00b045.91', 36 S6\u00b020.77' E106\u00b045.84', 2,000 x 45 m; chart PCB.png (drawn rotated, 18 at the left)"
+   "source_v17": "SkyVector WIHP: 18 S6°19.68' E106°45.91', 36 S6°20.77' E106°45.84', 2,000 x 45 m; chart PCB.png (drawn rotated, 18 at the left)"
   },
   "KJT": {
    "iata": "KJT",
    "ourairports_ident": "WICA",
    "gps_code": "WICA",
    "name": "Kertajati International Airport",
-   "lat": -6.6474,
-   "lon": 108.1656,
+   "lat": -6.647393,
+   "lon": 108.165585,
    "elevation_ft": 134,
    "runways": [
     {
      "le": "14",
      "he": "32",
-     "length_ft": 9843.0,
-     "width_ft": 197.0,
-     "le_lat": -6.637,
-     "le_lon": 108.156833,
-     "he_lat": -6.657833,
-     "he_lon": 108.174333,
+     "length_ft": 9843,
+     "width_ft": 197,
+     "le_lat": -6.637002,
+     "le_lon": 108.1568454,
+     "he_lat": -6.6577844,
+     "he_lon": 108.1743246,
      "surface": "ASP"
     }
    ],
-   "source_v17": "SkyVector WICA: 14 S6\u00b038.22' E108\u00b09.41', 32 S6\u00b039.47' E108\u00b010.46', 3,000 x 60 m; chart KJT.png (schematic)"
+   "source_v17": "SkyVector WICA: 14 S6°38.22' E108°9.41', 32 S6°39.47' E108°10.46', 3,000 x 60 m; chart KJT.png (schematic)",
+   "source_v123": "v2.0: thresholds measured on Esri World Imagery / Sentinel-2 2024 (tools/osm-airports.mjs); SUB and DPS agree with the owner's AIP charts within 4 m"
   },
   "UPG": {
    "iata": "UPG",
@@ -772,6 +773,189 @@
     }
    ],
    "source_v114": "v1.14 (twenty-seventh round): OurAirports airports.csv (fetched 2026-12-21) for name and elevation; thresholds: OSM runway way 28888120 checked on Esri World Imagery; thresholds 2,650 m apart as published (the OurAirports points lie 70-95 m west of the pavement) (tools/sulut-airports.mjs)"
+  },
+  "SUB": {
+   "iata": "SUB",
+   "ourairports_ident": "WARR",
+   "gps_code": "WARR",
+   "name": "Juanda International Airport",
+   "lat": -7.379848,
+   "lon": 112.786902,
+   "elevation_ft": 11,
+   "runways": [
+    {
+     "le": "10",
+     "he": "28",
+     "length_ft": 9843,
+     "width_ft": 148,
+     "le_lat": -7.3776828,
+     "le_lon": 112.773504,
+     "he_lat": -7.382014,
+     "he_lon": 112.8003008,
+     "surface": "ASP"
+    }
+   ],
+   "source_v123": "v2.0: thresholds measured on Esri World Imagery / Sentinel-2 2024 (tools/osm-airports.mjs); SUB and DPS agree with the owner's AIP charts within 4 m"
+  },
+  "DPS": {
+   "iata": "DPS",
+   "ourairports_ident": "WADD",
+   "gps_code": "WADD",
+   "name": "I Gusti Ngurah Rai International Airport",
+   "lat": -8.748404,
+   "lon": 115.167459,
+   "elevation_ft": 14,
+   "runways": [
+    {
+     "le": "09",
+     "he": "27",
+     "length_ft": 9843,
+     "width_ft": 148,
+     "le_lat": -8.748944,
+     "le_lon": 115.1538371,
+     "he_lat": -8.7478648,
+     "he_lon": 115.1810801,
+     "surface": "ASP"
+    }
+   ],
+   "source_v123": "v2.0: thresholds measured on Esri World Imagery / Sentinel-2 2024 (tools/osm-airports.mjs); SUB and DPS agree with the owner's AIP charts within 4 m"
+  },
+  "LOP": {
+   "iata": "LOP",
+   "ourairports_ident": "WADL",
+   "gps_code": "WADL",
+   "name": "Zainuddin Abdul Madjid International Airport",
+   "lat": -8.758762,
+   "lon": 116.277184,
+   "elevation_ft": 319,
+   "runways": [
+    {
+     "le": "13",
+     "he": "31",
+     "length_ft": 10827,
+     "width_ft": 148,
+     "le_lat": -8.7493861,
+     "le_lon": 116.26552,
+     "he_lat": -8.7681387,
+     "he_lon": 116.2888475,
+     "surface": "ASP"
+    }
+   ],
+   "source_v123": "v2.0: thresholds measured on Esri World Imagery / Sentinel-2 2024 (tools/osm-airports.mjs); SUB and DPS agree with the owner's AIP charts within 4 m"
+  },
+  "KUL": {
+   "iata": "KUL",
+   "ourairports_ident": "WMKK",
+   "gps_code": "WMKK",
+   "name": "Kuala Lumpur International Airport",
+   "lat": 2.743333,
+   "lon": 101.698056,
+   "elevation_ft": 69,
+   "runways": [
+    {
+     "le": "14R",
+     "he": "32L",
+     "length_ft": 13123,
+     "width_ft": 197,
+     "le_lat": 2.7432889,
+     "le_lon": 101.6979528,
+     "he_lat": 2.7132954,
+     "he_lon": 101.7180632,
+     "surface": "ASP/CON"
+    },
+    {
+     "le": "14L",
+     "he": "32R",
+     "length_ft": 13186,
+     "width_ft": 197,
+     "le_lat": 2.7784775,
+     "le_lon": 101.701853,
+     "he_lat": 2.7483415,
+     "he_lon": 101.7220589,
+     "surface": "ASP/CON"
+    },
+    {
+     "le": "15",
+     "he": "33",
+     "length_ft": 12992,
+     "width_ft": 197,
+     "le_lat": 2.7382168,
+     "le_lon": 101.6774955,
+     "he_lat": 2.7085217,
+     "he_lon": 101.6974058,
+     "surface": "ASP/CON"
+    }
+   ],
+   "source_v124": "v2.0: thresholds, elevation and lengths from AIP Malaysia WM AD 2.WMKK (11 AUG 2026), laid on the three runways' common bearing 146.01 (within 0.5 m)"
+  },
+  "GNS": {
+   "iata": "GNS",
+   "ourairports_ident": "WIMB",
+   "gps_code": "WIMB",
+   "name": "Binaka Airport",
+   "lat": 1.166234,
+   "lon": 97.706373,
+   "elevation_ft": 20,
+   "runways": [
+    {
+     "le": "27",
+     "he": "09",
+     "length_ft": 7359,
+     "width_ft": 98,
+     "le_lat": 1.1658204,
+     "le_lon": 97.716441,
+     "he_lat": 1.1666482,
+     "he_lon": 97.6963044,
+     "surface": "ASP"
+    }
+   ],
+   "source_v125": "v2.0: thresholds measured on Esri World Imagery and OpenStreetMap (tools/osm-airports.mjs); elevation from the terrain grid / Wikipedia"
+  },
+  "FLZ": {
+   "iata": "FLZ",
+   "ourairports_ident": "WIMS",
+   "gps_code": "WIMS",
+   "name": "Dr. Ferdinand Lumban Tobing Airport",
+   "lat": 1.557437,
+   "lon": 98.886764,
+   "elevation_ft": 33,
+   "runways": [
+    {
+     "le": "12",
+     "he": "30",
+     "length_ft": 7185,
+     "width_ft": 98,
+     "le_lat": 1.5629844,
+     "le_lon": 98.8786132,
+     "he_lat": 1.5518889,
+     "he_lon": 98.8949153,
+     "surface": "ASP"
+    }
+   ],
+   "source_v125": "v2.0: thresholds measured on Esri World Imagery and OpenStreetMap (tools/osm-airports.mjs); elevation from the terrain grid / Wikipedia"
+  },
+  "SBG": {
+   "iata": "SBG",
+   "ourairports_ident": "WITN",
+   "gps_code": "WITN",
+   "name": "Maimun Saleh Airport",
+   "lat": 5.874758,
+   "lon": 95.339338,
+   "elevation_ft": 386,
+   "runways": [
+    {
+     "le": "10",
+     "he": "28",
+     "length_ft": 6066,
+     "width_ft": 98,
+     "le_lat": 5.8759004,
+     "le_lon": 95.3310682,
+     "he_lat": 5.8736157,
+     "he_lon": 95.3476086,
+     "surface": "ASP"
+    }
+   ],
+   "source_v125": "v2.0: thresholds measured on Esri World Imagery and OpenStreetMap (tools/osm-airports.mjs); elevation from the terrain grid / Wikipedia"
   }
  }
 }

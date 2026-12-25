@@ -19,7 +19,7 @@ const angDiff = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
 // Wikipedia / SkyVector / Flight Plan Database where OurAirports was out of date.
 const RUNWAYS = {
   CGK: { pick: '07R', city: 'Jakarta / Tangerang', note: 'Southern runway 07R/25L (terminals lie between the two main runways)' },
-  HLP: { pick: '06', city: 'Jakarta' },
+  HLP: { pick: '06', city: 'Jakarta', length_m: 3000, note: 'Runway 06/24, 3,000 m x 45 m; the painted threshold of 24 is displaced by about 200 m, the game lands on the full pavement (rebuilt from the map in v2.0)' },
   KNO: { pick: '05', city: 'Medan / Deli Serdang', length_m: 3750 },
   PLM: { pick: '11', city: 'Palembang', length_m: 3000, note: 'Extended to 3,000 m (Wikipedia, SkyVector)' },
   BTH: { pick: '04', city: 'Batam', length_m: 4025 },
@@ -28,10 +28,10 @@ const RUNWAYS = {
   DJB: { pick: '13', city: 'Jambi', length_m: 2600 },
   PKU: { pick: '18', city: 'Pekanbaru', length_m: 2600, note: 'Extended to 2,600 m (Wikipedia)' },
   PGK: { pick: '16', city: 'Pangkalpinang', length_m: 2250 },
-  BTJ: { pick: '17', city: 'Banda Aceh', length_m: 3000 },
+  BTJ: { pick: '17', city: 'Banda Aceh', length_m: 3000, note: 'Runway 17/35, 3,000 m x 45 m (rebuilt from the map in v2.0)' },
   BKS: { pick: '13', city: 'Bengkulu', length_m: 2250, hdg: 133.4, note: 'No threshold coordinates in OurAirports; runway centred on the airport reference point' },
   TJQ: { pick: '18', city: 'Tanjung Pandan', length_m: 2500 },
-  DTB: { pick: '09', city: 'Siborong-Borong', length_m: 2650, note: '09/27, 2,650 m x 45 m (Wikipedia, CAPA)' },
+  DTB: { pick: '09', city: 'Siborong-Borong / Lake Toba', length_m: 2650, note: 'Runway 09/27, 2,650 m x 45 m (rebuilt from the map in v2.0)' },
   TNJ: { pick: '04', city: 'Tanjungpinang', length_m: 2256 },
   LLJ: { pick: '02', city: 'Lubuklinggau', length_m: 2220, le: [-3.29717, 102.9115], he: [-3.27817, 102.91767], note: 'Thresholds and 2,220 m length from SkyVector' },
   BDO: { pick: '11', city: 'Bandung', length_m: 2250, note: 'Runway 11/29, 2,250 m x 45 m at 2,436 ft; no parallel taxiway, so departures backtrack on the runway (added in v1.6)' },
@@ -39,10 +39,20 @@ const RUNWAYS = {
   // v1.7: Central Java, Yogyakarta and West Java (thresholds from the supplied charts / SkyVector, see ourairports_extract.json source_v17)
   YIA: { pick: '11', city: 'Kulon Progo / Yogyakarta', length_m: 3250, note: 'Runway 11/29, 3,250 m x 45 m; thresholds from the supplied AIP chart (added in v1.7)' },
   JOG: { pick: '09', city: 'Yogyakarta', length_m: 2200, note: 'Runway 09/27, 2,200 m x 45 m, joint civil / air force (added in v1.7)' },
-  SOC: { pick: '08', city: 'Surakarta (Solo)', length_m: 2600, note: 'Runway 08/26, 2,600 m x 45 m (added in v1.7)' },
+  SOC: { pick: '08', city: 'Surakarta (Solo)', length_m: 2600, note: 'Runway 08/26, 2,600 m x 45 m (rebuilt from the map in v2.0)' },
   SRG: { pick: '13', city: 'Semarang', length_m: 2680, note: 'Runway 13/31, 2,680 m x 45 m (2,560 m usable for landing) (added in v1.7)' },
   PCB: { pick: '18', city: 'South Tangerang (Jakarta)', length_m: 2000, note: 'Runway 18/36 (183°/003°), 2,000 m x 45 m (added in v1.7)' },
   KJT: { pick: '14', city: 'Majalengka', length_m: 3000, note: 'Runway 14/32, 3,000 m x 60 m (added in v1.7)' },
+  // v2.0: traced from the map and the owner's aerodrome charts (tools/osm-airports.mjs); no routes yet
+  SUB: { pick: '10', city: 'Surabaya', length_m: 3000, note: 'Runway 10/28, 3,000 m x 45 m (added in v2.0)' },
+  DPS: { pick: '09', city: 'Denpasar, Bali', length_m: 3000, note: 'Runway 09/27, 3,000 m x 45 m (added in v2.0)' },
+  LOP: { pick: '13', city: 'Praya, Lombok', length_m: 3300, note: 'Runway 13/31, 3,300 m x 45 m (added in v2.0)' },
+  // v2.0: AIP Malaysia (tools/osm-airports.mjs); no routes yet
+  KUL: { pick: '14R', city: 'Sepang / Kuala Lumpur', length_m: 4000, note: 'Runways 14L/32R 4,019 m, 14R/32L 4,000 m, 15/33 3,960 m, all 60 m wide (added in v2.0)' },
+  // v2.0: Nias, Sibolga and Sabang (tools/osm-airports.mjs): turboprop fields
+  GNS: { pick: '09', city: 'Gunungsitoli, Nias', length_m: 2243, note: 'Runway 09/27, 2,243 m between the painted thresholds x 30 m (added in v2.0)' },
+  FLZ: { pick: '12', city: 'Sibolga / Pinangsori', length_m: 2190, note: 'Runway 12/30, 2,190 m between the painted thresholds x 30 m (added in v2.0)' },
+  SBG: { pick: '10', city: 'Sabang, Weh island', length_m: 1849, note: 'Runway 10/28, 1,849 m x 30 m (added in v2.0)' },
   // v1.14: Makassar Sultan Hasanuddin (WAAA): OurAirports thresholds; 13/31 is drawn as the second runway
   UPG: { pick: '03', city: 'Makassar / Maros', length_m: 3100, note: 'Runway 03/21, 3,100 m x 45 m; crossing runway 13/31, 2,500 m (added in v1.14)' },
   // v1.14: Penang International (WMKP): OurAirports thresholds (THR 04 within 33 m of the RWY 04 point of the WMKP waypoint table)
@@ -146,11 +156,6 @@ const FIX = {
   SITAR: [2.133333, 125.666667], SU344: [2.205, 125.375], SU343: [2.33, 125.3073], SU342: [2.5022, 125.37], SU341: [2.5649, 125.3929],
   MS211: [5.513333, 126.551667], MS212: [5.416667, 126.503333], NORTH: [5.275, 126.466667], NANSA: [5.1, 126.441667], MNGAS: [4.9, 126.416667],
   BORDR: [4.966667, 126.266667], MS034: [5.136667, 126.358333], MS033: [5.3, 126.44], MS032: [5.408333, 126.496667], MS031: [5.49, 126.54],
-  // v1.7 Kertajati (WICA) fixes you listed: SIRAW, AMPEL, PALIM, LACAP, GULSI, TANOT. No public coordinates found either, so ESTIMATED:
-  // SIRAW departure fix towards Jakarta, AMPEL feeder from the west, LACAP / PALIM at 12 / 7 NM on the RWY 14 centre line,
-  // GULSI / TANOT at 12 / 7 NM on the RWY 32 side.
-  SIRAW: [-6.52037, 107.95358], AMPEL: [-6.54978, 107.83321], LACAP: [-6.48352, 108.02797], PALIM: [-6.54747, 108.08165],
-  GULSI: [-6.81128, 108.30328], TANOT: [-6.74735, 108.24954],
   // Singapore departures towards Medan (SQ990)
   DOGRA: [1.09033, 104.23967], AGROT: [1.01883, 103.96883], ADMIM: [0.95917, 103.50917], MIBEL: [1.3975, 102.13783], AKPAG: [2.35617, 100.5305],
   BUHIT: [2.57917, 100.15667], MOZES: [2.71383, 99.93117], LAWAS: [3.25133, 99.51533], ELMOM: [3.52783, 99.33533], SUNTO: [3.69033, 99.17617], HORAS: [3.81867, 99.05033],
@@ -253,8 +258,10 @@ const ROUTES = {
   'PKU-PDG': R(['OSNIS'], 'W22', { kind: 'extrapolated', ref: 'data/procedures/enroute/08_WIBB_WIEE.json' }, 'Across the Bukit Barisan to OSNIS (TMABY), then the TMABY arrival'),
   'PDG-PKU': R(['OSNIS'], 'W22', { kind: 'extrapolated', ref: 'data/procedures/enroute/08_WIEE_WIBB.json' }, 'Departure over the Bukit Barisan to OSNIS (TMABY), then Pekanbaru'),
   // v1.12 (second round): Jakarta ⇄ Bandung (data/procedures enroute 11: the charted SID/STAR route replaces this in the game)
-  'CGK-BDO': R(['ADJIS', 'LUTKI', 'DAGUM'], 'direct', { kind: 'extrapolated', ref: 'data/procedures/enroute/11_WIII_WICC.json' }, 'DIYAN (runway 07R), IDNAP (07L) or NUREN (25L), over the Purwakarta hills, then the CC500 arrival into the Bandung basin'),
-  'BDO-CGK': R(['DAGUM', 'ADJIS'], 'direct', { kind: 'extrapolated', ref: 'data/procedures/enroute/11_WICC_WIII.json' }, 'Departure out of the Bandung basin to DAGUM, then the Soekarno-Hatta arrival at UBNUX (25L) or ONILI (06)'),
+  'CGK-BDO': R([], 'direct', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/11_WIII_WICC.json' }, 'Straight from runway 07R or 25L to the runway 11 final, for turboprops (fixes fictional)', { prop: true }),
+  'BDO-CGK': R([], 'direct', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/11_WICC_WIII.json' }, 'Straight from runway 29 to the runway 25L final, for turboprops (fixes fictional)', { prop: true }),
+  'HLP-BDO': R([], 'direct', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/55_WIHH_WICC.json' }, 'Straight from Halim to the final at Bandung, for turboprops (fixes fictional until the chart is supplied)', { prop: true }),
+  'BDO-HLP': R([], 'direct', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/55_WICC_WIHH.json' }, 'Straight from Bandung to the final at Halim, for turboprops (fixes fictional until the chart is supplied)', { prop: true }),
   // ------------------------------------------------ v1.7: Central Java, Yogyakarta, West Java (modelled routes, data/extra_flight_routes.csv)
   // Airways from flightplandatabase.com plans: W17 BND–CLP (WAHH–WIII 1947935, WILL–WAHI 3153429), G461 KASAL–CA–PIALA (WARS–WIII 97880,
   // WIII–WARQ 807294), W13 DKI–KIMON–IMU–KIDET (8483823), PIALA–WICA (2983034). YIA / KJT procedure fixes: positions estimated (see FIX).
@@ -302,15 +309,15 @@ const ROUTES = {
   'PEN-PKU': R(['TEPUS', 'SUKAT', 'BILIK', 'AGOSA', 'VKL', 'RUMID', 'SALAX'], 'A457 / B335', { kind: 'airway route (generated)', ref: 'data/procedures/enroute/18_WMKP_WIBB.json' },
     'A457 to Kuala Lumpur VOR, B335 to SALAX, then the Pekanbaru arrival (flightplandatabase.com plan 1200051)'),
   // v1.14 (thirtieth round): Manado ⇄ the North Sulawesi islands (enroute 30-33), Makassar (22) and Jakarta (21), on the user's
-  // WAMM chart (named SIDs / STARs on both runways); each enroute file has one route per runway combination. Islands below FL200.
-  'MDC-MNA': R([], 'direct', { kind: 'game procedures (v1.14)', ref: 'data/procedures/enroute/31_WAMM_WAMN.json' }, 'PEDNO 1B (RWY 36) to GUPKA or PEDNO 1A (RWY 18) to MIMUS, then the SANGI 1B arrival to RWY 18', { maxFt: 19000 }),
-  'MNA-MDC': R([], 'direct', { kind: 'game procedures (v1.14)', ref: 'data/procedures/enroute/31_WAMN_WAMM.json' }, 'MELOS 1A departure from RWY 36, then the PEDNO 1C arrival to RWY 18 or PEDNO 1D to RWY 36', { maxFt: 19000 }),
-  'MDC-NAH': R([], 'direct', { kind: 'game procedures (v1.14)', ref: 'data/procedures/enroute/30_WAMM_WAMH.json' }, 'PEDNO 1B (RWY 36) to GUPKA or PEDNO 1A (RWY 18) to MIMUS, then the AWU1B arrival to RWY 33', { maxFt: 19000 }),
-  'NAH-MDC': R([], 'direct', { kind: 'game procedures (v1.14)', ref: 'data/procedures/enroute/30_WAMH_WAMM.json' }, 'TAHUN 1A departure from RWY 15, then the PEDNO 1C arrival to RWY 18 or PEDNO 1D to RWY 36', { maxFt: 19000 }),
-  'MDC-BRG': R([], 'direct', { kind: 'game procedures (v1.14)', ref: 'data/procedures/enroute/32_WAMM_WAMO.json' }, 'PEDNO 1B (RWY 36) to GUPKA or PEDNO 1A (RWY 18) to GUSNA, then the SITAR 1B arrival south-west of Tagulandang to RWY 02', { maxFt: 19000 }),
-  'BRG-MDC': R([], 'direct', { kind: 'game procedures (v1.14)', ref: 'data/procedures/enroute/32_WAMO_WAMM.json' }, 'KARAQ 1A departure from RWY 20, then the PEDNO 1C arrival to RWY 18 or PEDNO 1D to RWY 36', { maxFt: 19000 }),
-  'MDC-IAX': R([], 'direct', { kind: 'game procedures (v1.14)', ref: 'data/procedures/enroute/33_WAMM_WAMS.json' }, 'PEDNO 1B (RWY 36) to GUPKA or PEDNO 1A (RWY 18) to MIMUS, then the BORDR 1B arrival to RWY 03', { maxFt: 19000 }),
-  'IAX-MDC': R([], 'direct', { kind: 'game procedures (v1.14)', ref: 'data/procedures/enroute/33_WAMS_WAMM.json' }, 'MNGAS 1A departure from RWY 21, then the PEDNO 1C arrival to RWY 18 or PEDNO 1D to RWY 36', { maxFt: 19000 }),
+  // WAMM chart (named SIDs / STARs on both runways; v2.0: the islands straight, for turboprops); each enroute file has one route per runway combination. Islands below FL200.
+  'MDC-MNA': R([], 'direct', { kind: 'game route (v2.0)', ref: 'data/procedures/enroute/31_WAMM_WAMN.json' }, 'Turboprop route: straight from a fix off the runway to the final, no SID or STAR', { prop: true }),
+  'MNA-MDC': R([], 'direct', { kind: 'game route (v2.0)', ref: 'data/procedures/enroute/31_WAMN_WAMM.json' }, 'Turboprop route: straight from a fix off the runway to the final, no SID or STAR', { prop: true }),
+  'MDC-NAH': R([], 'direct', { kind: 'game route (v2.0)', ref: 'data/procedures/enroute/30_WAMM_WAMH.json' }, 'Turboprop route: straight from a fix off the runway to the final, no SID or STAR', { prop: true }),
+  'NAH-MDC': R([], 'direct', { kind: 'game route (v2.0)', ref: 'data/procedures/enroute/30_WAMH_WAMM.json' }, 'Turboprop route: straight from a fix off the runway to the final, no SID or STAR', { prop: true }),
+  'MDC-BRG': R([], 'direct', { kind: 'game route (v2.0)', ref: 'data/procedures/enroute/32_WAMM_WAMO.json' }, 'Turboprop route: straight from a fix off the runway to the final, no SID or STAR', { prop: true }),
+  'BRG-MDC': R([], 'direct', { kind: 'game route (v2.0)', ref: 'data/procedures/enroute/32_WAMO_WAMM.json' }, 'Turboprop route: straight from a fix off the runway to the final, no SID or STAR', { prop: true }),
+  'MDC-IAX': R([], 'direct', { kind: 'game route (v2.0)', ref: 'data/procedures/enroute/33_WAMM_WAMS.json' }, 'Turboprop route: straight from a fix off the runway to the final, no SID or STAR', { prop: true }),
+  'IAX-MDC': R([], 'direct', { kind: 'game route (v2.0)', ref: 'data/procedures/enroute/33_WAMS_WAMM.json' }, 'Turboprop route: straight from a fix off the runway to the final, no SID or STAR', { prop: true }),
   'MDC-UPG': R([], 'W32', { kind: 'game procedures (v1.14)', ref: 'data/procedures/enroute/22_WAMM_WAAA.json' }, 'LUANG 1H / 1J departure, W32 by ENTEG to LIGLA (Luwuk), then KANIP 1D to RWY 21 or ZELDY 1C to RWY 03'),
   'UPG-MDC': R([], 'W32', { kind: 'game procedures (v1.14)', ref: 'data/procedures/enroute/22_WAAA_WAMM.json' }, 'KANIP 1A (RWY 21) or RUDAL 1A (RWY 03) departure, LIGLA, W32 by ENTEG to LUANG, then LUANG 1K to RWY 18 or LUANG 1L to RWY 36'),
   'CGK-MDC': R([], 'T9', { kind: 'game procedures (v1.14)', ref: 'data/procedures/enroute/21_WIII_WAMM.json' }, 'Soekarno-Hatta departure to ABILO, T9 by BUTNU, ELAPA and UDEVA, then ARITO 1C to RWY 18 or ARITO 1D to RWY 36'),
@@ -328,23 +335,63 @@ const ROUTES = {
   'BTH-SRG': R(['NE', 'TODAK', 'BIDAK', 'BIKAL', 'DKI', 'KIMON', 'IMU', 'KIDET'], 'B469 / W13', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/8483823' }, 'B469 to Jakarta VOR, then W13 east'),
   'SRG-BTH': R(['KIDET', 'IMU', 'KIMON', 'DKI', 'BIKAL', 'BIDAK', 'TODAK', 'NE'], 'W13 / B469', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/8483823' }, 'W13 west, then B469 north'),
   'KJT-KNO': R(['DKI', 'DOLTA', 'DOMIL', 'PLB', 'JATAM', 'PKU', 'MDN'], 'G579 / A585', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/1250159' },
-    'Departure via SIRAW (position estimated), then the Jakarta–Medan airways', { sid: ['SIRAW'] }),
+    'Departure, then the Jakarta–Medan airways'),
   'KNO-KJT': R(['MDN', 'PKU', 'JATAM', 'PLB', 'DOMIL', 'DOLTA', 'DKI', 'KIMON'], 'A585 / G579', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/4264744' },
-    'Medan–Jakarta airways, then AMPEL, LACAP and PALIM to RWY 14 (fix positions estimated)', { star: ['AMPEL', 'LACAP'], finals: { 8: ['PALIM', 7.0] } }),
-  'KJT-BTH': R(['KIMON', 'DKI', 'BIKAL', 'BIDAK', 'TODAK', 'NE'], 'W13 / B469', FPDB(3002922, 'airway route (generated)'), 'Departure via SIRAW (position estimated), then B469 north',
-    { sid: ['SIRAW'] }),
-  'BTH-KJT': R(['NE', 'TODAK', 'BIDAK', 'BIKAL', 'DKI', 'KIMON'], 'B469 / W13', FPDB(3002922, 'airway route (generated)'), 'B469 to Jakarta VOR, then AMPEL LACAP PALIM to RWY 14 (fix positions estimated)',
-    { star: ['AMPEL', 'LACAP'], finals: { 8: ['PALIM', 7.0] } }),
-  'SRG-KJT': R(['PIALA'], 'direct', FPDB(2983034, 'airway route (generated)'), 'Direct PIALA, then GULSI and TANOT to RWY 32 (fix positions estimated)',
-    { star: ['GULSI'], finals: { 8: ['TANOT', 7.0] } }),
+    'Medan–Jakarta airways'),
+  'KJT-BTH': R(['KIMON', 'DKI', 'BIKAL', 'BIDAK', 'TODAK', 'NE'], 'W13 / B469', FPDB(3002922, 'airway route (generated)'), 'Departure, then B469 north'),
+  'BTH-KJT': R(['NE', 'TODAK', 'BIDAK', 'BIKAL', 'DKI', 'KIMON'], 'B469 / W13', FPDB(3002922, 'airway route (generated)'), 'B469 to Jakarta VOR'),
+  'SRG-KJT': R(['PIALA'], 'direct', FPDB(2983034, 'airway route (generated)'), 'Direct PIALA'),
   'KJT-SRG': R(['PIALA'], 'direct', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/2983034' }, 'Direct PIALA, then Semarang'),
   'PCB-JOG': R(['BND', 'CLP'], 'W17', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/1947935' }, 'Pondok Cabe departure, W17 Bandung–Cilacap, then Adisutjipto'),
   'JOG-PCB': R(['CLP', 'BND'], 'W17', FPDB(1947935, 'airway route (from real plans)'), 'W17 Cilacap–Bandung, then Pondok Cabe'),
   'HLP-JOG': R(['BND', 'CLP'], 'W17', { kind: 'extrapolated', ref: 'https://flightplandatabase.com/plan/1947935' }, 'Halim departure, W17, then Adisutjipto'),
   'JOG-HLP': R(['CLP', 'BND'], 'W17', FPDB(1947935, 'airway route (from real plans)'), 'W17 Cilacap–Bandung, then Halim'),
+  // v2.0: the jet routes of Java, Bali and Surabaya, and the turboprop routes
+  'CGK-SUB': R([], 'T1 / W16', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/34_WIII_WARR.json' }, 'Charted SID, published airways and charted STAR'),
+  'SUB-CGK': R([], 'T1 / W16', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/34_WARR_WIII.json' }, 'Charted SID, published airways and charted STAR'),
+  'SIN-SUB': R([], 'M635', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/35_WSSS_WARR.json' }, 'Charted SID, published airways and charted STAR'),
+  'SUB-SIN': R([], 'M635', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/35_WARR_WSSS.json' }, 'Charted SID, published airways and charted STAR'),
+  'CGK-DPS': R([], 'T1 / W16', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/36_WIII_WADD.json' }, 'Charted SID, published airways and charted STAR'),
+  'DPS-CGK': R([], 'T1 / W16', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/36_WADD_WIII.json' }, 'Charted SID, published airways and charted STAR'),
+  'SIN-DPS': R([], 'M635', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/37_WSSS_WADD.json' }, 'Charted SID, published airways and charted STAR'),
+  'DPS-SIN': R([], 'M635', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/37_WADD_WSSS.json' }, 'Charted SID, published airways and charted STAR'),
+  'UPG-DPS': R([], 'direct', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/38_WAAA_WADD.json' }, 'Charted SID, published airways and charted STAR'),
+  'DPS-UPG': R([], 'direct', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/38_WADD_WAAA.json' }, 'Charted SID, published airways and charted STAR'),
+  'SUB-DPS': R([], 'direct', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/39_WARR_WADD.json' }, 'Charted SID, published airways and charted STAR'),
+  'DPS-SUB': R([], 'direct', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/39_WADD_WARR.json' }, 'Charted SID, published airways and charted STAR'),
+  'BDO-DPS': R([], 'T1 / W17', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/40_WICC_WADD.json' }, 'Charted SID, published airways and charted STAR'),
+  'DPS-BDO': R([], 'T1 / W17', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/40_WADD_WICC.json' }, 'Charted SID, published airways and charted STAR'),
+  'BDO-SUB': R([], 'W17', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/41_WICC_WARR.json' }, 'Charted SID, published airways and charted STAR'),
+  'SUB-BDO': R([], 'W17', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/41_WARR_WICC.json' }, 'Charted SID, published airways and charted STAR'),
+  'KNO-DPS': R([], 'W12 / T5', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/42_WIMM_WADD.json' }, 'Charted SID, published airways and charted STAR'),
+  'DPS-KNO': R([], 'W12 / T5', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/42_WADD_WIMM.json' }, 'Charted SID, published airways and charted STAR'),
+  'SIN-KJT': R([], 'M635', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/43_WSSS_WICA.json' }, 'Charted SID, published airways and charted STAR'),
+  'KJT-SIN': R([], 'M635', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/43_WICA_WSSS.json' }, 'Charted SID, published airways and charted STAR'),
+  'KNO-SBG': R([], 'direct', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/44_WIMM_WITN.json' }, 'Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)', { prop: true }),
+  'SBG-KNO': R([], 'direct', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/44_WITN_WIMM.json' }, 'Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)', { prop: true }),
+  'BTJ-SBG': R([], 'direct', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/45_WITT_WITN.json' }, 'Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)', { prop: true }),
+  'SBG-BTJ': R([], 'direct', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/45_WITN_WITT.json' }, 'Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)', { prop: true }),
+  'BTJ-PEN': R([], 'direct', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/46_WITT_WMKP.json' }, 'Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)', { prop: true }),
+  'PEN-BTJ': R([], 'direct', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/46_WMKP_WITT.json' }, 'Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)', { prop: true }),
+  'YIA-SOC': R([], 'direct', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/47_WAHI_WAHQ.json' }, 'Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)', { prop: true }),
+  'SOC-YIA': R([], 'direct', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/47_WAHQ_WAHI.json' }, 'Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)', { prop: true }),
+  'KNO-DTB': R([], 'direct', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/48_WIMM_WIMN.json' }, 'Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)', { prop: true }),
+  'DTB-KNO': R([], 'direct', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/48_WIMN_WIMM.json' }, 'Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)', { prop: true }),
+  'KNO-FLZ': R([], 'direct', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/49_WIMM_WIMS.json' }, 'Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)', { prop: true }),
+  'FLZ-KNO': R([], 'direct', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/49_WIMS_WIMM.json' }, 'Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)', { prop: true }),
+  'FLZ-GNS': R([], 'direct', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/50_WIMS_WIMB.json' }, 'Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)', { prop: true }),
+  'GNS-FLZ': R([], 'direct', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/50_WIMB_WIMS.json' }, 'Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)', { prop: true }),
+  'KNO-GNS': R([], 'direct', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/51_WIMM_WIMB.json' }, 'Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)', { prop: true }),
+  'GNS-KNO': R([], 'direct', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/51_WIMB_WIMM.json' }, 'Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)', { prop: true }),
+  'PDG-GNS': R([], 'direct', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/52_WIEE_WIMB.json' }, 'Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)', { prop: true }),
+  'GNS-PDG': R([], 'direct', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/52_WIMB_WIEE.json' }, 'Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)', { prop: true }),
+  'PDG-FLZ': R([], 'direct', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/53_WIEE_WIMS.json' }, 'Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)', { prop: true }),
+  'FLZ-PDG': R([], 'direct', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/53_WIMS_WIEE.json' }, 'Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)', { prop: true }),
+  'MNA-IAX': R([], 'direct', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/54_WAMN_WAMS.json' }, 'Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)', { prop: true }),
+  'IAX-MNA': R([], 'direct', { kind: 'game procedures (v2.0)', ref: 'data/procedures/enroute/54_WAMS_WAMN.json' }, 'Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)', { prop: true }),
 };
 // v1.7: procedure fixes whose coordinates are estimated or derived (shown as not verified in the Route Map)
-const EST = new Set(['AGUSA', 'RINCH', 'HK502', 'HK501', 'HK402', 'HK401', 'SIRAW', 'AMPEL', 'LACAP', 'PALIM', 'GULSI', 'TANOT']);
+const EST = new Set(['AGUSA', 'RINCH', 'HK502', 'HK501', 'HK402', 'HK401']);
 
 // ---------------------------------------------------------------- profile model
 const M_CRUISE = 0.78;
@@ -359,6 +406,8 @@ function cruiseFL(distNm, trackDeg) {
   return fl * 100;
 }
 // climb: 330 ft/NM to FL100, 220 ft/NM to FL250, 140 ft/NM above. descent: 3:1 (about 320 ft/NM), level 3,000 ft AAL from 15 NM
+// v2.0: turboprop routes ({ prop: true }) cruise low, by distance: 7,000 ft on the shortest, 15,000 ft at most
+const propMaxFt = (distNm) => (distNm < 60 ? 7000 : distNm < 100 ? 9000 : distNm < 140 ? 11000 : distNm < 200 ? 13000 : 15000);
 function climbDist(h0, h1) { let d = 0, h = h0; const seg = (top, rate) => { if (h < top && h < h1) { const t = Math.min(top, h1); d += (t - h) / rate; h = t; } }; seg(10000, 330); seg(25000, 220); seg(99999, 140); return d; }
 function climbAlt(h0, s) { let h = h0, left = s; for (const [top, rate] of [[10000, 330], [25000, 220], [99999, 140]]) { if (h >= top) continue; const need = (top - h) / rate; if (left <= need) return h + left * rate; h = top; left -= need; } return h; }
 
@@ -474,7 +523,8 @@ for (const c of rows) {
   const track = brg(A, B);
   let cruise = cruiseFL(c.distance_nm ? +c.distance_nm : s, track);
   // v1.14 (twenty-seventh round): opt.maxFt caps the cruise (North Sulawesi: below FL200), at the highest semicircular level under it
-  if (def.maxFt && cruise > def.maxFt) { cruise = Math.floor(def.maxFt / 1000) * 1000; if ((track < 180) !== ((cruise / 1000) % 2 === 1)) cruise -= 1000; }
+  const maxFt = def.prop ? propMaxFt(+c.distance_nm || s) : def.maxFt;
+  if (maxFt && cruise > maxFt) { cruise = Math.floor(maxFt / 1000) * 1000; if ((track < 180) !== ((cruise / 1000) % 2 === 1)) cruise -= 1000; }
   const prof = profile(pts, cruise, A.elevation_ft, B.elevation_ft);
   const wps = prof.map((p, i) => {
     const sp = speedFor(p);

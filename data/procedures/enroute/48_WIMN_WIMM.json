@@ -1,0 +1,131 @@
+{
+  "note": "v2.0: DTB to KNO for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL).",
+  "direct": true,
+  "speed_kt": [
+    190,
+    220
+  ],
+  "route": {
+    "01": {
+      "RWY27": {
+        "next": [
+          "DTB27A"
+        ]
+      },
+      "DTB27A": {
+        "next": [
+          "DTB27B"
+        ]
+      },
+      "DTB27B": {
+        "next": [
+          "DTBKNO1"
+        ]
+      },
+      "DTBKNO1": {
+        "next": [
+          "DTBKNO2"
+        ]
+      },
+      "DTBKNO2": {
+        "next": [
+          "KNO05F"
+        ]
+      },
+      "KNO05F": {
+        "next": [
+          "WIMM"
+        ]
+      },
+      "WIMM": {
+        "next": [
+          "RWY05"
+        ]
+      }
+    },
+    "02": {
+      "RWY09": {
+        "next": [
+          "DTB09A"
+        ]
+      },
+      "DTB09A": {
+        "next": [
+          "DTB09B"
+        ]
+      },
+      "DTB09B": {
+        "next": [
+          "DTBKNO12"
+        ]
+      },
+      "DTBKNO12": {
+        "next": [
+          "DTBKNO22"
+        ]
+      },
+      "DTBKNO22": {
+        "next": [
+          "KNO05F"
+        ]
+      },
+      "KNO05F": {
+        "next": [
+          "WIMM"
+        ]
+      },
+      "WIMM": {
+        "next": [
+          "RWY05"
+        ]
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "DTB27A",
+      "latitude": "N2 15.795",
+      "longitude": "E98 54.457"
+    },
+    {
+      "name": "DTB27B",
+      "latitude": "N2 19.891",
+      "longitude": "E98 52.439"
+    },
+    {
+      "name": "DTBKNO1",
+      "latitude": "N2 43.413",
+      "longitude": "E98 49.778"
+    },
+    {
+      "name": "DTBKNO2",
+      "latitude": "N3 6.936",
+      "longitude": "E98 47.118"
+    },
+    {
+      "name": "KNO05F",
+      "latitude": "N3 30.459",
+      "longitude": "E98 44.457"
+    },
+    {
+      "name": "DTB09A",
+      "latitude": "N2 15.367",
+      "longitude": "E99 3.885"
+    },
+    {
+      "name": "DTB09B",
+      "latitude": "N2 19.263",
+      "longitude": "E99 6.266"
+    },
+    {
+      "name": "DTBKNO12",
+      "latitude": "N2 42.995",
+      "longitude": "E98 58.996"
+    },
+    {
+      "name": "DTBKNO22",
+      "latitude": "N3 6.727",
+      "longitude": "E98 51.727"
+    }
+  ]
+}

@@ -26,8 +26,8 @@ export const APPROACH_LIGHTS = {
   'WIGG 13': { type: 'cat1' },
   // Tanjung Pandan: REIL only on 18, precision ALS on 36 (Jeppesen-derived)
   'WIKT 18': { type: 'none' }, 'WIKT 36': { type: 'cat1' },
-  // Jakarta Halim: PALS CAT I on 24 (KNKT 2016 report)
-  'WIHH 24': { type: 'cat1' },
+  // Jakarta Halim: PALS CAT I on 24 (KNKT 2016 report), end lights only on 06 (Jeppesen 1999)
+  'WIHH 24': { type: 'cat1', lengthM: 900 }, 'WIHH 06': { type: 'none' },
   // Singapore Changi (AIP WSSS AD 2.14): CAT II with red side barrettes, 20R CAT I; all 900 m
   'WSSS 02L': { type: 'cat2', lengthM: 900 }, 'WSSS 20R': { type: 'cat1', lengthM: 900 },
   'WSSS 02C': { type: 'cat2', lengthM: 900 }, 'WSSS 20C': { type: 'cat2', lengthM: 900 },
@@ -36,8 +36,11 @@ export const APPROACH_LIGHTS = {
   'WICC 29': { type: 'simple' },
   // Semarang: PALS CAT I 900 m on 13, MALS on 31 (OJT report, aerodrome manual)
   'WAHS 13': { type: 'cat1', lengthM: 900 }, 'WAHS 31': { type: 'simple' },
-  // Kertajati: PALS on 14 (2025 design paper)
-  'WICA 14': { type: 'cat1' },
+  // Kertajati: a short system on 14 and 900 m on 32 (owner's aerodrome chart, v2.0; the poles of 32 show on the imagery)
+  'WICA 14': { type: 'simple', lengthM: 420 }, 'WICA 32': { type: 'cat1', lengthM: 900 },
+  // v2.0: Solo 26 has the ILS (precision system), short systems or none elsewhere (partly ESTIMATED)
+  'WAHQ 08': { type: 'simple', lengthM: 420 }, 'WAHQ 26': { type: 'cat1', lengthM: 900 },
+  'WIMN 09': { type: 'simple', lengthM: 420 }, 'WIMN 27': { type: 'none' },
   // Yogyakarta Adisutjipto: PALS on 09, MALS on 27 (RESA study)
   'WAHH 09': { type: 'cat1' }, 'WAHH 27': { type: 'simple' },
   // Makassar: CAT I 900 m on 03 and 21; none on 31 (Jeppesen 2020)
@@ -52,6 +55,9 @@ export const NON_ILS = {
   // v1.14 (twenty-seventh round): Manado has its ILS on 18 only; the island fields (Melonguane, Naha, Siau, Miangas)
   // have a simple localizer / RNP approach (no ILS), PAPI and runway edge lights only: no approach lights (twenty-ninth round)
   'WAMM 36': 'LOC', 'WAMN 18': 'LOC', 'WAMN 36': 'LOC', 'WAMH 15': 'LOC', 'WAMH 33': 'LOC',
+  'WICA 32': 'LOC', 'WADD 09': 'LOC', 'WADL 31': 'LOC', // v2.0: ILS on 14, 27 and 13 only (owner)
+  'WAHQ 08': 'LOC', 'WITT 35': 'LOC', 'WIMN 09': 'LOC', 'WIMN 27': 'LOC', 'WIMB 09': 'LOC', 'WIMB 27': 'LOC', 'WIMS 12': 'LOC', 'WIMS 30': 'LOC', 'WITN 10': 'LOC', 'WITN 28': 'LOC', // v2.0
+  'WIHH 06': 'LOC', // v2.0: ILS on 24 only
   'WAMO 02': 'LOC', 'WAMO 20': 'LOC', 'WAMS 03': 'LOC', 'WAMS 21': 'LOC',
 };
 export const approachNav = (icao, ident) => NON_ILS[`${icao} ${ident}`] || 'ILS';

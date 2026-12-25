@@ -1,0 +1,133 @@
+{
+  "note": "v2.0: WIMM to WADD on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY05": {
+        "next": [
+          "MEDIA"
+        ]
+      },
+      "MEDIA": {
+        "next": [
+          "AVKUR"
+        ]
+      },
+      "AVKUR": {
+        "next": [
+          "ISROR"
+        ]
+      },
+      "ISROR": {
+        "next": [
+          "BUNIK"
+        ]
+      },
+      "BUNIK": {
+        "next": [
+          "WAWAN"
+        ]
+      },
+      "WAWAN": {
+        "next": [
+          "RABOL"
+        ]
+      },
+      "RABOL": {
+        "next": [
+          "WADD"
+        ]
+      },
+      "WADD": {
+        "next": [
+          "RWY09"
+        ]
+      }
+    },
+    "02": {
+      "RWY05": {
+        "next": [
+          "TUNJA"
+        ]
+      },
+      "TUNJA": {
+        "next": [
+          "TUSNU"
+        ]
+      },
+      "TUSNU": {
+        "next": [
+          "ISROR"
+        ]
+      },
+      "ISROR": {
+        "next": [
+          "BUNIK"
+        ]
+      },
+      "BUNIK": {
+        "next": [
+          "WAWAN"
+        ]
+      },
+      "WAWAN": {
+        "next": [
+          "RABOL"
+        ]
+      },
+      "RABOL": {
+        "next": [
+          "WADD"
+        ]
+      },
+      "WADD": {
+        "next": [
+          "RWY27"
+        ]
+      }
+    },
+    "03": {
+      "RWY05": {
+        "next": [
+          "MEDIA"
+        ]
+      },
+      "MEDIA": {
+        "next": [
+          "AVKUR"
+        ]
+      },
+      "AVKUR": {
+        "next": [
+          "ISROR"
+        ]
+      },
+      "ISROR": {
+        "next": [
+          "BUNIK"
+        ]
+      },
+      "BUNIK": {
+        "next": [
+          "WAWAN"
+        ]
+      },
+      "WAWAN": {
+        "next": [
+          "RABOL"
+        ]
+      },
+      "RABOL": {
+        "next": [
+          "WADD"
+        ]
+      },
+      "WADD": {
+        "next": [
+          "RWY27"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

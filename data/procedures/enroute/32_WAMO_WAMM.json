@@ -1,50 +1,54 @@
 {
-    "note": "Siau (BRG) to MDC (v1.14 thirtieth round): the fictional KARAQ 1A (SU161 SU162 TAGUL BIARO KARAQ) from RWY 20, then two runway combinations at Manado: 01 direct NOBES and the PEDNO 1C arrival to RWY 18 (NOBES MULAN), 02 direct ALGIV and the PEDNO 1D arrival to RWY 36 (ALGIV SUSIM KARSO MENOT). Manado STARs: the user's WAMM chart (2026-12-21).",
-    "route": {
-        "01": {
-            "RWY20": {
-                "next": [
-                    "KARAQ"
-                ]
-            },
-            "KARAQ": {
-                "next": [
-                    "NOBES"
-                ]
-            },
-            "NOBES": {
-                "next": [
-                    "WAMM"
-                ]
-            },
-            "WAMM": {
-                "next": [
-                    "RWY18"
-                ]
-            }
-        },
-        "02": {
-            "RWY20": {
-                "next": [
-                    "KARAQ"
-                ]
-            },
-            "KARAQ": {
-                "next": [
-                    "ALGIV"
-                ]
-            },
-            "ALGIV": {
-                "next": [
-                    "WAMM"
-                ]
-            },
-            "WAMM": {
-                "next": [
-                    "RWY36"
-                ]
-            }
-        }
+  "note": "v2.0: BRG to MDC for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL).",
+  "direct": true,
+  "speed_kt": [
+    190,
+    220
+  ],
+  "route": {
+    "01": {
+      "RWY20": {
+        "next": [
+          "BRG20A"
+        ]
+      },
+      "BRG20A": {
+        "next": [
+          "BRGMDC1"
+        ]
+      },
+      "BRGMDC1": {
+        "next": [
+          "MDC18F"
+        ]
+      },
+      "MDC18F": {
+        "next": [
+          "WAMM"
+        ]
+      },
+      "WAMM": {
+        "next": [
+          "RWY18"
+        ]
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "BRG20A",
+      "latitude": "N2 34.834",
+      "longitude": "E125 23.914"
     },
-    "waypoints": []
+    {
+      "name": "BRGMDC1",
+      "latitude": "N2 9.251",
+      "longitude": "E125 9.924"
+    },
+    {
+      "name": "MDC18F",
+      "latitude": "N1 43.667",
+      "longitude": "E124 55.935"
+    }
+  ]
 }

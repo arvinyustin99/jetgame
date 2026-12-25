@@ -1,4 +1,5 @@
 import { DEG, FT, KT, NM, FPM, clamp, angDiffDeg, wrap360 } from './util.js';
+import { flapVfe } from './flight.js';
 import { K } from './keys.js';
 
 // Predicts upcoming actions from distance / speed and returns:
@@ -68,14 +69,14 @@ export function advise(m, ac, g) {
     const etaR = Math.max(0, spec.vr - ias) / Math.max(accel, 1.8);
     if (ias >= spec.vr - 3) push('rotate', 0, '', `ROTATE — hold ${K.up} to raise the nose to about 12°`);
     else push('rotate', etaR, `Rotate at ${spec.vr} kt — hold ${K.up} to raise the nose to about 12°`);
-    push('gearplan', etaR + 6, `After liftoff: gear UP (H), then flaps UP (T) passing ${spec.flapsUpSpeed} kt`);
+    push('gearplan', etaR + 6, `After liftoff: ${spec.fixedGear ? '' : 'gear UP (H), then '}flaps UP (T) passing ${spec.flapsUpSpeed} kt`);
     push('cl', 0, '', `Keep the centreline with A/D (${K.yawL}/${K.yawR} rudder)`);
   }
 
   // ---------------- airborne ----------------
   if (!ac.onGround && (ph === 'TAKEOFF' || ph === 'ENROUTE' || ph === 'APPROACH' || ph === 'LANDING')) { // v1.11: LANDING = past the PAPI below 100 ft, or a bounce
     const departing = m.flags.liftoff && ph !== 'APPROACH' && ph !== 'LANDING';
-    if (departing && ac.gearDown && aglFt > 40) push('gearup', 0, '', 'Positive climb — gear UP (H)');
+    if (departing && ac.gearDown && aglFt > 40 && !spec.fixedGear) push('gearup', 0, '', 'Positive climb — gear UP (H)');
     if (departing && ac.flapsDown) {
       const tgt = spec.flapsUpSpeed;
       if (ias >= tgt - 3) push('flapsup', 0, '', `Flaps UP (T) now — limit ${Math.round(ac.flapLimit())} kt`);
@@ -134,16 +135,16 @@ export function advise(m, ac, g) {
         for (let k = m.boxIdx; k < i; k++) d += Math.hypot(bs[k + 1].x - bs[k].x, bs[k + 1].z - bs[k].z);
         return d / gs;
       };
-      const i8 = idx(8), i6 = idx(6), i4 = idx(4);
+      const bend = m.boxes.findIndex((q) => q.blue), i8 = bend >= 0 ? bend : idx(8), i6 = idx(6), i4 = idx(4);
       // v1.12 (second round): flaps in three steps — 1 descending toward the approach (8 NM box), 2 before the 6 NM
       // box, 3 (full) on final before the 4 NM box
       const flapStep = (n, i, lead, where) => {
         if (ac.flapSel >= n || i < 0) return;
-        const lim = Math.round(spec.vfe + (3 - n) * 20), e = etaTo(i), t = e < 0 ? 0 : e - lead;
+        const lim = Math.round(flapVfe(spec, n)), e = etaTo(i), t = e < 0 ? 0 : e - lead;
         if (t > 0) push('appflaps' + n, t, `Slow below ${lim} kt, then flaps ${n} (G) ${where}`);
         else if (ac.flapSel === n - 1) push('appflaps' + n, 0, '', ias < lim ? `Flaps ${n} (G)` : `Slow below ${lim} kt for flaps ${n}: thrust idle (↓), airbrake (R)`);
       };
-      flapStep(1, i8, 60, 'as you descend toward the 8 NM box');
+      flapStep(1, i8, 60, bend >= 0 ? 'before the turn to final' : 'as you descend toward the 8 NM box');
       flapStep(2, i6, 30, 'before the 6 NM box');
       flapStep(3, i4, 15, 'with the gear before the 4 NM box');
       if (!ac.gearDown && i4 >= 0) {

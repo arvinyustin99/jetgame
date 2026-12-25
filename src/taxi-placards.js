@@ -38,6 +38,7 @@ const pick = (list, toRunway) => {
 // taxiway name of a game edge (ap.gEdges entry), or null (runway, stand lead-in, apron lane)
 export function taxiwayName(e) {
   if (e.type === 'runway' || e.sub === 'gate_lead') return null;
+  if (e.twy !== undefined) return e.twy || null; // v2.0: named in the graph itself (SUB, KJT, DPS, LOP)
   const bn = e.baseName || '';
   if (SIMPLE.test(bn) && !INTERNAL.test(bn)) return norm(bn);
   if (!e.style || !/[-_]/.test(bn)) return null; // v1 internal names (V_SEC1, APNC_PRI, CRG_SEC1)
@@ -59,8 +60,124 @@ export function taxiwayName(e) {
 
 const runwayLabel = (ap, nd) => (ap.aeroRunways || []).find((r) => r.name === nd.src.runway);
 
+// graphs supplied by the owner, whose named edges run straight from junction to junction; all others are traced from the map
+const OWNER_GRAPHS = new Set(['WIMM', 'WIBB', 'WIEE', 'WSSS', 'WAHI', 'WAAA', 'WMKP', 'WICC']);
+const FILLET = /_t\d*(_\d+)?$/; // the curves of a traced junction (SP2_S3_t1_4)
+
+// v2.0: traced graphs: a taxiway is a chain of short chords and a junction has a fillet to each side, so the sign of an
+// approach stands where the chain is clear of the other pavement, 40-200 m before the junction. Signed as well: the way
+// from an apron lane into a taxiway, and a taxiway no junction names (a single link to the apron) by its own name board.
+function* planTraced(ap, adj, names, clear, near, out, textW) {
+  let count = 0; // v2.0: now and then a pause (src/airport-stream.js)
+  const nameOf = (x) => (x.name && !/^CDS/.test(x.name) ? x.name : null); // a turn pad is no taxiway
+  const real = (x) => x.e.sub !== 'gate_lead' && x.e.type !== 'runway' && !FILLET.test(x.o.id);
+  // along a taxiway from a node: points every few metres until its next junction, the runway or its end
+  const walk = (id, first, max, start = null) => { // start: a point on the first edge (a crossing without a node)
+    const P = []; let from = start || (first.e.A.id === id ? first.e.A : first.e.B), at = first, run = 0; P.via = [];
+    for (let k = 0; k < 60 && run < max; k++) {
+      const len = Math.hypot(at.o.a - from.a, at.o.b - from.b);
+      for (let s = 4; s <= len; s += 4) P.push({ s: run + s, a: from.a + at.ua * s, b: from.b + at.ub * s, ua: at.ua, ub: at.ub, w: at.e.w });
+      run += len; const n = at.o; P.via.push(n.id);
+      if (n.kind === 'runway' || n.kind === 'gate') break;
+      const nx = (adj.get(n.id) || []).filter((x) => x.e !== at.e && real(x));
+      if (new Set((adj.get(n.id) || []).map(nameOf).filter(Boolean)).size > 1) break;
+      const same = nx.filter((x) => nameOf(x) === nameOf(first));
+      if (same.length !== 1) break;
+      from = n; at = same[0];
+    }
+    return P;
+  };
+  // travelling back along the points (toward the node), left side first; `out` direction = away from the node
+  const put = (P, lo, item, away) => {
+    const len = P.length ? P[P.length - 1].s : 0, halfW = item.width / 2;
+    const S = P.filter((p) => p.s >= Math.min(lo, len * 0.5) && p.s <= Math.max(len * 0.85, 8));
+    for (const more of [0, 7, 14, 24]) for (const p of more ? P : S) for (const side of [-1, 1]) { // tight junctions: further out
+      const t = away ? p : { ua: -p.ua, ub: -p.ub }, off = p.w / 2 + 6 + halfW * 0.3 + more;
+      const pa = p.a + side * -t.ub * off, pb = p.b + side * t.ua * off;
+      if (!clear(pa, pb, 1.5) || near(pa, pb)) continue;
+      out.push({ ...item, a: pa, b: pb, ta: t.ua, tb: t.ub, side: side < 0 ? 'left' : 'right' });
+      return true;
+    }
+    return false;
+  };
+  const heading = (P) => { const p = P[Math.min(P.length - 1, 9)], q = P[0], d = Math.hypot(p.a - q.a, p.b - q.b); return d > 1 ? { ua: (p.a - q.a) / d, ub: (p.b - q.b) / d } : { ua: q.ua, ub: q.ub }; };
+  const shown = new Set(), st = ap.signStats = { want: 0, got: 0, miss: [] };
+  // the signs of one junction: br = its branches { name, w, P: points going away from it }
+  const signs = (id, br) => {
+    for (const q of br) q.h = heading(q.P);
+    for (const me of br) {
+      const t = { ua: -me.h.ua, ub: -me.h.ub }, seen = new Map();
+      for (const q of br) {
+        if (q === me || !q.name || q.name === me.name) continue;
+        const ang = Math.atan2(t.ua * q.h.ub - t.ub * q.h.ua, t.ua * q.h.ua + t.ub * q.h.ub) * 180 / Math.PI;
+        if (Math.abs(ang) > 165) continue;
+        const key = q.name + (Math.abs(ang) < 25 ? 'S' : ang < 0 ? 'L' : 'R'), prev = seen.get(key);
+        if (!prev || Math.abs(ang) < Math.abs(prev[1])) seen.set(key, [q.name, ang]);
+      }
+      if (!seen.size) continue;
+      const text = [...seen.values()].sort((p, q) => p[1] - q[1]).map(([n, ang]) => (Math.abs(ang) < 25 ? '↑' + n : ang < 0 ? '←' + n : n + '→')).join('|');
+      st.want++;
+      if (put(me.P, me.w / 2 + 28, { kind: 'taxi', text, at: id, from: me.name || 'apron', width: textW(text) }, false)) { st.got++; for (const v of seen.values()) shown.add(v[0]); } else st.miss.push(`${me.name || 'apron'}>${text}@${id}`);
+    }
+  };
+  const met = []; // junctions signed: { a, b, names }
+  const isMet = (a, b, list) => { const M = met.filter((m) => Math.hypot(m.a - a, m.b - b) < 150); return list.every((n, i) => list.every((o, j) => j <= i || M.some((m) => m.names.has(n) && m.names.has(o)))); };
+  const node = (id) => { const x = adj.get(id)[0]; return x.e.A.id === id ? x.e.A : x.e.B; };
+  // 1. taxiways that share a node
+  for (const [id, list] of adj) {
+    if (++count % 12 === 0) yield;
+    const nd = node(id);
+    if (nd.kind === 'runway' || nd.kind === 'gate' || FILLET.test(id)) continue;
+    const br = list.filter(real).map((x) => ({ name: nameOf(x), w: x.e.w, P: walk(id, x, 200) })).filter((q) => q.P.length);
+    const nm = new Set(br.map((q) => q.name).filter(Boolean));
+    if (!nm.size || (nm.size < 2 && !br.some((q) => !q.name))) continue;
+    if (nm.size > 1) met.push({ a: nd.a, b: nd.b, names: nm });
+    signs(id, br);
+  }
+  // 2. taxiways joined by their curves alone (SUB N9 - NP2): the ends of those curves are one junction
+  const groups = [];
+  for (const [id, list] of adj) {
+    if (++count % 12 === 0) yield;
+    if (!FILLET.test(id)) continue;
+    const key = id.replace(FILLET, ''), nd = node(id);
+    let g = groups.find((q) => q.key === key && Math.hypot(q.a - nd.a, q.b - nd.b) < 150);
+    if (!g) groups.push(g = { key, a: nd.a, b: nd.b, ends: new Set() });
+    for (const x of list) if (!FILLET.test(x.o.id) && x.o.kind !== 'runway' && x.o.kind !== 'gate') g.ends.add(x.o.id);
+  }
+  for (const g of groups) {
+    const br = [];
+    for (const id of g.ends) for (const x of adj.get(id).filter(real)) { const P = walk(id, x, 200); if (P.length && !P.via.some((v) => g.ends.has(v))) br.push({ name: nameOf(x), w: x.e.w, P }); }
+    const nm = new Set(br.map((q) => q.name).filter(Boolean));
+    if (nm.size < 2 || isMet(g.a, g.b, [...nm])) continue;
+    met.push({ a: g.a, b: g.b, names: nm }); signs(g.key, br);
+  }
+  // 3. taxiways that cross without a node (HLP SP over E and F)
+  const L0 = []; for (const [id, l] of adj) for (const x of l) if (nameOf(x) && x.e.A.id === id && x.e.sub !== 'gate_lead' && x.e.type !== 'runway') L0.push(x);
+  for (const x of L0) if (x.e.len > 30) { if (++count % 12 === 0) yield; for (const y of L0) {
+    if (nameOf(x) === nameOf(y) || x.e === y.e) continue;
+    const A = x.e.A, C = y.e.A, d = x.ua * y.ub - x.ub * y.ua; if (Math.abs(d) < 0.3) continue;
+    const s = ((C.a - A.a) * y.ub - (C.b - A.b) * y.ua) / d, u = ((C.a - A.a) * x.ub - (C.b - A.b) * x.ua) / d;
+    if (s < 2 || s > x.e.len - 2 || u < 0 || u > y.e.len) continue;
+    const p = { a: A.a + x.ua * s, b: A.b + x.ub * s }, names2 = [nameOf(x), nameOf(y)];
+    if (isMet(p.a, p.b, names2)) continue;
+    const br = [];
+    for (const q of [x, y]) for (const w of [q, { ...q, o: q.e.A, ua: -q.ua, ub: -q.ub }]) { const P = walk(null, w, 200, p); if (P.length) br.push({ name: nameOf(q), w: q.e.w, P }); }
+    met.push({ a: p.a, b: p.b, names: new Set(names2) }); signs(names2.join('x'), br);
+  } }
+  // a taxiway that still has no sign: a board with its own name beside it, readable from both sides
+  const all = new Map(); // name → its edges
+  for (const l of adj.values()) for (const x of l) if (nameOf(x) && real(x) && !FILLET.test(x.e.A.id === x.o.id ? x.e.B.id : x.e.A.id)) { if (!all.has(x.name)) all.set(x.name, []); all.get(x.name).push(x); }
+  for (const [name, L] of all) {
+    if (shown.has(name)) continue;
+    const item = { kind: 'taxi', text: name, back: name, at: L[0].o.id, from: name, width: textW(name) };
+    L.sort((p, q) => q.e.len - p.e.len);
+    for (const x of L) { const id = x.e.A.id === x.o.id ? x.e.B.id : x.e.A.id; if (put(walk(id, x, 200), 0, item, true)) { shown.add(name); break; } }
+  }
+  ap.unsigned = [...all.keys()].filter((n) => !shown.has(n));
+}
+
 // placard plan: [{ kind: 'taxi' | 'runway', a, b, ta, tb (direction the reader faces), text, back? }]
-export function planPlacards(ap) {
+export function* planPlacards(ap) {
   const E = ap.gEdges || [], names = new Map();
   for (const e of E) names.set(e, taxiwayName(e));
   const adj = new Map();
@@ -75,8 +192,17 @@ export function planPlacards(ap) {
     return Math.hypot(A.a + da * f - pa, A.b + db * f - pb);
   };
   const runways = ap.runways || [];
+  // edges by 120 m cell (KUL has 3,300 of them)
+  const G = 120, grid = new Map(), cellOf = (a, b) => Math.floor(a / G) + ',' + Math.floor(b / G);
+  for (const e of E) {
+    const m = e.w / 2 + 8;
+    for (let i = Math.floor((Math.min(e.A.a, e.B.a) - m) / G); i <= Math.floor((Math.max(e.A.a, e.B.a) + m) / G); i++)
+      for (let j = Math.floor((Math.min(e.A.b, e.B.b) - m) / G); j <= Math.floor((Math.max(e.A.b, e.B.b) + m) / G); j++) {
+        const k = i + ',' + j; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(e);
+      }
+  }
   const clear = (pa, pb, halfW) => {
-    for (const e of E) if (segDist(pa, pb, e) < e.w / 2 + halfW + 3) return false;
+    for (const e of grid.get(cellOf(pa, pb)) || []) if (segDist(pa, pb, e) < e.w / 2 + halfW + 3) return false;
     for (const r of runways) { // runway strip: keep out of the paved width
       const s = (pa - r.ca) * r.ua + (pb - r.cb) * r.ub, l = (pa - r.ca) * -r.ub + (pb - r.cb) * r.ua;
       if (Math.abs(s) < (r.len || 3000) / 2 + 60 && Math.abs(l) < (r.wid || 45) / 2 + 12) return false;
@@ -99,8 +225,10 @@ export function planPlacards(ap) {
     return false;
   };
   const textW = (text) => estimate(text);
+  // ---- v2.0: airports drawn for the game (not from an owner's graph): every taxiway is signed as at CGK and SIN ----
+  if (!OWNER_GRAPHS.has(ap.icao)) yield* planTraced(ap, adj, names, clear, near, out, textW);
   // ---- taxiway intersections ----
-  for (const [id, list] of adj) {
+  else for (const [id, list] of adj) {
     const nd = list[0] && (list[0].e.A.id === id ? list[0].e.A : list[0].e.B);
     if (!nd || nd.kind === 'runway' || nd.kind === 'gate') continue;
     const named = list.filter((x) => x.name);
@@ -207,16 +335,16 @@ function mergeGeos(list) {
 }
 
 // meshes in the airport group's frame: W(a, b) → {x, z} offset, y = ground height
-export function buildPlacards(ap, W, y) {
-  const plan = planPlacards(ap);
+export function* buildPlacards(ap, W, y) {
+  const plan = yield* planPlacards(ap); yield;
   const grp = new THREE.Group(); grp.name = 'placards';
   if (!plan.length) return { group: grp, info: [] };
   // atlas layout: one cell per face (runway placards: front and back)
-  const faces = [];
+  const faces = [], byText = new Map(); // v2.0: equal faces share a cell
+  const cell = (text, kind) => { const k = kind + text; if (!byText.has(k)) { const c = { text, kind, w: cellWidth(text) }; byText.set(k, c); faces.push(c); } return byText.get(k); };
   for (const p of plan) {
-    p.cells = [{ text: p.text, w: cellWidth(p.text) }];
-    if (p.back) p.cells.push({ text: p.back, w: cellWidth(p.back) });
-    for (const c of p.cells) { c.kind = p.kind; faces.push(c); }
+    p.cells = [cell(p.text, p.kind)];
+    if (p.back) p.cells.push(cell(p.back, p.kind));
   }
   let cx = 0, cy = 0;
   for (const c of faces) { if (cx + c.w > ATLAS_W) { cx = 0; cy += CELL; } c.x = cx; c.y = cy; cx += c.w + 2; }
@@ -226,9 +354,11 @@ export function buildPlacards(ap, W, y) {
   for (const c of faces) drawCell(x, c.x, c.y, c.w, c.text, c.kind === 'runway' ? RED : YELLOW, c.kind === 'runway' ? WHITE : BLACK);
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
 
-  const frames = [], fronts = [];
+  yield;
+  const frames = [], fronts = []; let count = 0;
   const m = new THREE.Matrix4(), rot = new THREE.Matrix4();
   for (const p of plan) {
+    if (++count % 60 === 0) yield;
     const bw = (H * p.cells[0].w) / CELL;
     const parts = [
       boxGeo(bw + 2 * FRAME, H + 2 * FRAME, DEPTH, 0, LIFT + H / 2, 0),
@@ -250,6 +380,7 @@ export function buildPlacards(ap, W, y) {
     for (const g of parts) frames.push(g.applyMatrix4(m));
     for (const g of fl) fronts.push(g.applyMatrix4(m));
   }
+  yield;
   const frameMesh = new THREE.Mesh(mergeGeos(frames), new THREE.MeshLambertMaterial({ color: 0x151515 }));
   // unlit faces: lit signs, readable by day and at night
   const faceMesh = new THREE.Mesh(mergeGeos(fronts), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));

@@ -1,0 +1,88 @@
+{
+  "note": "v2.0: WARR to WICC on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY28": {
+        "next": [
+          "LASEM"
+        ]
+      },
+      "LASEM": {
+        "next": [
+          "KIDET"
+        ]
+      },
+      "KIDET": {
+        "next": [
+          "MASET"
+        ]
+      },
+      "MASET": {
+        "next": [
+          "WICC"
+        ]
+      },
+      "WICC": {
+        "next": [
+          "RWY29"
+        ]
+      }
+    },
+    "02": {
+      "RWY28": {
+        "next": [
+          "LASEM"
+        ]
+      },
+      "LASEM": {
+        "next": [
+          "KIDET"
+        ]
+      },
+      "KIDET": {
+        "next": [
+          "KUSMA"
+        ]
+      },
+      "KUSMA": {
+        "next": [
+          "WICC"
+        ]
+      },
+      "WICC": {
+        "next": [
+          "RWY29"
+        ]
+      }
+    },
+    "03": {
+      "RWY10": {
+        "next": [
+          "LASEM"
+        ]
+      },
+      "LASEM": {
+        "next": [
+          "KIDET"
+        ]
+      },
+      "KIDET": {
+        "next": [
+          "MASET"
+        ]
+      },
+      "MASET": {
+        "next": [
+          "WICC"
+        ]
+      },
+      "WICC": {
+        "next": [
+          "RWY29"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

@@ -53,6 +53,7 @@ export class Dem {
     }
     // a finer grid first; stable for equal cells
     this.list = [...this.list.filter((q) => !out.some((o) => o.iata === q.iata)), ...out].sort((p, q) => p.cellM - q.cellM);
+    for (const q of out) if (q.iata === 'WORLD-toba' || q.iata === 'WORLD-nias') q.crisp = 1; // v2.0: 100 m heights, no generated relief on top
     for (const q of out) { // a volcano's box inside a keep-relief grid (Papandayan) keeps its relief too
       if (!/^(WORLD|EAST)-/.test(q.iata) || q.cellM > 60) continue;
       const x = (q.x0 + q.x1) / 2, z = (q.z0 + q.z1) / 2;

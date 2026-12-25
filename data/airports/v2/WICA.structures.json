@@ -1,0 +1,1036 @@
+{
+ "note": "v2.0: Kertajati (WICA) from tools/osm-airports.mjs: OpenStreetMap outlines and roofs measured on Esri World Imagery, in metres east / north of the ARP (\"en\"). Runway 14/32 3000 m x 60 m; taxiway widths from the owner's brief.",
+ "noseAlongLead": true,
+ "cargoVillage": false,
+ "runwayWidthM": {
+  "all": 60
+ },
+ "stands": {
+  "G-1": {
+   "terminal": "REMOTE",
+   "apron": "M"
+  },
+  "G-2": {
+   "terminal": "REMOTE",
+   "apron": "M"
+  },
+  "G-3": {
+   "terminal": "REMOTE",
+   "apron": "M"
+  },
+  "G-4": {
+   "terminal": "REMOTE",
+   "apron": "M"
+  },
+  "G-5": {
+   "terminal": "TERMINAL",
+   "apron": "M"
+  },
+  "G-6": {
+   "terminal": "TERMINAL",
+   "apron": "M"
+  },
+  "G-7": {
+   "terminal": "TERMINAL",
+   "apron": "M"
+  },
+  "G-8": {
+   "terminal": "TERMINAL",
+   "apron": "M"
+  },
+  "G-9": {
+   "terminal": "REMOTE",
+   "apron": "M"
+  },
+  "G-10": {
+   "terminal": "REMOTE",
+   "apron": "M"
+  },
+  "G-11": {
+   "terminal": "REMOTE",
+   "apron": "M"
+  },
+  "G-12": {
+   "terminal": "REMOTE",
+   "apron": "M"
+  },
+  "G-R1": {
+   "terminal": "REMOTE",
+   "apron": "R"
+  },
+  "G-R2": {
+   "terminal": "REMOTE",
+   "apron": "R"
+  },
+  "G-R3": {
+   "terminal": "REMOTE",
+   "apron": "R"
+  },
+  "G-R4": {
+   "terminal": "REMOTE",
+   "apron": "R"
+  },
+  "G-R5": {
+   "terminal": "REMOTE",
+   "apron": "R"
+  },
+  "G-R6": {
+   "terminal": "REMOTE",
+   "apron": "R"
+  },
+  "G-R7": {
+   "terminal": "REMOTE",
+   "apron": "R"
+  },
+  "G-R8": {
+   "terminal": "REMOTE",
+   "apron": "R"
+  },
+  "G-R9": {
+   "terminal": "REMOTE",
+   "apron": "R"
+  },
+  "G-R10": {
+   "terminal": "REMOTE",
+   "apron": "R"
+  }
+ },
+ "aprons": [
+  {
+   "name": "APRON 1",
+   "en": [
+    [
+     -1222.5,
+     -636.7
+    ],
+    [
+     -1411.9,
+     -414
+    ],
+    [
+     -891.1,
+     23.2
+    ],
+    [
+     -701.7,
+     -199.5
+    ]
+   ]
+  },
+  {
+   "name": "TURN PAD",
+   "en": [
+    [
+     -987.8,
+     1131.1
+    ],
+    [
+     -1029.1,
+     1096.4
+    ],
+    [
+     -910.7,
+     955.6
+    ],
+    [
+     -800.5,
+     908.4
+    ]
+   ]
+  }
+ ],
+ "buildings": [
+  {
+   "name": "TERMINAL",
+   "style": "nus-body",
+   "height": 13,
+   "roof": {
+    "glass": true,
+    "sign": true
+   },
+   "en": [
+    [
+     -832.5,
+     -349.3
+    ],
+    [
+     -806.1,
+     -380.7
+    ],
+    [
+     -994.4,
+     -539
+    ],
+    [
+     -1020.8,
+     -507.6
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-flat",
+   "height": 2,
+   "roof": {
+    "baseM": 13,
+    "color": "white"
+   },
+   "en": [
+    [
+     -849.8,
+     -359.9
+    ],
+    [
+     -824,
+     -390.5
+    ],
+    [
+     -983.2,
+     -524.4
+    ],
+    [
+     -1008.9,
+     -493.8
+    ]
+   ]
+  },
+  {
+   "name": "TERMINAL HALL",
+   "style": "nus-body",
+   "height": 15,
+   "roof": {
+    "glass": true
+   },
+   "en": [
+    [
+     -819.1,
+     -391.6
+    ],
+    [
+     -741.3,
+     -484.2
+    ],
+    [
+     -904.3,
+     -621.3
+    ],
+    [
+     -982.2,
+     -528.7
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-flat",
+   "height": 1.6,
+   "roof": {
+    "baseM": 15,
+    "color": "white"
+   },
+   "en": [
+    [
+     -817.6,
+     -390.3
+    ],
+    [
+     -738.4,
+     -484.5
+    ],
+    [
+     -904.5,
+     -624.2
+    ],
+    [
+     -983.7,
+     -530
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-shell",
+   "height": 11,
+   "roof": {
+    "baseM": 15,
+    "color": "white"
+   },
+   "en": [
+    [
+     -827.8,
+     -395
+    ],
+    [
+     -748.6,
+     -489.1
+    ],
+    [
+     -762.7,
+     -501
+    ],
+    [
+     -841.9,
+     -406.8
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-shell",
+   "height": 11,
+   "roof": {
+    "baseM": 15,
+    "color": "white"
+   },
+   "en": [
+    [
+     -843.1,
+     -407.9
+    ],
+    [
+     -763.9,
+     -502
+    ],
+    [
+     -778,
+     -513.9
+    ],
+    [
+     -857.2,
+     -419.7
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-shell",
+   "height": 11,
+   "roof": {
+    "baseM": 15,
+    "color": "white"
+   },
+   "en": [
+    [
+     -858.4,
+     -420.8
+    ],
+    [
+     -779.3,
+     -514.9
+    ],
+    [
+     -793.3,
+     -526.7
+    ],
+    [
+     -872.5,
+     -432.6
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-shell",
+   "height": 11,
+   "roof": {
+    "baseM": 15,
+    "color": "white"
+   },
+   "en": [
+    [
+     -873.7,
+     -433.6
+    ],
+    [
+     -794.6,
+     -527.8
+    ],
+    [
+     -808.6,
+     -539.6
+    ],
+    [
+     -887.8,
+     -445.5
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-shell",
+   "height": 11,
+   "roof": {
+    "baseM": 15,
+    "color": "white"
+   },
+   "en": [
+    [
+     -889,
+     -446.5
+    ],
+    [
+     -809.9,
+     -540.6
+    ],
+    [
+     -823.9,
+     -552.5
+    ],
+    [
+     -903.1,
+     -458.3
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-shell",
+   "height": 11,
+   "roof": {
+    "baseM": 15,
+    "color": "white"
+   },
+   "en": [
+    [
+     -904.3,
+     -459.4
+    ],
+    [
+     -825.2,
+     -553.5
+    ],
+    [
+     -839.3,
+     -565.3
+    ],
+    [
+     -918.4,
+     -471.2
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-shell",
+   "height": 11,
+   "roof": {
+    "baseM": 15,
+    "color": "white"
+   },
+   "en": [
+    [
+     -919.6,
+     -472.2
+    ],
+    [
+     -840.5,
+     -566.4
+    ],
+    [
+     -854.6,
+     -578.2
+    ],
+    [
+     -933.7,
+     -484.1
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-shell",
+   "height": 11,
+   "roof": {
+    "baseM": 15,
+    "color": "white"
+   },
+   "en": [
+    [
+     -935,
+     -485.1
+    ],
+    [
+     -855.8,
+     -579.2
+    ],
+    [
+     -869.9,
+     -591.1
+    ],
+    [
+     -949,
+     -497
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-shell",
+   "height": 11,
+   "roof": {
+    "baseM": 15,
+    "color": "white"
+   },
+   "en": [
+    [
+     -950.3,
+     -498
+    ],
+    [
+     -871.1,
+     -592.1
+    ],
+    [
+     -885.2,
+     -604
+    ],
+    [
+     -964.3,
+     -509.8
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-shell",
+   "height": 11,
+   "roof": {
+    "baseM": 15,
+    "color": "white"
+   },
+   "en": [
+    [
+     -965.6,
+     -510.9
+    ],
+    [
+     -886.4,
+     -605
+    ],
+    [
+     -900.5,
+     -616.8
+    ],
+    [
+     -979.6,
+     -522.7
+    ]
+   ]
+  },
+  {
+   "name": "TERMINAL ENTRANCE HALL",
+   "style": "nus-body",
+   "height": 17,
+   "roof": {
+    "glass": true
+   },
+   "en": [
+    [
+     -771.1,
+     -509.3
+    ],
+    [
+     -712.5,
+     -579
+    ],
+    [
+     -817.4,
+     -667.2
+    ],
+    [
+     -876,
+     -597.5
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-flat",
+   "height": 2.4,
+   "roof": {
+    "baseM": 17,
+    "color": "white"
+   },
+   "en": [
+    [
+     -770.1,
+     -505.9
+    ],
+    [
+     -703.8,
+     -584.7
+    ],
+    [
+     -813.2,
+     -676.8
+    ],
+    [
+     -879.5,
+     -597.9
+    ]
+   ]
+  },
+  {
+   "name": "CARGO WAREHOUSE",
+   "style": "nus-gable",
+   "height": 11,
+   "roof": {
+    "color": "white",
+    "doors": true
+   },
+   "en": [
+    [
+     241,
+     -1256.1
+    ],
+    [
+     282.2,
+     -1305.1
+    ],
+    [
+     238.6,
+     -1341.8
+    ],
+    [
+     197.4,
+     -1292.8
+    ]
+   ]
+  },
+  {
+   "name": "FIRE STATION",
+   "style": "nus-gable",
+   "height": 8,
+   "roof": {
+    "color": "red",
+    "doors": true
+   },
+   "en": [
+    [
+     -1132.2,
+     569.4
+    ],
+    [
+     -1089,
+     518.1
+    ],
+    [
+     -1104.3,
+     505.3
+    ],
+    [
+     -1147.5,
+     556.5
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-tank",
+   "height": 11,
+   "roof": {},
+   "en": [
+    [
+     -1829.6,
+     602
+    ],
+    [
+     -1818.9,
+     589.3
+    ],
+    [
+     -1831.6,
+     578.6
+    ],
+    [
+     -1842.3,
+     591.3
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-tank",
+   "height": 11,
+   "roof": {},
+   "en": [
+    [
+     -1952.2,
+     544.3
+    ],
+    [
+     -1941.5,
+     531.5
+    ],
+    [
+     -1954.3,
+     520.8
+    ],
+    [
+     -1965,
+     533.5
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-tank",
+   "height": 11,
+   "roof": {},
+   "en": [
+    [
+     -1932.4,
+     560.4
+    ],
+    [
+     -1921.8,
+     547.7
+    ],
+    [
+     -1934.5,
+     537.1
+    ],
+    [
+     -1945.1,
+     549.7
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-tank",
+   "height": 11,
+   "roof": {},
+   "en": [
+    [
+     -1948.4,
+     579.1
+    ],
+    [
+     -1937.8,
+     566.4
+    ],
+    [
+     -1950.5,
+     555.7
+    ],
+    [
+     -1961.1,
+     568.4
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-hiphouse",
+   "height": 4.5,
+   "roof": {
+    "color": "tile"
+   },
+   "en": [
+    [
+     -1069.6,
+     285.9
+    ],
+    [
+     -1051.8,
+     301
+    ],
+    [
+     -1043,
+     290.6
+    ],
+    [
+     -1060.8,
+     275.5
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-hiphouse",
+   "height": 4.5,
+   "roof": {
+    "color": "tile"
+   },
+   "en": [
+    [
+     -1326.2,
+     441.6
+    ],
+    [
+     -1316.4,
+     430.4
+    ],
+    [
+     -1326.6,
+     421.5
+    ],
+    [
+     -1336.4,
+     432.7
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-gable",
+   "height": 9,
+   "roof": {
+    "color": "tile"
+   },
+   "en": [
+    [
+     -1276.1,
+     300.2
+    ],
+    [
+     -1350.2,
+     238.6
+    ],
+    [
+     -1373.9,
+     267.1
+    ],
+    [
+     -1299.8,
+     328.7
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-hiphouse",
+   "height": 7,
+   "roof": {
+    "color": "tile"
+   },
+   "en": [
+    [
+     -1728.1,
+     22.3
+    ],
+    [
+     -1706.7,
+     39.7
+    ],
+    [
+     -1694.1,
+     24.3
+    ],
+    [
+     -1715.4,
+     6.8
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-hiphouse",
+   "height": 4.5,
+   "roof": {
+    "color": "tile"
+   },
+   "en": [
+    [
+     -1620.5,
+     50.9
+    ],
+    [
+     -1641.5,
+     34.4
+    ],
+    [
+     -1648.9,
+     43.7
+    ],
+    [
+     -1627.9,
+     60.3
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-gable",
+   "height": 7,
+   "roof": {
+    "color": "grey"
+   },
+   "en": [
+    [
+     -1114.6,
+     -689.2
+    ],
+    [
+     -1148.7,
+     -717.1
+    ],
+    [
+     -1157.9,
+     -705.8
+    ],
+    [
+     -1123.9,
+     -677.9
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-hiphouse",
+   "height": 4.5,
+   "roof": {
+    "color": "tile"
+   },
+   "en": [
+    [
+     -1103.6,
+     -767.8
+    ],
+    [
+     -1090.4,
+     -756.6
+    ],
+    [
+     -1083.5,
+     -764.8
+    ],
+    [
+     -1096.7,
+     -776
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-gable",
+   "height": 4.5,
+   "roof": {
+    "color": "grey"
+   },
+   "en": [
+    [
+     174.3,
+     -1326.7
+    ],
+    [
+     157.3,
+     -1340.9
+    ],
+    [
+     149.6,
+     -1331.7
+    ],
+    [
+     166.6,
+     -1317.5
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-hiphouse",
+   "height": 4.5,
+   "roof": {
+    "color": "tile"
+   },
+   "en": [
+    [
+     333.1,
+     -1458.1
+    ],
+    [
+     319.7,
+     -1469.3
+    ],
+    [
+     310.4,
+     -1458.3
+    ],
+    [
+     323.8,
+     -1447
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-hiphouse",
+   "height": 4.5,
+   "roof": {
+    "color": "tile"
+   },
+   "en": [
+    [
+     -1300.4,
+     10.6
+    ],
+    [
+     -1314.8,
+     -1.2
+    ],
+    [
+     -1326,
+     12.3
+    ],
+    [
+     -1311.6,
+     24.2
+    ]
+   ]
+  },
+  {
+   "name": "",
+   "style": "nus-gable",
+   "height": 7,
+   "roof": {
+    "color": "grey"
+   },
+   "en": [
+    [
+     -1144.1,
+     -722.4
+    ],
+    [
+     -1110,
+     -694.5
+    ],
+    [
+     -1094.7,
+     -713.1
+    ],
+    [
+     -1128.8,
+     -741.1
+    ]
+   ]
+  }
+ ],
+ "tower": {
+  "en": [
+   -1237.5,
+   -17
+  ],
+  "heightM": 40
+ },
+ "approachLights": {
+  "14": {
+   "type": "simple",
+   "lengthM": 420
+  },
+  "32": {
+   "type": "cat1",
+   "lengthM": 900
+  }
+ },
+ "entries": {
+  "RWY14": [
+   "RWY14_32_CDS_2",
+   "RWY14_32_CDS",
+   "RWY14_32_N3",
+   "RWY14_32_N3_2",
+   "RWY14_32_N2"
+  ]
+ }
+}

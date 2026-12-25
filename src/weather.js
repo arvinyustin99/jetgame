@@ -6,6 +6,7 @@ import { SoftPuffs, BODY } from './softpuffs.js';
 import { CuFields } from './cufields.js';
 import { CloudShadow } from './cloudshadow.js';
 import { capOpen } from './steam.js';
+import { COLLAR, Lenses, bandungDay, basinAt, inBasin } from './nightclouds.js';
 
 // v1.14 weather: "fair" (scattered fair-weather cumulus, nothing else changes) and "cloudy". Cloudy (v1.17) is, from
 // the ground up:
@@ -254,7 +255,7 @@ const NO_HAT = { w: 0, base: 0, th: 0 };
 class Relief {
   constructor(field) { this.field = field; this.reset(); }
   // also when the east sheet of the map arrives: until then its heights read as coarse guesses
-  reset() { this.h = new Map(); this.c = new Map(); this.f = new Map(); this.t = new Map(); }
+  reset() { this.h = new Map(); this.c = new Map(); this.f = new Map(); this.t = new Map(); this.b = new Map(); }
   node(i, j) {
     const k = i * 65536 + j;
     let v = this.h.get(k);
@@ -309,9 +310,43 @@ class Relief {
       const n = 0.65 * vnoise(i / 9, j / 9, 91) + 0.35 * vnoise(i / 3.5, j / 3.5, 92);
       let w = high * smoothstep(0.02, 0.4, 0.24 + 0.62 * ridge + (n - 0.5) * 1.9 - 0.2 * smoothstep(700, 1500, w45)); // more breaks where the whole range is high
       w *= capOpen((i + 0.5) * HAT, (j + 0.5) * HAT); // v1.18: open over a steaming crater
-      if (w > 0.02) v = { w, base: Math.max(mean, this.fine(i, j)) + HAT_GAP, th: (HAT_THICK[0] + (HAT_THICK[1] - HAT_THICK[0]) * ridge) * Math.sqrt(w) };
+      if (w > 0.02) {
+        const th = (HAT_THICK[0] + (HAT_THICK[1] - HAT_THICK[0]) * ridge) * Math.sqrt(w); let base = Math.max(mean, this.fine(i, j)) + HAT_GAP;
+        // v2.0: on a mountain that rises over the land around, it no longer climbs over the summit: its top stays under it
+        const P = this.peak(i, j), k = smoothstep(700, 1200, P - w45); if (k > 0) base += Math.min(0, P - 200 - 1.2 * th - base) * k;
+        v = { w, base, th };
+      }
     }
+    if (high > 0) v = bandungDay(v, (i + 0.5) * HAT, (j + 0.5) * HAT, mean, this.peak(i, j)); // v2.0
     this.t.set(k, v);
+    return v;
+  }
+  // the highest ground within 4.5 km of a node, on every second one of the fine grid
+  peak(i, j) { let P = this.fine(i, j); for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) if ((a + b) % 2 === 0) P = Math.max(P, this.fine(i + a, j + b)); return P; }
+  // v2.0: the cloud over high ground by night (nightclouds.js), as hat(), and den: how dense (1: as the other clouds). A collar is level: its
+  // underside and top come from the highest summit within 9 km, its top also from the nearest one, so a lower peak beside it stands clear too.
+  band(i, j) {
+    const k = i * 65536 + j;
+    let v = this.b.get(k);
+    if (v) return v;
+    if (this.b.size > 40000) this.b.clear();
+    v = NO_HAT;
+    let g = 0;
+    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) g += this.fine(i + a, j + b) / 9;
+    if (g > 350) {
+      const x = (i + 0.5) * HAT, z = (j + 0.5) * HAT, seed = this.seed || 1, V = basinAt(x, z, g, seed);
+      if (V) v = V;
+      else {
+        let far = 0, land = 0; const I = Math.floor(i / 2), J = Math.floor(j / 2);
+        for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) if (a * a + b * b < 11) far = Math.max(far, this.node(I + a, J + b));
+        for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) land += this.node(I + a * 3, J + b * 3) / 25;
+        const P = this.peak(i, j), R = Math.max(far, P) - land, lo = land + COLLAR.from * R, hi = Math.min(land + COLLAR.to * R, P - COLLAR.clear);
+        const n = 0.6 * vnoise(i / 7, j / 7, seed + 93) + 0.4 * vnoise(i / 3, j / 3, seed + 94);
+        const w = smoothstep(...COLLAR.relief, R) * smoothstep(80, 330, hi - lo) * smoothstep(lo - 520, lo - 130, g) * smoothstep(0.02, 0.4, COLLAR.gaps + (n - 0.5) * 1.7);
+        if (w > 0.02) v = { w, base: lo, th: (hi - lo) / 1.2, den: 1 };
+      }
+    }
+    this.b.set(k, v);
     return v;
   }
   // the hat at a point, smooth between nodes (w = 0: none; base and th come from the nodes that have one)
@@ -411,7 +446,8 @@ export class CloudyLayer {
       return { m, tex, y, tile };
     });
     this.layers = new SkyLayers(this.group, this.relief, airports);
-    this.fields = new CuFields(this.group, this.relief, cloudStencil, lobeTexture);
+    this.fields = new CuFields(scene, this.relief, cloudStencil, lobeTexture); // v2.0: not in the group: by night Fair draws the cloud round the mountains too
+    this.lenses = new Lenses(scene, field); this.night = 0;
     this.shadow = new CloudShadow();
     this.march = new CbMarch(cloudStencil);
     this.group.add(this.march.quad, this.march.low, this.march.solid, this.march.glow);
@@ -423,7 +459,7 @@ export class CloudyLayer {
     scene.add(this.group);
   }
   // the heights changed (the east sheet of the map arrived): sample the ground again
-  resetRelief() { this.relief.reset(); this.layers.reset(); this.fields.reset(); this.cbCache.clear(); this.key = this.cbKey = null; if (this._ap) this.setAnchors(this._ap, this.seed); }
+  resetRelief() { this.relief.reset(); this.lenses.resetHeights(); this.layers.reset(); this.fields.reset(); this.cbCache.clear(); this.key = this.cbKey = null; if (this._ap) this.setAnchors(this._ap, this.seed); }
   // Where a tower may stand: not within 45 km of a runway along its axis (approach and departure path), nor over the
   // airport; and with its base above the low cloud: over ground whose hat would reach past the highest base (about 1,000 m
   // up) there is none. Returns the lowest base (m) or Infinity.
@@ -450,6 +486,7 @@ export class CloudyLayer {
   // NEAR_AP of them the layout's towers are left out; instead each airport has, with the chance CB.airportChance, one tower 25-40 km
   // away (never a giant), at least 40 degrees off the runway axis (both ends), where cbFloor allows.
   setAnchors(anchors, seed = Math.floor(Math.random() * 1e6)) {
+    this.relief.seed = seed; this.relief.b.clear(); this.lenses.reset(seed);
     this._ap = anchors; this.seed = seed; this.cbCache.clear(); this.layers.reset(seed); this.fields.reset(seed);
     const maxBase = CB.baseFt[1] * FT;
     this.anchors = anchors.map((ap) => {
@@ -486,7 +523,7 @@ export class CloudyLayer {
   }
   // 0 above every layer … 1 below the hat: how dull the light, the sky and the haze are
   dullAt(p) {
-    const b = this.relief.liftAt(p.x, p.z), h = this.relief.hatAt(p.x, p.z, this._h), hw = smoothstep(0.1, 0.5, h.w);
+    const b = this.relief.liftAt(p.x, p.z), h = this.relief.hatAt(p.x, p.z, this._h), hw = smoothstep(0.1, 0.5, h.w) * (1 - this.night);
     const low = LOW_DULL * (1 - hw) * (1 - smoothstep(CLOUDY_BASE + b, CLOUDY_TOP + b + 60, p.y));
     const hat = hw * (1 - smoothstep(h.base, h.base + h.th + 100, p.y));
     let col = 0; // under the congestus round a tower
@@ -540,7 +577,7 @@ export class CloudyLayer {
       const { lift } = relief.cell(ix, iz);
       const g = (hash2(Math.floor(ix / 5), Math.floor(iz / 5), 61) + hash2(ix, iz, 62) * 0.6) / 1.6;
       const rnd = mulberry32(Math.floor(hash2(ix, iz, 63) * 1e9));
-      if (g >= LOW_GAP && hatHere < 0.1 && !(this.fields.any && this.fields.sample((ix + 0.5) * c, (iz + 0.5) * c).w > 0.4)) { // v1.21: none inside a field
+      if (g >= LOW_GAP && hatHere < 0.1 && !(hash2(ix, iz, 64) < 0.75 && inBasin((ix + 0.5) * c, (iz + 0.5) * c)) && !(this.fields.any && this.fields.sample((ix + 0.5) * c, (iz + 0.5) * c).w > 0.4)) { // v1.21: none inside a field
         const base = CLOUDY_BASE + lift, thick = CLOUDY_TOP - CLOUDY_BASE;
         for (let i = 0; i < PER; i++) {
           const s = 380 + rnd() * 380; // half-height, m
@@ -567,6 +604,26 @@ export class CloudyLayer {
     }
     this.mask.needsUpdate = true;
     this.maskAt.set(ix0 * CELL, iz0 * CELL);
+  }
+  // v2.0: the cloud over high ground by night, in every weather, before update(). night: 0 ... 1 (world.js nightK); snap: a flight starts. In Fair there is
+  // nothing else of this layer, so what the fields need is set here; col: the clouds' colour now
+  updateNight(cp, night, fog, lightDir, light, col, snap) {
+    const fair = !this.group.visible; this.night = night;
+    if (night > 0.01) this.fields.placeBand(Math.floor(cp.x / CELL), Math.floor(cp.z / CELL), snap || !this.fields.bandKey);
+    if (fair && (night > 0.01 || !this.fields.warm)) {
+      const c = this._fairLit || (this._fairLit = new THREE.Color()), l = (col.r * 0.3 + col.g * 0.59 + col.b * 0.11) * 0.8; c.setRGB(l, l, l).lerp(col, 0.4); col = c; // as grey as in Cloudy
+      this.cuLight = { lit: col, dir: lightDir, light, fog };
+      const ix = Math.floor(cp.x / CELL), iz = Math.floor(cp.z / CELL), key = ix + ',' + iz; if (key !== this.key) { this.key = key; this.placeMask(ix, iz); } // no night deck over high ground (world.js CloudDeck)
+    }
+    this.fields.dayK = fair ? 0 : 1 - night; this.fields.nightK = night > 0.01 ? night * (fair ? COLLAR.fair : 1) : 0;
+    this.lenses.update(cp, night, fog, col);
+  }
+  // a flat layer's material opened over high ground (the mask above)
+  openHigh(sh) {
+    sh.uniforms.uMask = this.uMask; sh.uniforms.uMaskAt = this.uMaskAt;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vWp;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvWp = (modelMatrix * vec4(position, 1.0)).xz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vWp; uniform sampler2D uMask; uniform vec2 uMaskAt;')
+      .replace('#include <alphatest_fragment>', `diffuseColor.a *= 1.0 - texture2D(uMask, (vWp - uMaskAt) / ${MASK_M.toFixed(1)} + 0.5).r;\n#include <alphatest_fragment>`);
   }
   // light: { dir, sunDir, elev (deg), sun, moon, ambTop, ambBase, rayCol, rayK } (world.js cbLight)
   update(cp, F, fog, lightDir, sunK, light) {
@@ -602,7 +659,7 @@ export class CloudyLayer {
   }
   // before the world pass (main.js render): march the towers into their own small target. k: scale of the world pass
   prerender(r, cam, k) {
-    if (!this.group.visible || !this.light) return this.shadow.off();
+    if (!this.group.visible || !this.light) { this.shadow.off(); if (this.cuLight) this.fields.render(r, cam, k, this.cuLight); return; }
     cam.updateMatrixWorld(); this.shadow.render(r, this._cp.setFromMatrixPosition(cam.matrixWorld), this.cells, this.fields, this.cuLight.dir, this.light.elev);
     if (this.mode === 'march') this.march.render(r, cam, k, this.cells, this.light, this.fogColor, this.haze);
     this.fields.render(r, cam, k, this.cuLight);

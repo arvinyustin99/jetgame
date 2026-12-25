@@ -104,12 +104,7 @@ export const PLATEAUS = [
 
 // Lakes: polygon [[lat, lon], …] or ellipse; level = water surface (m). holes = islands.
 export const LAKES = [
-  { name: 'Lake Toba', level: 905, poly: [
-    [2.905, 98.520], [2.885, 98.665], [2.805, 98.795], [2.780, 98.870], [2.665, 98.945], [2.560, 99.020], [2.470, 99.100],
-    [2.385, 99.105], [2.335, 99.060], [2.300, 98.930], [2.290, 98.830], [2.345, 98.740], [2.450, 98.650], [2.620, 98.625],
-    [2.740, 98.570], [2.825, 98.530]],
-  holes: [[[2.765, 98.700], [2.705, 98.830], [2.660, 98.875], [2.555, 98.905], [2.465, 98.925], [2.400, 98.885], [2.400, 98.800],
-    [2.470, 98.720], [2.585, 98.670], [2.690, 98.660]]] },
+  // Lake Toba: exact outline since v2.0 (data/lakes-west.json, src/lakes.js)
   { name: 'Laut Tawar', level: 1100, ellipse: [4.620, 96.925, 8.5, 1.8, 90] },
   { name: 'Maninjau', level: 461, ellipse: [-0.310, 100.200, 8, 4, 0] },
   { name: 'Singkarak', level: 362, ellipse: [-0.615, 100.535, 10, 3.6, 145] },
@@ -184,6 +179,15 @@ export const CITIES_NORTH = [
   [7.010, 100.475, 5, 'Hat Yai'], [7.200, 100.595, 3.5, 'Songkhla'], [6.540, 101.280, 3, 'Yala'], [6.870, 101.250, 3, 'Pattani'],
   [6.425, 101.820, 2.5, 'Narathiwat'], [6.030, 101.965, 2, 'Sungai Kolok'], [6.620, 100.070, 2, 'Satun'], [7.560, 99.610, 3, 'Trang'],
   [7.620, 100.080, 2.5, 'Phatthalung'], [7.885, 98.390, 4.5, 'Phuket'],
+  // v2.0: Nias, the Batu islands and the Mentawai islands
+  [1.285, 97.615, 2.5, 'Gunungsitoli'], [0.570, 97.820, 1.5, 'Teluk Dalam'], [1.395, 97.175, 1.2, 'Lahewa'], [0.965, 97.440, 1, 'Sirombu'], [1.110, 97.545, 1, 'Gido'],
+  [1.389, 97.359, 0.8, 'Lotu'], [0.900, 97.583, 0.7, 'Lolowau'], [0.854, 97.807, 0.6, 'Gomo'],
+  // v2.0: round Lake Toba and Sibolga (OSM place nodes)
+  [2.608, 98.697, 1.2, 'Pangururan'], [2.260, 98.750, 1.8, 'Dolok Sanggul'], [2.213, 98.976, 1.8, 'Siborong-borong'], [2.023, 98.965, 2, 'Tarutung'], [1.682, 98.823, 1.5, 'Pandan'],
+  [2.445, 99.156, 1.2, 'Porsea'], [2.353, 99.126, 0.9, 'Laguboti'], [2.651, 98.862, 0.7, 'Tomok'], [2.671, 98.861, 0.6, 'Tuktuk'], [2.752, 98.744, 0.6, 'Simanindo'], [2.434, 98.885, 0.7, 'Nainggolan'], [2.455, 98.978, 0.6, 'Onan Runggu'],
+  [2.758, 98.298, 2, 'Sidikalang'], [2.944, 98.525, 1, 'Merek'], [2.876, 98.681, 0.6, 'Haranggaol'],
+  [-0.050, 98.285, 1, 'Pulau Tello'], [-1.600, 99.205, 1.2, 'Muara Siberut'], [-1.150, 98.975, 1, 'Muara Sikabaluan'], [-2.035, 99.585, 1.5, 'Tuapejat'],
+  [-2.370, 99.720, 0.8, 'Sioban'], [-2.780, 100.210, 1.2, 'Sikakap'],
 ];
 export const CITIES_EAST = [
   // east Java, Madura, Bali
@@ -233,6 +237,7 @@ export const SETTLED = [
   [2.05, 103.30, 1.45, 103.75, 22], [1.45, 103.45, 1.50, 104.00, 16], // Kluang – Johor Bahru, the Johor Strait shore
   [1.20, 103.95, 1.03, 104.10, 9], [1.13, 104.30, 0.90, 104.50, 10], [1.03, 103.40, 0.96, 103.45, 6], // Batam, Bintan, Karimun
   [6.45, 100.25, 5.65, 100.45, 20], [5.65, 100.45, 4.85, 100.65, 18], [5.45, 100.28, 5.30, 100.25, 8], [6.15, 102.20, 5.75, 102.45, 16], // v1.14: Perlis and Kedah, Province Wellesley, Penang, Kelantan
+  [1.38, 97.55, 1.00, 97.65, 7], [1.00, 97.65, 0.60, 97.85, 6], [1.38, 97.15, 1.30, 97.35, 5], // v2.0: the east, south and north coasts of Nias
 ];
 
 // High-rise clusters, by real skyline density: [lat, lon, radius km, towers, min height m, max height m, city].
@@ -283,4 +288,6 @@ export const SKYLINES_EAST = [
 export const BRIDGES = [
   ['Johor–Singapore Causeway', 1.4497, 103.7692, 1.4591, 103.7697, 32, 5, 5, 'causeway'],
   ['Malaysia–Singapore Second Link', 1.3489, 103.6362, 1.3656, 103.6331, 25, 26, 9, 'bridge'],
+  // v2.0: over the Tano Ponggol canal at Pangururan, the road to Samosir (deck heights above the sea; the lake lies at 901 m)
+  ['Aek Tano Ponggol', 2.6105, 98.6915, 2.6100, 98.6950, 16, 917, 906, 'bridge'],
 ];

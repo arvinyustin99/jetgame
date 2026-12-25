@@ -525,10 +525,10 @@ export function cockpitAhead(spec) { return (spec.noseToCg ?? 18) - COCKPIT_BEHI
 export function shadowSize(spec) { return Math.ceil(Math.max(spec.length, spec.span) + 6); }
 
 // Top-view silhouette texture for the ground shadow (covers shadowSize(spec) metres)
-export function shadowTexture(spec) {
+export function shadowTexture(spec, N = 512) {
   const F = aircraftFrame(spec);
   // v1.14: 512 px with a 1 px blur (was 256 px, 2 px): a crisper outline, so the shadow shows the height on short final
-  const N = 512, c = document.createElement('canvas'); c.width = N; c.height = N;
+  const c = document.createElement('canvas'); c.width = N; c.height = N;
   const x = c.getContext('2d');
   const S = N / shadowSize(spec); // metres -> px, centred
   const P = (xx, zz) => [N / 2 + xx * S, N / 2 + zz * S];

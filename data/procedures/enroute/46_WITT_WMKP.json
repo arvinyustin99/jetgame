@@ -1,0 +1,323 @@
+{
+  "note": "v2.0: BTJ to PEN for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL).",
+  "direct": true,
+  "speed_kt": [
+    190,
+    220
+  ],
+  "route": {
+    "01": {
+      "RWY17": {
+        "next": [
+          "BTJ17A"
+        ]
+      },
+      "BTJ17A": {
+        "next": [
+          "BTJ17B"
+        ]
+      },
+      "BTJ17B": {
+        "next": [
+          "BTJPEN1"
+        ]
+      },
+      "BTJPEN1": {
+        "next": [
+          "BTJPEN2"
+        ]
+      },
+      "BTJPEN2": {
+        "next": [
+          "BTJPEN3"
+        ]
+      },
+      "BTJPEN3": {
+        "next": [
+          "BTJPEN4"
+        ]
+      },
+      "BTJPEN4": {
+        "next": [
+          "BTJPEN5"
+        ]
+      },
+      "BTJPEN5": {
+        "next": [
+          "BTJPEN6"
+        ]
+      },
+      "BTJPEN6": {
+        "next": [
+          "PEN04F"
+        ]
+      },
+      "PEN04F": {
+        "next": [
+          "WMKP"
+        ]
+      },
+      "WMKP": {
+        "next": [
+          "RWY04"
+        ]
+      }
+    },
+    "02": {
+      "RWY35": {
+        "next": [
+          "BTJ35A2"
+        ]
+      },
+      "BTJ35A2": {
+        "next": [
+          "BTJ35B"
+        ]
+      },
+      "BTJ35B": {
+        "next": [
+          "BTJPEN12"
+        ]
+      },
+      "BTJPEN12": {
+        "next": [
+          "BTJPEN22"
+        ]
+      },
+      "BTJPEN22": {
+        "next": [
+          "BTJPEN32"
+        ]
+      },
+      "BTJPEN32": {
+        "next": [
+          "BTJPEN42"
+        ]
+      },
+      "BTJPEN42": {
+        "next": [
+          "BTJPEN52"
+        ]
+      },
+      "BTJPEN52": {
+        "next": [
+          "BTJPEN62"
+        ]
+      },
+      "BTJPEN62": {
+        "next": [
+          "PEN04F"
+        ]
+      },
+      "PEN04F": {
+        "next": [
+          "WMKP"
+        ]
+      },
+      "WMKP": {
+        "next": [
+          "RWY04"
+        ]
+      }
+    },
+    "03": {
+      "RWY35": {
+        "next": [
+          "BTJ35A2"
+        ]
+      },
+      "BTJ35A2": {
+        "next": [
+          "BTJ35B"
+        ]
+      },
+      "BTJ35B": {
+        "next": [
+          "BTJPEN13"
+        ]
+      },
+      "BTJPEN13": {
+        "next": [
+          "BTJPEN23"
+        ]
+      },
+      "BTJPEN23": {
+        "next": [
+          "BTJPEN33"
+        ]
+      },
+      "BTJPEN33": {
+        "next": [
+          "BTJPEN43"
+        ]
+      },
+      "BTJPEN43": {
+        "next": [
+          "BTJPEN53"
+        ]
+      },
+      "BTJPEN53": {
+        "next": [
+          "BTJPEN63"
+        ]
+      },
+      "BTJPEN63": {
+        "next": [
+          "BTJPEN7"
+        ]
+      },
+      "BTJPEN7": {
+        "next": [
+          "PEN22E"
+        ]
+      },
+      "PEN22E": {
+        "next": [
+          "PEN22F"
+        ]
+      },
+      "PEN22F": {
+        "next": [
+          "WMKP"
+        ]
+      },
+      "WMKP": {
+        "next": [
+          "RWY22"
+        ]
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "BTJ17A",
+      "latitude": "N5 26.833",
+      "longitude": "E95 26.162"
+    },
+    {
+      "name": "BTJ17B",
+      "latitude": "N5 25.482",
+      "longitude": "E95 30.543"
+    },
+    {
+      "name": "BTJPEN1",
+      "latitude": "N5 23.222",
+      "longitude": "E96 10.374"
+    },
+    {
+      "name": "BTJPEN2",
+      "latitude": "N5 20.962",
+      "longitude": "E96 50.206"
+    },
+    {
+      "name": "BTJPEN3",
+      "latitude": "N5 18.702",
+      "longitude": "E97 30.037"
+    },
+    {
+      "name": "BTJPEN4",
+      "latitude": "N5 16.442",
+      "longitude": "E98 9.869"
+    },
+    {
+      "name": "BTJPEN5",
+      "latitude": "N5 14.182",
+      "longitude": "E98 49.701"
+    },
+    {
+      "name": "BTJPEN6",
+      "latitude": "N5 11.922",
+      "longitude": "E99 29.532"
+    },
+    {
+      "name": "PEN04F",
+      "latitude": "N5 9.662",
+      "longitude": "E100 9.364"
+    },
+    {
+      "name": "BTJ35A2",
+      "latitude": "N5 36.255",
+      "longitude": "E95 24.219"
+    },
+    {
+      "name": "BTJ35B",
+      "latitude": "N5 39.214",
+      "longitude": "E95 27.712"
+    },
+    {
+      "name": "BTJPEN12",
+      "latitude": "N5 34.993",
+      "longitude": "E96 7.948"
+    },
+    {
+      "name": "BTJPEN22",
+      "latitude": "N5 30.771",
+      "longitude": "E96 48.184"
+    },
+    {
+      "name": "BTJPEN32",
+      "latitude": "N5 26.549",
+      "longitude": "E97 28.420"
+    },
+    {
+      "name": "BTJPEN42",
+      "latitude": "N5 22.327",
+      "longitude": "E98 8.656"
+    },
+    {
+      "name": "BTJPEN52",
+      "latitude": "N5 18.105",
+      "longitude": "E98 48.892"
+    },
+    {
+      "name": "BTJPEN62",
+      "latitude": "N5 13.883",
+      "longitude": "E99 29.128"
+    },
+    {
+      "name": "BTJPEN13",
+      "latitude": "N5 37.998",
+      "longitude": "E96 4.617"
+    },
+    {
+      "name": "BTJPEN23",
+      "latitude": "N5 36.781",
+      "longitude": "E96 41.522"
+    },
+    {
+      "name": "BTJPEN33",
+      "latitude": "N5 35.564",
+      "longitude": "E97 18.427"
+    },
+    {
+      "name": "BTJPEN43",
+      "latitude": "N5 34.348",
+      "longitude": "E97 55.331"
+    },
+    {
+      "name": "BTJPEN53",
+      "latitude": "N5 33.131",
+      "longitude": "E98 32.236"
+    },
+    {
+      "name": "BTJPEN63",
+      "latitude": "N5 31.914",
+      "longitude": "E99 9.141"
+    },
+    {
+      "name": "BTJPEN7",
+      "latitude": "N5 30.698",
+      "longitude": "E99 46.046"
+    },
+    {
+      "name": "PEN22E",
+      "latitude": "N5 29.481",
+      "longitude": "E100 22.951"
+    },
+    {
+      "name": "PEN22F",
+      "latitude": "N5 25.995",
+      "longitude": "E100 23.877"
+    }
+  ]
+}

@@ -16,6 +16,9 @@ import B739_GLB from '../data/models/B739.glb';
 import L101_GLB from '../data/models/L101.glb';
 import A35K_GLB from '../data/models/A35K.glb';
 import B77W_GLB from '../data/models/B77W.glb';
+import AT76_GLB from '../data/models/AT76.glb';
+import AT46_GLB from '../data/models/AT46.glb';
+import C180_GLB from '../data/models/C180.glb';
 
 // v1.8: aircraft from a supplied GLB model instead of the parametric builder.
 // "737 MAX Lion Air" by Oyan3D (sketchfab.com/oyan3D), CC-BY-4.0 — keeps its own Lion Air livery.
@@ -385,6 +388,44 @@ const MODELS = {
     land: [3.7, 4.5, 26.3],
     flapTravel: [0.25, 1.0],
   },
+  // v2.0: propeller aircraft, laid out by tools/prep-props.mjs (metres, nose +z; meshes gearN_*, gearM_*, propL_*,
+  // propR_* and, on the ATR 42, one mesh per control surface). hubR: spinner radius (m); what lies outside it are the
+  // blades, which give way to a blurred disc as the propeller speeds up (tips: colour of the painted tip ring).
+  // "ATR 72 - 600" by Oyan3D (Sketchfab), CC-BY-4.0, in its Wings Air livery (PK-WYO).
+  at76: {
+    data: AT76_GLB, lengthM: 27.17, simple: true, gearByName: true, hubR: 0.3, tips: '#d9b62b',
+    surf: {
+      te: (s) => (s <= 4.4 ? 13.96 : 13.96 - 0.048 * (s - 4.4)),
+      le: (s) => (s <= 4.6 ? 11.28 : 11.28 + 0.09 * (s - 4.6)),
+      flaps: [[1.5, 4.1], [4.1, 9.6]], flapFrac: 0.26, spoilers: [[7.7, 9.4]], spoilerFrac: 0.13, spoilerLocal: true,
+      dMax: 17, rudder: { y0: 3.75, a: [3.75, 24.2], b: [6.95, 26.1] },
+    },
+    ctl: { ail: [9.7, 13.05], ailFrac: 0.27, elevFrac: 0.36 }, land: [1.3, 1.1, 9.6], flapTravel: [0.05, 0.35],
+  },
+  // "ATR 42-600" by AF267 (Sketchfab), CC-BY-4.0, in its Japan Air Commuter livery (JA04JC). Its control surfaces are
+  // meshes of their own: pre gives each one's hinge line, [m from the centreline, height, m aft of the nose] twice
+  at46: {
+    data: AT46_GLB, lengthM: 22.67, simple: true, gearByName: true, hubR: 0.32, tips: '#c9cdd2',
+    pre: [
+      { re: 'flap', kind: 'flap', both: true, a: [1.51, 3.42, 10.82], b: [8.79, 3.45, 10.82] },
+      { re: 'spoil', kind: 'spoiler', both: true, a: [7.67, 3.75, 10.6], b: [8.87, 3.74, 10.6] },
+      { re: 'ail', kind: 'aileron', both: true, a: [8.8, 3.62, 10.66], b: [12.3, 3.64, 10.6] },
+      { re: 'elev', kind: 'elevator', both: true, a: [0.1, 6.86, 21.62], b: [3.46, 6.86, 21.62] },
+      { re: 'rudder', kind: 'rudder', a: [0, 3.3, 20.02], b: [0, 7.0, 21.5] },
+    ],
+    land: [1.3, 1.1, 7.6], flapTravel: [0.03, 0.32],
+  },
+  // "Cessna 180 Skywagon (Bush version)" by helijah (Sketchfab, Standard licence). Fixed gear, tail wheel: on the ground
+  // the body sits nose up on its three wheels (tailDown, degrees, about the main wheels) and levels as the tail lifts
+  c180: {
+    data: C180_GLB, lengthM: 7.84, simple: true, fixedGear: true, noseToCg: 1.95, mainAft: 1.755, tailDown: 13.2, hubR: 0.16, tips: '#e8c93a',
+    tint: [[/^transparent$/, 0x1c2630]],
+    surf: {
+      te: (s) => (s <= 2.4 ? 3.53 : 3.53 - 0.16 * (s - 2.4)), le: (s) => (s <= 2.4 ? 1.9 : 1.9 + 0.043 * (s - 2.4)),
+      flaps: [[0.62, 2.65]], flapFrac: 0.26, spoilers: [], spoilerFrac: 0.15, dMax: 4.6, rudder: { y0: 1.95, a: [1.95, 7.05], b: [3.62, 7.16] },
+    },
+    ctl: { ail: [2.72, 5.05], ailFrac: 0.27, elevFrac: 0.42, elev: [0.24, 1.5] }, land: [3.55, 2.45, 2.0], flapTravel: [0.02, 0.1],
+  },
 };
 
 const SLAT = { fwd: 0.75, tilt: 22 }; // v1.14: slats fully out: forward travel (of the slat's width), degrees nose down
@@ -533,6 +574,7 @@ function prepare(scene, M) {
         if (add.length) vertsOf.set(m, V.concat(add));
       }
     }
+    if (M.gearByName) for (const m of all) { if (/^gearN/.test(m.name)) sGear.nose.push(m); else if (/^gearM/.test(m.name)) sGear.main.push(m); }
     if (M.gearSel) for (const m of all) {
       const b = new THREE.Box3().setFromObject(m);
       const k = M.gearSel({ x0: (b.min.x - cx0) * s, x1: (b.max.x - cx0) * s, y0: (b.min.y - bb.min.y) * s, y1: (b.max.y - bb.min.y) * s, d0: (bb.max.z - b.max.z) * s, d1: (bb.max.z - b.min.z) * s });
@@ -560,7 +602,7 @@ function prepare(scene, M) {
   } else {
     // no gear in the model: CG and ground from the type's data (the parametric gear stands under it)
     cx = (bb.min.x + bb.max.x) / 2;
-    cgHeight = M.cgHeight;
+    cgHeight = M.fixedGear ? (yc - bb.min.y) * s : M.cgHeight; // v2.0: fixed gear: the model's own wheels are its lowest point
     zc = bb.max.z - M.noseToCg / s;
     groundY = yc - cgHeight / s;
   }
@@ -782,11 +824,39 @@ function prepare(scene, M) {
     moving.push({ kind: 'rudder', key: finKey, V: rud, axisA: [cx, R.y0, zAt(R.y0)], axisB: [cx, yb, zAt(yb)], test: [cx, yt, zAt(yt) - 1.0 * U] });
   }
 
+  // v2.0: propellers, and control surfaces that are meshes of their own in the file
+  {
+    const P = (x, h, d) => [cx + x * U, bb.min.y + h * U, bb.max.z - d * U];
+    const take = (re) => { const out = new Map(); for (const m of all) if (re.test(m.name)) { used.add(m.name); const k = matKey.get(m.material); let l = out.get(k); if (!l) out.set(k, (l = [])); for (const v of vertsOf.get(m)) l.push(v); } return out; };
+    for (const q of M.pre || []) for (const sg of q.both ? [1, -1] : [1]) {
+      const pieces = take(new RegExp(`^${q.re}${q.both ? (sg > 0 ? 'L' : 'R') : ''}_`));
+      if (!pieces.size) continue;
+      const a = P(sg * q.a[0], q.a[1], q.a[2]), b2 = P(sg * q.b[0], q.b[1], q.b[2]), mid = lerpV(a, b2, 0.5);
+      moving.push({ kind: q.kind, side: sg > 0 ? 'L' : 'R', pieces, axisA: a, axisB: b2, test: [mid[0], mid[1], mid[2] - 0.5 * U] });
+    }
+    for (const side of M.hubR ? ['L', 'R'] : []) {
+      const got = take(new RegExp(`^prop${side}_`));
+      if (!got.size) continue;
+      const B = new THREE.Box3(), p3 = new THREE.Vector3();
+      for (const V of got.values()) for (const v of V) B.expandByPoint(p3.set(v[0], v[1], v[2]));
+      const x = (B.min.x + B.max.x) / 2, y = (B.min.y + B.max.y) / 2, hub = new Map(), blades = new Map();
+      let R = 0, zb = 0, nb = 0;
+      for (const [k, V] of got) for (let i = 0; i < V.length; i += 3) {
+        const c = [V[i], V[i + 1], V[i + 2]], r = Math.hypot((c[0][0] + c[1][0] + c[2][0]) / 3 - x, (c[0][1] + c[1][1] + c[2][1]) / 3 - y) * s, to = r > M.hubR ? blades : hub;
+        let l = to.get(k); if (!l) to.set(k, (l = [])); l.push(...c);
+        if (to === blades) for (const v of c) { R = Math.max(R, Math.hypot(v[0] - x, v[1] - y) * s); zb += v[2]; nb++; }
+      }
+      const z = zb / nb, ax = { axisA: [x, y, z], axisB: [x, y, z - U], test: [x, y + U, z] };
+      if (hub.size) moving.push({ kind: 'prop', pieces: hub, ...ax });
+      moving.push({ kind: 'prop', pieces: blades, disc: R, side, ...ax });
+    }
+  }
+
   // v1.12 (second round) simple models: flaps, spoilers and rudder cut out of every mesh lying there
   if (M.simple && M.surf) {
     const S = M.surf, gearSet = new Set([...sGear.nose, ...sGear.main]);
     const pool = []; // [{key, V}] every non-gear mesh; what is left after the cuts is static
-    for (const m of all) if (!gearSet.has(m)) { used.add(m.name); pool.push({ key: matKey.get(m.material), V: vertsOf.get(m) }); }
+    for (const m of all) if (!gearSet.has(m) && !used.has(m.name)) { used.add(m.name); pool.push({ key: matKey.get(m.material), V: vertsOf.get(m) }); }
     const mz = (d) => bb.max.z - d * U, my = (h) => bb.min.y + h * U;
     const zMax = mz(S.dMax);
     // triangles (with their material) whose x / z box overlaps a model-space rectangle
@@ -1037,7 +1107,7 @@ function prepare(scene, M) {
   // and trailing edges are read off; the hinge runs at a fraction of the local chord ahead of the trailing edge, at
   // mid-thickness, straight from the inner to the outer end (it follows the dihedral). A model may give the span
   // stations itself (M.ctl.ail / M.ctl.elev, metres from the centreline).
-  {
+  if (!M.pre) {
     const C = M.ctl || {}, Lm = M.lengthM;
     const wTo = C.split || 0.78, tFrom = C.split || 0.72; // the wing ends / the tailplane starts at these fractions of the length
     const dOf = (p) => (bb.max.z - p[2]) * s, mzD = (d) => bb.max.z - d * U;
@@ -1668,6 +1738,24 @@ function makeSkirt(S, mat, body) {
   };
 }
 
+// v2.0: the blurred propeller disc: faint streaks round the hub, denser towards the middle, with the painted tip ring
+const discTex = new Map();
+function propDiscTex(tips) {
+  if (discTex.has(tips)) return discTex.get(tips);
+  const N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N;
+  const g = cv.getContext('2d'), im = g.createImageData(N, N);
+  const tc = new THREE.Color(tips || '#999999'), tr = [tc.r, tc.g, tc.b].map((c) => Math.round(255 * Math.pow(c, 1 / 2.2)));
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const x = (i + 0.5) / N * 2 - 1, y = (j + 0.5) / N * 2 - 1, r = Math.hypot(x, y), o = (j * N + i) * 4;
+    if (r > 0.995) continue;
+    const a = Math.atan2(y, x), streak = 0.75 + 0.25 * Math.sin(a * 6) + 0.12 * Math.sin(a * 13 + 1), ring = r > 0.93 && r < 0.985;
+    const al = (ring ? 0.22 : 0.34 - 0.18 * r) * (ring ? 1 : streak) * Math.min(1, (0.995 - r) / 0.02);
+    im.data[o] = ring ? tr[0] : 52; im.data[o + 1] = ring ? tr[1] : 54; im.data[o + 2] = ring ? tr[2] : 58; im.data[o + 3] = Math.round(255 * al);
+  }
+  g.putImageData(im, 0, 0);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; discTex.set(tips, t); return t;
+}
+
 export function buildGlbAircraft(spec, livery) {
   const T = TEMPL.get(spec.glb || spec.id);
   const root = new THREE.Group();
@@ -1737,7 +1825,7 @@ export function buildGlbAircraft(spec, livery) {
   }
 
   // moving parts on pivots
-  const parts = { flaps: [], slats: [], spoilers: [], gear: [], rudder: [], ailerons: [], elevators: [], fairings: [] };
+  const parts = { props: [], flaps: [], slats: [], spoilers: [], gear: [], rudder: [], ailerons: [], elevators: [], fairings: [] };
   // v1.14: control surfaces in a shinier copy of their material (metal), shared by every surface of that material
   const metalOf = (key) => {
     const k = key + '#metal';
@@ -1751,7 +1839,7 @@ export function buildGlbAircraft(spec, livery) {
     const pivot = new THREE.Group();
     pivot.position.copy(A);
     pivot.matrixAutoUpdate = false; pivot.updateMatrix();
-    const surf = p.kind !== 'gear' && p.kind !== 'fairing'; // v1.14: control surfaces get a metal finish and an edge trim
+    const surf = p.kind !== 'gear' && p.kind !== 'fairing' && p.kind !== 'prop'; // v1.14: control surfaces get a metal finish and an edge trim
     // a fairing hangs in an inner group at its front (on the hinge line), which scales it along the chord
     let host = pivot, O = A, inner = null;
     if (p.origin) {
@@ -1796,6 +1884,16 @@ export function buildGlbAircraft(spec, livery) {
       h.path = p.path.map((k) => ({ p: new THREE.Vector3(...k.p), q: new THREE.Quaternion(...k.q), up: k.up }));
       pivot.visible = false;
       parts.slats.push(h);
+    } else if (p.kind === 'prop') {
+      if (p.disc) {
+        h.blades = [...pivot.children];
+        const dm = new THREE.MeshBasicMaterial({ map: propDiscTex(T.M.tips), transparent: true, depthWrite: false, side: THREE.DoubleSide, opacity: 0 });
+        materials.__disc ||= dm;
+        h.disc = new THREE.Mesh(new THREE.CircleGeometry(p.disc, 48), materials.__disc);
+        h.disc.position.copy(A); h.disc.matrixAutoUpdate = false; h.disc.updateMatrix(); h.disc.visible = false; h.disc.userData.trim = true; h.disc.renderOrder = 4;
+        body.add(h.disc);
+      }
+      h.dir = 1; parts.props.push(h);
     } else if (p.kind === 'flap') parts.flaps.push(h);
     else if (p.kind === 'fairing') parts.fairings.push(h);
     else if (p.kind === 'spoiler') parts.spoilers.push(h);
@@ -1805,8 +1903,8 @@ export function buildGlbAircraft(spec, livery) {
     else parts.gear.push(h);
   }
   if (T.winglet) body.add(buildWinglets(T.winglet, T.bake && livery ? livery.winglet || livery.primary : T.winglet.color || '#d9dde2'));
-  // no gear in the model: the parametric gear (struts, bogies, wheels) for this type
-  if (!T.hasGear) {
+  // no gear in the model (v2.0: or a fixed one, part of the airframe): the parametric gear (struts, bogies, wheels) for this type
+  if (!T.hasGear && !T.M.fixedGear) {
     const metal = new THREE.MeshPhongMaterial({ color: 0xb4b9c0, shininess: 60, specular: 0x555555 });
     const tyre = new THREE.MeshPhongMaterial({ color: 0x1e1f22, shininess: 8 });
     const dark = new THREE.MeshPhongMaterial({ color: 0x3a3d42, shininess: 20 });
@@ -1822,6 +1920,7 @@ export function buildGlbAircraft(spec, livery) {
   const sprites = [];
   const mk = (color, pos, size, vis = true) => {
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    if (spec.prop) size *= Math.max(0.4, Math.min(0.85, spec.span / 32)); // v2.0: smaller glows on the small aircraft
     sp.position.set(...pos); sp.scale.set(size, size, 1); sp.visible = vis;
     sp.matrixAutoUpdate = false; sp.updateMatrix();
     body.add(sp); sprites.push(sp);
@@ -1858,7 +1957,38 @@ export function buildGlbAircraft(spec, livery) {
     if (h.skirt) h.skirt.update(h);
   };
   const off = new THREE.Vector3();
+  // v2.0: propellers: rev/s follow the engines (turboprops hold about 70 % at idle). Above 5 rev/s the blades turn too
+  // fast to be seen one by one at 60 frames a second: the blurred disc takes over
+  let spinT = null, spinA = 0, spinR = 0, sit = null;
+  const X1 = new THREE.Vector3(1, 0, 0), wheelP = new THREE.Vector3(0, -T.cgHeight, (T.M.mainAft || 0) - (T.M.noseToCg || 0));
+  const spinProps = (ac, t) => {
+    const dt = spinT == null ? 0 : Math.max(0, Math.min(0.1, t - spinT)); spinT = t;
+    const run = typeof ac.onGround === 'boolean' && !ac.crashed, want = run ? (spec.propRps || 20) * (0.55 + 0.45 * Math.min(1, ac.n1 ?? 0)) : 0;
+    spinR = dt === 0 && run && spinR === 0 ? want : spinR + (want - spinR) * (1 - Math.exp(-dt / 1.2));
+    spinA = (spinA + spinR * dt * 2 * Math.PI) % (2 * Math.PI);
+    const k = Math.max(0, Math.min(1, (spinR - 3) / 4));
+    for (const h of parts.props) {
+      h.pivot.quaternion.setFromAxisAngle(h.axis, spinA); h.pivot.updateMatrix();
+      if (!h.disc) continue;
+      for (const b of h.blades) b.visible = k < 0.95;
+      h.disc.visible = k > 0.02; h.disc.material.opacity = 0.75 * k; h.disc.material.color.setScalar(1 - 0.8 * nightK);
+      h.disc.rotation.z = -spinA * 0.07; h.disc.updateMatrix();
+    }
+  };
+  // tail-wheel aircraft: nose up on the ground, levelling as the tail comes up between 45 % and 75 % of VR (only drawn:
+  // the flight model's own pitch counts on top)
+  const sitTail = (ac) => {
+    const v = (ac.ias || 0) / 0.514444, f = ac.onGround === false ? 0 : 1 - Math.max(0, Math.min(1, (v / spec.vr - 0.45) / 0.3));
+    const want = Math.max(0, T.M.tailDown * f - (ac.theta || 0) / DEG) * (f > 0 ? 1 : 0);
+    const nx = sit == null ? want : sit + (want - sit) * 0.06;
+    if (sit != null && Math.abs(nx - sit) < 1e-4) return;
+    sit = nx;
+    body.quaternion.setFromAxisAngle(X1, sit * DEG);
+    body.position.copy(wheelP).applyQuaternion(body.quaternion).negate().add(wheelP); body.updateMatrix();
+  };
   function update(ac, t) {
+    if (parts.props.length) spinProps(ac, t);
+    if (T.M.tailDown) sitTail(ac);
     const fp = ac.flapPos || 0, ab = ac.airbrake || 0, gp = ac.gearPos ?? 1, rd = ac.rudderPos || 0;
     const [fd, fa] = T.M.flapTravel || [0, 0];
     if (ch('fp', fp)) {

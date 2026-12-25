@@ -260,7 +260,7 @@ preview/           screenshots per version (preview/v1.11/ …)
 
 ## Controls (defaults)
 
-W/S pitch (inverted by default; option in the menu) · A/D bank, steer on the ground · J/L or Q/E rudder · ↑/↓ thrust ·
+W/S pitch (inverted by default; option in the menu) · A/D bank, steer on the ground · ←/→ or Q/E rudder · ↑/↓ thrust ·
 R/F airbrake · C wheel brakes (hold) · Space speed brake, and parks and finishes inside the assigned gate ·
 G / T flaps down / up (UP, 1, 2, 3) · H gear · V camera · K speed card & keys panel · M map · Z time compression · P pause · F1 help.
 Keys can be rebound in `src/input.js` (`KEYMAP` / `KEY_EVENTS`). Full details are in `PROMPT.md` section 6.

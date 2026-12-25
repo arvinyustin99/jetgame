@@ -1,8 +1,143 @@
 # JETLINE — version history
 
-Every improvement request gets the next version number, **v1.X**. Each entry lists what was asked for, what was done, the changes by area, what improved (with measurements where there are any), fixes, and known limits. The current version is shown in the game's main menu and pause screen (`src/version.js`).
+Every improvement request gets the next version number (**v1.X** up to v1.22, then **v2.X**). Each entry lists what was asked for, what was done, the changes by area, what improved (with measurements where there are any), fixes, and known limits. The current version is shown in the game's main menu and pause screen (`src/version.js`).
 
 v1.0–v1.3 were written up after the fact from the project's own docs (`OPTIMIZATION.md` rounds 1–3 and `PROMPT.md`). Smaller changes made between those milestones are grouped into the nearest version, so treat those four entries as summaries. From v1.4 on, every request gets its own entry.
+
+---
+
+## v2.0 — Twelve airports, turboprops, and routes to Surabaya, Bali and the islands (2026-12-25)
+
+One release made of three rounds of work (24 and 25 December), which were numbered v1.23, v1.24 and v1.25 while in progress.
+
+**Asked for**
+1. SUB, KJT, DPS and LOP drawn from the map and the owner's charts: junctions named after the taxiways that meet, smooth curves, a label on every taxiway, the given widths and surfaces; terminals, hangars, warehouses and houses like the real ones.
+2. KUL / WMKK from AIP Malaysia, with its terminals, rail lines, roads and oil palms; CAT I approach lights on 14L/32R and 15/33, CAT II on both ends of 14R/32L.
+3. Airports DTB, GNS, FLZ, SOC, BTJ and SBG.
+4. Charts for SUB, KJT and DPS. Daily jet routes, three times a day: CGK, SIN, UPG, SUB, BDO, KNO with SUB and DPS; SIN - KJT twice a day at the weekend.
+5. ATR 72-600, ATR 42-600 and Cessna 180 with their own speeds, flap limits and ceilings; turboprop-only routes, flown straight, on 16 pairs. Later: a lower cruise and climb, 10 % more power, and a low buzz instead of the hiss.
+6. Detail for Nias and the Mentawai islands.
+7. Tighter, smoother taxiway junctions, with up to three more nodes a turn.
+8. Red route boxes 50 % fainter in cloudy weather, still visible through the clouds.
+9. KUL: runways drawn over the taxiways; no stutter on take-off.
+10. Mountains by night: cloud round the slopes from the middle up, the summit clear, now and then a light lenticular cloud over it; a thin, see-through veil over Bandung. Bandung in Cloudy by day: thick cloud on the ridge just south of Lembang, slightly thick cloud on the southern mountains.
+11. BDO: the terminal, the buildings and the perimeter like the real ones.
+12. The belly camera on the turboprops: no more view from under the ground. 20 % more power for the ATR 72, the ATR 42 and the Cessna.
+13. HLP / WIHH, Halim Perdanakusuma: the airport, and turboprop flights to and from BDO only.
+14. A sign for every taxiway at the airports drawn for the game, as at CGK and SIN; no more missed boxes on DPS - BDO and KNO - BDO.
+15. KNO: the terminal, the buildings, the surroundings, the apron and its gates like the real ones.
+16. CGK like the map and photos: Terminals 1, 2 and 3 with their aprons (G and H apart), taxiway EC1 over the road, parking, railway and people mover, every taxiway on its real line with its name; then only roads with a clear purpose, and the asphalt west of the EC1 crossing united.
+17. The cost of drawing an airport, and airports loaded gradually so that they stand by 5 NM.
+18. KNO: no roads across the taxiways.
+19. A shadow under every parked aircraft; the rudder on the left and right arrow keys instead of J and L.
+20. North Sumatra from cruise: the colour of Lake Toba's shore, Samosir's ground and terrain, the odd peak gone; more detail for Tano Ponggol, Dolok Sanggul, Siborong-borong, Tarutung, Sibolga and Nias.
+21. DTB, FLZ, GNS, IAX and BRG (asked for as BRJ): no jet bridges, only turboprops on the stands.
+
+**Airports** (`tools/osm-airports.mjs`)
+- It writes the graph, the structures and the houses of all twelve from stored OpenStreetMap extracts (`data/airports/osm/`), checked over Esri and Sentinel-2 (2024) imagery and the owner's aerodrome charts. Taxiways carry a width and a surface per edge (`width_m`, `surface`): N9 / N10 (SUB) and WC2 (KJT) are concrete. Junctions carry names such as `NP2_N4`, `RWY10_28_N2`.
+- **SUB, KJT, DPS, LOP:** buildings with roofs put together from parts (`src/nusantara-buildings.js`): SUB T1 tiled hip roofs, T2 barrels and gate rooms, cargo sheds, fire station, Navy hangars; KJT shell ribs; DPS domestic and international terminals, cargo, car park; LOP terminal. LOP and KJT turn pads follow the real outline and stop at the runway end.
+- **Bali:** the toll road over the bay as a bridge on piers, the bypass road, and RWY 09 built out into the sea (`shore`: water beside the pavement stays water). Finer coastline for south Bali and Surabaya.
+- **KUL:** three runways, 177 stands, every taxiway labelled. Terminal 1, the satellite, Terminal 2 with its skybridge, hangars, cargo, car parks, both towers, roads with flyovers and ramps, KLIA Ekspres and aerotrain tracks with trains, the fence, the AIP obstacles, 45 mapped oil palm plots. Crossing 14R/32L is straight at C2-P2 and C3-P3; at KUL only, the router may cross the runway in use, straight over, when nothing else leads to the goal (`CROSS_OWN_RUNWAY`). Taxiway surfaces and markings are cut at the runway edge (`offRunways`).
+- **DTB, GNS, FLZ, SOC, BTJ, SBG:** turn pads, terminals and real house footprints. Taxiway names and stands are ESTIMATED where no source gives them.
+- **HLP rebuilt from the map** (it was a generic layout from v1.7): runway 06/24, 3,000 x 45 m, with turn pads at both ends; the civil apron with 16 stands and the south apron with 6; the air force taxiways with their long loop in the north-east; the terminal with its blue vault, the gate hall, cargo sheds, hangars, tower, fence and 28,710 real houses. CAT I approach lights and ILS on 24, none on 06. Taxiway names, stand numbers, the tower's place and the PAPI are ESTIMATED.
+- **BDO rebuilt from the map** (`tools/bdo-map.mjs`; it was drawn from a verbal description): the terminal at its real place and size (a glass hall under seven white vaults, the link with its painted roof, the old hall under red hip roofs), the PT Dirgantara Indonesia works north of the runway, the hangars and barracks in the south, 262 buildings in all, the aprons, the roads, and a fence along the real boundary. The old terminal block was 400 m long and stood 80 m too far south. The taxiways and the three stands moved to their real places with them (up to 60 m); the owner's chart file is untouched.
+- **KNO rebuilt from the map** (`tools/kno-map.mjs`): the pier with its twin roofs, the hall, 34 stands with bridges at the real places, the railway station and line, car parks, cargo, the control tower in its compound (about 40 m from where the chart's reference point had put it), ponds, woods and 4,846 houses. The chart file is unchanged. ESTIMATED: stand numbers, building heights.
+- **CGK rebuilt from the map** (`tools/cgk-map.mjs`): the owner's graph file is unchanged and its junction names are kept, but every taxiway now runs on its real centre line with its published name: 249 signs, none missing. 141 stands: A-C at Terminal 1, D-F at Terminal 2, 1A-2D, 1-17 and 18-28 at Terminal 3, remote and cargo stands. The two tiled crescents with their garden pavilions; Terminal 3 with its long roof, two piers and the separate west pier; the railway (in a tunnel under WC1 and WC2) with its station, the Kalayang people mover and its depot, car parks, hangars, tanks, warehouses, 17,766 houses. ESTIMATED: building heights, numbers of the remote and cargo stands, the Terminal 1 kerb road.
+- **EC1 and EC2 over the airport toll road** (`src/trench.js`): the airport ground is flat, so the road dips under the two decks in a cutting instead of the taxiways rising; white steel sails beside the decks. The ground shader leaves the ground out over the cutting.
+- **CGK runway positions** (`data/airports.json`): 07R/25L was drawn turned by about half a degree (25 m off at the west end, 17 m at the east end) and 07L about 12 m to the side; both now lie on the mapped runways.
+- **Houses** (`src/houses.js`): real footprints with their size, bearing and height (about 35,000 at the first four airports), one instanced mesh a tile; near these runways they replace the random houses.
+- **Junctions** (SUB, KJT, DPS, LOP, KUL): bends of 18-23 degrees (median) are now 10-12.
+- **Approach lights:** new type `mals` (LOP 31). ILS on SUB 10 and 28, KJT 14, DPS 27, LOP 13.
+
+- **Taxiway signs at every airport drawn for the game** (`src/taxi-placards.js`), as at CGK and SIN: beside each approach to a junction, the names of the other taxiways with arrows, on 825 of 832 approaches (six very tight ones at KUL and one at SUB have no room). The sign code used to skip every piece of taxiway under 30 m, and traced curves are made of those. New as well: signs from the apron into a taxiway, at junctions joined by curves alone (SUB N9, N10) and at plain crossings (HLP SP over E and F), and a board with its own name for a taxiway that meets no other (T at BRG, NAH and IAX).
+
+- **Shadows of the parked aircraft** (`src/parked-shadows.js`): the silhouette of the type on the apron, on the side away from the sun and longer when it is low, by day only; at most ten draw calls and two triangles an aircraft.
+
+**Controls**
+- Rudder: ← / → (were J / L, which now do nothing); Q / E still work.
+
+- **KNO roads:** the road from the apron across T and S is gone, with the ones on the grass between the aprons, the runway accesses over A and H and the stub on the end of T; the apron's perimeter road ends before S. `test-ground-routing` now checks at every airport that no road crosses a taxiway or runway.
+
+**Routes**
+- **Charts:** WARR, WADD and WICA SIDs / STARs and fixes installed as supplied (BERUNG corrected to BERUG). The KJT RWY 32 arrivals go on from SEDAN over GUNRA, SAMEB and MINIS (from the supplied CSV).
+- **Jet routes:** enroute files 34-43, on the charted procedures.
+- **Turboprop routes:** enroute files 11, 30-33 and 44-55 (`"direct": true`), runway to runway without SID or STAR; the fixes are FICTIONAL. The Manado islands moved from the jet procedures to these. Cruise by distance, 7,000 ft on the shortest routes to 15,000 ft at most; planned climb 210 ft a mile (jets 290), about 500 fpm on average, steeper only where mountains ask for it. Terrain clearance is kept: a slow climb gets a point over a ridge, and NAH - MDC goes round the Sangihe mountains by NAH15B.
+- **HLP - BDO** (enroute file 55): from 06, 60 NM (8 % over the direct 56 NM), or from 24, 63 NM (13 %), to BDO 11; back from 29 to HLP 24, 62 NM (11 %). Two flights a day each way, ATR 72 and ATR 42. The older HLP rows (PLM, KNO, PDG and others) have no enroute file and stay unflyable.
+- **KJT 32 without a STAR** (airport scenario) comes from the north-east, as Ciremai stands on the extended centre line: a 90° bend of blue boxes at 10.5, 9 and 7.5 NM joins the final at 6 NM, on the 3° path (`SHORT_BASE` in `src/routes.js`).
+- **Route boxes:** half the opacity in cloudy weather; the approach boxes are unchanged.
+
+**Propeller aircraft** (`tools/prep-props.mjs` prepares the models)
+- Thrust from shaft power, a speed limit per flap setting, route boxes and approach speeds scaled to the type, propeller discs.
+- More power than the data sheet, as asked: the ATR 72 and ATR 42 by 10 % and then another 20 % (2,437 and 2,363 kW each engine), the Cessna by 20 % (206 kW); static thrust with it.
+- The Cessna has fixed gear and a tail wheel, and is flown from the picker only (it is a piston single).
+- **Sound:** the ATRs (PW127) buzz low, like a fly (blade-pass tones at 84-120 Hz with one an octave lower, fluttering once per propeller turn), without hiss, compressor whistle or howl. The Cessna has its own O-470 sound.
+
+**Scenery**
+- **Nias, Batu and Mentawai islands:** OpenStreetMap coastline (389 lines), heights at 100 m (Nias) and 130 m (Mentawai) instead of 400 m, their towns and the settled coasts of Nias.
+- **Mountains by night** (`src/nightclouds.js`), in Fair and Cloudy, eased in and out with the light at dusk and dawn: a collar of cloud from 45 % to 76 % of the height of the mountain over the land around, its top at least 280 m under the summit, with gaps (it closes about 40-65 % of the way round). About one summit in five carries a thin lenticular cloud, another set each flight; none over the steaming volcanoes.
+- **Bandung by night:** a broken veil about 1,400 ft above the basin floor. It hides about 40 % of what lies below it where it is present, straight down as on the approach, so the city and the runway lights show through; the last 4 NM of the approach are below it.
+- **Bandung in Cloudy by day:** heaped cloud about 1,150 m thick on the ridge between the city and Lembang (6.85° S), the town itself open; a broken layer of about 560 m on Malabar, Patuha and their neighbours; hardly any low cloud over the basin floor.
+
+- **Lake Toba** (`src/lakes.js`, `data/lakes-west.json`): the OpenStreetMap shore at 901 m instead of a rough polygon at 905 m, with Samosir and six small islands, and pale shallows along the shore that deepen to a dark navy, much darker than the sea, as on the satellite pictures. Where the sun is reflected the water shows a silver sheen with wind ripples. Danau Sidihoni and Danau Aek Natonang on Samosir. The Tano Ponggol canal at Pangururan has its bridge.
+- **Terrain round the lake:** heights at 100 m instead of 400 m (`data/terrain/world-toba.dem.json`, 1.6-3.0 N, 98.35-99.35 E).
+- **Ground at 100 m** instead of 400 m round Lake Toba down to Sibolga, and on Nias (`tools/regions.mjs`, from Sentinel-2 cloudless): forest, fields, towns at their mapped extent and the main roads. Pangururan, Dolok Sanggul, Siborong-borong, Tarutung, Pandan, Porsea, Tomok, Sidikalang and others are towns now, with lights by night. Reefs round Nias and the Hinako islands.
+- **Turboprop fields:** no jet bridges at DTB, FLZ, GNS, IAX and BRG; ATR 72 and ATR 42 on every stand but one.
+
+**Airports loaded gradually** (`src/airport-stream.js`)
+- An airport is built when the camera comes within 30 km (16 NM), in slices of about 2.5 ms a frame, its shaders compiled beforehand and its parts shown a few at a time; it is freed again beyond 48 km. Signs, parked cars, trees, fences, jet bridges and road markings are drawn within 11 km only. Before, all 38 airports were built at start-up. The departure airport is still built at once, behind the loading screen.
+- Building parts without a texture no longer carry texture coordinates (a quarter less memory).
+
+**Fixes**
+- **CGK arrivals** no longer turn back into a rapid exit meant for the opposite landing direction (a hairpin that left the pavement); such an exit is now used only when no other is left, as at KUL.
+- **The odd peak on Samosir's south-west shore:** a bad sample in the height source (3,125 m at 2.427 N 98.810 E) with holes down to 0 m beside it. Eight such places are now smoothed from their surroundings (`tools/dem-repair.mjs`), in the fine and in the whole-map heights.
+- The aluminium trim at PEN, DPS and KUL had no material of its own and was plain white.
+- **Missed boxes on the way to BDO** (on autopilot; older than v2.0):
+  - DPS - BDO 02: RIFKA was lifted from its charted 5,200 ft to 12,200 ft because of a ridge next to PRIMA, the approach entry. It now goes no higher than that ridge asks (5,700 ft).
+  - A final approach box is never above the charted fix before it: the glide path is met from below (PRIMA and NIBAS both 4,800 ft; NIBAS was 5,180).
+  - The autopilot starts a turn of more than 45 degrees earlier when the next leg is too short to settle on (SURIF to SRONO, NIBAS to ZUFKA), not at cruise speed.
+- **KNO - YIA ditched on autopilot** (both routes): its enroute file did not ask for the charted base leg, so the last boxes were BOTAX and 2.5 NM and the autopilot came down over the sea. It now flies DEHEN and HK502, as CGK - YIA does.
+- **Ground colours at Halim** came from Pondok Cabe's satellite canvas, which overlaps it. Inside two canvases the airport whose middle is nearer now goes on top (`src/landcover.js`).
+- **Belly camera on the ATRs:** it hung 0.2 m above the ground and everything nearer than 1 m was cut away, so half the view lay under the surface. It now stays 0.5 m up and draws from 0.1 m.
+- **Summits buried in cloud:** the cap cloud kept 620 m above the ground everywhere, so it climbed the slopes and closed over the top, by day and by night. By day its top now stays about 200 m under the summit of a mountain that rises over the land around. In Fair the two sheets of the night deck and the small cumulus no longer lie over mountains by night.
+- **Stutter at KUL:** three causes. The ground shaping tried every road segment for every point (now a grid); palm estates were planted a whole tile in one frame, up to 34,320 trees (now 2 ms slices); the ground map redrew 6,453 pavement pieces a frame (now cached).
+- **Singapore UGEBO 1A** lands on RWY 02R (the supplied chart named 20L, but the arrival ends at SANAT, south of Changi; owner's decision). UPG - SIN route 01 could not reach the 20L final and ditched on autopilot since v1.15; it now lands and parks (B737-800, A350-1000), 1,046 NM.
+- **KJT:** departures from 14 no longer enter by N4, which ended in a 170 degree hairpin off the pavement.
+
+**Measured**
+- KUL take-off, ms a frame, before and after the stutter fix: median 13.1 to 7, 99th percentile 51.8 to 13.8, worst 1,201 to 14.6 while rolling and airborne (the first frame at the stand still takes about 160).
+- Median ms a frame at the stand: KUL 8.3, SUB 9.7, DPS 5.9. With a 250 ft camera over the airport: DPS 10.0, SUB 10.1, against 6.7 at BDO.
+- BDO, 130 m above the apron, before and after the rebuild: median 6.5 and 6.7, 99th percentile 15.0 and 15.2.
+- Over Bandung by night, median / 99th percentile ms a frame, old and new: Cloudy 13.1 / 34.2 and 14.3 / 28.6, Fair 7.4 / 13.9 and 12.4 / 19.9 (in Fair the volume clouds are now drawn by night too). By day no change (9.4). Through dusk (17:30 to 19:00 in 900 frames): median 13.9, 99th percentile 23.5, one frame of 49 as the night begins.
+
+- North Sumatra from cruise, before and after: drawing about 1.5 and 1.5-2 ms a frame; while new ground is being built 2-9 and 4-14 ms on average, worst about 40 (50 by night). First flight ready after 2.0 and 2.4 s. The page grew from 55,974 to 58,009 KB.
+- Airport geometry held at start-up: 111 MB before; now only the airports nearby (CGK 23 MB, KUL 25, SIN 20, KNO 7, the others under 5 each).
+- Flying in on an airport at 60 frames a second, ms a frame, median and worst: CGK 6.7 / 30, KUL 5.9 / 26, KNO 5.2 / 22, SIN 5.3 / 34, against about 5 / 9 before the loading starts. Complete 29.5 km (16 NM) out in each case.
+
+**Verified**
+- `test-ground-routing` (416,554 checks: every stand to and from both ends), `test-timezones`, `test-cb-tiles`, `test-cu-fields`; charted routes unchanged except the pairs that are now direct and UPG - SIN.
+- On autopilot, gate to gate: every new pair in both directions; all 38 turboprop flights again after the lower climb. Landing and parking on every runway end of SUB, KJT, DPS, LOP and KUL, and at the six small airports; the Cessna at GNS, SBG, BRG and FLZ.
+- HLP: every stand to and from both ends; ATR 72 and ATR 42 gate to gate on each route; landings (ATR 72, B737-800) and take-offs (ATR 42) on 06 and 24.
+- Night clouds looked at on Ciremai, Gede, Merapi, Slamet, Sinabung, Malabar and over Bandung, by night, at dusk and by day; CGK - BDO on autopilot.
+
+- CGK and KNO after their rebuild, on autopilot, gate to gate: 8 arrivals (07R, 25L and 25R) and 4 departures at CGK, 4 arrivals and 5 departures at KNO, no penalty; a few boxes "turned early". Landings on CGK 07L, 06 and 24 were not flown.
+
+- North Sumatra: no spike of more than 250 m left in 690,525 points round Lake Toba, and the water line on the mapped shore at every one. KNO - DTB, DTB - KNO, KNO - GNS, FLZ - GNS and GNS - FLZ on autopilot, gate to gate.
+
+**Known limits**
+- DTB - KNO with the ATR 42: a wheel leaves the pavement as it turns off runway 05 at S2 (50 points), also before the new ground; not with the ATR 72.
+- Main roads are drawn 100 m wide, one ground cell. Lake Toba's bed is not modelled.
+- Missed boxes on autopilot, also before this round: DPS - UPG 02 (OSKAT), SUB - DPS 02 (TATUG), SIN - KJT 03 (8 NM), KJT - SIN 02 (CA).
+- CGK: the aircraft roll level over EC1 and EC2 (the road is lowered instead); traffic on the roads stands still.
+- KUL and LOP: airport scenario only, no SIDs, STARs or routes yet. SOC has no procedure chart.
+- HLP: no charts yet, so the route fixes and taxiway names are provisional. Only one route from BDO: landing on 06 would be 16 % or more over the direct line. The painted threshold of 24 is displaced by about 200 m; the game lands on the full pavement.
+- SUB - DPS is 27-30 % and SIN - KJT 15-23 % longer than the direct line: the charted procedures are long.
+- WICA HLM 1C is supplied for RWY 32 with altitudes that fit RWY 14.
+- KJT approach lights follow the Jeppesen chart (full system on 32, short one on 14), although the ILS is on 14.
+- PKU runway 18: the autopilot rolls past taxiway B, turns round on the runway and leaves the pavement (50 points).
+- The ATR 72 clips the pavement edge for a moment on taxi-in at SBG from BTJ (50 points).
+- DPS stand numbers are our own, as the charts have none; all flights use the north side, as the south apron has no stands.
+- KUL: the AIP gives CAT I on 14R/32L, CAT II is the owner's choice. The apron tower's height (40 m) is assumed. The airport lies on one level (69 ft); the real Terminal 2 side is lower. PAPI is drawn on one side only. E3 and E5 are not on the map and are not drawn separately.
+- Night clouds: a summit close to a much higher one can still stand in the collar of its neighbour. Only Bandung has the veil (`BASINS`).
 
 ---
 
@@ -1189,7 +1324,7 @@ Instances include the storm cells and the wisps. The frame times come from one s
 
 **Asked for:** add the user's new Singapore Changi procedures (three STARs: KARTO 2A, ARAMA 1A, KARTO 2B; eight SIDs: VOVOS 1B, TOMAN 5F, TOMAN 1D, TAROS 1D, MIBEL 1D, MASBO 3A, MASBO 3E, KIRDA 1F) and use them for alternative routes between SIN and CGK, UPG, PKU and KNO.
 
-- **`data/procedures/airchart/WSSS_airchart.json`:** ten new trees in the existing format. MASBO 3A was already in the chart, identical, and is not duplicated. Every fix is in `airnav/WSSS.csv`, except **VIDUT** (TAROS 1D, 2,500 ft), which is in no fix file. It is entered as **VIGUD**, the fix MIBEL 1D charts at the same place in the same sequence (UKIBO → VIGUD 2,500 → SAMKO 4,000). Check this against the chart.
+- **`data/procedures/airchart/WSSS_airchart.json`:** ten new trees in the existing format. MASBO 3A was already in the chart, identical, and is not duplicated. Every fix is in `airnav/WSSS.csv`, except **VIDUT** (TAROS 1D, 2,500 ft), which is in no fix file. It is entered as **VIGUD**, the fix MIBEL 1D charts at the same place in the same sequence (UKIBO → VIGUD 2,500 → SAMKO 4,000). The owner confirmed on 2026-12-24 that VIDUT does not exist and VIGUD is right.
 - **New route variants** (`data/procedures/enroute/`; the planner joins each SID or STAR on the chart, join 0):
 
   | Pair | New route | Procedure | Distance in the game |

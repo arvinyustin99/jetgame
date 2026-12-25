@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { AIRCRAFT, LIVERIES, AIRPORTS, STAGES, WORLD_SEED, GAME_TITLE, GAME_SUBTITLE, TIMES_OF_DAY, TOD, WEATHERS, weatherId, seatCount, aircraftAllowed, WEEKDAY_SHORT } from './config.js';
+import { AIRCRAFT, LIVERIES, AIRPORTS, STAGES, WORLD_SEED, GAME_TITLE, GAME_SUBTITLE, TIMES_OF_DAY, TOD, WEATHERS, weatherId, seatCount, aircraftAllowed, PROPS_ONLY, WEEKDAY_SHORT } from './config.js';
 import { buildRoutes, prepareStages, scenarioProfiles, buildCustomStage, customOptions, CUSTOM_AIRPORTS } from './routes.js';
 import { ROUTEMAP } from './gen/routemap-data.js';
 import { WEST } from './geo.js';
@@ -9,13 +9,14 @@ import { Records, fmtClock, fmtLocal, zoneOf, rankFor, mileageMultiplier, career
 import { K, setInvertNames } from './keys.js';
 import { Airport, TAXI_WIDEN } from './airport.js';
 import { TerrainField } from './field.js';
+import { ParkedShadows } from './parked-shadows.js';
 import { World, toWorldLayer, WORLD_LAYER } from './world.js';
 import { boxProxyMaterial } from './weather.js';
 import { lightModeFor, LandingBeams, unlitByOwnBeams, finFlood } from './aircraft-lights.js';
 import { buildAircraftModel, shadowTexture, shadowSize, aircraftFrame, cockpitAhead } from './aircraft-model.js';
 import { preloadGlbModels, glbInfo, LOAD_MS } from './glb-aircraft.js';
 import { Boarding } from './boarding.js';
-import { FlightModel, FLAP_POS, FLAP_NAMES } from './flight.js';
+import { FlightModel, flapVfe, FLAP_POS, FLAP_NAMES } from './flight.js';
 import { Mission, stageRunways } from './mission.js';
 import { Hud, fmtDist } from './hud.js';
 import { Minimap } from './minimap.js';
@@ -92,6 +93,7 @@ class Game {
     this.weather = weatherId(Store.get('weather', 'fair')); // v1.14: 'fair' | 'cloudy', for Scenario Mode and Pilot Mode alike
     this.menuMode = 'scenario';
     this.world = new World(this.scene, this.field, this.airports);
+    this.world.compile = (o) => this.renderer && this.renderer.compileAsync(o, this.camera, this.scene); // v2.0
     this.spec = AIRCRAFT[Store.get('scenarioAircraft', 'b738')] || AIRCRAFT.b738;
     this.scenarioAircraft = this.spec.id;
     this.camMode = Store.get('camMode', 'chase');
@@ -237,6 +239,9 @@ class Game {
     const ids = new Set([stage.from, stage.to, stage.pilot && stage.pilot.from, stage.pilot && stage.pilot.to].filter(Boolean));
     const ams = this.world.airportMeshes.filter((am) => ids.has(am.ap.id));
     if (!ams.length) return;
+    // v2.0: the field the flight starts at is built now, behind the loading screen (any airport near the camera: World.update
+    // while it loads); the other end is built on the way (src/airport-stream.js)
+    for (const am of ams) if (am.ap.id === stage.from) am.now();
     this.world.prepareEast(ams.map((am) => am.ap)); // v1.14: the map's east sheet, when the flight comes near it
     const rt = this._warmRT || (this._warmRT = new THREE.WebGLRenderTarget(16, 16));
     const cam = this._warmCam || (this._warmCam = new THREE.PerspectiveCamera(170, 1, 10, 60000));
@@ -263,7 +268,7 @@ class Game {
     this.parked = [];
     const others = LIVERIES.filter((l) => l.id !== 'plain');
     // v1.6: mixed fleet on the stands (narrow-bodies everywhere, wide-bodies at the hubs)
-    const types = ['b738', 'a20n', 'b739', 'b38m', 'b788', 'b772', 'a359', 'b753'];
+    const types = ['b738', 'a20n', 'b739', 'b38m', 'b788', 'b772', 'a359', 'b753', 'at76', 'at46'];
     this.parkedTpl = types.map((id, i) => {
       const liv = others[i % others.length], spec = AIRCRAFT[id];
       const m = buildAircraftModel(spec, liv);
@@ -281,10 +286,12 @@ class Game {
     const share = { CGK: 0.4, SIN: 0.4, KNO: 0.35, HLP: 0.35, BTH: 0.3, PLM: 0.3 };
     let k = 0;
     for (const ap of this.airports) {
-      const n = Math.min(10, Math.round(ap.stands.length * (share[ap.id] || 0.25)));
+      // v2.0: the turboprop fields are filled but for one stand (the player's own is cleared when they arrive or start there)
+      const n = PROPS_ONLY.has(ap.id) ? ap.stands.length - 1 : Math.min(10, Math.round(ap.stands.length * (share[ap.id] || 0.25)));
       const pick = ap.stands.map((st, i) => ({ i, h: hash01(ap.id.charCodeAt(0) * 131 + ap.id.charCodeAt(2) * 7 + i * 17) })).sort((p, q) => p.h - q.h).slice(0, n);
       const hub = ap.id === 'CGK' || ap.id === 'SIN';
       let pool = this.parkedTpl.filter((t) => (hub || t.spec.geo.fusR < 2.5) && ap.length >= t.spec.minRunway && aircraftAllowed(t.spec, ap.id));
+      if (PROPS_ONLY.has(ap.id)) pool = this.parkedTpl.filter((t) => t.spec.prop); // v2.0
       // v1.14 (twenty-seventh round): no type is long-runway enough (the North Sulawesi islands, 1,300-1,560 m):
       // narrow-bodies park there, as assignAircraft falls back to the 737-800
       if (!pool.length) pool = this.parkedTpl.filter((t) => t.spec.geo.fusR < 2.5 && aircraftAllowed(t.spec, ap.id));
@@ -302,9 +309,11 @@ class Game {
         toWorldLayer(root);
         root.visible = false;
         this.scene.add(root);
-        this.parked.push({ root, ap: ap.id, apRef: ap, gate: i });
+        this.parked.push({ root, ap: ap.id, apRef: ap, gate: i, spec: tpl.spec });
       }
     }
+    if (this.parkedShadows) this.parkedShadows.dispose();
+    this.parkedShadows = new ParkedShadows(this.scene, this.parked); // v2.0
     this.reserved = new Set();
   }
 
@@ -315,6 +324,7 @@ class Game {
       const ap = p.apRef;
       p.root.visible = Math.hypot(ap.x - cp.x, ap.z - cp.z) < 16000 && !this.reserved.has(p.ap + ':' + p.gate);
     }
+    this.parkedShadows.update(this.world.lightDir, Math.min(1, this.world.sun.intensity / 2), !this.night);
   }
 
   // v1.14: the type a scenario flies: the picked one, or the 737-800 where the airport takes narrow-bodies only (the
@@ -334,11 +344,12 @@ class Game {
       <div class="actype sel"><b>${a.maker} ${a.name}</b><small>${a.category} · ${a.operator} seat map</small>
       <table><tr><td>Length</td><td>${a.length} m</td><td>Span</td><td>${a.span} m</td></tr>
       <tr><td>Height</td><td>${a.height} m</td><td>Wing area</td><td>${a.wingArea} m²</td></tr>
-      <tr><td>Weight</td><td>${(a.mass / 1000).toFixed(0)} t (MTOW ${(a.mtow / 1000).toFixed(0)} t)</td><td>Winglet</td><td>${a.wingletName}</td></tr>
+      <tr><td>Weight</td><td>${(a.mass / 1000).toFixed(a.mass < 30000 ? 1 : 0)} t (MTOW ${(a.mtow / 1000).toFixed(a.mass < 30000 ? 1 : 0)} t)</td><td>Winglet</td><td>${a.wingletName}</td></tr>
       <tr><td>Engines</td><td>${a.engines}× ${a.engineName}</td><td>Maker</td><td>${a.engineMaker}</td></tr>
-      <tr><td>Thrust</td><td>${(a.thrustMax / a.engines / 1000).toFixed(0)} kN each</td><td>Min runway</td><td>${a.minRunway} m</td></tr>
+      <tr>${a.powerW ? `<td>Power</td><td>${Math.round(a.powerW / a.engines / 1000).toLocaleString('en-US')} kW${a.engines > 1 ? ' each' : ''}</td>` : `<td>Thrust</td><td>${(a.thrustMax / a.engines / 1000).toFixed(0)} kN each</td>`}<td>Min runway</td><td>${a.minRunway} m</td></tr>
       <tr><td>V<sub>1</sub> / V<sub>R</sub> / V<sub>2</sub></td><td>${a.v1} / ${a.vr} / ${a.v2} kt</td><td>V<sub>REF</sub></td><td>${a.vref} kt</td></tr>
-      <tr><td>Flap limit</td><td>${a.vfe} kt</td><td>Gear limit</td><td>${a.vle} kt</td></tr>
+      <tr><td>Flap limit</td><td>${a.vfeN ? a.vfeN.join(' / ') : a.vfe} kt</td><td>Gear limit</td><td>${a.fixedGear ? 'fixed' : `${a.vle} kt`}</td></tr>
+      ${a.cruiseKt ? `<tr><td>Cruise</td><td>${a.cruiseKt} kt true</td><td>Ceiling</td><td>${a.ceiling.toLocaleString('en-US')} ft</td></tr>` : ''}
       ${a.cruise ? `<tr><td>Cruise</td><td>Mach ${a.cruise.toFixed(2)}</td><td>Ceiling</td><td>${a.ceiling.toLocaleString('en-US')} ft</td></tr>` : ''}
       <tr><td>Seats</td><td>${seats}</td><td>Cabin</td><td>${cab}</td></tr></table>${a.modelCredit ? `<small class="credit">3D model: ${a.modelCredit} — ${a.glbLivery ? 'painted in your livery' : 'own livery, the livery picker does not apply'}</small>` : ''}</div>`;
   }
@@ -359,7 +370,7 @@ class Game {
     }
     if (this.model) this.setLivery(this.livery);
     this.audio.setEngineType(spec);
-    this.camScale = Math.min(1.75, Math.max(1, Math.pow(Math.max(spec.length / 39.5, spec.span / 35.8), 0.85)));
+    this.camScale = Math.min(1.75, Math.max(spec.prop ? 0.34 : 1, Math.pow(Math.max(spec.length / 39.5, spec.span / 35.8), 0.85)));
   }
 
   setLivery(liv) {
@@ -519,7 +530,7 @@ class Game {
       return { x: p.x, y: ap.elev + spec.cgHeight, z: p.z, psi: ap.runwayHeading(dir) * DEG, onGround: true, gearDown: true, flapSel: 1, throttle: 0, V: 0 };
     }
     const y = s.alt * FT;
-    const V = (s.ias * KT) / Math.sqrt(isaDensity(y) / 1.225);
+    const V = (Math.min(s.ias, this.spec.prop ? this.spec.boxKt[1] - 10 : Infinity) * KT) / Math.sqrt(isaDensity(y) / 1.225);
     return { x: s.x, y, z: s.z, psi: s.hdg * DEG, onGround: false, gearDown: s.gear, flapsDown: s.flaps, throttle: s.thrust, V, gamma: 0 };
   }
 
@@ -596,10 +607,10 @@ class Game {
     const s = this.spec, el = $('#vcard');
     const rows = [
       ['to', 'V1', 'decision', s.v1], ['to', 'VR', 'rotate', s.vr],
-      ...[1, 2, 3].map((n) => ['fl', `FLAP ${n}`, n === 3 ? 'landing' : n === 1 ? 'take-off' : 'approach', Math.round(s.vfe + (1 - FLAP_POS[n]) * 60)]),
+      ...[1, 2, 3].map((n) => ['fl', `FLAP ${n}`, n === 3 ? 'landing' : n === 1 ? 'take-off' : 'approach', Math.round(flapVfe(s, n))]),
       ['mx', 'VMO', 'max speed', s.vmo],
     ];
-    const lo = 100, hi = Math.ceil(s.vmo / 10) * 10 + 10;
+    const lo = s.prop ? s.v1 * 0.7 : 100, hi = Math.ceil(s.vmo / 10) * 10 + 10;
     const pct = (v) => Math.max(4, Math.min(100, ((v - lo) / (hi - lo)) * 100)).toFixed(1);
     el.innerHTML = `<div class="hd"><b>${s.maker} ${s.name}</b><small>SPEED CARD</small></div>`
       + `<div class="sub">${s.engineName} · V2 ${s.v2} · Vref ${s.vref} kt</div>`
@@ -709,8 +720,8 @@ class Game {
     this.boxMeshes = [];
     for (const b of this.mission.boxes) {
       const g = new THREE.Group();
-      const t = b.kind === 'approach' ? 10 : 16;
-      const col = b.kind === 'approach' ? 0x3fe3ff : 0xff4fd8;
+      const t = b.kind === 'approach' || b.blue ? 10 : 16;
+      const col = b.kind === 'approach' || b.blue ? 0x3fe3ff : 0xff4fd8;
       const mat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9, fog: false });
       const bars = [
         [new THREE.BoxGeometry(b.w + t, t, t), 0, b.h / 2], [new THREE.BoxGeometry(b.w + t, t, t), 0, -b.h / 2],
@@ -1037,8 +1048,9 @@ class Game {
     let seed = day * 7919;
     for (const ch of `${r.id}|${entry.slot}|${entry.flightNo}`) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
     const DA = A.runwayFor(r.depRwy), DB = B.runwayFor(r.arrRwy); // v1.9: the procedure runways may not be the main ones
-    const gate = A.pickStand(seed, DA.ops.departureTarget(DA.dir));
-    const arrGate = B.pickStand((seed ^ 0x9e3779b9) >>> 0, DB.ops.arrivalTarget(DB.dir));
+    const span = (AIRCRAFT[entry.aircraft] || AIRCRAFT.b738).span; // v2.0
+    const gate = A.pickStand(seed, DA.ops.departureTarget(DA.dir), [], span);
+    const arrGate = B.pickStand((seed ^ 0x9e3779b9) >>> 0, DB.ops.arrivalTarget(DB.dir), [], span);
     return {
       id: `pilot-${r.id}-${entry.slot}-${gate}-${arrGate}`, name: `${entry.flightNo} ${A.id} → ${B.id} · ${r.variantLabel}`,
       subtitle: `${A.name} gate ${A.standName(gate)} → ${B.name} gate ${B.standName(arrGate)}`, from: r.from, to: r.to, depDir: r.depDir, arrDir: r.arrDir, depRwy: r.depRwy, arrRwy: r.arrRwy,
@@ -1120,7 +1132,8 @@ class Game {
     if (mode === 'nose') { off = new THREE.Vector3(0, -0.15 * F.R, F.zN - 0.4); tilt = -2 * DEG; }
     // v1.12 (second round) belly camera: under the fuselage ahead of the wing, looking forward along the belly at
     // the nose gear
-    else if (mode === 'belly') { off = new THREE.Vector3(0, -F.fusR - 0.45, 0.42 * F.zN); tilt = -5 * DEG; }
+    // v2.0: at least 0.5 m above the ground on low aircraft (ATR: 0.2 m left the near plane under the surface)
+    else if (mode === 'belly') { off = new THREE.Vector3(0, Math.min(-F.fusR - 0.15, Math.max(-F.fusR - 0.45, -ac.spec.cgHeight + 0.5)), 0.42 * F.zN); tilt = -5 * DEG; }
     // v1.12 (second round): fin-top camera lower, just clear of the tip (0.35 m above it, was 0.9 m; any lower and it
     // sits inside the fin) and tilted less (-5°, was -9°) so the view lies back towards the horizon; wider lens below
     // v1.14: mounted 0.3 m ahead of the tip's measured leading edge (finLE), so no part of the fin comes inside the
@@ -1160,7 +1173,8 @@ class Game {
         fov = 2 * Math.atan(tanH / Math.max(0.3, cam.aspect)) / DEG;
       }
     }
-    if (this.lensFov !== fov) { this.lensFov = fov; cam.fov = fov; cam.updateProjectionMatrix(); }
+    const near = mode === 'belly' ? 0.1 : 1; // v2.0: the ground lies half a metre under the belly camera
+    if (this.lensFov !== fov || cam.near !== near) { this.lensFov = fov; cam.fov = fov; cam.near = near; cam.updateProjectionMatrix(); }
     if (this.state !== 'crashed') this.model.root.visible = mode !== 'nose';
     if (mode !== 'chase' && mode !== 'rear') { this.updateMountedCamera(dt, mode); return; }
     if (this.state === 'crashed') {
@@ -1255,7 +1269,7 @@ class Game {
       const next = i === m.boxIdx;
       bm.mat.color.copy(bm.base);
       if (next) bm.mat.color.lerp(new THREE.Color(0xffffff), 0.25 * pulse);
-      bm.mat.opacity = (next ? 0.95 : 0.4) * (bm.box.kind === 'approach' ? 0.75 : 1); // v1.12 (second round): final boxes 25% more transparent
+      bm.mat.opacity = (next ? 0.95 : 0.4) * (bm.box.kind === 'approach' || bm.box.blue ? 0.75 : this.weather === 'cloudy' ? 0.5 : 1); // v1.12 (second round): final boxes 25% more transparent; v2.0: route boxes half as strong in cloudy weather, still seen through the clouds
       // v1.14: stencil proxy at least the bar plus 1.5 world-pass pixels each side
       const d = this.camera.position.distanceTo(bm.group.position);
       const px = (d * 2 * Math.tan(this.camera.fov * Math.PI / 360)) / (Math.max(64, this.renderer.domElement.height) * (this.lastScale || 1));
@@ -1394,7 +1408,7 @@ class Game {
     const tgt = m.nextTarget(ac);
     if (tgt) {
       $('#tg-name').textContent = tgt.label;
-      $('#tg-kind').textContent = tgt.kind === 'box' ? (tgt.box.kind === 'approach' ? 'APPROACH BOX' : 'ROUTE BOX') : tgt.kind === 'taxi' ? 'TAXI' : tgt.kind === 'lineup' ? 'LINE UP' : 'LANDING';
+      $('#tg-kind').textContent = tgt.kind === 'box' ? (tgt.box.kind === 'approach' || tgt.box.blue ? 'APPROACH BOX' : 'ROUTE BOX') : tgt.kind === 'taxi' ? 'TAXI' : tgt.kind === 'lineup' ? 'LINE UP' : 'LANDING';
       $('#target').classList.toggle('nobox', tgt.kind !== 'box');
       $('#tg-alt').textContent = tgt.kind === 'box' ? `${tgt.altFt.toLocaleString()} ft` : '';
       $('#tg-spd').textContent = tgt.kind === 'box' ? `${tgt.spd[0]}–${tgt.spd[1]} kt` : tgt.kind === 'taxi' ? '≤ 30 kt' : '';

@@ -1,0 +1,74 @@
+{
+  "note": "v2.0: PDG to FLZ for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL).",
+  "direct": true,
+  "speed_kt": [
+    190,
+    220
+  ],
+  "route": {
+    "01": {
+      "RWY33": {
+        "next": [
+          "PDG33A"
+        ]
+      },
+      "PDG33A": {
+        "next": [
+          "PDGFLZ1"
+        ]
+      },
+      "PDGFLZ1": {
+        "next": [
+          "PDGFLZ2"
+        ]
+      },
+      "PDGFLZ2": {
+        "next": [
+          "PDGFLZ3"
+        ]
+      },
+      "PDGFLZ3": {
+        "next": [
+          "FLZ30F"
+        ]
+      },
+      "FLZ30F": {
+        "next": [
+          "WIMS"
+        ]
+      },
+      "WIMS": {
+        "next": [
+          "RWY30"
+        ]
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "PDG33A",
+      "latitude": "S0 42.818",
+      "longitude": "E100 14.911"
+    },
+    {
+      "name": "PDGFLZ1",
+      "latitude": "S0 10.240",
+      "longitude": "E99 56.676"
+    },
+    {
+      "name": "PDGFLZ2",
+      "latitude": "N0 22.338",
+      "longitude": "E99 38.440"
+    },
+    {
+      "name": "PDGFLZ3",
+      "latitude": "N0 54.915",
+      "longitude": "E99 20.204"
+    },
+    {
+      "name": "FLZ30F",
+      "latitude": "N1 27.493",
+      "longitude": "E99 1.969"
+    }
+  ]
+}

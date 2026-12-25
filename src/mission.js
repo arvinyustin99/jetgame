@@ -51,6 +51,20 @@ export function stageRunways(game, stage) {
   return { dep: pick(game.airport(stage.from), stage.depRwy, stage.depDir), arr: pick(game.airport(stage.to), stage.arrRwy, stage.arrDir) };
 }
 
+// v2.0: the boxes carry jet speeds. For a propeller type the final's windows shrink with its VREF (the 737-800's 145 kt
+// is their base), the entry to the final slows it towards them, every other window comes down to its own climb / cruise
+// range, and no box lies above its ceiling
+export function propBox(b, s, first) {
+  const k = s.vref / 145, [lo, hi] = s.boxKt, r = (v) => Math.round(v);
+  const maxFt = s.ceiling - 2000;
+  if (b.altFt > maxFt) { b.altFt = maxFt; b.y = maxFt * FT; }
+  if (!b.spd) return;
+  if (b.kind === 'approach') { const m = (b.spd[0] + b.spd[1]) / 2 * k, w = Math.max(9, (b.spd[1] - b.spd[0]) / 2 * k); b.spd = [r(m - w), r(m + w)]; return; }
+  if (b.role === 'iaf') { b.spd = [r(150 * k + 0.1 * lo), r(Math.min(hi, 230 * k))]; return; }
+  const top = Math.min(hi, Math.max(b.spd[1], lo + 20)); b.spd = [Math.min(lo, top - 20), top];
+  if (first) b.spd[0] = Math.min(b.spd[0], s.v2 + 25); // still gathering speed after take-off
+}
+
 export class Mission {
   constructor(game, stage) {
     this.g = game;
@@ -98,7 +112,7 @@ export class Mission {
     const st = this.stage;
     const out = [];
     const wpts = (st.boxes || []).map((b) => ({ ...b }));
-    for (const w of wpts) out.push({ name: w.name, x: w.x, z: w.z, y: w.alt * FT, altFt: w.alt, vs: w.vs, spd: w.spd, kind: 'enroute', role: w.kind, verified: w.verified, w: BOX_WIDTH_FT * FT, h: BOX_HEIGHT_FT * FT });
+    for (const w of wpts) out.push({ name: w.name, x: w.x, z: w.z, y: w.alt * FT, altFt: w.alt, vs: w.vs, spd: w.spd, kind: 'enroute', role: w.kind, blue: !!w.blue, verified: w.verified, w: BOX_WIDTH_FT * FT, h: BOX_HEIGHT_FT * FT });
     if (st.approach) {
       const ap = this.arr, dir = this.arrDir;
       const { sg, thrA } = ap.rwyEnd(dir);
@@ -106,13 +120,14 @@ export class Mission {
       const R = st.pilot ? st.pilot.route : null;
       const named = R && R.finals && R.arrDir === dir && R.finals.some((f) => f.real) ? R.finals : null;
       const own = R && R.finals && R.arrDir === dir && R.finalsFrom; // v1.14: a charted base leg joins the final inside the outer boxes
+      const entry = out[out.length - 1], entryY = entry && entry.role === 'iaf' ? entry.y : Infinity;
       APPROACH_BOXES.forEach((b) => {
         if (own && !R.finals.some((f) => f.box === b.nm)) return;
         if (st.finalsFrom && b.nm >= st.finalsFrom - 0.5) return; // the same in an Airport scenario (YIA)
         const f = named ? named.find((q) => q.box === b.nm) : null, nm = f ? f.nm : b.nm;
         const d = nm * NM;
         const p = ap.toWorld(thrA - sg * d, 0);
-        const y = glidePathAlt(ap, d);
+        const y = Math.min(glidePathAlt(ap, d), entryY); // v2.0: the glide path is met from below, never by a climb
         out.push({ name: f ? f.name : `${b.nm} NM`, x: p.x, z: p.z, y, altFt: Math.round(y / FT / 10) * 10, spd: b.spd, kind: 'approach', real: !!(f && f.real), w: BOX_WIDTH_FT * FT, h: APP_BOX_HEIGHT_FT * FT });
       });
     }
@@ -130,6 +145,9 @@ export class Mission {
         out.splice(i, 1);
       }
     }
+    // v2.0: propeller types: speeds they can fly (see propBox)
+    const sp = this.g.ac && this.g.ac.spec;
+    if (sp && sp.prop) out.forEach((b, i) => propBox(b, sp, i === 0 && st.start.type !== 'air'));
     // orientation: bisector of incoming and outgoing legs
     for (let i = 0; i < out.length; i++) {
       const b = out[i];
@@ -356,7 +374,8 @@ export class Mission {
         const pts = lat < 1.5 ? 50 : lat < 4 ? 35 : lat < 8 ? 20 : 5;
         this.score.add('takeoff', pts, `Centreline ${lat.toFixed(1)} m`);
         this.phase = this.boxes.length ? 'ENROUTE' : 'ENROUTE';
-        g.message('Positive rate', 'Gear up (H) · climb through the boxes', 3);
+        if (ac.spec.fixedGear && !this.flags.gearScored) { this.flags.gearScored = true; this.score.add('takeoff', 30, 'Fixed gear'); }
+        g.message('Positive rate', ac.spec.fixedGear ? 'Climb through the boxes' : 'Gear up (H) · climb through the boxes', 3);
         break;
       }
       case 'gear': {
@@ -374,6 +393,9 @@ export class Mission {
         break;
       case 'flapsSame':
         g.toast(e.data ? 'Flaps already at 3 (full)' : 'Flaps already UP', 'warn');
+        break;
+      case 'gearFixed':
+        g.toast('Fixed gear: always down', 'warn');
         break;
       case 'gearLocked':
         g.toast('Gear lever locked on the ground', 'warn');
