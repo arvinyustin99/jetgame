@@ -188,6 +188,9 @@ export const CITIES_NORTH = [
   [2.758, 98.298, 2, 'Sidikalang'], [2.944, 98.525, 1, 'Merek'], [2.876, 98.681, 0.6, 'Haranggaol'],
   [-0.050, 98.285, 1, 'Pulau Tello'], [-1.600, 99.205, 1.2, 'Muara Siberut'], [-1.150, 98.975, 1, 'Muara Sikabaluan'], [-2.035, 99.585, 1.5, 'Tuapejat'],
   [-2.370, 99.720, 0.8, 'Sioban'], [-2.780, 100.210, 1.2, 'Sikakap'],
+  // v2.0: Bekasi to Bandung (OSM place nodes)
+  [-6.873, 107.542, 4, 'Cimahi'], [-6.262, 107.146, 4, 'Cikarang'], [-6.259, 107.056, 3, 'Tambun'], [-6.409, 107.463, 3, 'Cikampek'], [-6.154, 107.294, 2, 'Rengasdengklok'], [-6.407, 107.003, 3.5, 'Cileungsi'], [-6.503, 107.045, 1.8, 'Jonggol'],
+  [-6.641, 107.390, 1.6, 'Plered'], [-6.842, 107.473, 2.2, 'Padalarang'], [-6.811, 107.617, 1.8, 'Lembang'], [-7.030, 107.520, 2.2, 'Soreang'], [-6.941, 107.743, 2.5, 'Cileunyi'], [-6.813, 107.251, 1.5, 'Ciranjang'],
 ];
 export const CITIES_EAST = [
   // east Java, Madura, Bali
@@ -274,6 +277,8 @@ export const SKYLINES = [
   [5.425, 100.325, 2.2, 70, 50, 230, 'George Town'], [5.330, 100.295, 1.8, 30, 50, 130, 'Bayan Lepas'], [5.400, 100.370, 1.2, 12, 40, 110, 'Butterworth'],
   [6.120, 100.368, 1.0, 4, 30, 80, 'Alor Setar'], [7.010, 100.475, 1.2, 10, 30, 100, 'Hat Yai'], [6.125, 102.240, 1.0, 5, 30, 80, 'Kota Bharu'],
   [3.810, 103.330, 1.2, 6, 30, 90, 'Kuantan'],
+  // v2.0: the new towns and factory towns east of Bekasi (towers of Lippo Cikarang, Meikarta and Jababeka; heights ESTIMATED)
+  [-6.335, 107.130, 1.6, 34, 50, 150, 'Cikarang'], [-6.290, 107.160, 1.8, 18, 40, 110, 'Cikarang'], [-6.262, 107.080, 1.5, 10, 40, 100, 'Tambun'], [-6.322, 107.300, 1.8, 14, 35, 95, 'Karawang'],
 ];
 // v1.14: the east sheet, built with it
 export const SKYLINES_EAST = [

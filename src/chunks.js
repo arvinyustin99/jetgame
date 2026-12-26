@@ -445,11 +445,15 @@ export class TerrainChunks {
       if (f.waterAt(x, z) !== null && f.waterAt(x, z) > 0 && h < f.waterAt(x, z) + 3) continue;
       if (f.nearAirport(x, z, 120)) continue;
       if (!lu && f.cityWeight(x, z) > 0.4) continue;
+      if (f.corridor && f.corridor.covers(x, z)) continue; // v2.0
       const k = 0.8 + rnd() * 0.7;
       trees.push([x, h - 1, z, k, rnd()]);
     }
-    for (let t = 0; t < 360; t++) {
+    // v2.0: Bekasi to Bandung: towns as dense as they are there, mostly low houses
+    const R = f.landcover.regions && f.landcover.regions.find((L) => L.cellM < 100 && x0 > L.x0 && x0 + s < L.x1 && z0 > L.z0 && z0 + s < L.z1);
+    for (let t = 0; t < (R ? 2400 : 360); t++) {
       const x = x0 + rnd() * s, z = z0 + rnd() * s;
+      if (R && !(f.landUse(x, z) || R).house) continue;
       const cw = f.cityWeight(x, z);
       const java = f.javaWeight(x, z), st = f.settleDensity(x, z); // v1.10: Java or a kampung belt
       const village = f.villageWeight(x, z, st) * (0.35 + 0.25 * st);
@@ -458,8 +462,8 @@ export class TerrainChunks {
       if (w <= 0.02 || rnd() > w) continue;
       const h = f.height(x, z);
       if (h < 3) continue;
-      if (f.nearAirport(x, z, 250) || f.inCorridor(x, z) || this.houses.covers(x, z)) continue;
-      const small = lu ? !lu.big : st > 0.5 && cw < 0.3; // village houses: low and small (Java clay tiles, kampung zinc)
+      if (f.nearAirport(x, z, 250) || f.inCorridor(x, z) || this.houses.covers(x, z) || (f.corridor && f.corridor.covers(x, z))) continue;
+      const small = lu ? !lu.big || (R && rnd() < 0.8) : st > 0.5 && cw < 0.3; // village houses: low and small (Java clay tiles, kampung zinc)
       const hh = small ? 5 + rnd() * 3 : 7 + Math.pow(rnd(), 2.2) * 70 * (lu ? 0.25 : cw) + rnd() * 6;
       const wd = small ? 8 + rnd() * 10 : 12 + rnd() * 26, dp = small ? 8 + rnd() * 10 : 12 + rnd() * 26;
       blds.push([x, h - 2, z, wd, hh, dp, rnd(), small ? (java > 0.5 ? -1 - rnd() : -3 - rnd()) : rnd()]);

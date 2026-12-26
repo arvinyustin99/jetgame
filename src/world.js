@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { Corridor } from './corridor.js';
 import { SoftPuffs } from './softpuffs.js';
 import { receiveCloudShadow, patch as patchCloudShadow } from './cloudshadow.js';
 import { applyLandcover, LC } from './landcover.js';
@@ -178,10 +179,12 @@ export class World {
     scene.add(this.cityLights);
     this.skylines = new Skylines(scene, field);
     this.bridges = buildBridges(field);
+    this.corridor = new Corridor(scene, field); // v2.0
     scene.add(this.bridges);
     for (const o of [this.sky, this.water, this.clouds.group, this.deck.group, this.cloudy.group, this.cloudy.fields.quad, this.cloudy.fields.solid, this.cloudy.lenses.mesh, this.steam.mesh, this.chunks.group, this.cityLights, this.lakes, this.far.mesh, this.skylines.group, this.bridges]) toWorldLayer(o);
     // v1.21: whatever the sun lights in this layer takes the shadows of the clouds
     for (const o of [this.water, this.lakes, this.far.mesh, this.skylines.group, this.bridges]) receiveCloudShadow(o);
+    for (const m of this.corridor.materials) patchCloudShadow(m);
     for (const m of [this.chunks.material, this.chunks.treeMat, this.chunks.bldMat, this.chunks.palmTileMat, this.chunks.palmMat, this.skylines.mat, this.skylines.nearMat]) patchCloudShadow(m);
     this.radius = 12000;
     this.fogFar = 12000;
@@ -443,6 +446,7 @@ export class World {
     if (pending === 0 || !this.coverFwd || force) this.coverFwd = { fx: dir.x / hl, fz: dir.z / hl };
     this.far.update(cp, Rf - 1500, farOn, force, fwd ? { fx: this.coverFwd.fx, fz: this.coverFwd.fz, cos: Math.cos(halfH), ring: this.terrain.ring - 300 } : null);
     this.skylines.update(cp, F);
+    this.corridor.update(cp, camAgl, F, force);
     // airports beyond the haze are hidden (17 airports in the world)
     streamAirports(this.airportMeshes, cp, F, force || allAround);
     return pending;
@@ -515,17 +519,19 @@ class LightSet {
   *regions() {
     const { S, G } = this.grid, lc = this.f.landcover; if (S !== lc.world) return;
     for (const L of lc.regions) {
-      const n = new Uint8Array(S.w * S.h), touched = new Set();
+      const n = new Uint8Array(S.w * S.h), a = (L.cellM / 100) ** 2, touched = new Set();
       for (let j = 0, q = 0; j < L.h; j++) {
         for (let i = 0; i < L.w; i++, q++) {
           const c = L.cls[q]; if (c !== LC.BUILT && c !== LC.ROOFS) continue;
           const x = L.x0 + ((i + hash2(i, j, 51)) / L.w) * (L.x1 - L.x0), z = L.z0 + ((j + hash2(i, j, 53)) / L.h) * (L.z1 - L.z0);
-          if (hash2(i, j, 57) < 0.7) this.add(x, z, 0.3);
+          if (hash2(i, j, 57) < (L.cellM < 100 ? 0.05 : 0.7)) this.add(x, z, 0.3);
           const k = Math.floor(((z - S.z0) / (S.z1 - S.z0)) * S.h) * S.w + Math.floor(((x - S.x0) / (S.x1 - S.x0)) * S.w); n[k]++; touched.add(k);
         }
         if (j % 200 === 199) yield;
       }
-      for (const k of touched) if (n[k] > 1) G[k] = Math.max(G[k], Math.min(255, 50 + n[k] * 18));
+      // the lamps along the toll roads: close together in the towns, few in the hills
+      if (/PRIANGAN/.test(L.region)) for (const l of this.f.corridor.lines) if (l.kind === 0) for (let i = 0; i < l.p.length; i += 2) { const p = l.p[i], c = lc.at(p.x, p.z), town = c && (c.c === LC.BUILT || c.c === LC.ROOFS || c.c === LC.ROAD); if (town ? p.y < 60 || p.y > 640 || i % 6 === 0 : i % 10 === 0) this.add(p.x, p.z, 0.3); }
+      for (const k of touched) if (n[k] * a > 1) G[k] = Math.max(G[k], Math.min(255, 50 + n[k] * a * 18));
     }
   }
   // villages and small towns the sheets are too coarse for (v1.7; Java, densely settled, much more often); v1.21: only in open

@@ -15,12 +15,12 @@ import { nearAirports, TOWN_GAIN } from './near-airports.js'; // v2.0
 import { inflateSync } from 'three/examples/jsm/libs/fflate.module.js';
 import { project } from './geo.js';
 import { srgbToLinear, hash2, clamp } from './util.js';
-import { shallows, LAKE_TINT } from './lakes.js';
+import { shallows, murky, LAKE_TINT, MURKY_TINT } from './lakes.js';
 import { LANDCOVER } from './gen/landcover.js';
 
-export const LC = { WATER: 1, TREES: 2, GREEN: 3, DRY: 4, BUILT: 5, ROOFS: 6, AIRFIELD: 7, ROCK: 8, CRATER_LAKE: 9, ROAD: 10 };
+export const LC = { WATER: 1, TREES: 2, GREEN: 3, DRY: 4, BUILT: 5, ROOFS: 6, AIRFIELD: 7, ROCK: 8, CRATER_LAKE: 9, ROAD: 10, RIVER: 11 };
 // sRGB 0–1, the game's terrain palette (src/field.js C)
-export const LC_SRGB = [null, [0.10, 0.22, 0.30], [0.12, 0.27, 0.11], [0.42, 0.58, 0.24], [0.58, 0.52, 0.34], [0.50, 0.49, 0.47], [0.55, 0.30, 0.22], [0.42, 0.57, 0.28], [0.30, 0.27, 0.26], [0.10, 0.22, 0.30], [0.52, 0.50, 0.40]];
+export const LC_SRGB = [null, [0.10, 0.22, 0.30], [0.12, 0.27, 0.11], [0.42, 0.58, 0.24], [0.58, 0.52, 0.34], [0.50, 0.49, 0.47], [0.55, 0.30, 0.22], [0.42, 0.57, 0.28], [0.30, 0.27, 0.26], [0.10, 0.22, 0.30], [0.52, 0.50, 0.40], [0.33, 0.35, 0.27]];
 export const LC_LIN = LC_SRGB.map((c) => c && c.map(srgbToLinear));
 const FADE_M = 800, WORLD_FADE_M = 5000, SLOTS = 4;
 
@@ -159,16 +159,16 @@ function* worldTexture(L) {
 // their own colours (for the filtering at the shore); alpha 0 on all water
 function* regionTexture(L, lakes) {
   if (!L.nearLake) { const N = (L.nearLake = new Uint8Array(L.w * L.h)); for (let j = 1; j < L.h - 1; j++) for (let i = 1; i < L.w - 1; i++) if (L.cls[j * L.w + i] === LC.WATER) for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) N[(j + b) * L.w + i + a] = 1; }
-  const S = 2, W = L.w * S, H = L.h * S, d = new Uint8Array(W * H * 4), sh = [0, 0, 0, 0];
+  const S = L.cellM < 100 ? 1 : 2, W = L.w * S, H = L.h * S, d = new Uint8Array(W * H * 4), sh = [0, 0, 0, 0];
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       const i = clamp(Math.floor((x + 0.5) / S + (hash2(x, y, 11) - 0.5) * 0.9), 0, L.w - 1), j = clamp(Math.floor((y + 0.5) / S + (hash2(x, y, 13) - 0.5) * 0.9), 0, L.h - 1), q = j * L.w + i, o = (y * W + x) * 4;
       let c = L.cls[q], col, k = 1;
       const e = Math.min(x, W - 1 - x, y, H - 1 - y) * (L.cellM / S);
-      if (L.nearLake[(y >> 1) * L.w + (x >> 1)]) {
+      if (L.nearLake[Math.floor(y / S) * L.w + Math.floor(x / S)]) {
         const X = L.x0 + ((x + 0.5) / W) * (L.x1 - L.x0), Z = L.z0 + ((y + 0.5) / H) * (L.z1 - L.z0); let m = -1;
-        for (const K of lakes) m = Math.max(m, K.dist(X, Z));
-        if (m > 0) { shallows(m, sh); d[o] = sh[0] * 255; d[o + 1] = sh[1] * 255; d[o + 2] = sh[2] * 255; d[o + 3] = sh[3] * 0.45 * 255; continue; }
+        let at = null; for (const K of lakes) { const e = K.dist(X, Z); if (e > m) { m = e; at = K; } }
+        if (m > 0) { (at.murky ? murky : shallows)(m, sh); d[o] = sh[0] * 255; d[o + 1] = sh[1] * 255; d[o + 2] = sh[2] * 255; d[o + 3] = sh[3] * 0.45 * 255; continue; }
         if (c === LC.WATER) c = LC.GREEN;
       }
       if (!c) { d[o] = 0.15 * 255; d[o + 1] = 0.40 * 255; d[o + 2] = 0.55 * 255; continue; } // the sea
@@ -311,7 +311,9 @@ export function applyLandcover(material, slots, far = false) {
       diffuseColor.rgb = mix(diffuseColor.rgb, col, wc.a * 0.88 * ${edge(m + 'Box', WORLD_FADE_M)} * (1.0 - lcCov));
     } } }`).join('\n');
   // v2.0: the regions over the sheets, under the airports
-  const regions = slots.regs.map((_, i) => `{ ${inBox(`uLcReg${i}Box`)} { vec4 rc = texture2D(uLcReg${i}, u); ${far ? 'if (min(min(u.x, 1.0 - u.x), min(u.y, 1.0 - u.y)) > 0.02) { if (rc.a < 0.5) { lcWet = 1.0; rc.rgb = mix(uLcWater * (vLcY > 100.0 ? vec3(' + LAKE_TINT.map((v) => v.toFixed(3)).join() + ') : vec3(1.0)), rc.rgb, rc.a / 0.45); } rc.a = 1.0; }' : ''} diffuseColor.rgb = mix(diffuseColor.rgb, rc.rgb, rc.a * (1.0 - vLcR)); } }`).join('\n');
+  // (cells of 50 m: the edges of fields and woods are bent by some 10 m, so no stairs show from low down)
+  const bend = (L) => !far && L.cellM < 100 ? `u += (sin(vLcW.yx * vec2(0.047, 0.041) + 1.2 * sin(vLcW * 0.019)) * 8.0 + sin(vLcW.yx * vec2(0.151, 0.137)) * 3.0) / BOX.zw;` : '';
+  const regions = slots.regs.map((L, i) => `{ ${inBox(`uLcReg${i}Box`)} { ${bend(L).replace('BOX', `uLcReg${i}Box`)} vec4 rc = texture2D(uLcReg${i}, u); ${far ? 'if (min(min(u.x, 1.0 - u.x), min(u.y, 1.0 - u.y)) > 0.02) { if (rc.a < 0.5) { lcWet = 1.0; rc.rgb = mix(uLcWater * (vLcY > ' + (/PRIANGAN/.test(L.region) ? '60.0' : '100.0') + ' ? vec3(' + (/PRIANGAN/.test(L.region) ? MURKY_TINT : LAKE_TINT).map((v) => v.toFixed(3)).join() + ') : vec3(1.0)), rc.rgb, rc.a / 0.45); } rc.a = 1.0; }' : ''} diffuseColor.rgb = mix(diffuseColor.rgb, rc.rgb, rc.a * (1.0 - vLcR)); } }`).join('\n');
   // v1.14 (twenty-seventh round): not on a reef (the aReef vertices of src/chunks.js), which keeps its colours (the
   // airport grids paint their sea cells opaque, which the water plane hid until reefs were drawn over it)
   const slotsBody = K.map((k) => `{ ${inBox('uLcBox' + k)} { vec4 lc = texture2D(uLcMap${k}, vec2(u.x, 1.0 - u.y)); diffuseColor.rgb = mix(diffuseColor.rgb, lc.rgb, lc.a * (1.0 - vLcR)); } }`).join('\n');

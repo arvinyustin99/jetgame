@@ -1,13 +1,14 @@
-// v1.7 Pilot Mode route preview: when a flight is picked on the departure board, a small panel animates it
-// — a top-down map (coastline, the route through its real fixes, both airports) and the altitude profile
-// along the route (terrain underneath, every fix ticked) — with one aircraft marker moving on both in step.
+// v1.7 Pilot Mode route preview: when a flight is picked on the departure board, a small panel shows a top-down
+// map (coastline, the route through its real fixes, both airports) and the altitude profile along the route
+// (terrain underneath, every fix marked). v2.0: nothing moves; the waypoints turn orange one after another, once,
+// on the map and the profile together, and stay orange.
 // Driven from the game's own frame loop (tick), only while the menu is showing; no timers of its own.
 import { ROUTEMAP } from './gen/routemap-data.js';
 import { project, decodeRing } from './geo.js';
 import { FT, NM, clamp } from './util.js';
 import { SEAM_X } from './field.js';
 
-const C = { sea: '#0a2233', land: '#1f3d2b', coast: '#4f7f61', route: 'rgba(255,255,255,0.38)', flown: '#ff9a3c', fix: '#cfe3f2', ap: '#ffffff', terr: '#2e5038', grid: 'rgba(255,255,255,0.09)', text: 'rgba(255,255,255,0.85)', dim: 'rgba(255,255,255,0.55)' };
+const C = { sea: '#0a2233', land: '#1f3d2b', coast: '#4f7f61', route: 'rgba(255,255,255,0.38)', lit: '#ff9a3c', fix: '#cfe3f2', ap: '#ffffff', terr: '#2e5038', grid: 'rgba(255,255,255,0.09)', text: 'rgba(255,255,255,0.85)', dim: 'rgba(255,255,255,0.55)' };
 
 const esc_ = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 export class RoutePreview {
@@ -58,8 +59,11 @@ export class RoutePreview {
       terr.push(g.field ? Math.max(0, g.field.coarseHeight(p.x, p.z)) / FT : 0);
     }
     this.path = { pts, total: d, terr, A, B, route, f };
-    this.T = clamp(6 + d / NM / 60, 7, 12); // seconds for one pass
-    this.t = 0;
+    let n = 0;
+    for (const p of pts) if (p.kind !== 'ap') p.no = ++n; // the order the waypoints light in
+    this.n = n;
+    this.every = Math.min(0.3, 6 / Math.max(1, n)); // seconds from one waypoint to the next: 6 s at most for all
+    this.t = 0; this.lit = 0; this.last = 0;
     this.visible = true;
     this.root.classList.remove('hidden');
     if (this.idEl) this.idEl.textContent = `${f ? f.flightNo + ' · ' : ''}${A.id} → ${B.id}`;
@@ -84,12 +88,14 @@ export class RoutePreview {
   }
 
   size() {
+    let changed = false;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     for (const c of [this.map, this.prof]) {
       const w = c.clientWidth || 400, h = c.clientHeight || 120;
-      if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+      if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); changed = true; }
     }
     this.dpr = dpr;
+    return changed;
   }
 
   // called from the game loop while the menu shows (≤ 30 Hz)
@@ -99,21 +105,19 @@ export class RoutePreview {
     const dt = this.last ? Math.min(0.1, (now - this.last) / 1000) : 0;
     this.last = now;
     this.t += dt;
-    if (this.t > this.T + 1.4) this.t = 0; // hold at the gate for a moment, then fly it again
-    this.size();
+    const lit = Math.min(this.n, Math.floor(this.t / this.every));
+    if (!this.size() && lit === this.lit) return; // nothing new to draw
+    this.lit = lit;
     this.draw();
   }
 
   draw() {
-    const P = this.path;
-    if (!P) return;
-    const u = clamp(this.t / this.T, 0, 1);
-    const cur = this.at(P.pts, u * P.total);
-    this.drawMap(P, u, cur);
-    this.drawProfile(P, u, cur);
+    if (!this.path) return;
+    this.drawMap(this.path);
+    this.drawProfile(this.path);
   }
 
-  drawMap(P, u, cur) {
+  drawMap(P) {
     const c = this.map, x = c.getContext('2d'), d = this.dpr, W = c.width / d, H = c.height / d;
     x.setTransform(d, 0, 0, d, 0, 0);
     // bounds: the route plus a margin, fitted to the canvas aspect (north up)
@@ -142,28 +146,25 @@ export class RoutePreview {
       if (ap.x < vx0 || ap.x > vx1 || ap.z < vz0 || ap.z > vz1) continue;
       x.fillStyle = C.dim; x.fillRect(X(ap.x) - 1.5, Y(ap.z) - 1.5, 3, 3); x.fillText(ap.id, X(ap.x) + 4, Y(ap.z));
     }
-    // the route: planned (dashed), flown so far (solid orange)
+    // the route (dashed)
     const pts = P.pts;
     x.lineJoin = 'round'; x.lineCap = 'round';
     x.setLineDash([5, 4]); x.strokeStyle = C.route; x.lineWidth = 1.6;
     x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(X(p.x), Y(p.z)) : x.moveTo(X(p.x), Y(p.z)))); x.stroke();
-    x.setLineDash([]); x.strokeStyle = C.flown; x.lineWidth = 2.6;
-    x.beginPath(); x.moveTo(X(pts[0].x), Y(pts[0].z));
-    for (let i = 1; i < cur.i; i++) x.lineTo(X(pts[i].x), Y(pts[i].z));
-    x.lineTo(X(cur.x), Y(cur.z)); x.stroke();
+    x.setLineDash([]);
     // fixes with labels (skipping any that would overlap one already drawn)
     const boxes = [];
     const free = (bx, by, bw, bh) => !boxes.some((q) => bx < q[0] + q[2] && bx + bw > q[0] && by < q[1] + q[3] && by + bh > q[1]);
     x.font = '600 9.5px ui-monospace, Menlo, monospace';
     for (const p of pts) {
       if (p.kind === 'ap') continue;
-      const px = X(p.x), py = Y(p.z), passed = p.d <= u * P.total;
-      x.fillStyle = passed ? C.flown : C.fix;
-      x.beginPath(); x.moveTo(px, py - 3.2); x.lineTo(px + 3.2, py); x.lineTo(px, py + 3.2); x.lineTo(px - 3.2, py); x.closePath(); x.fill();
+      const px = X(p.x), py = Y(p.z), on = p.no <= this.lit;
+      x.fillStyle = on ? C.lit : C.fix;
+      diamond(x, px, py, 3.2);
       if (p.kind === 'final' && !p.real) continue; // the plain "8 NM" boxes stay unlabelled
       const tw = x.measureText(p.name).width + 4;
       for (const [ox, oy] of [[5, -7], [5, 7], [-tw - 5, -7], [-tw - 5, 7]]) {
-        if (free(px + ox, py + oy - 6, tw, 12)) { boxes.push([px + ox, py + oy - 6, tw, 12]); x.fillStyle = passed ? 'rgba(255,190,130,0.95)' : C.text; x.fillText(p.name, px + ox + 2, py + oy); break; }
+        if (free(px + ox, py + oy - 6, tw, 12)) { boxes.push([px + ox, py + oy - 6, tw, 12]); x.fillStyle = on ? 'rgba(255,190,130,0.95)' : C.text; x.fillText(p.name, px + ox + 2, py + oy); break; }
       }
     }
     // the two airports
@@ -175,8 +176,6 @@ export class RoutePreview {
       x.fillStyle = C.ap; x.fillText(ap.id, px + 7, py - 8);
       boxes.push([px + 6, py - 15, 30, 14]);
     }
-    // the aircraft
-    plane(x, X(cur.x), Y(cur.z), cur.hdg, 8, '#ffffff');
     // scale bar (50 or 100 NM)
     const nmPx = NM * s, L = nmPx * 100 < W * 0.4 ? 100 : 50;
     x.strokeStyle = C.dim; x.lineWidth = 1; x.beginPath(); x.moveTo(10, H - 10); x.lineTo(10 + L * nmPx, H - 10); x.moveTo(10, H - 13); x.lineTo(10, H - 7); x.moveTo(10 + L * nmPx, H - 13); x.lineTo(10 + L * nmPx, H - 7); x.stroke();
@@ -184,7 +183,7 @@ export class RoutePreview {
     x.textAlign = 'right'; x.fillText('N ↑', W - 8, H - 6);
   }
 
-  drawProfile(P, u, cur) {
+  drawProfile(P) {
     const c = this.prof, x = c.getContext('2d'), d = this.dpr, W = c.width / d, H = c.height / d;
     x.setTransform(d, 0, 0, d, 0, 0);
     x.fillStyle = '#0b1620'; x.fillRect(0, 0, W, H);
@@ -209,36 +208,16 @@ export class RoutePreview {
       const px = X(p.d);
       x.strokeStyle = 'rgba(255,255,255,0.12)'; x.beginPath(); x.moveTo(px, T); x.lineTo(px, H - Bm); x.stroke();
       if ((p.kind === 'final' && !p.real) || px - lastX < 34) continue;
-      x.fillStyle = p.d <= u * P.total ? 'rgba(255,190,130,0.95)' : C.dim; x.fillText(p.name, px, 3); lastX = px;
+      x.fillStyle = p.no <= this.lit ? 'rgba(255,190,130,0.95)' : C.dim; x.fillText(p.name, px, 3); lastX = px;
     }
-    // planned altitude (dim) and the part flown (orange)
+    // planned altitude with a mark at every fix
     const pts = P.pts;
     x.lineJoin = 'round';
     x.strokeStyle = C.route; x.lineWidth = 1.5; x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(X(p.d), Y(p.alt)) : x.moveTo(X(p.d), Y(p.alt)))); x.stroke();
-    x.strokeStyle = C.flown; x.lineWidth = 2.4; x.beginPath(); x.moveTo(X(0), Y(pts[0].alt));
-    for (let i = 1; i < cur.i; i++) x.lineTo(X(pts[i].d), Y(pts[i].alt));
-    x.lineTo(X(u * P.total), Y(cur.alt)); x.stroke();
-    // marker + readout
-    const mx = X(u * P.total), my = Y(cur.alt);
-    x.fillStyle = '#ffffff'; x.beginPath(); x.arc(mx, my, 3.5, 0, Math.PI * 2); x.fill();
-    const txt = `${cur.alt >= 10000 ? 'FL' + Math.round(cur.alt / 100) : Math.round(cur.alt / 10) * 10 + ' ft'} · ${Math.round((u * P.total) / NM)} / ${Math.round(P.total / NM)} NM`;
-    x.font = '700 9.5px ui-monospace, Menlo, monospace'; x.textBaseline = 'bottom';
-    x.textAlign = mx > W - 120 ? 'right' : 'left';
-    x.fillStyle = C.text; x.fillText(txt, mx + (x.textAlign === 'right' ? -7 : 7), my - 4);
+    for (const p of pts) if (p.no) { x.fillStyle = p.no <= this.lit ? C.lit : C.fix; diamond(x, X(p.d), Y(p.alt), 2.8); }
     x.textAlign = 'left'; x.textBaseline = 'bottom'; x.fillStyle = C.dim; x.font = '9px system-ui, sans-serif';
     x.fillText(P.A.id, L, H - 2); x.textAlign = 'right'; x.fillText(P.B.id, W - R, H - 2);
   }
 }
 
-// small airliner glyph pointing along hdg (radians, 0 = north)
-function plane(x, px, py, hdg, s, col) {
-  x.save(); x.translate(px, py); x.rotate(hdg);
-  x.fillStyle = col; x.strokeStyle = 'rgba(0,0,0,0.6)'; x.lineWidth = 1;
-  x.beginPath();
-  x.moveTo(0, -s); x.lineTo(s * 0.18, -s * 0.45); x.lineTo(s, s * 0.05); x.lineTo(s, s * 0.25); x.lineTo(s * 0.18, s * 0.05);
-  x.lineTo(s * 0.14, s * 0.62); x.lineTo(s * 0.42, s * 0.85); x.lineTo(s * 0.42, s * 0.98); x.lineTo(0, s * 0.86);
-  x.lineTo(-s * 0.42, s * 0.98); x.lineTo(-s * 0.42, s * 0.85); x.lineTo(-s * 0.14, s * 0.62); x.lineTo(-s * 0.18, s * 0.05);
-  x.lineTo(-s, s * 0.25); x.lineTo(-s, s * 0.05); x.lineTo(-s * 0.18, -s * 0.45); x.closePath();
-  x.stroke(); x.fill();
-  x.restore();
-}
+function diamond(x, px, py, r) { x.beginPath(); x.moveTo(px, py - r); x.lineTo(px + r, py); x.lineTo(px, py + r); x.lineTo(px - r, py); x.closePath(); x.fill(); }

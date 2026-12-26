@@ -23,7 +23,7 @@ const R = 1000; // m: the distance is measured to here on both sides, then stays
 export class ShoreLake {
   constructor(L) {
     const w = (r) => r.map(([la, lo]) => project(la, lo)), rings = [w(L.poly), ...L.holes.map(w)], C = L.cell;
-    this.name = L.name; this.level = L.level; this.C = C;
+    this.name = L.name; this.level = L.level; this.murky = L.murky; this.C = C;
     const xs = rings[0].map((p) => p.x), zs = rings[0].map((p) => p.z), reach = Math.min(R, L.cell * 17);
     this.reach = reach;
     this.x0 = Math.min(...xs) - reach; this.z0 = Math.min(...zs) - reach; this.x1 = Math.max(...xs) + reach; this.z1 = Math.max(...zs) + reach;
@@ -73,16 +73,20 @@ export class ShoreLake {
     geo.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, k) => (k % 3 === 1 ? 1 : 0)), 3)); geo.setIndex(idx);
     // cover 0-0.85 in the shallows; 1 = land: no water there, although the coarse far terrain lies under the water level
     const px = new Uint8Array(this.W * this.H * 4), c = [0, 0, 0, 0], k = this.C < 50 ? 4 : 1; // the small lakes: narrow shallows
-    for (let o = 0; o < this.G.length; o++) { shallows(Math.max(0, this.G[o]) * k, c); for (let q = 0; q < 4; q++) px[o * 4 + q] = c[q] * 255; if (this.G[o] < -this.C) px[o * 4 + 3] = 255; }
+    for (let o = 0; o < this.G.length; o++) { if (this.murky) murky(Math.max(0, this.G[o]), c); else shallows(Math.max(0, this.G[o]) * k, c); for (let q = 0; q < 4; q++) px[o * 4 + q] = c[q] * 255; if (this.G[o] < -this.C) px[o * 4 + 3] = 255; }
     const t = new THREE.DataTexture(px, this.W, this.H, THREE.RGBAFormat, THREE.UnsignedByteType);
     t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.unpackAlignment = 1; t.needsUpdate = true;
     const mat = new THREE.MeshPhongMaterial({ map: t, shininess: water.shininess });
     mat.color = water.color; mat.specular = water.specular; // the sea's own colours: one object, they follow the time of day
-    mat.onBeforeCompile = (sh) => { sh.fragmentShader = NOISE + sh.fragmentShader.replace('#include <lights_phong_fragment>', '#include <lights_phong_fragment>\n' + GLINT).replace('#include <map_fragment>', 'vec4 lk = texture2D(map, vMapUv); if (lk.a > 0.94) discard; diffuseColor.rgb = mix(diffuseColor.rgb * vec3(' + LAKE_TINT.map((v) => v.toFixed(3)).join() + '), lk.rgb, lk.a);'); };
+    const MURKY = this.murky; if (MURKY) mat.customProgramCacheKey = () => 'lake-murky';
+    mat.onBeforeCompile = (sh) => { sh.fragmentShader = NOISE + sh.fragmentShader.replace('#include <lights_phong_fragment>', '#include <lights_phong_fragment>\n' + GLINT).replace('#include <map_fragment>', 'vec4 lk = texture2D(map, vMapUv); if (lk.a > 0.94) discard; diffuseColor.rgb = mix(diffuseColor.rgb * vec3(' + (MURKY ? MURKY_TINT : LAKE_TINT).map((v) => v.toFixed(3)).join() + '), lk.rgb, lk.a);'); };
     const m = new THREE.Mesh(geo, mat); m.position.set(cx, this.level, cz); m.userData.lake = this.name;
     return m;
   }
 }
+// the reservoirs of the Citarum: green, turbid water to the bank, with a narrow muddy rim
+export const MURKY_TINT = [1.8, 0.62, 0.21];
+export function murky(d, out) { out[0] = 0.40; out[1] = 0.40; out[2] = 0.28; out[3] = 0.75 * (1 - smoothstep(10, 90, d)); return out; }
 // sRGB and cover of the shallows, by the metres to the shore
 const RAMP = [[0, 0.66, 0.68, 0.52, 0.85], [70, 0.40, 0.62, 0.50, 0.8], [180, 0.15, 0.46, 0.46, 0.68], [420, 0.07, 0.28, 0.40, 0.45], [900, 0.05, 0.18, 0.32, 0]];
 export function shallows(d, out) {

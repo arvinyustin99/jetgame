@@ -44,6 +44,9 @@ export function engineSound(spec) {
   return { key, ...ENGINE_SOUNDS[key] };
 }
 
+// everything the voice says
+const CALLS = ['V one', 'Rotate', 'V two', 'One thousand', 'Five hundred', '100', '50', '40', '30', '20', '10', 'PULL UP', 'SINK RATE', 'TOO LOW GEAR', 'BANK ANGLE', 'GLIDESLOPE'];
+
 export class AudioFX {
   constructor() {
     this.ctx = null; this.muted = false; this.speech = 'speechSynthesis' in window;
@@ -354,6 +357,14 @@ export class AudioFX {
     const now = performance.now();
     if (minGap && this.lastSay[text] && now - this.lastSay[text] < minGap) return;
     this.lastSay[text] = now;
-    try { const u = new SpeechSynthesisUtterance(text); u.rate = 1.2; u.pitch = 0.75; u.volume = 0.85; speechSynthesis.speak(u); } catch (e) { /* ignore */ }
+    // the newest call cuts the one before: "Rotate" does not wait for "V one"
+    try { const S = speechSynthesis; if (S.speaking || S.pending) S.cancel(); S.speak(this.utterance(text, 0.85)); } catch (e) { /* ignore */ }
+  }
+  utterance(text, volume) { const u = new SpeechSynthesisUtterance(text); u.rate = 1.2; u.pitch = 0.75; u.volume = volume; return u; }
+  // the first words after a while come 0.6 s late, as the voice has to be started: a word too quiet to hear before take-off and approach.
+  // The Mac app records every call instead (prepare) and plays it with the other sounds.
+  readyVoice() {
+    if (this.muted || !this.speech) return;
+    try { const S = speechSynthesis; if (S.prepare) S.prepare(CALLS.map((t) => this.utterance(t, 0.85))); else if (!S.speaking && !S.pending) S.speak(this.utterance('one', 0.01)); } catch (e) { /* ignore */ }
   }
 }

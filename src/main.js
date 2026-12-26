@@ -20,12 +20,13 @@ import { FlightModel, flapVfe, FLAP_POS, FLAP_NAMES } from './flight.js';
 import { Mission, stageRunways } from './mission.js';
 import { Hud, fmtDist } from './hud.js';
 import { Minimap } from './minimap.js';
+import { VsPanel } from './vs-calc.js';
 import { Input, bindLever, bindStick } from './input.js';
 import { AudioFX } from './audio.js';
 import { logoDataUrl } from './livery.js';
 import { Autopilot } from './autopilot.js';
 import { advise } from './advisor.js';
-import { Replay, summarize } from './replay.js';
+import { LandingRecorder, LandingReplay, summarize } from './landing-replay.js';
 import { Store } from './store.js';
 import { RouteMap } from './routemap.js';
 import { MenuBackground } from './menubg.js';
@@ -35,6 +36,7 @@ import { tasks } from './lifecycle.js';
 import { RoutePreview } from './route-preview.js';
 import { VERSION } from './version.js';
 import { TaxiSigns } from './taxi-signs.js';
+import { TouchEffects } from './touch-effects.js';
 import { DEG, FT, KT, NM, FPM, clamp, lerp, wrapPi, isaDensity } from './util.js';
 
 const $ = (s) => document.querySelector(s);
@@ -104,6 +106,7 @@ class Game {
     this.parked = [];
     this.hud = new Hud($('#hud'), $('#hz'));
     this.minimap = new Minimap($('#map'), this);
+    this.vsPanel = new VsPanel(this); // v2.0: the map panel's second tab
     this.minimap.bounds = { x0: WEST.x0, x1: WEST.x1, z0: WEST.z0, z1: WEST.z1 }; // the start-up overview; the rest of the map comes in tiles (v1.14)
     this.input = new Input();
     this.audio = new AudioFX();
@@ -128,6 +131,7 @@ class Game {
     this.buildShadow();
     this.buildBeacon();
     this.buildLightPool();
+    this.touchFx = new TouchEffects(this.scene); // v2.0: tyre smoke, tail-strike sparks
     tasks.listen(window, 'resize', () => this.resize());
     this.resize();
   }
@@ -144,17 +148,19 @@ class Game {
     if (tr && tr.width) this._cardW = Math.round(tr.width);
     const cw = this._cardW || Math.min(220, ctl.getBoundingClientRect().width || 220);
     const top = Math.round((tr && tr.height ? tr.bottom : (window.innerHeight <= 560 ? 96 : 124)) + 10);
-    const size = Math.round(Math.min(cw, window.innerHeight - top - 220 > 120 ? cw : Math.max(120, window.innerHeight - top - 220)));
+    const tabs = 24, room = window.innerHeight - top - tabs - 220;
+    const size = Math.round(Math.min(cw, room > 120 ? cw : Math.max(120, room)));
     if (this._mapLayout !== `${size},${top}`) {
       this._mapLayout = `${size},${top}`;
       document.documentElement.style.setProperty('--mapw', `${size}px`);
       mw.style.top = `${top}px`;
-      $('#toasts').style.top = `${top + size + 8}px`;
+      $('#toasts').style.top = `${top + tabs + size + 8}px`;
     }
-    this.mapRect = { x: window.innerWidth - 14 - size, y: top, w: size, h: size };
+    this.mapRect = { x: window.innerWidth - 14 - size, y: top + tabs, w: size, h: size };
   }
 
   resize() {
+    if (this.videoSize) return; // a video is being saved: its pictures keep their size
     const w = window.innerWidth, h = window.innerHeight;
     // Cap the 3D drawing buffer at 720p (1280x720 landscape, 720x1280 portrait); "High quality" off = 540p.
     // The browser scales the canvas up to the window.
@@ -548,6 +554,7 @@ class Game {
     this.applyWeather(stage);
     const st = this.startState(stage);
     this.ac.reset(st);
+    this.touchFx.clear();
     this.input.throttle = st.throttle;
     this.input.airbrake = 0;
     this.syncModel(0);
@@ -555,6 +562,7 @@ class Game {
   }
 
   async startStage(stage) {
+    this.replay.clear();
     this.enterFullscreen();
     this.initAudio();
     if (stage.custom) stage = this.customStage(); // v1.11 Airport scenario: built from the form
@@ -580,6 +588,7 @@ class Game {
     this.input.invertPitch = $('#opt-invert').checked;
     setInvertNames(this.input.invertPitch);
     this.mission = new Mission(this, stage);
+    this.recorder = stage.approach ? new LandingRecorder(this.mission.arr, this.mission.arrDir) : null;
     this.buildBoxMeshes();
     if (this.taxiMesh) { this.scene.remove(this.taxiMesh); this.taxiMesh = null; }
     if (this.taxiSigns) this.taxiSigns.clear();
@@ -799,10 +808,12 @@ class Game {
       return;
     }
     this.menuBg.show(false);
+    if (this.state === 'replay') { this.replay.frame(dt); if (this.audio.music) this.audio.music.play(this.musicTrack()); return; }
     if (this.boardingActive) { if (this.state === 'playing' && !this.paused) this.boarding.update(dt); else if (this.state !== 'playing' && this.state !== 'paused') this.boarding.finish(); }
     if (this.state === 'playing' && !this.paused && !this.boardingActive) this.simStep(dt);
     this.syncModel(this.clock);
     this.updateCamera(dt);
+    this.stepTouchFx(this.mission ? this.mission.t : 0);
     this.tickTimeOfDay(dt);
     this.world.update(this.camera, this.ac.y, dt);
     for (const am of this.world.airportMeshes) if (am.group.visible) am.updatePapi({ x: this.ac.x, y: this.ac.y + 1, z: this.ac.z });
@@ -833,6 +844,7 @@ class Game {
       this.mission.step(h, this.ac);
       if (this.ac.crashed) break;
     }
+    if (this.recorder) this.recorder.step(this.ac, this.mission.t, this.onFinal(), this.gameClock); // v2.0: the landing, for the replay
     if (this.taxiSigns) { if (this.mission.taxi) this.taxiSigns.update(this.ac.x, this.ac.z); else if (this.taxiSigns.current) this.taxiSigns.clear(); }
     const ias = this.ac.ias / KT;
     this.trendIas = lerp(this.trendIas, (ias - this.lastIas) / Math.max(dt, 1e-3), Math.min(1, dt * 2));
@@ -851,13 +863,17 @@ class Game {
     return t;
   }
 
+  // M: the next zoom; from the V/S CALC tab, back to the map
+  mapKey() { if (this.vsPanel.on) this.vsPanel.show(false); else this.minimap.cycle(); }
+
   handleEvent(e) {
     const playing = this.state === 'playing';
+    if (this.state === 'replay' && e !== 'mute') { this.replay.event(e); return; }
     if (this.boardingActive && playing && !this.paused && e !== 'pause' && e !== 'help' && e !== 'mute' && e !== 'map' && e !== 'speedCard') return; // controls wait until the doors close
     if (e === 'pause') { if (playing) this.togglePause(); return; }
     if (e === 'help') { $('#help').classList.toggle('hidden'); return; }
     if (e === 'mute') { this.audio.setMuted(!this.audio.muted); $('#opt-sound').checked = !this.audio.muted; this.toast(this.audio.muted ? 'Sound off' : 'Sound on'); return; }
-    if (e === 'map') { this.minimap.cycle(); return; }
+    if (e === 'map') { this.mapKey(); return; }
     if (e === 'speedCard') { this.toggleSpeedCard(); return; }
     if (e === 'camera') { this.cycleCamera(); return; }
     if (!playing || this.paused) return;
@@ -925,6 +941,7 @@ class Game {
 
   callout() {
     const ac = this.ac, m = this.mission;
+    if (m && m.phase !== this.voicePhase) { this.voicePhase = m.phase; if (['TAXI_OUT', 'LINEUP', 'TAKEOFF', 'APPROACH'].includes(m.phase)) this.audio.readyVoice(); }
     // takeoff roll: V1 / ROTATE / V2 calls from the type's speeds (v1.6)
     if (m && m.phase === 'TAKEOFF') {
       const s = this.spec, ias = ac.ias / KT;
@@ -945,6 +962,7 @@ class Game {
 
   onCrash() {
     this.state = 'crashed';
+    this.recorder = null;
     this.timeScale = 1;
     this.model.root.visible = false;
     this.spawnFire();
@@ -999,12 +1017,8 @@ class Game {
       this.lastMiles = c;
     } else mi.classList.add('hidden');
     const rd = this.mission.replayData();
-    $('#res-replay-wrap').classList.toggle('hidden', !rd);
-    if (rd) {
-      this.replay = this.replay || new Replay($('#res-replay'));
-      $('#res-replay-sum').textContent = summarize(rd);
-      tasks.raf(() => this.replay.set(rd));
-    }
+    $('#res-replay-sum').textContent = rd ? summarize(rd) : '';
+    this.replay.offer(this.recorder);
     $('#btn-res-retry').classList.toggle('hidden', !!this.stage.pilot);
     $('#btn-res-menu').textContent = this.stage.pilot ? 'Continue ▸' : 'Main menu';
     this.logSession(r, 'completed');
@@ -1101,7 +1115,7 @@ class Game {
     const ac = this.ac, r = this.model.root;
     r.position.set(ac.x, ac.y, ac.z);
     r.rotation.set(ac.theta, -ac.psi, -ac.phi, 'YXZ');
-    ac.lightMode = lightModeFor(this.night, this.mission && this.mission.phase); // v1.12: taxi / take-off / landing lights after dark
+    if (this.state !== 'replay') ac.lightMode = lightModeFor(this.night, this.mission && this.mission.phase); // v1.12: taxi / take-off / landing lights after dark
     // v1.12 (second round): logo floodlights from dusk to sunrise, whatever the phase (aircraft-lights.js LOGO_LIGHT)
     const tod = this.world && this.world.tod;
     ac.logoLight = tod ? 0.5 * tod.logo : 0;
@@ -1154,6 +1168,8 @@ class Game {
     if (this.boardingActive) { this.updateCameraForMenu(dt); this.camState = null; return; }
     // debug / screenshot camera: window.__jl.game.debugCam = { x, y, z, tx, ty, tz } (world metres)
     if (this.debugCam) { const d = this.debugCam; cam.position.set(d.x, d.y, d.z); cam.lookAt(d.tx, d.ty, d.tz); cam.updateMatrixWorld(); return; }
+    const rp = this.state === 'replay' ? this.replay : null; // v2.0: landing replay
+    if (rp && rp.camera(cam)) return;
     // v1.8: hold B for the rear-view chase camera — only while flying (paused included); never while crashed,
     // in the menu or on the results screen. Releasing B returns to camMode (chase / nose / fin), which B never changes.
     const rear = this.state === 'playing' && this.input.held('rearView');
@@ -1162,6 +1178,7 @@ class Game {
     // v1.12 (second round): the chase camera's lens is 20% longer (tan(fov/2) ÷ 1.2), the other views keep the base lens
     // and the fin-top camera's 20% wider (tan(fov/2) × 1.2)
     const base = this.baseFov || cam.fov, lens = mode === 'chase' ? 1 / 1.2 : mode === 'fin' ? 1.2 : 1;
+    let back = CHASE_BACK_M * (this.camScale || 1);
     let fov = lens === 1 ? base : 2 * Math.atan(Math.tan(base * DEG / 2) * lens) / DEG;
     // v1.12 (second round): the chase lens is fitted to the aircraft: its wingspan (tip to tip, as modelled) covers
     // chaseSpanFrac (70 %) of the screen width at the camera's distance, so every type looks the same size
@@ -1171,8 +1188,10 @@ class Game {
         const d = CHASE_BACK_M * (this.camScale || 1) - W.z, frac = this.chaseSpanFrac || CHASE_SPAN_FRAC;
         const tanH = W.half / Math.max(10, d) / frac; // tan(horizontal fov / 2)
         fov = 2 * Math.atan(tanH / Math.max(0.3, cam.aspect)) / DEG;
+        if (rp) back = d * frac / rp.zoom.chase + W.z; // the replay zooms by the distance, with the same lens
       }
     }
+    if (rp && mode === 'belly') fov = rp.bellyFov();
     const near = mode === 'belly' ? 0.1 : 1; // v2.0: the ground lies half a metre under the belly camera
     if (this.lensFov !== fov || cam.near !== near) { this.lensFov = fov; cam.fov = fov; cam.near = near; cam.updateProjectionMatrix(); }
     if (this.state !== 'crashed') this.model.root.visible = mode !== 'nose';
@@ -1227,7 +1246,7 @@ class Game {
       // v1.12 (second round): 50% closer (39 m behind the CG, was 78 m) and 1.2 m above the rudder's centre
       // v1.12 (second round): then 25% further again (49 m), then 55 m (asked)
       // v1.12 (second round): 1.5 m higher (2.7 m above the rudder's centre, was 1.2 m)
-      off = new THREE.Vector3(0, 1.2 * ks + 1.5, Math.max(12, CHASE_BACK_M * ks - rz)).applyQuaternion(q).add(rud);
+      off = new THREE.Vector3(0, 1.2 * ks + 1.5, Math.max(12, back - rz)).applyQuaternion(q).add(rud);
     }
     cam.position.set(ac.x + off.x, ac.y + off.y, ac.z + off.z);
     const g = this.world.ground(cam.position.x, cam.position.z);
@@ -1283,8 +1302,28 @@ class Game {
   onFinal() {
     const m = this.mission, ac = this.ac;
     if (!m || !m.stage || !m.stage.approach || !ac || ac.onGround) return false;
+    if (this.state === 'replay') return true;
     const b = m.boxes && m.boxes[m.boxIdx];
     return (b && b.kind === 'approach') || m.phase === 'APPROACH' || m.phase === 'LANDING';
+  }
+
+  stepTouchFx(t) { this.touchFx.step(this.ac, this.spec, t, this.camera, Math.min(1, this.world.sun.intensity / 2.3)); }
+
+  // v2.0 landing replay: what else moves in the picture; no route boxes, no taxi line
+  showReplayScene(t) {
+    const ac = this.ac, W = this.world;
+    this.cullParked();
+    for (const b of this.boxMeshes) b.group.visible = false;
+    this.updateShadowAndBeacon();
+    for (const am of W.airportMeshes) if (am.group.visible) { am.updatePapi({ x: ac.x, y: ac.y + 1, z: ac.z }); am.updateLights(t, this.camera.position, W.scene.fog.color, this.onFinal()); }
+  }
+  // the size of the replay's video: 1280 x 720 whatever the window; false: back to the window's own size
+  replayVideoSize(on) {
+    this.videoSize = on && !globalThis.__videoFile;
+    if (!this.videoSize) { this.resize(); return [this.canvas.width, this.canvas.height]; }
+    this.renderer.setPixelRatio(1); this.renderer.setSize(1280, 720, false);
+    this.camera.aspect = 1280 / 720; this.lensFov = null; this.camera.updateProjectionMatrix();
+    return [1280, 720];
   }
 
   updateShadowAndBeacon() {
@@ -1328,6 +1367,7 @@ class Game {
   //   results / crash screen ................. flight_summary_music.mp3 (silent if missing)
   musicTrack() {
     const m = this.mission;
+    if (this.state === 'replay') return null;
     if (this.state === 'results' || this.state === 'crashed') return 'summary';
     if (this.state !== 'playing' || !m) return 'menu';
     if (!m.music) m.music = { cruise: m.stage.start.type === 'air', descent: m.stage.start.type === 'air', levelT: 0 };
@@ -1405,6 +1445,7 @@ class Game {
     }
     if (!(this.clock - (this._layoutT || -9) < 0.5)) { this._layoutT = this.clock; this.layoutHud(); }
     this.updateSpeedCard();
+    this.vsPanel.update();
     const tgt = m.nextTarget(ac);
     if (tgt) {
       $('#tg-name').textContent = tgt.label;
@@ -1545,7 +1586,7 @@ class Game {
     $('#btn-res-retry').addEventListener('click', () => this.startStage(this.stage));
     $('#btn-crash-menu').addEventListener('click', () => this.toMenu());
     $('#btn-res-menu').addEventListener('click', () => this.toMenu());
-    $('#btn-replay').addEventListener('click', () => this.replay && this.replay.play());
+    this.replay = new LandingReplay(this); // v2.0: the landing from 0.7 NM, on the results screen
     $('#btn-help').addEventListener('click', () => $('#help').classList.toggle('hidden'));
     $('#btn-help-close').addEventListener('click', () => $('#help').classList.add('hidden'));
     $('#opt-sound').addEventListener('change', (e) => this.audio.setMuted(!e.target.checked));
@@ -1557,7 +1598,7 @@ class Game {
     bb.addEventListener('pointerdown', (e) => { this.input.touchBrake = true; bb.setPointerCapture(e.pointerId); });
     for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) bb.addEventListener(ev, () => { this.input.touchBrake = false; });
     $('#bt-pause').addEventListener('click', () => { if (this.state === 'playing') this.togglePause(); });
-    $('#bt-map').addEventListener('click', () => this.minimap.cycle());
+    $('#bt-map').addEventListener('click', () => this.mapKey());
     $('#bt-cam').addEventListener('click', () => this.handleEvent('camera'));
     bindLever($('#lv-thr'), () => this.input.throttle, (v) => { this.input.throttle = v; });
     bindLever($('#lv-brk'), () => this.input.airbrake, (v) => { this.input.airbrake = v; });
@@ -1891,6 +1932,7 @@ class Game {
   async shutdown() {
     if (this.isShutDown) return this.shutdownReport;
     this.isShutDown = true;
+    this.replay.clear();
     if (this.routeMap) this.routeMap.close();
     if (this.menuBg) this.menuBg.dispose();
     tasks.onKill(() => Store.close());
@@ -2083,6 +2125,7 @@ class Game {
   }
 
   toMenu() {
+    this.replay.clear();
     for (const id of ['#results', '#crash', '#pause', '#vcard']) $(id).classList.add('hidden');
     this.speedCard = null; document.body.classList.remove('cards-folded');
     this.paused = false;

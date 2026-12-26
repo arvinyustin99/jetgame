@@ -108,7 +108,16 @@ body.night #vcard { background:rgba(4,8,14,.82); color:#c8d2dc; }
 #keys kbd { font:700 11px "SF Mono",Consolas,monospace; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); border-radius:4px; padding:1px 5px; white-space:nowrap; }
 /* square map, as wide as the control panel, top right under the next-waypoint card (main.js layoutHud sets size and top) */
 #mapwrap { position:fixed; right:14px; top:134px; width:var(--mapw,244px); height:var(--mapw,244px); border-radius:12px; overflow:hidden; border:1px solid var(--line); background:#0b1a24; box-shadow:0 6px 24px rgba(0,0,0,.35); }
-#map { width:100%; height:100%; display:block; }
+#mapwrap { height:calc(var(--mapw,244px) + 24px); }
+#map { width:100%; height:calc(100% - 24px); display:block; } #map.hidden { display:none; }
+/* the panel's two tabs, and the vertical speed calculator (src/vs-calc.js); its text follows the panel's width */
+#maptabs { display:flex; height:24px; border-bottom:1px solid var(--line); }
+#maptabs button { flex:1; border:0; padding:0; background:rgba(8,16,24,.9); color:#eef4f8; opacity:.6; font:700 10px system-ui; letter-spacing:.1em; cursor:pointer; }
+#maptabs button.on { opacity:1; background:#1d3346; box-shadow:inset 0 -2px #5fe6ff; }
+#vscalc { height:calc(100% - 24px); padding:4% 6%; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between; font:600 calc(var(--mapw,244px) * .054)/1.2 "SF Mono",Consolas,monospace; } #vscalc.hidden { display:none; }
+#vscalc div { display:flex; justify-content:space-between; white-space:nowrap; } #vscalc span { opacity:.6; } #vscalc b { font-weight:600; } #vc-wpt { color:var(--mag); }
+#vscalc .need b { color:#5fe6ff; font-weight:800; } #vscalc hr { width:100%; margin:0; border:0; border-top:1px solid var(--line); }
+#vc-res b { font-size:1.35em; font-weight:800; } #vc-res.ok, #vc-res.ok + div b { color:#6dff9c; } #vc-res.off, #vc-res.off + div b { color:#ffcf3a; }
 #ctl { display:flex; gap:10px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px; align-items:stretch; }
 .lever { display:flex; flex-direction:column; align-items:center; width:58px; }
 .lever .lbl { font:700 10px system-ui; letter-spacing:.1em; opacity:.7; }
@@ -206,6 +215,19 @@ body:not(.playing) #bottom, body:not(.playing) #hint, body:not(.playing) #stick 
 .grade { font:900 84px/1 system-ui; width:110px; text-align:center; border-radius:16px; padding:8px 0; background:rgba(255,255,255,.06); }
 .gS { color:#ffd84a; text-shadow:0 0 24px rgba(255,216,74,.6); } .gA { color:#6dff9c; } .gB { color:#5fe6ff; } .gC { color:#ffb070; } .gD { color:#ff7a7a; }
 #res-total { font:800 28px "SF Mono",Consolas,monospace; }
+#res-replay-sum { font-size:12px; opacity:.75; margin-top:10px; }
+#res-replay-wrap { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:10px; } #res-replay-wrap.hidden { display:none; }
+#res-replay-wrap b { font-size:13px; letter-spacing:.12em; opacity:.7; } #res-replay-wrap .btn { padding:5px 14px; font-size:13px; } #res-replay-note { font-size:12px; opacity:.75; flex-basis:100%; }
+/* v2.0 landing replay: controls over the 3D view */
+#replay-ui { position:fixed; inset:0; z-index:9; display:flex; flex-direction:column; justify-content:space-between; } #replay-ui.hidden { display:none; }
+#replay-ui .btn { padding:7px 14px; font-size:13px; white-space:nowrap; }
+.rp-top { display:flex; justify-content:space-between; align-items:center; padding:14px 18px; text-shadow:0 1px 4px #000; }
+.rp-bar { margin:0 auto 18px; width:min(860px,94vw); padding:12px 16px; border-radius:14px; background:rgba(10,20,30,.72); border:1px solid var(--line); display:grid; gap:10px; }
+.rp-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; } #rp-seek { flex:1; min-width:120px; } #rp-play { width:48px; } #rp-time, #rp-zoom-txt { font:600 12px "SF Mono",Consolas,monospace; white-space:nowrap; } #rp-zoom-txt { width:98px; }
+.rp-zoom { display:flex; align-items:center; gap:8px; font-size:13px; flex:1; } .rp-zoom input { flex:1; min-width:80px; }
+.rp-saving { display:none; margin:0 auto 18px; width:min(420px,90vw); padding:14px 18px; border-radius:14px; background:rgba(10,20,30,.9); border:1px solid var(--line); text-align:center; font-size:14px; }
+#replay-ui.saving .rp-saving { display:block; } #replay-ui.saving .rp-bar, #replay-ui.saving #rp-back { display:none; }
+body.replaying canvas#hud, body.replaying canvas#hz { display:none; } body.replaying canvas#gl { object-fit:contain; background:#000; }
 #res-rows { margin-top:14px; display:grid; gap:6px; }
 #res-rows .row { display:grid; grid-template-columns:150px 1fr 90px; gap:10px; align-items:center; }
 #res-rows .lbl { font-weight:700; font-size:13px; }
@@ -416,7 +438,15 @@ body.night #mapwrap { filter:brightness(.8); }
     <kbd>K</kbd><span>Speed card &amp; this panel hide / show</span>
     <kbd>M</kbd><span>Map zoom · <kbd>Z</kbd> time × · <kbd>P</kbd> pause · <kbd>F1</kbd> help</span>
   </div>
-  <div id="mapwrap"><canvas id="map"></canvas></div>
+  <div id="mapwrap">
+    <div id="maptabs"><button id="mt-map" class="on">MAP</button><button id="mt-vs">V/S CALC</button></div>
+    <canvas id="map"></canvas>
+    <div id="vscalc" class="hidden">
+      <div><span>CALCULATED</span><b id="vc-time"></b></div><div><span>IAS</span><b id="vc-ias"></b></div><div><span>NEXT</span><b id="vc-wpt"></b></div><div><span>DISTANCE</span><b id="vc-dist"></b></div><div><span>ALTITUDE</span><b id="vc-alt"></b></div>
+      <hr><div><span>TARGET ALT</span><b id="vc-tgt"></b></div><div class="need"><span>NEEDED V/S</span><b id="vc-need"></b></div><div><span>YOUR V/S</span><b id="vc-vs"></b></div>
+      <hr><div><span id="vc-at"></span></div><div id="vc-res"><b id="vc-est"></b></div><div><b id="vc-note"></b></div>
+    </div>
+  </div>
   <div id="ctl">
     <div class="lever" id="lv-thr"><div class="lbl">THRUST</div><div class="lv-track"><div class="lv-fill"></div><div class="lv-handle"></div></div><div class="val">0%</div><div id="n1">N1 20%</div></div>
     <div class="lever" id="lv-brk"><div class="lbl">SPD BRK</div><div class="lv-track"><div class="lv-fill"></div><div class="lv-handle"></div></div><div class="val">0%</div></div>
@@ -645,6 +675,7 @@ body.night #mapwrap { filter:brightness(.8); }
       <tr><td>Approach</td><td>Glide slope &amp; localizer diamonds on the HUD and the PAPI lights (2 white + 2 red = on path) are sampled all the way down. Flaps 1 (G) as you descend toward the approach, 2 before the 6 NM box, 3 with the gear down before the 4 NM box.</td></tr>
       <tr><td>Landing</td><td>Sink rate, distance from the aiming-point markers (400 m), centreline and attitude. Gear up = crash.</td></tr>
       <tr><td>Parking</td><td>Follow the docking guide, stop with the nose on the stop bar, then press Space to park. Scored on how close you are to the stop bar.</td></tr>
+      <tr><td>Landing replay</td><td>After the flight the results offer your landing, from 0.7 NM until 10 seconds after you slow below 30 kt: chase, belly and behind-PAPI cameras (<kbd>V</kbd>), <kbd>Space</kbd> to pause, mouse wheel to zoom, <kbd>Esc</kbd> to go back. Saving the video or leaving the results deletes it.</td></tr>
       <tr><td>Prompts</td><td>The card at the top left announces the next action about a minute ahead with a countdown; the yellow bar at the bottom is what to do right now.</td></tr>
       <tr><td>HUD</td><td>The circle with wings is the flight-path symbol: green = safe, amber/red = close to stall, flashing = stalled.</td></tr>
     </table>
@@ -688,9 +719,12 @@ body.night #mapwrap { filter:brightness(.8); }
       </div>
     </div>
     <div id="res-miles" class="hidden"></div>
+    <div id="res-replay-sum"></div>
     <div id="res-replay-wrap" class="hidden">
-      <div style="display:flex;align-items:center;gap:10px;margin-top:12px"><b style="font-size:13px;letter-spacing:.12em;opacity:.7">APPROACH REPLAY</b><button class="btn" id="btn-replay" style="padding:3px 12px;font-size:12px">↻ Replay</button><span id="res-replay-sum" style="font-size:12px;opacity:.75"></span></div>
-      <canvas id="res-replay" style="width:100%;height:290px;display:block;margin-top:6px;border-radius:10px"></canvas>
+      <b>LANDING REPLAY</b>
+      <button class="btn" id="btn-watch">▶ Watch</button>
+      <button class="btn" id="btn-save-replay">Save video</button>
+      <span id="res-replay-note"></span>
     </div>
     <div id="res-rows"></div>
     <h3 style="font-size:12px;letter-spacing:.15em;opacity:.6;margin:16px 0 0">PENALTIES</h3>
@@ -700,6 +734,19 @@ body.night #mapwrap { filter:brightness(.8); }
       <button class="btn" id="btn-res-menu">Main menu</button>
     </div>
   </div>
+</div>
+
+<div id="replay-ui" class="hidden">
+  <div class="rp-top"><b id="rp-title">Landing replay</b><button class="btn" id="rp-back">✕ Back to results</button></div>
+  <div class="rp-bar">
+    <div class="rp-row"><button class="btn" id="rp-play">▶</button><input type="range" id="rp-seek" min="0" max="1" step="0.001" value="0" aria-label="Position in the replay"><span id="rp-time">0:00</span></div>
+    <div class="rp-row">
+      <button class="btn" id="rp-chase">Chase</button><button class="btn" id="rp-belly">Belly</button><button class="btn" id="rp-papi">Behind PAPI</button>
+      <label class="rp-zoom">Zoom<input type="range" id="rp-zoom" min="0" max="1" step="0.005" value="0.5"><span id="rp-zoom-txt"></span></label>
+      <button class="btn" id="rp-save" title="Saves the view from behind the PAPI lights, then deletes the replay">Save video (PAPI view)</button>
+    </div>
+  </div>
+  <div class="rp-saving"><div id="rp-save-txt"></div><div class="pbar"><i id="rp-save-bar"></i></div><button class="btn" id="rp-cancel">Cancel</button></div>
 </div>
 
 <script>/*__GAME_JS__*/</script>

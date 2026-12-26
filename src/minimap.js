@@ -206,6 +206,7 @@ export class Minimap {
 
   draw() {
     const g = this.g, ac = g.ac;
+    if (g.vsPanel && g.vsPanel.on) return; // the other tab is open
     const c = this.c, x = this.x;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const W = c.clientWidth, H = c.clientHeight;

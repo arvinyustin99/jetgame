@@ -88,7 +88,7 @@ export class Mission {
     this.hint = '';
     this.rolloutLat = { s: 0, n: 0 };
     this.rollLat = { s: 0, n: 0 };
-    this.track = []; this.trackT = 0; // approach replay samples
+    this.track = []; this.trackT = 0; // approach samples
     // plan maxima
     const st = stage.start.type;
     for (const b of this.boxes) this.score.plan(b.kind === 'approach' ? 'appBoxes' : 'boxes', 100);
@@ -270,7 +270,7 @@ export class Mission {
       }
     }
 
-    // record the approach for the results replay
+    // record the approach for the results' summary line
     if (this.stage.approach && (this.phase === 'APPROACH' || (this.phase === 'LANDING' && ac.ias / KT > 30)) && this.t - this.trackT >= 0.5) {
       const inf = this.arr.approachInfo(this.arrDir, ac.x, ac.y - spec.cgHeight, ac.z);
       if (inf.along > -10.5 * NM && Math.abs(inf.lat) < 4000) {
@@ -700,19 +700,9 @@ export class Mission {
     }
   }
 
+  // the approach as flown, for the one-line summary on the results screen
   replayData() {
-    if (!this.stage.approach || this.track.length < 3) return null;
-    const ap = this.arr;
-    return {
-      samples: this.track,
-      aim: ap.aimDist,
-      rwyNm: ap.length / NM,
-      boxes: this.boxes.filter((b) => b.kind === 'approach').map((b) => {
-        const inf = ap.approachInfo(this.arrDir, b.x, b.y, b.z);
-        return { d: -inf.along / NM, h: (b.y - ap.elev) / FT, hh: b.h / FT / 2, w: b.w / 2 };
-      }),
-      td: this.touchdown ? { d: -this.touchdown.along / NM, vs: this.touchdown.vs } : null,
-    };
+    return this.stage.approach && this.track.length > 2 ? { samples: this.track, aim: this.arr.aimDist } : null;
   }
 
   results() {

@@ -25,7 +25,7 @@ export function sharedDem() { return SHARED || (SHARED = new Dem()); }
 // v1.12 (second round): grids whose measured relief stays as it is under the planned route profiles (the profiles
 // are planned over it, src/routes.js terrainFloors): the Bandung basin and its approaches. Elsewhere a route still
 // presses low generated or coarse terrain under its profile (src/field.js natural)
-const KEEP_RELIEF = new Set(['BDO', 'BDO-wide']);
+const KEEP_RELIEF = new Set(['BDO', 'BDO-wide', 'WORLD-priangan']);
 // v1.19: the 60 m boxes round the volcanoes (tools/volcanoes.mjs) are crisp: src/field.js adds little fine relief of its own
 
 export class Dem {
@@ -53,7 +53,7 @@ export class Dem {
     }
     // a finer grid first; stable for equal cells
     this.list = [...this.list.filter((q) => !out.some((o) => o.iata === q.iata)), ...out].sort((p, q) => p.cellM - q.cellM);
-    for (const q of out) if (q.iata === 'WORLD-toba' || q.iata === 'WORLD-nias') q.crisp = 1; // v2.0: 100 m heights, no generated relief on top
+    for (const q of out) if (q.iata === 'WORLD-toba' || q.iata === 'WORLD-nias' || q.iata === 'WORLD-priangan') q.crisp = 1; // v2.0: 100 m heights, no generated relief on top
     for (const q of out) { // a volcano's box inside a keep-relief grid (Papandayan) keeps its relief too
       if (!/^(WORLD|EAST)-/.test(q.iata) || q.cellM > 60) continue;
       const x = (q.x0 + q.x1) / 2, z = (q.z0 + q.z1) / 2;

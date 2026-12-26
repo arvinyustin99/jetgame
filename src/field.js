@@ -4,6 +4,7 @@ import { Landcover, LandcoverSlots, LC, LC_LIN, TEX_K } from './landcover.js';
 import { sharedDem } from './dem.js';
 import { project, WEST, EAST, decodeRing, LAT0, LON0, M_PER_DEG_LAT, M_PER_DEG_LON } from './geo.js';
 import { ShoreLake } from './lakes.js';
+import { CorridorMap } from './corridor.js';
 import { SPINES, PEAKS, PLATEAUS, LAKES, CITIES, CITIES_NORTH, CITIES_EAST, SETTLED } from './region.js';
 
 const lin = (r, g, b) => [srgbToLinear(r), srgbToLinear(g), srgbToLinear(b)];
@@ -350,6 +351,7 @@ export class TerrainField extends MapGrid {
     this.buildLakes();
     this.shoreLakes = ((coast && coast.lakesWest) || []).map((L) => new ShoreLake(L)); // v2.0
     this.landcover.shoreLakes = this.shoreLakes;
+    this.corridor = new CorridorMap(); // v2.0: toll roads, railways and factories from Bekasi to Bandung
     this.buildRelief();
     this.buildCities([...CITIES, ...CITIES_NORTH]);
     this.land = null; // only needed while building

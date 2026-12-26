@@ -36,6 +36,11 @@ One release made of three rounds of work (24 and 25 December), which were number
 23. Taxiway lights by the rule of the double edge lines: in an intersection only the lights on the yellow centre lines, three times as many on the curves.
 24. The buildings round the airports and the nearest cities twice as bright by night, also from the air.
 25. HLP: the supplied SIDs and STARs and two VOR approaches for the turboprops; 16 more city pairs at KUL, HLP and KJT, PDG - PKU by turboprop only, HLP - BDO redrawn; numbers 23 to 29 of the route list filled.
+26. Route preview in the main menu: no moving aircraft or growing line any more; the waypoints turn orange one after another, on the map and the altitude profile, and stay so (`src/route-preview.js`).
+27. The landing recorded and shown again instead of the animated approach chart: from 0.7 NM (at first 5 NM) until 10 s after slowing below 30 kt, chase, belly and behind-the-PAPI cameras, zoom, a video of the PAPI view, then everything deleted.
+28. Tyre smoke when the wheels touch the runway, fire sparks on a tail strike.
+29. Callouts ("V one", "Rotate", heights) on time: the Mac app records them beforehand and plays them in its own sound output, and a new one cuts the one before.
+30. The ground from east of Halim over Bekasi, Karawang, Purwakarta and Cimahi to Bandung drawn in detail.
 
 **Airports** (`tools/osm-airports.mjs`)
 - It writes the graph, the structures and the houses of all twelve from stored OpenStreetMap extracts (`data/airports/osm/`), checked over Esri and Sentinel-2 (2024) imagery and the owner's aerodrome charts. Taxiways carry a width and a surface per edge (`width_m`, `surface`): N9 / N10 (SUB) and WC2 (KJT) are concrete. Junctions carry names such as `NP2_N4`, `RWY10_28_N2`.
@@ -83,6 +88,26 @@ One release made of three rounds of work (24 and 25 December), which were number
 - **KJT 32 without a STAR** (airport scenario) comes from the north-east, as Ciremai stands on the extended centre line: a 90° bend of blue boxes at 10.5, 9 and 7.5 NM joins the final at 6 NM, on the 3° path (`SHORT_BASE` in `src/routes.js`).
 - **Route boxes:** half the opacity in cloudy weather; the approach boxes are unchanged.
 
+**Callouts on time** (`src/audio.js`, `src/main.js`; Mac app: `Sound.swift`, `main.swift`)
+- The calls were made at the right speed and height, but the system's speech service was slow to start (about 0.65 s for the first word, more under load) and made each word wait for the one before.
+- Mac app: all 16 callouts are recorded in the same voice while the flight loads and mixed into the game's own sound. A new callout cuts the one before in 8 ms. A callout not recorded yet is spoken live, as before.
+- Browser: speech cannot be recorded there. The voice is woken before taxi, line-up, take-off and approach, and a new callout cuts the one before.
+
+**Bekasi to Bandung** (`src/corridor.js`, `tools/corridor.mjs`, `tools/regions.mjs priangan`, `tools/lakes-west.mjs`)
+- Heights every 90 m (6.25-7.00 S, 106.95-107.78 E) instead of 400 m, and land cover every 50 m from Sentinel-2 (6.08-7.02 S, 106.93-107.78 E): towns, factory estates, rice plain, woods, main roads and the Citarum.
+- Toll roads with ramps and interchanges, the old railway, and the high-speed line on its viaducts, 1,660 km of single lines in all, from OpenStreetMap. Built within 12 km of the camera and up to 4,500 m above the ground. Tunnels are left out. Deck heights are ESTIMATED from the ground (7 m over what a bridge crosses, 11 m on long viaducts).
+- 4,268 factories, warehouses and malls at their mapped places, sizes and directions; heights ESTIMATED where the map gives no floors.
+- The reservoirs Jatiluhur, Cirata and Saguling with their real shores, in green, turbid water; also on the route map.
+- Denser towns of low houses, towers in Cikarang, Tambun and Karawang (ESTIMATED), lamps along the toll roads by night.
+- Cost in the browser at 1,500 ft: about 0.5 ms a picture. HLP - BDO and BDO - HLP flown gate to gate: no missed box, no penalty. The game file grows by 2.2 MB.
+
+**Landing replay** (`src/landing-replay.js`, `src/video-file.js`; the approach chart `src/replay.js` is gone, its one-line summary stays)
+- **Recording:** 30 samples a second from 0.7 NM before the threshold until 10 s after the aircraft has slowed below 30 kt; after a go-around only the last approach counts. About 0.1 MB, in memory only.
+- **Replay** on the results screen, in the real scenery and the light of the landing: play, pause, seek; chase camera, belly camera, and a camera on the ground about 500 m past the PAPI lights, in line with them, that follows the aircraft. It is held in the hand: the aim wanders a little and trembles, more while the aircraft passes close by. It stands up to 200 m nearer or farther when the aircraft turned off the runway over that place. Keys: Space, V, Esc, mouse wheel.
+- **Zoom:** the aircraft fills 100 % down to 10 % of the screen width. The chase camera moves, the PAPI camera changes its lens. The belly camera never sees the whole aircraft, so its zoom is the lens alone (75° to 15°).
+- **Video:** the PAPI view at the chosen zoom as an H.264 .mp4, 1280 x 720, 30 pictures a second, without sound, drawn picture by picture. Afterwards, or when the results are left, the samples, the encoder and the file data are dropped. The Mac app writes it with its own encoder (`Sources/Video.swift`) to Movies/JETLINE.
+- **Tyre smoke and sparks** (`src/touch-effects.js`): a burst at each main wheel, more with the sink rate, and a puff at the nose wheel; sparks behind the tail while the pitch on the ground is beyond the type's tail-strike pitch, on take-off too. Both show in the replay and the video.
+
 **Propeller aircraft** (`tools/prep-props.mjs` prepares the models)
 - Thrust from shaft power, a speed limit per flap setting, route boxes and approach speeds scaled to the type, propeller discs.
 - More power than the data sheet, as asked: the ATR 72 and ATR 42 by 10 % and then another 20 % (2,437 and 2,363 kW each engine), the Cessna by 20 % (206 kW); static thrust with it.
@@ -126,6 +151,13 @@ One release made of three rounds of work (24 and 25 December), which were number
   beams, floodlights on fuselage and fin, parked aircraft too.
 
 - **Town lights twice as bright near the airports** (`src/near-airports.js`): full within 60 km of an airport, back to normal by 80 km (Kuala Lumpur is about 50 km from KUL). Lit house windows and towers shine twice as much, a street lamp has twice the area (its colour is already full), the glowing tiles seen from higher up are doubled. The airports' own lights are unchanged.
+
+**Vertical speed calculator** (`src/vs-calc.js`)
+- The map panel has two tabs, MAP and V/S CALC. The second reads indicated airspeed, next waypoint, distance and altitude from
+  the flight and gives the vertical speed needed to reach the waypoint at its altitude, and the altitude the aircraft will have
+  there at its present vertical speed: green inside the box, yellow with the feet too high or too low. True airspeed by the
+  2 % per 1,000 ft rule. It is worked out when the tab is opened or clicked again, then every five minutes of game time while
+  it stays open, and not at all behind the map; the time of the calculation is shown. M goes back to the map.
 
 **Measured**
 - Town lights by KNO, light on the picture after / before: houses from 200 ft 1.84, Medan from 3,000 ft 2.26, from 15,000 ft 1.90, from cruise 1.87 (the brightest spots reach full white).
