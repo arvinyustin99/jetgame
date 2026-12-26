@@ -1,0 +1,195 @@
+{
+  "note": "v2.0: WIHH to WMKK on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY06": {
+        "next": [
+          "DOLTA"
+        ]
+      },
+      "DOLTA": {
+        "next": [
+          "DOMIL"
+        ]
+      },
+      "DOMIL": {
+        "next": [
+          "PLB"
+        ]
+      },
+      "PLB": {
+        "next": [
+          "PARDI"
+        ]
+      },
+      "PARDI": {
+        "next": [
+          "BOBAG"
+        ]
+      },
+      "BOBAG": {
+        "next": [
+          "ANBUS"
+        ]
+      },
+      "ANBUS": {
+        "next": [
+          "REKOP"
+        ]
+      },
+      "REKOP": {
+        "next": [
+          "GUPTA"
+        ]
+      },
+      "GUPTA": {
+        "next": [
+          "WMKK"
+        ]
+      },
+      "WMKK": {
+        "next": [
+          "RWY33"
+        ]
+      }
+    },
+    "02": {
+      "RWY24": {
+        "next": [
+          "DOLTA"
+        ]
+      },
+      "DOLTA": {
+        "next": [
+          "DOMIL"
+        ]
+      },
+      "DOMIL": {
+        "next": [
+          "PLB"
+        ]
+      },
+      "PLB": {
+        "next": [
+          "JATAM"
+        ]
+      },
+      "JATAM": {
+        "next": [
+          "PKU"
+        ]
+      },
+      "PKU": {
+        "next": [
+          "SALAX"
+        ]
+      },
+      "SALAX": {
+        "next": [
+          "WMKK"
+        ]
+      },
+      "WMKK": {
+        "next": [
+          "RWY15"
+        ]
+      }
+    },
+    "03": {
+      "RWY24": {
+        "next": [
+          "DOLTA"
+        ]
+      },
+      "DOLTA": {
+        "next": [
+          "DOMIL"
+        ]
+      },
+      "DOMIL": {
+        "next": [
+          "PLB"
+        ]
+      },
+      "PLB": {
+        "next": [
+          "PARDI"
+        ]
+      },
+      "PARDI": {
+        "next": [
+          "BOBAG"
+        ]
+      },
+      "BOBAG": {
+        "next": [
+          "ANBUS"
+        ]
+      },
+      "ANBUS": {
+        "next": [
+          "REKOP"
+        ]
+      },
+      "REKOP": {
+        "next": [
+          "GUPTA"
+        ]
+      },
+      "GUPTA": {
+        "next": [
+          "WMKK"
+        ]
+      },
+      "WMKK": {
+        "next": [
+          "RWY14L"
+        ]
+      }
+    },
+    "04": {
+      "RWY06": {
+        "next": [
+          "DOLTA"
+        ]
+      },
+      "DOLTA": {
+        "next": [
+          "DOMIL"
+        ]
+      },
+      "DOMIL": {
+        "next": [
+          "PLB"
+        ]
+      },
+      "PLB": {
+        "next": [
+          "JATAM"
+        ]
+      },
+      "JATAM": {
+        "next": [
+          "PKU"
+        ]
+      },
+      "PKU": {
+        "next": [
+          "SALAX"
+        ]
+      },
+      "SALAX": {
+        "next": [
+          "WMKK"
+        ]
+      },
+      "WMKK": {
+        "next": [
+          "RWY15"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

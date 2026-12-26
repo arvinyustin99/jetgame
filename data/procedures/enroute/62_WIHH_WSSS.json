@@ -1,0 +1,81 @@
+{
+  "note": "v2.0: WIHH to WSSS on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY06": {
+        "next": [
+          "DOLTA"
+        ]
+      },
+      "DOLTA": {
+        "next": [
+          "GUSKO"
+        ]
+      },
+      "GUSKO": {
+        "next": [
+          "PLB"
+        ]
+      },
+      "PLB": {
+        "next": [
+          "PARDI"
+        ]
+      },
+      "PARDI": {
+        "next": [
+          "REPOV"
+        ]
+      },
+      "REPOV": {
+        "next": [
+          "WSSS"
+        ]
+      },
+      "WSSS": {
+        "next": [
+          "RWY02L"
+        ]
+      }
+    },
+    "02": {
+      "RWY24": {
+        "next": [
+          "DOLTA"
+        ]
+      },
+      "DOLTA": {
+        "next": [
+          "BIDAK"
+        ]
+      },
+      "BIDAK": {
+        "next": [
+          "TODAK"
+        ]
+      },
+      "TODAK": {
+        "next": [
+          "NE"
+        ]
+      },
+      "NE": {
+        "next": [
+          "REPOV"
+        ]
+      },
+      "REPOV": {
+        "next": [
+          "WSSS"
+        ]
+      },
+      "WSSS": {
+        "next": [
+          "RWY02L"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

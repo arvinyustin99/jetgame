@@ -23,7 +23,7 @@ One release made of three rounds of work (24 and 25 December), which were number
 10. Mountains by night: cloud round the slopes from the middle up, the summit clear, now and then a light lenticular cloud over it; a thin, see-through veil over Bandung. Bandung in Cloudy by day: thick cloud on the ridge just south of Lembang, slightly thick cloud on the southern mountains.
 11. BDO: the terminal, the buildings and the perimeter like the real ones.
 12. The belly camera on the turboprops: no more view from under the ground. 20 % more power for the ATR 72, the ATR 42 and the Cessna.
-13. HLP / WIHH, Halim Perdanakusuma: the airport, and turboprop flights to and from BDO only.
+13. HLP / WIHH, Halim Perdanakusuma: the airport, first with turboprop flights to and from BDO, now with its charts (item 25).
 14. A sign for every taxiway at the airports drawn for the game, as at CGK and SIN; no more missed boxes on DPS - BDO and KNO - BDO.
 15. KNO: the terminal, the buildings, the surroundings, the apron and its gates like the real ones.
 16. CGK like the map and photos: Terminals 1, 2 and 3 with their aprons (G and H apart), taxiway EC1 over the road, parking, railway and people mover, every taxiway on its real line with its name; then only roads with a clear purpose, and the asphalt west of the EC1 crossing united.
@@ -32,6 +32,10 @@ One release made of three rounds of work (24 and 25 December), which were number
 19. A shadow under every parked aircraft; the rudder on the left and right arrow keys instead of J and L.
 20. North Sumatra from cruise: the colour of Lake Toba's shore, Samosir's ground and terrain, the odd peak gone; more detail for Tano Ponggol, Dolok Sanggul, Siborong-borong, Tarutung, Sibolga and Nias.
 21. DTB, FLZ, GNS, IAX and BRG (asked for as BRJ): no jet bridges, only turboprops on the stands.
+22. KUL: the supplied SIDs and STARs, with flight routes connected to them.
+23. Taxiway lights by the rule of the double edge lines: in an intersection only the lights on the yellow centre lines, three times as many on the curves.
+24. The buildings round the airports and the nearest cities twice as bright by night, also from the air.
+25. HLP: the supplied SIDs and STARs and two VOR approaches for the turboprops; 16 more city pairs at KUL, HLP and KJT, PDG - PKU by turboprop only, HLP - BDO redrawn; numbers 23 to 29 of the route list filled.
 
 **Airports** (`tools/osm-airports.mjs`)
 - It writes the graph, the structures and the houses of all twelve from stored OpenStreetMap extracts (`data/airports/osm/`), checked over Esri and Sentinel-2 (2024) imagery and the owner's aerodrome charts. Taxiways carry a width and a surface per edge (`width_m`, `surface`): N9 / N10 (SUB) and WC2 (KJT) are concrete. Junctions carry names such as `NP2_N4`, `RWY10_28_N2`.
@@ -53,6 +57,11 @@ One release made of three rounds of work (24 and 25 December), which were number
 
 - **Shadows of the parked aircraft** (`src/parked-shadows.js`): the silhouette of the type on the apron, on the side away from the sun and longer when it is low, by day only; at most ten draw calls and two triangles an aircraft.
 
+- **Taxiway lights** (`src/taxi-lights.js`), at every airport with a taxiway graph:
+  - Blue edge lights stand only along the double edge lines that are drawn (the outside of a group of taxiways, 50 m), none within 50 m of an intersection and none on pavement. Before, every short piece of a curve had its own two rows, scattered over the crossings.
+  - Green centre lights are spaced evenly along each whole yellow line, and three times as close on its curves, on the slanting turning links (SIN) and on the curved lead-in to a stand; lines that run together share their lights. The amber bars across the taxiway before an intersection are gone.
+  - The red stop bars and the flashing amber lights at the runway holding points stay, but not where one would stand on another taxiway.
+
 **Controls**
 - Rudder: ← / → (were J / L, which now do nothing); Q / E still work.
 
@@ -61,8 +70,16 @@ One release made of three rounds of work (24 and 25 December), which were number
 **Routes**
 - **Charts:** WARR, WADD and WICA SIDs / STARs and fixes installed as supplied (BERUNG corrected to BERUG). The KJT RWY 32 arrivals go on from SEDAN over GUNRA, SAMEB and MINIS (from the supplied CSV).
 - **Jet routes:** enroute files 34-43, on the charted procedures.
+- **KUL charts and routes:** the supplied WMKK chart (54 SIDs, 14 STARs), corrected on 12 SIDs to the AIP as the owner decided: KK702, KK703 and KK729 are "at or above" 3,000, 4,000 and 5,000 ft (given as "below"), and KK721 (210 kt) is back on KIMAT 1C, BIKDU 3C and PIBOS 3C; its 72 fixes in `airnav/WMKK.csv`, all positions from AIP Malaysia (3 Nov 2026). Enroute files 56 (KNO), 57 (CGK) and 58 (SIN), both ways, 21 variants, three flights a day each way:
+  - KNO - KUL by PUGER: 180 NM (14R) or 210 (32L, 17 % more: the charted way round); back 194-216 NM, from 32L, 33, 15 and 32R (PUGER 1D).
+  - CGK - KUL by PLB, PARDI, REKOP and GUPTA (33, 14L) or by PLB, JATAM, PKU and SALAX (15), 635-691 NM; back by RUSBU, TOPOR, ARAMA and B469, or by SALAX and PKU, 661-699 NM, the shortest from 32R (RUSBU 1D).
+  - SIN - KUL by MASBO and GUPTA to 33, 168-170 NM (14L would be 26 % longer); back by RUSBU, TOPOR and ARAMA to 20C or 02R, 172-198 NM, also from 32R (RUSBU 1D).
+- **Limits that say their direction** ("above 4500", "below FL310", "below 210kt", as in the KUL chart; `src/procedures.js`): each holds at its own fix only. A SID levels off for a "below" and then climbs on. Plain numbers work as before.
 - **Turboprop routes:** enroute files 11, 30-33 and 44-55 (`"direct": true`), runway to runway without SID or STAR; the fixes are FICTIONAL. The Manado islands moved from the jet procedures to these. Cruise by distance, 7,000 ft on the shortest routes to 15,000 ft at most; planned climb 210 ft a mile (jets 290), about 500 fpm on average, steeper only where mountains ask for it. Terrain clearance is kept: a slow climb gets a point over a ridge, and NAH - MDC goes round the Sangihe mountains by NAH15B.
-- **HLP - BDO** (enroute file 55): from 06, 60 NM (8 % over the direct 56 NM), or from 24, 63 NM (13 %), to BDO 11; back from 29 to HLP 24, 62 NM (11 %). Two flights a day each way, ATR 72 and ATR 42. The older HLP rows (PLM, KNO, PDG and others) have no enroute file and stay unflyable.
+- **HLP charts:** the supplied WIHH chart and `airnav/WIHH.csv`. One correction, confirmed by the owner: UGPOX is 06°29'21"S. Four fixes the chart uses but the list lacks (05HLM, 22HLM, 48HLM, 54HLM) are DERIVED from their radial and distance. The approaches `KOMIT_VOR` (24) and `ANRAP_VOR` (06) are for turboprops only (`isVorApproach`, `src/procedures.js`); in the airport scenario they come up only when chosen. ANRAP lies 0.8 NM beside the centreline, so finals to 06 start at 6 NM (`ENTRY_FINALS`, `src/routes.js`).
+- **New routes, both ways, three flights a day each way:** KUL with PKU (23), PDG (24), KJT (25), BDO (26), SUB (28), YIA (59) by narrow-bodies and HLP (27), DPS (29), UPG (60) by both; HLP with SIN (62), UPG (67) by both, PDG (63) by narrow-bodies, YIA (64), DPS (65), KNO (66) by wide-bodies.
+- **Turboprops, two flights a day each way:** BDO - KJT (61), PDG - PKU (08: the charted procedures at 190-220 kt with the gentle climb, `"prop": true`), HLP - BDO (55, redrawn: two choices each way). Fixes that no chart has are marked FICTIONAL in the files: BDO29A, HLPV24, BDO11F, BDOKJT1, KJT14A, KJT32A, KJT32B.
+- **HLP stands:** wide-bodies park on the south apron only; the north stands are about 40 m apart (`spanM`).
 - **KJT 32 without a STAR** (airport scenario) comes from the north-east, as Ciremai stands on the extended centre line: a 90° bend of blue boxes at 10.5, 9 and 7.5 NM joins the final at 6 NM, on the 3° path (`SHORT_BASE` in `src/routes.js`).
 - **Route boxes:** half the opacity in cloudy weather; the approach boxes are unchanged.
 
@@ -102,8 +119,16 @@ One release made of three rounds of work (24 and 25 December), which were number
 - **Stutter at KUL:** three causes. The ground shaping tried every road segment for every point (now a grid); palm estates were planted a whole tile in one frame, up to 34,320 trees (now 2 ms slices); the ground map redrew 6,453 pavement pieces a frame (now cached).
 - **Singapore UGEBO 1A** lands on RWY 02R (the supplied chart named 20L, but the arrival ends at SANAT, south of Changi; owner's decision). UPG - SIN route 01 could not reach the 20L final and ditched on autopilot since v1.15; it now lands and parks (B737-800, A350-1000), 1,046 NM.
 - **KJT:** departures from 14 no longer enter by N4, which ended in a 170 degree hairpin off the pavement.
+- **TEPUS and ISKAL:** Bali's file still held TEPUS, deleted and replaced by ISKAL (AMDT 107), and it hid the TEPUS near
+  Penang, 2,000 NM off on the map. The Bali row is gone and its two PANDA 3D / PEDET 3D departures name ISKAL (same place).
+- **Lights by night:** the houses round the airports have lit windows after dark, about two houses in three (`src/windows.js`),
+  on the detailed houses and the simple town buildings alike. The aircraft's own lights are half as bright: light dots,
+  beams, floodlights on fuselage and fin, parked aircraft too.
+
+- **Town lights twice as bright near the airports** (`src/near-airports.js`): full within 60 km of an airport, back to normal by 80 km (Kuala Lumpur is about 50 km from KUL). Lit house windows and towers shine twice as much, a street lamp has twice the area (its colour is already full), the glowing tiles seen from higher up are doubled. The airports' own lights are unchanged.
 
 **Measured**
+- Town lights by KNO, light on the picture after / before: houses from 200 ft 1.84, Medan from 3,000 ft 2.26, from 15,000 ft 1.90, from cruise 1.87 (the brightest spots reach full white).
 - KUL take-off, ms a frame, before and after the stutter fix: median 13.1 to 7, 99th percentile 51.8 to 13.8, worst 1,201 to 14.6 while rolling and airborne (the first frame at the stand still takes about 160).
 - Median ms a frame at the stand: KUL 8.3, SUB 9.7, DPS 5.9. With a 250 ft camera over the airport: DPS 10.0, SUB 10.1, against 6.7 at BDO.
 - BDO, 130 m above the apron, before and after the rebuild: median 6.5 and 6.7, 99th percentile 15.0 and 15.2.
@@ -116,7 +141,9 @@ One release made of three rounds of work (24 and 25 December), which were number
 **Verified**
 - `test-ground-routing` (416,554 checks: every stand to and from both ends), `test-timezones`, `test-cb-tiles`, `test-cu-fields`; charted routes unchanged except the pairs that are now direct and UPG - SIN.
 - On autopilot, gate to gate: every new pair in both directions; all 38 turboprop flights again after the lower climb. Landing and parking on every runway end of SUB, KJT, DPS, LOP and KUL, and at the six small airports; the Cessna at GNS, SBG, BRG and FLZ.
-- HLP: every stand to and from both ends; ATR 72 and ATR 42 gate to gate on each route; landings (ATR 72, B737-800) and take-offs (ATR 42) on 06 and 24.
+- KUL: all 21 variants flown gate to gate on autopilot, landed and parked without penalties; every other route unchanged, but for DUMOK, moved about 470 m to its AIP position (four route directions).
+- Taxiway lights at all 25 graph airports: no blue light within 50 m of an intersection or on pavement, every green one on a yellow line. Looked at by night at KUL, SIN, CGK and KNO.
+- HLP: every stand to and from both ends; ATR 72 and ATR 42 gate to gate; landings (ATR 72, B737-800) and take-offs (ATR 42) on 06 and 24. With the charts: 13 sample flights over the new routes, all landed and parked, both VOR approaches included; all other routes unchanged point by point, but for KIMON, 20 m over by the finer position in the supplied list.
 - Night clouds looked at on Ciremai, Gede, Merapi, Slamet, Sinabung, Malabar and over Bandung, by night, at dusk and by day; CGK - BDO on autopilot.
 
 - CGK and KNO after their rebuild, on autopilot, gate to gate: 8 arrivals (07R, 25L and 25R) and 4 departures at CGK, 4 arrivals and 5 departures at KNO, no penalty; a few boxes "turned early". Landings on CGK 07L, 06 and 24 were not flown.
@@ -128,8 +155,9 @@ One release made of three rounds of work (24 and 25 December), which were number
 - Main roads are drawn 100 m wide, one ground cell. Lake Toba's bed is not modelled.
 - Missed boxes on autopilot, also before this round: DPS - UPG 02 (OSKAT), SUB - DPS 02 (TATUG), SIN - KJT 03 (8 NM), KJT - SIN 02 (CA).
 - CGK: the aircraft roll level over EC1 and EC2 (the road is lowered instead); traffic on the roads stands still.
-- KUL and LOP: airport scenario only, no SIDs, STARs or routes yet. SOC has no procedure chart.
-- HLP: no charts yet, so the route fixes and taxiway names are provisional. Only one route from BDO: landing on 06 would be 16 % or more over the direct line. The painted threshold of 24 is displaced by about 200 m; the game lands on the full pavement.
+- LOP: airport scenario only, no SIDs, STARs or routes yet.
+- SOC has no procedure chart.
+- HLP: taxiway names are provisional. The painted threshold of 24 is displaced by about 200 m; the game lands on the full pavement. The charts ask for 2,500 ft or less at KOMIT and ANRAP; the boxes there stand at 3,000 ft, on the 3° path. PKU - PDG: the charted turns at NMBIN (161°) and IF15 are cut short, two boxes missed.
 - SUB - DPS is 27-30 % and SIN - KJT 15-23 % longer than the direct line: the charted procedures are long.
 - WICA HLM 1C is supplied for RWY 32 with altitudes that fit RWY 14.
 - KJT approach lights follow the Jeppesen chart (full system on 32, short one on 14), although the ILS is on 14.

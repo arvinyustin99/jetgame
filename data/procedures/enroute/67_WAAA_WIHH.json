@@ -1,0 +1,111 @@
+{
+  "note": "v2.0: WAAA to WIHH on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY03": {
+        "next": [
+          "TABIS"
+        ]
+      },
+      "TABIS": {
+        "next": [
+          "GUANO"
+        ]
+      },
+      "GUANO": {
+        "next": [
+          "SOLOM"
+        ]
+      },
+      "SOLOM": {
+        "next": [
+          "SIPUT"
+        ]
+      },
+      "SIPUT": {
+        "next": [
+          "CUCUT"
+        ]
+      },
+      "CUCUT": {
+        "next": [
+          "MADIN"
+        ]
+      },
+      "MADIN": {
+        "next": [
+          "KIDET"
+        ]
+      },
+      "KIDET": {
+        "next": [
+          "IMU"
+        ]
+      },
+      "IMU": {
+        "next": [
+          "WIHH"
+        ]
+      },
+      "WIHH": {
+        "next": [
+          "RWY24"
+        ]
+      }
+    },
+    "02": {
+      "RWY03": {
+        "next": [
+          "TABIS"
+        ]
+      },
+      "TABIS": {
+        "next": [
+          "GUANO"
+        ]
+      },
+      "GUANO": {
+        "next": [
+          "SOLOM"
+        ]
+      },
+      "SOLOM": {
+        "next": [
+          "SIPUT"
+        ]
+      },
+      "SIPUT": {
+        "next": [
+          "CUCUT"
+        ]
+      },
+      "CUCUT": {
+        "next": [
+          "MADIN"
+        ]
+      },
+      "MADIN": {
+        "next": [
+          "KIDET"
+        ]
+      },
+      "KIDET": {
+        "next": [
+          "KURUS"
+        ]
+      },
+      "KURUS": {
+        "next": [
+          "WIHH"
+        ]
+      },
+      "WIHH": {
+        "next": [
+          "RWY06"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

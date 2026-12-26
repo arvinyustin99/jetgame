@@ -1,0 +1,71 @@
+{
+  "note": "v2.0: WIEE to WIHH on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY15": {
+        "next": [
+          "PASOL"
+        ]
+      },
+      "PASOL": {
+        "next": [
+          "TUNDA"
+        ]
+      },
+      "TUNDA": {
+        "next": [
+          "TKG"
+        ]
+      },
+      "TKG": {
+        "next": [
+          "BIDOV"
+        ]
+      },
+      "BIDOV": {
+        "next": [
+          "WIHH"
+        ]
+      },
+      "WIHH": {
+        "next": [
+          "RWY24"
+        ]
+      }
+    },
+    "02": {
+      "RWY15": {
+        "next": [
+          "PASOL"
+        ]
+      },
+      "PASOL": {
+        "next": [
+          "TUNDA"
+        ]
+      },
+      "TUNDA": {
+        "next": [
+          "TKG"
+        ]
+      },
+      "TKG": {
+        "next": [
+          "BIDOV"
+        ]
+      },
+      "BIDOV": {
+        "next": [
+          "WIHH"
+        ]
+      },
+      "WIHH": {
+        "next": [
+          "RWY06"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

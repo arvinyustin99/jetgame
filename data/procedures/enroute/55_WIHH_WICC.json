@@ -1,5 +1,5 @@
 {
-  "note": "v2.0: HLP to BDO for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL until the airchart is supplied).",
+  "note": "v2.0: HLP to BDO for turboprops: the first fixes of the charted departures, then straight to the final at Bandung. BDO11F is generated for the game (FICTIONAL).",
   "direct": true,
   "speed_kt": [
     190,
@@ -9,20 +9,15 @@
     "01": {
       "RWY06": {
         "next": [
-          "HLP06A"
+          "NIROG"
         ]
       },
-      "HLP06A": {
+      "NIROG": {
         "next": [
-          "HLP06B"
+          "UGPOX"
         ]
       },
-      "HLP06B": {
-        "next": [
-          "HLPBDO1"
-        ]
-      },
-      "HLPBDO1": {
+      "UGPOX": {
         "next": [
           "BDO11F"
         ]
@@ -41,20 +36,15 @@
     "02": {
       "RWY24": {
         "next": [
-          "HLP24A"
+          "NUMLI"
         ]
       },
-      "HLP24A": {
+      "NUMLI": {
         "next": [
-          "HLP24B"
+          "ESDUR"
         ]
       },
-      "HLP24B": {
-        "next": [
-          "HLPBDO12"
-        ]
-      },
-      "HLPBDO12": {
+      "ESDUR": {
         "next": [
           "BDO11F"
         ]
@@ -73,39 +63,9 @@
   },
   "waypoints": [
     {
-      "name": "HLP06A",
-      "latitude": "S6 13.978",
-      "longitude": "E106 57.860"
-    },
-    {
-      "name": "HLP06B",
-      "latitude": "S6 16.687",
-      "longitude": "E107 1.557"
-    },
-    {
-      "name": "HLPBDO1",
-      "latitude": "S6 34.105",
-      "longitude": "E107 14.457"
-    },
-    {
       "name": "BDO11F",
-      "latitude": "S6 51.523",
-      "longitude": "E107 27.358"
-    },
-    {
-      "name": "HLP24A",
-      "latitude": "S6 17.586",
-      "longitude": "E106 50.006"
-    },
-    {
-      "name": "HLP24B",
-      "latitude": "S6 20.573",
-      "longitude": "E106 49.733"
-    },
-    {
-      "name": "HLPBDO12",
-      "latitude": "S6 36.048",
-      "longitude": "E107 8.545"
+      "latitude": "S6 50.532",
+      "longitude": "E107 24.506"
     }
   ]
 }

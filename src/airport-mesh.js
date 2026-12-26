@@ -9,6 +9,7 @@ import { buildJoglo, JOGLO_COLORS } from './joglo.js';
 import { PROPS_ONLY } from './config.js';
 import { buildJetBridges, JETBRIDGE_COLORS } from './jetbridge.js';
 import { TAXI_WIDEN } from './airport.js';
+import { layEdgeLights, layCentreLights } from './taxi-lights.js'; // v2.0
 import { buildChangiTerminal, buildChangiTower, buildJewel, jewelTexture } from './changi.js';
 import { buildPlacards } from './taxi-placards.js';
 import { buildTerminal3, t3GlassTexture } from './terminal3.js';
@@ -436,13 +437,13 @@ export function* airportBuilder(ap) {
     else {
       const k = Math.min(0.55 * dl, 45), S0 = { a: st.a - st.na * Math.min(15, 0.25 * dl), b: st.b - st.nb * Math.min(15, 0.25 * dl) };
       const C = { a: S0.a - st.na * k, b: S0.b - st.nb * k };
-      let P = { a: st.la, b: st.lb };
+      let P = { a: st.la, b: st.lb }; st.leadPts = [[P.a, P.b]];
       for (let i = 1; i <= 12; i++) {
         const t = i / 12, u = 1 - t;
         const Q = { a: u * u * st.la + 2 * u * t * C.a + t * t * S0.a, b: u * u * st.lb + 2 * u * t * C.b + t * t * S0.b };
-        yellow.push(seg(P, Q, 0.4, y + 0.18)); P = Q;
+        yellow.push(seg(P, Q, 0.4, y + 0.18)); P = Q; st.leadPts.push([Q.a, Q.b]);
       }
-      yellow.push(seg(S0, nose, 0.4, y + 0.18));
+      yellow.push(seg(S0, nose, 0.4, y + 0.18)); st.leadPts.push([nose.a, nose.b]);
     }
     const pa = st.ua, pb = st.ub; // along the frontage
     white.push(seg({ a: nose.a - pa * 4, b: nose.b - pb * 4 }, { a: nose.a + pa * 4, b: nose.b + pb * 4 }, 0.5, y + 0.2));
@@ -1066,83 +1067,48 @@ export function* airportBuilder(ap) {
       continue;
     }
     if (o.kind !== 'taxiway') continue;
-    for (let t = -o.hl; t <= o.hl; t += 45) for (const v of [-o.hw - 1, o.hw + 1]) pushN(o.a + o.ua * t - o.ub * v, o.b + o.ub * t + o.ua * v, 0.4, BLUE);
+    for (let t = -o.hl; t <= o.hl; t += 45) for (const v of [-o.hw - 1, o.hw + 1]) { const a = o.a + o.ua * t - o.ub * v, b = o.b + o.ub * t + o.ua * v; if (!ap.isPaved(a, b, 0)) pushN(a, b, 0.4, BLUE); }
     if (o.A && o.B) { const L = o.hl * 2 - 23; for (let t = -L / 2; t <= L / 2; t += 18) pushN(o.a + o.ua * t, o.b + o.ub * t, 0.25, GRN); }
   }
   const nTaxi = np.length / 3; // v1.11: what follows belongs to the runway (red ends, centreline), not the taxiways
   for (const r of ap.runways) for (const sg of [-1, 1]) for (let t = -r.W2; t <= r.W2; t += 3) { const p = ap.rwPoint(r, sg * (r.L2 + 1), t); pushN(p.a, p.b, 0.4, RED); }
   for (let a = -ap.L2 + 15; a < ap.L2; a += 30) pushN(a, 0, 0.2, [0.95, 0.95, 0.85]);
-  // v1.8 graph aerodromes — taxiway lighting per edge of the graph:
-  //   edge lights (blue) both sides, evenly spaced on each edge up to the intersections;
-  //   centre-line lights (green) twice as dense; lead-on/lead-off lights (alternating green/yellow) on the
-  //   connectors from the runway centre line to the holding position; clearance bars (3 amber in-pavement)
-  //   ahead of taxiway intersections; runway guard lights (flashing amber pairs) and stop bars (red, across
-  //   the taxiway) at every runway holding position.
+  // v1.8 graph aerodromes, v2.0 laid out along whole lines (src/taxi-lights.js):
+  //   edge lights (blue) only along the painted double edge lines, none on the pavement between grouped taxiways
+  //   and none within 50 m of an intersection; centre-line lights (green) on the yellow lines, the only ones in an
+  //   intersection (the amber clearance bars across the taxiway are gone); lead-on / lead-off lights (alternating
+  //   green / yellow) from the runway centre line to the holding position; runway guard lights (flashing amber
+  //   pairs) and stop bars (red, across the taxiway) at every runway holding position.
   function* graphLights() {
     // light points sit ≥ 0.65 m up: the paving's polygon offset would hide in-pavement heights at grazing angles
     const lift = (a, b, h, c) => pushN(a, b, h + 0.45, c, h <= 0.3);
     const LT = ap.aero.lights || {}, eSp = LT.edgeSpacingM ?? 50, cSp = LT.centrelineSpacingM ?? eSp / 2, lSp = LT.leadOnSpacingM ?? 15;
-    const AMBER = [1, 0.72, 0.1], YEL = [1, 0.85, 0.15];
-    const deg = new Map();
-    for (const e of ap.gEdges) for (const P of [e.A, e.B]) deg.set(P.id, (deg.get(P.id) || 0) + 1);
-    const wMax = new Map();
-    for (const e of ap.gEdges) if (e.type !== 'runway') for (const P of [e.A, e.B]) wMax.set(P.id, Math.max(wMax.get(P.id) || 0, e.w));
-    const fil = ap.aero.pavement?.filletExtraM ?? 10;
-    const done = new Set(); // centre-line light at a node only once
-    const leg = new Map(); // edge → its stretch between the runway and the holding point
-    for (const h of ap.holds) for (const g of h.legs) leg.set(g.e, g);
+    const YEL = [1, 0.85, 0.15];
     // v1.12: v2 airports give every edge type its own light pattern (data/airports/v2/edge-styles.json)
-    const STY = ap.aero.edgeStyles || null;
-    const hex = (h, k = 1) => { const v = parseInt(String(h).slice(1), 16); return [((v >> 16) & 255) / 255 * k, ((v >> 8) & 255) / 255 * k, (v & 255) / 255 * k]; };
-    for (const e of ap.gEdges) {
-      const sl = STY && e.style && STY[e.style] ? STY[e.style].lights || {} : null;
-      if (e.type === 'runway' || (e.sub === 'gate_lead' && !(sl && sl.centreline))) continue;
-      const L = e.len; if (L < 8) continue;
-      const edgeOn = sl ? !!sl.edge : true, eS = sl && sl.edge ? sl.edge.spacingM : eSp, eC = sl && sl.edge ? hex(sl.edge.color) : BLUE;
-      const cS = sl && sl.centreline ? sl.centreline.spacingM : cSp, cC = sl && sl.centreline ? hex(sl.centreline.color) : GRN;
-      const lead = sl && sl.leadOn ? sl.leadOn : null, lC = lead ? lead.colors.map((c) => hex(c)) : [YEL, GRN], lS = lead ? lead.spacingM : lSp;
-      const ua = (e.B.a - e.A.a) / L, ub = (e.B.b - e.A.b) / L, hw = e.w / 2;
-      const at = (t, v) => ({ a: e.A.a + ua * t - ub * v, b: e.A.b + ub * t + ua * v });
-      // where the edge lights start and stop: the runway edge, an intersection mouth, or a dead end
-      const trim = (P) => e.trim && P.kind !== 'runway' && (deg.get(P.id) || 0) > 2 ? (P === e.A ? e.trim.A : e.trim.B) : P.kind === 'runway' ? rwOf(P).W2 + 4 : (deg.get(P.id) || 0) <= 1 ? 0 : (deg.get(P.id) === 2 ? 0 : (wMax.get(P.id) || e.w) / 2 + fil);
-      const t0 = trim(e.A), t1 = L - trim(e.B);
-      if (edgeOn && t1 - t0 > 4) {
-        const n = Math.max(1, Math.ceil((t1 - t0) / eS));
-        for (let i = 0; i <= n; i++) { const t = t0 + ((t1 - t0) * i) / n; for (const v of [-hw - 1, hw + 1]) { const p = at(t, v); lift(p.a, p.b, 0.4, eC); } }
+    const STY = ap.aero.edgeStyles || null, made = new Map();
+    const hex = (h) => { const v = parseInt(String(h).slice(1), 16); return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255]; };
+    const styleOf = (e) => { // one object per style, so stretches of one style can be told apart
+      const key = `${STY && STY[e.style] ? e.style : ''}|${e.sub === 'gate_lead'}`; let q = made.get(key);
+      if (!q) {
+        const sl = STY && e.style && STY[e.style] ? STY[e.style].lights || {} : null, cl = sl && sl.centreline, ed = sl && sl.edge, ld = sl && sl.leadOn, lane = e.sub === 'gate_lead';
+        made.set(key, (q = {
+          edge: (sl ? ed : !lane) && !(lane && !cl) ? { spacingM: ed ? ed.spacingM : eSp, color: ed ? hex(ed.color) : BLUE } : null,
+          centre: lane && !cl ? null : { spacingM: cl ? cl.spacingM : cSp, colors: [cl ? hex(cl.color) : GRN] },
+          lead: { spacingM: ld ? ld.spacingM : lSp, colors: ld ? ld.colors.map(hex) : [YEL, GRN] },
+        }));
       }
-      // centre line: from the runway centre line (connectors) or the node, evenly at half the edge spacing
-      const lg = leg.get(e), rwEnd = lg ? (lg.from === e.A ? 'A' : 'B') : null;
-      const hold = lg ? lg.to : 0;
-      const n = Math.max(1, Math.ceil(L / cS));
-      for (let i = 0; i <= n; i++) {
-        const t = (L * i) / n;
-        if ((i === 0 || i === n)) { const P = i ? e.B : e.A; if (P.kind === 'runway' || P.kind === 'gate' || done.has(P.id)) continue; done.add(P.id); }
-        const dr = rwEnd === 'A' ? t : rwEnd === 'B' ? L - t : Infinity; // distance from the runway centre line
-        if (dr < hold - 0.01) continue; // lead-on section drawn below
-        const p = at(t, 0); lift(p.a, p.b, 0.25, cC);
-      }
-      if (rwEnd) {
-        const R = rwEnd === 'A' ? e.A : e.B, Q = rwEnd === 'A' ? e.B : e.A;
-        const qa = (Q.a - R.a) / L, qb = (Q.b - R.b) / L;
-        // lead-on / lead-off: alternating green and yellow, runway centre line → holding position
-        const m = Math.max(2, Math.round(hold / lS));
-        for (let i = 1; i < m; i++) { const d = (hold * i) / m; if (d < 3) continue; lift(R.a + qa * d, R.b + qb * d, 0.25, lC[i % 2 ? 0 : 1]); }
-      }
-      // clearance bars (3 amber in-pavement lights) ahead of a taxiway intersection
-      for (const [P, from] of [[e.A, 0], [e.B, L]]) {
-        if (P.kind === 'runway' || (deg.get(P.id) || 0) < 3 || L < 80) continue;
-        const d = (wMax.get(P.id) || e.w) / 2 + fil + 12, t = from ? L - d : d;
-        for (const v of [-1.5, 0, 1.5]) { const p = at(t, v); lift(p.a, p.b, 0.28, AMBER); }
-      }
-    }
+      return q;
+    };
+    if (ap.taxiOutline) for (const _ of layEdgeLights(ap, (e) => styleOf(e).edge, (a, b, c) => lift(a, b, 0.4, c))) yield 'light sets';
+    for (const _ of layCentreLights(ap, (e) => styleOf(e).centre, (e) => styleOf(e).lead, (a, b, c) => lift(a, b, 0.25, c))) yield 'light sets';
     for (const { a: ha, b: hb, ua: qa, ub: qb, hw } of ap.holds) {
       const pa = -qb, pb = qa;
       // stop bar (red) across the taxiway at the holding position, plus an elevated red at each end
       for (let v = -hw + 1.5; v <= hw - 1.5 + 1e-6; v += 3) lift(ha + pa * v, hb + pb * v, 0.3, RED);
-      for (const v of [-hw - 2, hw + 2]) lift(ha + pa * v, hb + pb * v, 0.9, RED);
+      for (const v of [-hw - 2, hw + 2]) if (!ap.isPaved(ha + pa * v, hb + pb * v, 0)) lift(ha + pa * v, hb + pb * v, 0.9, RED); // v2.0: not on the next taxiway's pavement
       // runway guard lights: elevated amber pairs either side, just behind the stop bar (flashing)
       const ga = ha + qa * 4, gb = hb + qb * 4;
-      for (const v of [-hw - 3, hw + 3]) { const P2 = W(ga + pa * v, gb + pb * v); rgl.push([P2.x, y + 1.3, P2.z, v < 0 ? 0 : 1]); }
+      for (const v of [-hw - 3, hw + 3]) { if (ap.isPaved(ga + pa * v, gb + pb * v, 0)) continue; const P2 = W(ga + pa * v, gb + pb * v); rgl.push([P2.x, y + 1.3, P2.z, v < 0 ? 0 : 1]); }
     }
   }
   yield 'light sets';

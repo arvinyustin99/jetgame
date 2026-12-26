@@ -1,0 +1,171 @@
+{
+  "note": "v2.0: WMKK to WARR on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY32L": {
+        "next": [
+          "RUSBU"
+        ]
+      },
+      "RUSBU": {
+        "next": [
+          "TOPOR"
+        ]
+      },
+      "TOPOR": {
+        "next": [
+          "ARAMA"
+        ]
+      },
+      "ARAMA": {
+        "next": [
+          "SJ35"
+        ]
+      },
+      "SJ35": {
+        "next": [
+          "LELIB"
+        ]
+      },
+      "LELIB": {
+        "next": [
+          "MASNI"
+        ]
+      },
+      "MASNI": {
+        "next": [
+          "SJ"
+        ]
+      },
+      "SJ": {
+        "next": [
+          "BAVAL"
+        ]
+      },
+      "BAVAL": {
+        "next": [
+          "KIRDA"
+        ]
+      },
+      "KIRDA": {
+        "next": [
+          "GUKNO"
+        ]
+      },
+      "GUKNO": {
+        "next": [
+          "LAKUN"
+        ]
+      },
+      "LAKUN": {
+        "next": [
+          "MASRI"
+        ]
+      },
+      "MASRI": {
+        "next": [
+          "RAFIS"
+        ]
+      },
+      "RAFIS": {
+        "next": [
+          "SUMDI"
+        ]
+      },
+      "SUMDI": {
+        "next": [
+          "WARR"
+        ]
+      },
+      "WARR": {
+        "next": [
+          "RWY10"
+        ]
+      }
+    },
+    "02": {
+      "RWY14L": {
+        "next": [
+          "RUSBU"
+        ]
+      },
+      "RUSBU": {
+        "next": [
+          "TOPOR"
+        ]
+      },
+      "TOPOR": {
+        "next": [
+          "ARAMA"
+        ]
+      },
+      "ARAMA": {
+        "next": [
+          "SJ35"
+        ]
+      },
+      "SJ35": {
+        "next": [
+          "LELIB"
+        ]
+      },
+      "LELIB": {
+        "next": [
+          "MASNI"
+        ]
+      },
+      "MASNI": {
+        "next": [
+          "SJ"
+        ]
+      },
+      "SJ": {
+        "next": [
+          "BAVAL"
+        ]
+      },
+      "BAVAL": {
+        "next": [
+          "KIRDA"
+        ]
+      },
+      "KIRDA": {
+        "next": [
+          "GUKNO"
+        ]
+      },
+      "GUKNO": {
+        "next": [
+          "LAKUN"
+        ]
+      },
+      "LAKUN": {
+        "next": [
+          "MASRI"
+        ]
+      },
+      "MASRI": {
+        "next": [
+          "RAFIS"
+        ]
+      },
+      "RAFIS": {
+        "next": [
+          "SUMDI"
+        ]
+      },
+      "SUMDI": {
+        "next": [
+          "WARR"
+        ]
+      },
+      "WARR": {
+        "next": [
+          "RWY28"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

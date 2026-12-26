@@ -1,0 +1,103 @@
+{
+  "note": "v2.0: WADD to WIHH on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY27": {
+        "next": [
+          "SRONO"
+        ]
+      },
+      "SRONO": {
+        "next": [
+          "LASEM"
+        ]
+      },
+      "LASEM": {
+        "next": [
+          "KIDET"
+        ]
+      },
+      "KIDET": {
+        "next": [
+          "KURUS"
+        ]
+      },
+      "KURUS": {
+        "next": [
+          "WIHH"
+        ]
+      },
+      "WIHH": {
+        "next": [
+          "RWY24"
+        ]
+      }
+    },
+    "02": {
+      "RWY27": {
+        "next": [
+          "SRONO"
+        ]
+      },
+      "SRONO": {
+        "next": [
+          "MOVMO"
+        ]
+      },
+      "MOVMO": {
+        "next": [
+          "PURWO"
+        ]
+      },
+      "PURWO": {
+        "next": [
+          "IMU"
+        ]
+      },
+      "IMU": {
+        "next": [
+          "WIHH"
+        ]
+      },
+      "WIHH": {
+        "next": [
+          "RWY24"
+        ]
+      }
+    },
+    "03": {
+      "RWY27": {
+        "next": [
+          "SRONO"
+        ]
+      },
+      "SRONO": {
+        "next": [
+          "LASEM"
+        ]
+      },
+      "LASEM": {
+        "next": [
+          "KIDET"
+        ]
+      },
+      "KIDET": {
+        "next": [
+          "KURUS"
+        ]
+      },
+      "KURUS": {
+        "next": [
+          "WIHH"
+        ]
+      },
+      "WIHH": {
+        "next": [
+          "RWY06"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

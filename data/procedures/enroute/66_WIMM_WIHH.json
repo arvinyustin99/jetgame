@@ -1,0 +1,91 @@
+{
+  "note": "v2.0: WIMM to WIHH on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY05": {
+        "next": [
+          "MEDIA"
+        ]
+      },
+      "MEDIA": {
+        "next": [
+          "PKU"
+        ]
+      },
+      "PKU": {
+        "next": [
+          "JATAM"
+        ]
+      },
+      "JATAM": {
+        "next": [
+          "PLB"
+        ]
+      },
+      "PLB": {
+        "next": [
+          "BORAS"
+        ]
+      },
+      "BORAS": {
+        "next": [
+          "BIDAK"
+        ]
+      },
+      "BIDAK": {
+        "next": [
+          "WIHH"
+        ]
+      },
+      "WIHH": {
+        "next": [
+          "RWY06"
+        ]
+      }
+    },
+    "02": {
+      "RWY05": {
+        "next": [
+          "MEDIA"
+        ]
+      },
+      "MEDIA": {
+        "next": [
+          "PKU"
+        ]
+      },
+      "PKU": {
+        "next": [
+          "JATAM"
+        ]
+      },
+      "JATAM": {
+        "next": [
+          "PLB"
+        ]
+      },
+      "PLB": {
+        "next": [
+          "BORAS"
+        ]
+      },
+      "BORAS": {
+        "next": [
+          "BIDAK"
+        ]
+      },
+      "BIDAK": {
+        "next": [
+          "WIHH"
+        ]
+      },
+      "WIHH": {
+        "next": [
+          "RWY24"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

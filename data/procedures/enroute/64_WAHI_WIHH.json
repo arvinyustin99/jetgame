@@ -1,0 +1,84 @@
+{
+  "note": "v2.0: WAHI to WIHH on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY29": {
+        "next": [
+          "CA"
+        ]
+      },
+      "CA": {
+        "next": [
+          "IMU"
+        ]
+      },
+      "IMU": {
+        "next": [
+          "WIHH"
+        ]
+      },
+      "WIHH": {
+        "next": [
+          "RWY24"
+        ]
+      }
+    },
+    "02": {
+      "RWY29": {
+        "next": [
+          "CLP"
+        ]
+      },
+      "CLP": {
+        "next": [
+          "IMU"
+        ]
+      },
+      "IMU": {
+        "next": [
+          "WIHH"
+        ]
+      },
+      "WIHH": {
+        "next": [
+          "RWY24"
+        ]
+      }
+    },
+    "03": {
+      "RWY29": {
+        "next": [
+          "CA"
+        ]
+      },
+      "CA": {
+        "next": [
+          "IMU"
+        ]
+      },
+      "IMU": {
+        "next": [
+          "KIMON"
+        ]
+      },
+      "KIMON": {
+        "next": [
+          "WIHH"
+        ]
+      },
+      "WIHH": {
+        "next": [
+          "RWY06"
+        ]
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "KIMON",
+      "latitude": "S6 12.756",
+      "longitude": "E107 58.369"
+    }
+  ]
+}

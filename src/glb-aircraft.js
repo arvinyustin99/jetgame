@@ -4,7 +4,7 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
 import { aircraftFrame, buildGear } from './aircraft-model.js';
 import { paintFuselage, paintTail } from './livery.js';
 import { DEG } from './util.js';
-import { buildTaxiSpot, flipFlop } from './aircraft-lights.js';
+import { buildTaxiSpot, flipFlop, DOT_K } from './aircraft-lights.js';
 import B38M_GLB from '../data/models/B38M_LionAir.glb';
 import B788_GLB from '../data/models/B788.glb';
 import B738_GLB from '../data/models/B738.glb';
@@ -1919,7 +1919,7 @@ export function buildGlbAircraft(spec, livery) {
   // lights
   const sprites = [];
   const mk = (color, pos, size, vis = true) => {
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: new THREE.Color(color).multiplyScalar(DOT_K), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
     if (spec.prop) size *= Math.max(0.4, Math.min(0.85, spec.span / 32)); // v2.0: smaller glows on the small aircraft
     sp.position.set(...pos); sp.scale.set(size, size, 1); sp.visible = vis;
     sp.matrixAutoUpdate = false; sp.updateMatrix();
@@ -1942,7 +1942,7 @@ export function buildGlbAircraft(spec, livery) {
   let nightK = 0;
   const setNight = (k) => {
     nightK = k;
-    logoU.value = k;
+    logoU.value = 0.5 * k;
     for (const m of Object.values(materials)) if (m.emissiveMap) m.emissive.setRGB(0.07 * k, 0.07 * k, 0.07 * k);
   };
 

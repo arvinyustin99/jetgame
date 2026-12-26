@@ -429,7 +429,7 @@ export const weatherId = (id) => (id === 'cb' || id === 'cumulonimbus' ? 'cloudy
 // Final approach boxes, distance from threshold on a 3 deg glide path.
 // Fixed daily departures on top of the popularity-weighted slot schedule (v1.6): Jakarta ⇄ Singapore at
 // 05:00, 09:00, 11:00, 14:00 and 19:00 both ways. tod = sky preset used for that departure time.
-const NARROW = ['b738', 'a20n', 'b38m', 'b739'], MIXED = ['b738', 'a20n', 'b38m', 'b739', 'b788', 'a359', 'b772', 'l101'], PROPS = ['at76', 'at76', 'at46'];
+const NARROW = ['b738', 'a20n', 'b38m', 'b739'], MIXED = ['b738', 'a20n', 'b38m', 'b739', 'b788', 'a359', 'b772', 'l101'], WIDE = ['b788', 'a359', 'b772', 'l101'], PROPS = ['at76', 'at76', 'at46'];
 export const FIXED_DEPARTURES = [
   { route: 'CGK-SIN', flight: 951, times: [[300, 'dawn'], [540, 'morning'], [660, 'noon'], [840, 'afternoon'], [1140, 'night']], aircraft: ['a20n', 'b772', 'b738', 'b788', 'a359'] },
   { route: 'SIN-CGK', flight: 952, times: [[300, 'dawn'], [540, 'morning'], [660, 'noon'], [840, 'afternoon'], [1140, 'night']], aircraft: ['b739', 'b788', 'a20n', 'b772', 'b38m'] },
@@ -471,6 +471,44 @@ export const FIXED_DEPARTURES = [
   { route: 'DPS-KNO', flight: 902, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: MIXED },
   { route: 'SIN-KJT', flight: 908, only: true, days: [6, 0], times: [[510, 'morning'], [1085, 'daybreak']], pool: MIXED },
   { route: 'KJT-SIN', flight: 912, only: true, days: [6, 0], times: [[510, 'morning'], [1085, 'daybreak']], pool: MIXED },
+  // v2.0: Kuala Lumpur, on its own SIDs and STARs
+  { route: 'KNO-KUL', flight: 916, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: MIXED },
+  { route: 'KUL-KNO', flight: 922, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: MIXED },
+  { route: 'CGK-KUL', flight: 928, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: MIXED },
+  { route: 'KUL-CGK', flight: 934, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: MIXED },
+  { route: 'SIN-KUL', flight: 940, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: MIXED },
+  { route: 'KUL-SIN', flight: 946, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: MIXED },
+  // v2.0: the HLP charts and the KUL network: three times a day, with the types the owner named for each pair
+  { route: 'KUL-PKU', flight: 952, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: NARROW },
+  { route: 'PKU-KUL', flight: 958, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: NARROW },
+  { route: 'KUL-PDG', flight: 964, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: NARROW },
+  { route: 'PDG-KUL', flight: 970, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: NARROW },
+  { route: 'KUL-KJT', flight: 976, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: NARROW },
+  { route: 'KJT-KUL', flight: 982, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: NARROW },
+  { route: 'KUL-BDO', flight: 988, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: NARROW },
+  { route: 'BDO-KUL', flight: 994, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: NARROW },
+  { route: 'KUL-HLP', flight: 1000, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: MIXED },
+  { route: 'HLP-KUL', flight: 1006, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: MIXED },
+  { route: 'KUL-SUB', flight: 1012, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: NARROW },
+  { route: 'SUB-KUL', flight: 1018, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: NARROW },
+  { route: 'KUL-DPS', flight: 1024, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: MIXED },
+  { route: 'DPS-KUL', flight: 1030, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: MIXED },
+  { route: 'KUL-YIA', flight: 1036, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: NARROW },
+  { route: 'YIA-KUL', flight: 1042, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: NARROW },
+  { route: 'KUL-UPG', flight: 1048, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: MIXED },
+  { route: 'UPG-KUL', flight: 1054, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: MIXED },
+  { route: 'HLP-SIN', flight: 1060, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: MIXED },
+  { route: 'SIN-HLP', flight: 1066, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: MIXED },
+  { route: 'HLP-PDG', flight: 1072, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: NARROW },
+  { route: 'PDG-HLP', flight: 1078, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: NARROW },
+  { route: 'HLP-YIA', flight: 1084, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: WIDE },
+  { route: 'YIA-HLP', flight: 1090, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: WIDE },
+  { route: 'HLP-DPS', flight: 1096, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: WIDE },
+  { route: 'DPS-HLP', flight: 1102, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: WIDE },
+  { route: 'HLP-KNO', flight: 1108, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: WIDE },
+  { route: 'KNO-HLP', flight: 1114, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: WIDE },
+  { route: 'HLP-UPG', flight: 1120, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: MIXED },
+  { route: 'UPG-HLP', flight: 1126, only: true, times: [[360, 'sunrise'], [900, 'afternoon'], [1230, 'night']], pool: MIXED },
   // v2.0: turboprop routes, every day (PROPS: ATR 72-600 and ATR 42-600, by what the runways take)
   { route: 'CGK-BDO', flight: 1200, only: true, times: [[420, 'sunrise'], [840, 'afternoon']], pool: PROPS },
   { route: 'BDO-CGK', flight: 1204, only: true, times: [[510, 'morning'], [930, 'afternoon']], pool: PROPS },
@@ -498,6 +536,10 @@ export const FIXED_DEPARTURES = [
   { route: 'IAX-MNA', flight: 1292, only: true, times: [[570, 'morning']], pool: PROPS },
   { route: 'HLP-BDO', flight: 1296, only: true, times: [[480, 'morning'], [870, 'afternoon']], pool: PROPS },
   { route: 'BDO-HLP', flight: 1300, only: true, times: [[570, 'morning'], [960, 'afternoon']], pool: PROPS },
+  { route: 'BDO-KJT', flight: 1304, only: true, times: [[450, 'morning'], [840, 'afternoon']], pool: PROPS },
+  { route: 'KJT-BDO', flight: 1308, only: true, times: [[540, 'morning'], [930, 'afternoon']], pool: PROPS },
+  { route: 'PDG-PKU', flight: 1312, only: true, times: [[480, 'morning'], [870, 'afternoon']], pool: PROPS },
+  { route: 'PKU-PDG', flight: 1316, only: true, times: [[570, 'morning'], [960, 'afternoon']], pool: PROPS },
 ];
 export const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -512,7 +554,7 @@ export const APPROACH_BOXES = [
 
 // v1.14: airports whose apron takes narrow-body types only: the flight schedule, the parked traffic and the aircraft
 // picker of the Airport scenario leave the wide-bodies out there
-export const NARROW_BODY_ONLY = new Set(['BDO', 'MNA', 'NAH', 'BRG', 'IAX', 'GNS', 'FLZ', 'SBG', 'DTB', 'HLP']); // v1.14 (twenty-seventh round): + the North Sulawesi island fields (1,300-1,600 m runways)
+export const NARROW_BODY_ONLY = new Set(['BDO', 'MNA', 'NAH', 'BRG', 'IAX', 'GNS', 'FLZ', 'SBG', 'DTB']); // v1.14 (twenty-seventh round): + the North Sulawesi island fields (1,300-1,600 m runways)
 // v2.0: small fields without boarding bridges, with turboprops only on their stands (Silangit, Sibolga, Nias, Miangas, Siau)
 export const PROPS_ONLY = new Set(['DTB', 'FLZ', 'GNS', 'IAX', 'BRG']);
 export const isWideBody = (a) => a.geo.fusR >= 2.5;

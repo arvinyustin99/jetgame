@@ -1,0 +1,51 @@
+{
+  "note": "v2.0: WSSS to WMKK on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY02L": {
+        "next": [
+          "MASBO"
+        ]
+      },
+      "MASBO": {
+        "next": [
+          "GUPTA"
+        ]
+      },
+      "GUPTA": {
+        "next": [
+          "WMKK"
+        ]
+      },
+      "WMKK": {
+        "next": [
+          "RWY33"
+        ]
+      }
+    },
+    "02": {
+      "RWY02C": {
+        "next": [
+          "MASBO"
+        ]
+      },
+      "MASBO": {
+        "next": [
+          "GUPTA"
+        ]
+      },
+      "GUPTA": {
+        "next": [
+          "WMKK"
+        ]
+      },
+      "WMKK": {
+        "next": [
+          "RWY33"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

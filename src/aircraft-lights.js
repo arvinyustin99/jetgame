@@ -54,7 +54,8 @@ export function fuselageFlood(mat, u, z0, z1, ring, key, yTop = 1.88) {
 export const LOGO_LIGHT = { daybreak: 1, night: 1, dawn: 1, sunrise: 0.6 };
 
 // v1.14: beam brightness (× the v1.12 values) and the reach of the beams on the ground
-export const BEAM_K = 0.03125, TAXI_BEAM_RANGE = 63, TAXI_BEAM_AIM = 60; // earlier rounds: 0.5, 0.25, 0.0625; 105 / 100 m
+export const DOT_K = 0.5; // brightness of the light dots on the aircraft
+export const BEAM_K = 0.015625, TAXI_BEAM_RANGE = 63, TAXI_BEAM_AIM = 60; // earlier rounds: 0.5, 0.25, 0.0625, 0.03125; 105 / 100 m
 
 // v1.12 (second round): landing and taxi beams that light the ground and anything ahead, after dark only:
 //  - airborne on take-off, approach and landing: nose-gear light narrow and intense (30° cone) and one light at

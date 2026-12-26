@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { inflateSync } from 'three/examples/jsm/libs/fflate.module.js';
 import { HOUSES } from './gen/houses.js';
 import { srgbToLinear } from './util.js';
+import { litWindows } from './windows.js';
 
 // v2.0: the real houses round SUB, KJT, DPS and LOP (data/airports/houses/<ICAO>.houses.json, written by
 // tools/osm-airports.mjs from the map's building outlines): position, size, bearing and height of each one, so the
@@ -43,7 +44,7 @@ export class HouseMap {
   }
   mesh(ix, iz, height) {
     const L = this.tiles.get(`${ix},${iz}`); if (!L) return null;
-    if (!this.geo) this.build();
+    if (!this.geo) { this.build(); litWindows(this.mat, 0.6, 'house'); }
     const im = new THREE.InstancedMesh(this.geo, this.mat, L.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
     L.forEach((h, i) => {
       p.set(h.x - ix * SIZE, Math.max(0.5, height(h.x, h.z)) - 0.6, h.z - iz * SIZE); sc.set(h.hv * 2, h.h + 0.6, h.hu * 2); // z of the box = along the bearing

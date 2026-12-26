@@ -1,0 +1,111 @@
+{
+  "note": "v2.0: WIHH to WAAA on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY06": {
+        "next": [
+          "CA"
+        ]
+      },
+      "CA": {
+        "next": [
+          "PIALA"
+        ]
+      },
+      "PIALA": {
+        "next": [
+          "ANY"
+        ]
+      },
+      "ANY": {
+        "next": [
+          "LASEM"
+        ]
+      },
+      "LASEM": {
+        "next": [
+          "SIPUT"
+        ]
+      },
+      "SIPUT": {
+        "next": [
+          "SOLOM"
+        ]
+      },
+      "SOLOM": {
+        "next": [
+          "GUANO"
+        ]
+      },
+      "GUANO": {
+        "next": [
+          "OVINA"
+        ]
+      },
+      "OVINA": {
+        "next": [
+          "WAAA"
+        ]
+      },
+      "WAAA": {
+        "next": [
+          "RWY03"
+        ]
+      }
+    },
+    "02": {
+      "RWY24": {
+        "next": [
+          "CA"
+        ]
+      },
+      "CA": {
+        "next": [
+          "PIALA"
+        ]
+      },
+      "PIALA": {
+        "next": [
+          "ANY"
+        ]
+      },
+      "ANY": {
+        "next": [
+          "LASEM"
+        ]
+      },
+      "LASEM": {
+        "next": [
+          "SIPUT"
+        ]
+      },
+      "SIPUT": {
+        "next": [
+          "SOLOM"
+        ]
+      },
+      "SOLOM": {
+        "next": [
+          "GUANO"
+        ]
+      },
+      "GUANO": {
+        "next": [
+          "OVINA"
+        ]
+      },
+      "OVINA": {
+        "next": [
+          "WAAA"
+        ]
+      },
+      "WAAA": {
+        "next": [
+          "RWY03"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

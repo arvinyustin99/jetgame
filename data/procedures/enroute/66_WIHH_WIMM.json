@@ -1,0 +1,121 @@
+{
+  "note": "v2.0: WIHH to WIMM on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY24": {
+        "next": [
+          "DOLTA"
+        ]
+      },
+      "DOLTA": {
+        "next": [
+          "DOMIL"
+        ]
+      },
+      "DOMIL": {
+        "next": [
+          "PLB"
+        ]
+      },
+      "PLB": {
+        "next": [
+          "JATAM"
+        ]
+      },
+      "JATAM": {
+        "next": [
+          "PKU"
+        ]
+      },
+      "PKU": {
+        "next": [
+          "PUGER"
+        ]
+      },
+      "PUGER": {
+        "next": [
+          "GOTLA"
+        ]
+      },
+      "GOTLA": {
+        "next": [
+          "WIMM"
+        ]
+      },
+      "WIMM": {
+        "next": [
+          "RWY05"
+        ]
+      }
+    },
+    "02": {
+      "RWY06": {
+        "next": [
+          "DOLTA"
+        ]
+      },
+      "DOLTA": {
+        "next": [
+          "BIDAK"
+        ]
+      },
+      "BIDAK": {
+        "next": [
+          "TODAK"
+        ]
+      },
+      "TODAK": {
+        "next": [
+          "NE"
+        ]
+      },
+      "NE": {
+        "next": [
+          "FIR07"
+        ]
+      },
+      "FIR07": {
+        "next": [
+          "BAVAL"
+        ]
+      },
+      "BAVAL": {
+        "next": [
+          "BONSU"
+        ]
+      },
+      "BONSU": {
+        "next": [
+          "TOPOR"
+        ]
+      },
+      "TOPOR": {
+        "next": [
+          "DUMOK"
+        ]
+      },
+      "DUMOK": {
+        "next": [
+          "GOBAS"
+        ]
+      },
+      "GOBAS": {
+        "next": [
+          "PUGER"
+        ]
+      },
+      "PUGER": {
+        "next": [
+          "WIMM"
+        ]
+      },
+      "WIMM": {
+        "next": [
+          "RWY23"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

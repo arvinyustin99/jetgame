@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { paintFuselage, paintTail, FIN } from './livery.js';
 import { DEG, lerp, clamp } from './util.js';
 import { hasGlbModel, buildGlbAircraft } from './glb-aircraft.js';
-import { buildTaxiSpot, fuselageFlood, flipFlop } from './aircraft-lights.js';
+import { buildTaxiSpot, fuselageFlood, flipFlop, DOT_K } from './aircraft-lights.js';
 
 // Low-poly airliners built from parameters (metres). Origin = fuselage centreline at CG,
 // forward = -Z, up = +Y, right = +X. Main wheels touch ground at y = -spec.cgHeight.
@@ -322,13 +322,13 @@ export function buildAircraftModel(spec, livery) {
   // nav lights
   const lights = buildLights(body, F);
   // landing lights (wing roots) + nose taxi light, shown at night
-  const mkL = (pos, size) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xfff6e0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); sp.position.set(...pos); sp.scale.set(size, size, 1); sp.visible = false; body.add(sp); return sp; };
+  const mkL = (pos, size) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: new THREE.Color(0xfff6e0).multiplyScalar(DOT_K), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); sp.position.set(...pos); sp.scale.set(size, size, 1); sp.visible = false; body.add(sp); return sp; };
   // v1.12 (second round): wing-root glows 2.4 m (were 5 m, which spilled over the fuselage side)
   const landing = [mkL(wing(2.4, -1.0, -6.0), 2.4 * R), mkL(wing(-2.4, -1.0, -6.0), 2.4 * R), mkL([0, -spec.cgHeight + 1.0, F.noseZ - 0.3], 3)];
   // v1.12 taxi / take-off / landing lights (src/aircraft-lights.js): rudder-tip light, taxi light at the nose gear
   // and its pool on the ground 20 m ahead, floodlights on the front fuselage livery and the fin logo
   // v1.12 (second round): no light on top of the fin (asked); the fin's floodlight only lights its logo
-  const taxiSrc = mkL([0, -spec.cgHeight + 1.2, F.noseZ - 0.4], 2.2); taxiSrc.material.color.set(0xffd27a); taxiSrc.scale.set(2.8, 2.8, 1);
+  const taxiSrc = mkL([0, -spec.cgHeight + 1.2, F.noseZ - 0.4], 2.2); taxiSrc.material.color.set(0xffd27a).multiplyScalar(DOT_K); taxiSrc.scale.set(2.8, 2.8, 1);
   const spot = buildTaxiSpot(body, -spec.cgHeight, F.noseZ);
   const flood = { value: 0 };
   fuselageFlood(fusMat, flood, F.zN + 4.5 * R, F.zW - 2, 0.55 * R * 1.88, `proc-flood-${spec.id}`, F.fusR);
@@ -489,7 +489,7 @@ function glowTex() {
 
 function buildLights(body, F) {
   const mk = (color, pos, size) => {
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: new THREE.Color(color).multiplyScalar(DOT_K), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
     s.position.set(...pos); s.scale.set(size, size, 1);
     body.add(s);
     return s;

@@ -1,0 +1,75 @@
+{
+  "note": "v2.0: WMKK to WIMM on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY32L": {
+        "next": [
+          "PUGER"
+        ]
+      },
+      "PUGER": {
+        "next": [
+          "WIMM"
+        ]
+      },
+      "WIMM": {
+        "next": [
+          "RWY23"
+        ]
+      }
+    },
+    "02": {
+      "RWY33": {
+        "next": [
+          "PUGER"
+        ]
+      },
+      "PUGER": {
+        "next": [
+          "WIMM"
+        ]
+      },
+      "WIMM": {
+        "next": [
+          "RWY05"
+        ]
+      }
+    },
+    "03": {
+      "RWY15": {
+        "next": [
+          "PUGER"
+        ]
+      },
+      "PUGER": {
+        "next": [
+          "WIMM"
+        ]
+      },
+      "WIMM": {
+        "next": [
+          "RWY23"
+        ]
+      }
+    },
+    "04": {
+      "RWY32R": {
+        "next": [
+          "PUGER"
+        ]
+      },
+      "PUGER": {
+        "next": [
+          "WIMM"
+        ]
+      },
+      "WIMM": {
+        "next": [
+          "RWY23"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

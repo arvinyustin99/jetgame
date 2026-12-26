@@ -1,28 +1,29 @@
 {
-    "speed_kt": [
-        240,
-        265
-    ],
-    "skip_fixes": [
-        "EE15C"
-    ],
-    "route": {
-        "01": {
-            "WIEE": {
-                "next": [
-                    "TMABY"
-                ]
-            },
-            "TMABY": {
-                "next": [
-                    "WIBB"
-                ]
-            },
-            "WIBB": {
-                "next": [
-                    "RWY36"
-                ]
-            }
-        }
+  "speed_kt": [
+    190,
+    220
+  ],
+  "skip_fixes": [
+    "EE15C"
+  ],
+  "route": {
+    "01": {
+      "WIEE": {
+        "next": [
+          "TMABY"
+        ]
+      },
+      "TMABY": {
+        "next": [
+          "WIBB"
+        ]
+      },
+      "WIBB": {
+        "next": [
+          "RWY36"
+        ]
+      }
     }
+  },
+  "prop": true
 }

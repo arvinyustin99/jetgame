@@ -1,0 +1,161 @@
+{
+  "note": "v2.0: WAAA to WMKK on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY03": {
+        "next": [
+          "KEVOK"
+        ]
+      },
+      "KEVOK": {
+        "next": [
+          "TRIBO"
+        ]
+      },
+      "TRIBO": {
+        "next": [
+          "LAWIB"
+        ]
+      },
+      "LAWIB": {
+        "next": [
+          "OLVES"
+        ]
+      },
+      "OLVES": {
+        "next": [
+          "OBDOS"
+        ]
+      },
+      "OBDOS": {
+        "next": [
+          "IKAGO"
+        ]
+      },
+      "IKAGO": {
+        "next": [
+          "UGEBO"
+        ]
+      },
+      "UGEBO": {
+        "next": [
+          "REMES"
+        ]
+      },
+      "REMES": {
+        "next": [
+          "BOBAG"
+        ]
+      },
+      "BOBAG": {
+        "next": [
+          "ANBUS"
+        ]
+      },
+      "ANBUS": {
+        "next": [
+          "REKOP"
+        ]
+      },
+      "REKOP": {
+        "next": [
+          "GUPTA"
+        ]
+      },
+      "GUPTA": {
+        "next": [
+          "WMKK"
+        ]
+      },
+      "WMKK": {
+        "next": [
+          "RWY33"
+        ]
+      }
+    },
+    "02": {
+      "RWY03": {
+        "next": [
+          "GURNI"
+        ]
+      },
+      "GURNI": {
+        "next": [
+          "BDM"
+        ]
+      },
+      "BDM": {
+        "next": [
+          "ENPIN"
+        ]
+      },
+      "ENPIN": {
+        "next": [
+          "TEPEV"
+        ]
+      },
+      "TEPEV": {
+        "next": [
+          "PNK"
+        ]
+      },
+      "PNK": {
+        "next": [
+          "BAVUS"
+        ]
+      },
+      "BAVUS": {
+        "next": [
+          "OBDOS"
+        ]
+      },
+      "OBDOS": {
+        "next": [
+          "IKAGO"
+        ]
+      },
+      "IKAGO": {
+        "next": [
+          "UGEBO"
+        ]
+      },
+      "UGEBO": {
+        "next": [
+          "REMES"
+        ]
+      },
+      "REMES": {
+        "next": [
+          "BOBAG"
+        ]
+      },
+      "BOBAG": {
+        "next": [
+          "ANBUS"
+        ]
+      },
+      "ANBUS": {
+        "next": [
+          "REKOP"
+        ]
+      },
+      "REKOP": {
+        "next": [
+          "GUPTA"
+        ]
+      },
+      "GUPTA": {
+        "next": [
+          "WMKK"
+        ]
+      },
+      "WMKK": {
+        "next": [
+          "RWY14L"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

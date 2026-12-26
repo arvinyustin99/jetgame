@@ -1,0 +1,116 @@
+{
+  "note": "v2.0: KJT to BDO for turboprops: a fix or two off the runway (KJT14A, KJT32A and KJT32B, generated for the game, FICTIONAL), SAPRO from 14 or MASET from 32, then the charted MASET arrival.",
+  "direct": true,
+  "speed_kt": [
+    190,
+    220
+  ],
+  "route": {
+    "01": {
+      "RWY14": {
+        "next": [
+          "KJT14A"
+        ]
+      },
+      "KJT14A": {
+        "next": [
+          "SAPRO"
+        ]
+      },
+      "SAPRO": {
+        "next": [
+          "CC514"
+        ]
+      },
+      "CC514": {
+        "next": [
+          "EKAVI"
+        ]
+      },
+      "EKAVI": {
+        "next": [
+          "CC510"
+        ]
+      },
+      "CC510": {
+        "next": [
+          "NIBAS"
+        ]
+      },
+      "NIBAS": {
+        "next": [
+          "WICC"
+        ]
+      },
+      "WICC": {
+        "next": [
+          "RWY29"
+        ]
+      }
+    },
+    "02": {
+      "RWY32": {
+        "next": [
+          "KJT32A"
+        ]
+      },
+      "KJT32A": {
+        "next": [
+          "KJT32B"
+        ]
+      },
+      "KJT32B": {
+        "next": [
+          "MASET"
+        ]
+      },
+      "MASET": {
+        "next": [
+          "CC514"
+        ]
+      },
+      "CC514": {
+        "next": [
+          "EKAVI"
+        ]
+      },
+      "EKAVI": {
+        "next": [
+          "CC510"
+        ]
+      },
+      "CC510": {
+        "next": [
+          "NIBAS"
+        ]
+      },
+      "NIBAS": {
+        "next": [
+          "WICC"
+        ]
+      },
+      "WICC": {
+        "next": [
+          "RWY29"
+        ]
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "KJT14A",
+      "latitude": "S6 44.100",
+      "longitude": "E108 12.900"
+    },
+    {
+      "name": "KJT32A",
+      "latitude": "S6 36.300",
+      "longitude": "E108 06.900"
+    },
+    {
+      "name": "KJT32B",
+      "latitude": "S6 37.800",
+      "longitude": "E108 03.900"
+    }
+  ]
+}

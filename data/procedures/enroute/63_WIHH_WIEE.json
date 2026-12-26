@@ -1,0 +1,81 @@
+{
+  "note": "v2.0: WIHH to WIEE on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY24": {
+        "next": [
+          "RIMTI"
+        ]
+      },
+      "RIMTI": {
+        "next": [
+          "TKG"
+        ]
+      },
+      "TKG": {
+        "next": [
+          "TUNDA"
+        ]
+      },
+      "TUNDA": {
+        "next": [
+          "TALAM"
+        ]
+      },
+      "TALAM": {
+        "next": [
+          "KATAN"
+        ]
+      },
+      "KATAN": {
+        "next": [
+          "WIEE"
+        ]
+      },
+      "WIEE": {
+        "next": [
+          "RWY33"
+        ]
+      }
+    },
+    "02": {
+      "RWY06": {
+        "next": [
+          "RIMTI"
+        ]
+      },
+      "RIMTI": {
+        "next": [
+          "TKG"
+        ]
+      },
+      "TKG": {
+        "next": [
+          "TUNDA"
+        ]
+      },
+      "TUNDA": {
+        "next": [
+          "TALAM"
+        ]
+      },
+      "TALAM": {
+        "next": [
+          "KATAN"
+        ]
+      },
+      "KATAN": {
+        "next": [
+          "WIEE"
+        ]
+      },
+      "WIEE": {
+        "next": [
+          "RWY33"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

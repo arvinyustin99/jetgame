@@ -11,6 +11,7 @@
 //    volcano's own colour and a light / dark step a cell from the picture (tex). They share the slots with the airports.
 //  - TerrainField colours its vertices from the classes and places trees and houses by them (finest grid first).
 import * as THREE from 'three';
+import { nearAirports, TOWN_GAIN } from './near-airports.js'; // v2.0
 import { inflateSync } from 'three/examples/jsm/libs/fflate.module.js';
 import { project } from './geo.js';
 import { srgbToLinear, hash2, clamp } from './util.js';
@@ -211,7 +212,10 @@ export class LandcoverSlots {
   }
   setNight(S, G) {
     if (typeof document === 'undefined') return;
-    const t = new THREE.DataTexture(G, S.w, S.h, THREE.RedFormat, THREE.UnsignedByteType);
+    // v2.0: green is how close the cell is to an airport (near-airports.js), where the tiles shine TOWN_GAIN times as bright
+    const D = new Uint8Array(S.w * S.h * 2);
+    for (let j = 0, k = 0; j < S.h; j++) for (let i = 0; i < S.w; i++, k++) { D[k * 2] = G[k]; if (G[k]) D[k * 2 + 1] = Math.round(255 * nearAirports(S.x0 + ((i + 0.5) / S.w) * (S.x1 - S.x0), S.z0 + ((j + 0.5) / S.h) * (S.z1 - S.z0))); }
+    const t = new THREE.DataTexture(D, S.w, S.h, THREE.RGFormat, THREE.UnsignedByteType);
     t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.unpackAlignment = 1; t.needsUpdate = true;
     this.uni[S === this.lc.world ? 'uNlWorld' : 'uNlEast'].value = t;
   }
@@ -262,21 +266,21 @@ export class LandcoverSlots {
 // two steps blend into each other, so tiles merge without a jump and none is smaller than about two pixels.
 const TILE_M = 200;
 const NIGHT_DECL = `uniform sampler2D uNlWorld; uniform sampler2D uNlEast; uniform vec2 uNl;
-float nlShare(vec2 p, float size) {
+vec2 nlShare(vec2 p, float size) { // built-up share; the same times the closeness to an airport
   vec2 u = (p - uLcWorldBox.xy) / max(uLcWorldBox.zw, vec2(1.0)), v = (p - uLcEastBox.xy) / max(uLcEastBox.zw, vec2(1.0));
-  float w = 0.0;
-  if (u.x > 0.0 && u.x < 1.0 && u.y > 0.0 && u.y < 1.0) w = textureLod(uNlWorld, u, max(0.0, log2(size / 400.0))).r;
-  if (v.x > 0.0 && v.x < 1.0 && v.y > 0.0 && v.y < 1.0) w = max(w, textureLod(uNlEast, v, max(0.0, log2(size / 800.0))).r);
+  vec2 w = vec2(0.0);
+  if (u.x > 0.0 && u.x < 1.0 && u.y > 0.0 && u.y < 1.0) w = textureLod(uNlWorld, u, max(0.0, log2(size / 400.0))).rg;
+  if (v.x > 0.0 && v.x < 1.0 && v.y > 0.0 && v.y < 1.0) w = max(w, textureLod(uNlEast, v, max(0.0, log2(size / 800.0))).rg);
   return w;
 }
 vec3 nlTile(vec2 p, float size) {
-  vec2 id = floor(p / size); float w = nlShare((id + 0.5) * size, size);
+  vec2 id = floor(p / size); vec2 q = nlShare((id + 0.5) * size, size); float w = q.x;
   if (w < 0.03) return vec3(0.0);
   float h = lcHash(id * 1.37 + size * 0.013), g = lcHash(id * 0.71 + 19.0 + size * 0.017);
   vec3 c = g < 0.55 ? vec3(1.0, 0.62, 0.26) : g < 0.85 ? vec3(1.0, 0.76, 0.46) : vec3(0.92, 0.90, 0.85); // sodium, warm white, white
-  return c * pow(w, 0.7) * (0.35 + 1.1 * h * h);
+  return c * pow(w, 0.7) * (0.35 + 1.1 * h * h) * (1.0 + NEAR_GAIN * clamp(q.y / max(w, 0.001), 0.0, 1.0));
 }
-`;
+`.replace('NEAR_GAIN', (TOWN_GAIN - 1).toFixed(2));
 const NIGHT_BODY = `
   if (uNl.x > 0.002) {
     float px = sqrt(length(dFdx(vLcW)) * length(dFdy(vLcW))), st = clamp(max(uNl.y, log2(max(px, 0.01) * 2.5 / ${TILE_M}.0)), 0.0, 5.0), s0 = floor(st), a = ${TILE_M}.0 * exp2(s0);

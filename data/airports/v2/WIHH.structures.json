@@ -34,91 +34,113 @@
  "stands": {
   "G-1": {
    "terminal": "TERMINAL",
-   "apron": "N"
+   "apron": "N",
+   "spanM": 38
   },
   "G-2": {
    "terminal": "TERMINAL",
-   "apron": "N"
+   "apron": "N",
+   "spanM": 38
   },
   "G-3": {
    "terminal": "TERMINAL",
-   "apron": "N"
+   "apron": "N",
+   "spanM": 38
   },
   "G-4": {
    "terminal": "TERMINAL",
-   "apron": "N"
+   "apron": "N",
+   "spanM": 38
   },
   "G-5": {
    "terminal": "TERMINAL",
-   "apron": "N"
+   "apron": "N",
+   "spanM": 38
   },
   "G-6": {
    "terminal": "TERMINAL",
-   "apron": "N"
+   "apron": "N",
+   "spanM": 38
   },
   "G-7": {
    "terminal": "TERMINAL",
-   "apron": "N"
+   "apron": "N",
+   "spanM": 38
   },
   "G-8": {
    "terminal": "TERMINAL",
-   "apron": "N"
+   "apron": "N",
+   "spanM": 38
   },
   "G-9": {
    "terminal": "REMOTE",
-   "apron": "N"
+   "apron": "N",
+   "spanM": 38
   },
   "G-10": {
    "terminal": "REMOTE",
-   "apron": "N"
+   "apron": "N",
+   "spanM": 38
   },
   "G-11": {
    "terminal": "REMOTE",
-   "apron": "N"
+   "apron": "N",
+   "spanM": 38
   },
   "G-12": {
    "terminal": "REMOTE",
-   "apron": "N"
+   "apron": "N",
+   "spanM": 38
   },
   "G-13": {
    "terminal": "REMOTE",
-   "apron": "N"
+   "apron": "N",
+   "spanM": 38
   },
   "G-14": {
    "terminal": "REMOTE",
-   "apron": "N"
+   "apron": "N",
+   "spanM": 38
   },
   "G-15": {
    "terminal": "REMOTE",
-   "apron": "N"
+   "apron": "N",
+   "spanM": 38
   },
   "G-16": {
    "terminal": "REMOTE",
-   "apron": "N"
+   "apron": "N",
+   "spanM": 38
   },
   "G-S1": {
    "terminal": "REMOTE",
-   "apron": "S"
+   "apron": "S",
+   "spanM": 66
   },
   "G-S2": {
    "terminal": "REMOTE",
-   "apron": "S"
+   "apron": "S",
+   "spanM": 66
   },
   "G-S3": {
    "terminal": "REMOTE",
-   "apron": "S"
+   "apron": "S",
+   "spanM": 66
   },
   "G-S4": {
    "terminal": "REMOTE",
-   "apron": "S"
+   "apron": "S",
+   "spanM": 66
   },
   "G-S5": {
    "terminal": "REMOTE",
-   "apron": "S"
+   "apron": "S",
+   "spanM": 66
   },
   "G-S6": {
    "terminal": "REMOTE",
-   "apron": "S"
+   "apron": "S",
+   "spanM": 66
   }
  },
  "aprons": [

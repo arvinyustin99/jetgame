@@ -989,7 +989,7 @@
    "ats_airway": "W22",
    "departure_runway": "18",
    "arrival_runway": "15",
-   "cruise_level": "FL180",
+   "cruise_level": "10000 ft",
    "route_string": "WIBB/18 OSNIS WIEE/15",
    "source": {
     "type": "extrapolated",
@@ -1035,16 +1035,16 @@
      "sequence": 3,
      "code": "OSNIS",
      "description": "Enroute fix OSNIS",
-     "phase": "STAR / Descent",
+     "phase": "Cruise",
      "airway": "W22",
      "position": {
       "latitude": -0.60196,
       "longitude": 100.67183
      },
-     "altitude_ft": 14300,
-     "flight_level": "FL143",
-     "recommended_airspeed_kts": 290,
-     "airspeed_type": "IAS",
+     "altitude_ft": 10000,
+     "flight_level": "10000 FT",
+     "recommended_airspeed_kts": 498,
+     "airspeed_type": "TAS",
      "verified": true,
      "source": "Flight Plan Database navdata"
     },
@@ -1123,7 +1123,7 @@
    "ats_airway": "W22",
    "departure_runway": "33",
    "arrival_runway": "36",
-   "cruise_level": "FL170",
+   "cruise_level": "FL110",
    "route_string": "WIEE/33 OSNIS WIBB/36",
    "source": {
     "type": "extrapolated",
@@ -1169,16 +1169,16 @@
      "sequence": 3,
      "code": "OSNIS",
      "description": "Enroute fix OSNIS",
-     "phase": "Climb",
+     "phase": "Cruise",
      "airway": "W22",
      "position": {
       "latitude": -0.60196,
       "longitude": 100.67183
      },
-     "altitude_ft": 11300,
-     "flight_level": "FL113",
-     "recommended_airspeed_kts": 290,
-     "airspeed_type": "IAS",
+     "altitude_ft": 11000,
+     "flight_level": "FL110",
+     "recommended_airspeed_kts": 496,
+     "airspeed_type": "TAS",
      "verified": true,
      "source": "Flight Plan Database navdata"
     },
@@ -10447,7 +10447,7 @@
    "source": {
     "type": "game procedures (v2.0)",
     "reference": "data/procedures/enroute/55_WIHH_WICC.json",
-    "note": "Straight from Halim to the final at Bandung, for turboprops (fixes fictional until the chart is supplied)"
+    "note": "Straight from Halim to the final at Bandung, for turboprops (some fixes fictional)"
    },
    "waypoints": [
     {
@@ -10547,7 +10547,7 @@
    "source": {
     "type": "game procedures (v2.0)",
     "reference": "data/procedures/enroute/55_WICC_WIHH.json",
-    "note": "Straight from Bandung to the final at Halim, for turboprops (fixes fictional until the chart is supplied)"
+    "note": "Straight from Bandung to the final at Halim, for turboprops (some fixes fictional)"
    },
    "waypoints": [
     {
@@ -10624,6 +10624,3359 @@
      "description": "Halim Perdanakusuma International Airport (Arrival, runway 24)",
      "phase": "Final Approach",
      "airway": "direct",
+     "position": {
+      "latitude": -6.26659,
+      "longitude": 106.89113
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "KNO-KUL",
+   "corridor": "Malacca Strait",
+   "origin": {
+    "iata": "KNO",
+    "icao": "WIMM",
+    "airport": "Kualanamu International Airport",
+    "city": "Medan / Deli Serdang"
+   },
+   "destination": {
+    "iata": "KUL",
+    "icao": "WMKK",
+    "airport": "Kuala Lumpur International Airport",
+    "city": "Sepang / Kuala Lumpur"
+   },
+   "distance_nm": 179,
+   "path_nm": 186,
+   "est_flight_duration_min": 46,
+   "daily_flights_avg": 3,
+   "ats_airway": "R461",
+   "departure_runway": "05",
+   "arrival_runway": "14R",
+   "cruise_level": "FL230",
+   "route_string": "WIMM/05 WMKK/14R",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/56_WIMM_WMKK.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIMM",
+     "description": "Kualanamu International Airport (Departure, runway 05)",
+     "phase": "SID / Initial Climb",
+     "airway": "R461",
+     "position": {
+      "latitude": 3.63787,
+      "longitude": 98.87053
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "KNO05D",
+     "description": "Departure fix, runway 05 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 3.74438,
+      "longitude": 98.97653
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "KUL14R",
+     "description": "Initial approach fix, 12 NM final runway 14R (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 2.90932,
+      "longitude": 101.58666
+     },
+     "altitude_ft": 3600,
+     "flight_level": "3600 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WMKK",
+     "description": "Kuala Lumpur International Airport (Arrival, runway 14R)",
+     "phase": "Final Approach",
+     "airway": "R461",
+     "position": {
+      "latitude": 2.72829,
+      "longitude": 101.70801
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "KUL-KNO",
+   "corridor": "Malacca Strait",
+   "origin": {
+    "iata": "KUL",
+    "icao": "WMKK",
+    "airport": "Kuala Lumpur International Airport",
+    "city": "Sepang / Kuala Lumpur"
+   },
+   "destination": {
+    "iata": "KNO",
+    "icao": "WIMM",
+    "airport": "Kualanamu International Airport",
+    "city": "Medan / Deli Serdang"
+   },
+   "distance_nm": 179,
+   "path_nm": 189,
+   "est_flight_duration_min": 46,
+   "daily_flights_avg": 3,
+   "ats_airway": "R461",
+   "departure_runway": "32L",
+   "arrival_runway": "23",
+   "cruise_level": "FL240",
+   "route_string": "WMKK/32L WIMM/23",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/56_WMKK_WIMM.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WMKK",
+     "description": "Kuala Lumpur International Airport (Departure, runway 32L)",
+     "phase": "SID / Initial Climb",
+     "airway": "R461",
+     "position": {
+      "latitude": 2.72829,
+      "longitude": 101.70801
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "KUL32LD",
+     "description": "Departure fix, runway 32L heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 2.85396,
+      "longitude": 101.62378
+     },
+     "altitude_ft": 3100,
+     "flight_level": "3100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "KNO23J",
+     "description": "Arrival join point, 30° intercept to the runway 23 final (extrapolated)",
+     "phase": "STAR / Descent",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 3.81347,
+      "longitude": 99.10412
+     },
+     "altitude_ft": 5100,
+     "flight_level": "5100 FT",
+     "recommended_airspeed_kts": 220,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "KNO23",
+     "description": "Initial approach fix, 12 NM final runway 23 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 3.79164,
+      "longitude": 99.02358
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 5,
+     "code": "WIMM",
+     "description": "Kualanamu International Airport (Arrival, runway 23)",
+     "phase": "Final Approach",
+     "airway": "R461",
+     "position": {
+      "latitude": 3.63787,
+      "longitude": 98.87053
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "CGK-KUL",
+   "corridor": "Malaysia - Java",
+   "origin": {
+    "iata": "CGK",
+    "icao": "WIII",
+    "airport": "Soekarno-Hatta International Airport",
+    "city": "Jakarta / Tangerang"
+   },
+   "destination": {
+    "iata": "KUL",
+    "icao": "WMKK",
+    "airport": "Kuala Lumpur International Airport",
+    "city": "Sepang / Kuala Lumpur"
+   },
+   "distance_nm": 609,
+   "path_nm": 617,
+   "est_flight_duration_min": 107,
+   "daily_flights_avg": 3,
+   "ats_airway": "G579 / A585",
+   "departure_runway": "25L",
+   "arrival_runway": "32L",
+   "cruise_level": "FL360",
+   "route_string": "WIII/25L WMKK/32L",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/57_WIII_WMKK.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIII",
+     "description": "Soekarno-Hatta International Airport (Departure, runway 25L)",
+     "phase": "SID / Initial Climb",
+     "airway": "G579 / A585",
+     "position": {
+      "latitude": -6.13646,
+      "longitude": 106.659
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "CGK25LD",
+     "description": "Departure fix, runway 25L heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -6.19349,
+      "longitude": 106.51978
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "KUL32L",
+     "description": "Initial approach fix, 12 NM final runway 32L (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 2.54725,
+      "longitude": 101.82932
+     },
+     "altitude_ft": 3600,
+     "flight_level": "3600 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WMKK",
+     "description": "Kuala Lumpur International Airport (Arrival, runway 32L)",
+     "phase": "Final Approach",
+     "airway": "G579 / A585",
+     "position": {
+      "latitude": 2.72829,
+      "longitude": 101.70801
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "KUL-CGK",
+   "corridor": "Malaysia - Java",
+   "origin": {
+    "iata": "KUL",
+    "icao": "WMKK",
+    "airport": "Kuala Lumpur International Airport",
+    "city": "Sepang / Kuala Lumpur"
+   },
+   "destination": {
+    "iata": "CGK",
+    "icao": "WIII",
+    "airport": "Soekarno-Hatta International Airport",
+    "city": "Jakarta / Tangerang"
+   },
+   "distance_nm": 609,
+   "path_nm": 623,
+   "est_flight_duration_min": 107,
+   "daily_flights_avg": 3,
+   "ats_airway": "G579 / A585",
+   "departure_runway": "14R",
+   "arrival_runway": "07R",
+   "cruise_level": "FL370",
+   "route_string": "WMKK/14R WIII/07R",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/57_WMKK_WIII.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WMKK",
+     "description": "Kuala Lumpur International Airport (Departure, runway 14R)",
+     "phase": "SID / Initial Climb",
+     "airway": "G579 / A585",
+     "position": {
+      "latitude": 2.72829,
+      "longitude": 101.70801
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "KUL14RD",
+     "description": "Departure fix, runway 14R heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 2.60262,
+      "longitude": 101.79222
+     },
+     "altitude_ft": 3100,
+     "flight_level": "3100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "CGK07RJ",
+     "description": "Arrival join point, 30° intercept to the runway 07R final (extrapolated)",
+     "phase": "STAR / Descent",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -6.20784,
+      "longitude": 106.37479
+     },
+     "altitude_ft": 5100,
+     "flight_level": "5100 FT",
+     "recommended_airspeed_kts": 220,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "CGK07R",
+     "description": "Initial approach fix, 12 NM final runway 07R (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -6.21886,
+      "longitude": 106.45782
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 5,
+     "code": "WIII",
+     "description": "Soekarno-Hatta International Airport (Arrival, runway 07R)",
+     "phase": "Final Approach",
+     "airway": "G579 / A585",
+     "position": {
+      "latitude": -6.13646,
+      "longitude": 106.659
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "SIN-KUL",
+   "corridor": "Malaysia - Singapore",
+   "origin": {
+    "iata": "SIN",
+    "icao": "WSSS",
+    "airport": "Singapore Changi Airport",
+    "city": "Singapore"
+   },
+   "destination": {
+    "iata": "KUL",
+    "icao": "WMKK",
+    "airport": "Kuala Lumpur International Airport",
+    "city": "Sepang / Kuala Lumpur"
+   },
+   "distance_nm": 160,
+   "path_nm": 170,
+   "est_flight_duration_min": 43,
+   "daily_flights_avg": 3,
+   "ats_airway": "A457 / A464",
+   "departure_runway": "02C",
+   "arrival_runway": "32L",
+   "cruise_level": "FL230",
+   "route_string": "WSSS/02C WMKK/32L",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/58_WSSS_WMKK.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WSSS",
+     "description": "Singapore Changi Airport (Departure, runway 02C)",
+     "phase": "SID / Initial Climb",
+     "airway": "A457 / A464",
+     "position": {
+      "latitude": 1.34546,
+      "longitude": 103.992
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "SIN02CD",
+     "description": "Departure fix, runway 02C heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 1.48488,
+      "longitude": 104.05062
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "KUL32L",
+     "description": "Initial approach fix, 12 NM final runway 32L (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 2.54725,
+      "longitude": 101.82932
+     },
+     "altitude_ft": 3600,
+     "flight_level": "3600 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WMKK",
+     "description": "Kuala Lumpur International Airport (Arrival, runway 32L)",
+     "phase": "Final Approach",
+     "airway": "A457 / A464",
+     "position": {
+      "latitude": 2.72829,
+      "longitude": 101.70801
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "KUL-SIN",
+   "corridor": "Malaysia - Singapore",
+   "origin": {
+    "iata": "KUL",
+    "icao": "WMKK",
+    "airport": "Kuala Lumpur International Airport",
+    "city": "Sepang / Kuala Lumpur"
+   },
+   "destination": {
+    "iata": "SIN",
+    "icao": "WSSS",
+    "airport": "Singapore Changi Airport",
+    "city": "Singapore"
+   },
+   "distance_nm": 160,
+   "path_nm": 176,
+   "est_flight_duration_min": 43,
+   "daily_flights_avg": 3,
+   "ats_airway": "A457 / A464",
+   "departure_runway": "14R",
+   "arrival_runway": "20C",
+   "cruise_level": "FL230",
+   "route_string": "WMKK/14R WSSS/20C",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/58_WMKK_WSSS.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WMKK",
+     "description": "Kuala Lumpur International Airport (Departure, runway 14R)",
+     "phase": "SID / Initial Climb",
+     "airway": "A457 / A464",
+     "position": {
+      "latitude": 2.72829,
+      "longitude": 101.70801
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "KUL14RD",
+     "description": "Departure fix, runway 14R heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 2.60262,
+      "longitude": 101.79222
+     },
+     "altitude_ft": 3100,
+     "flight_level": "3100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "SIN20CJ2",
+     "description": "Arrival join point, 30° intercept to the runway 20C final (extrapolated)",
+     "phase": "STAR / Descent",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 1.62891,
+      "longitude": 104.06601
+     },
+     "altitude_ft": 5100,
+     "flight_level": "5100 FT",
+     "recommended_airspeed_kts": 220,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "SIN20C",
+     "description": "Initial approach fix, 12 NM final runway 20C (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 1.54629,
+      "longitude": 104.07645
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 5,
+     "code": "WSSS",
+     "description": "Singapore Changi Airport (Arrival, runway 20C)",
+     "phase": "Final Approach",
+     "airway": "A457 / A464",
+     "position": {
+      "latitude": 1.34546,
+      "longitude": 103.992
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "KUL-PKU",
+   "corridor": "Malaysia - Sumatra",
+   "origin": {
+    "iata": "KUL",
+    "icao": "WMKK",
+    "airport": "Kuala Lumpur International Airport",
+    "city": "Sepang / Kuala Lumpur"
+   },
+   "destination": {
+    "iata": "PKU",
+    "icao": "WIBB",
+    "airport": "Sultan Syarif Kasim II International Airport",
+    "city": "Pekanbaru"
+   },
+   "distance_nm": 137,
+   "path_nm": 139,
+   "est_flight_duration_min": 40,
+   "daily_flights_avg": 3,
+   "ats_airway": "A457",
+   "departure_runway": "14R",
+   "arrival_runway": "18",
+   "cruise_level": "FL190",
+   "route_string": "WMKK/14R WIBB/18",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/23_WMKK_WIBB.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WMKK",
+     "description": "Kuala Lumpur International Airport (Departure, runway 14R)",
+     "phase": "SID / Initial Climb",
+     "airway": "A457",
+     "position": {
+      "latitude": 2.72829,
+      "longitude": 101.70801
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "KUL14RD",
+     "description": "Departure fix, runway 14R heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 2.60262,
+      "longitude": 101.79222
+     },
+     "altitude_ft": 3100,
+     "flight_level": "3100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "PKU18",
+     "description": "Initial approach fix, 12 NM final runway 18 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 0.67209,
+      "longitude": 101.45484
+     },
+     "altitude_ft": 3600,
+     "flight_level": "3600 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WIBB",
+     "description": "Sultan Syarif Kasim II International Airport (Arrival, runway 18)",
+     "phase": "Final Approach",
+     "airway": "A457",
+     "position": {
+      "latitude": 0.46079,
+      "longitude": 101.4445
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "PKU-KUL",
+   "corridor": "Malaysia - Sumatra",
+   "origin": {
+    "iata": "PKU",
+    "icao": "WIBB",
+    "airport": "Sultan Syarif Kasim II International Airport",
+    "city": "Pekanbaru"
+   },
+   "destination": {
+    "iata": "KUL",
+    "icao": "WMKK",
+    "airport": "Kuala Lumpur International Airport",
+    "city": "Sepang / Kuala Lumpur"
+   },
+   "distance_nm": 137,
+   "path_nm": 141,
+   "est_flight_duration_min": 40,
+   "daily_flights_avg": 3,
+   "ats_airway": "A457",
+   "departure_runway": "36",
+   "arrival_runway": "32L",
+   "cruise_level": "FL200",
+   "route_string": "WIBB/36 WMKK/32L",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/23_WIBB_WMKK.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIBB",
+     "description": "Sultan Syarif Kasim II International Airport (Departure, runway 36)",
+     "phase": "SID / Initial Climb",
+     "airway": "A457",
+     "position": {
+      "latitude": 0.46079,
+      "longitude": 101.4445
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "PKU36D",
+     "description": "Departure fix, runway 36 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 0.60555,
+      "longitude": 101.45158
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "KUL32L",
+     "description": "Initial approach fix, 12 NM final runway 32L (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 2.54725,
+      "longitude": 101.82932
+     },
+     "altitude_ft": 3600,
+     "flight_level": "3600 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WMKK",
+     "description": "Kuala Lumpur International Airport (Arrival, runway 32L)",
+     "phase": "Final Approach",
+     "airway": "A457",
+     "position": {
+      "latitude": 2.72829,
+      "longitude": 101.70801
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "KUL-PDG",
+   "corridor": "Malaysia - Sumatra",
+   "origin": {
+    "iata": "KUL",
+    "icao": "WMKK",
+    "airport": "Kuala Lumpur International Airport",
+    "city": "Sepang / Kuala Lumpur"
+   },
+   "destination": {
+    "iata": "PDG",
+    "icao": "WIEE",
+    "airport": "Minangkabau International Airport",
+    "city": "Padang / Padang Pariaman"
+   },
+   "distance_nm": 228,
+   "path_nm": 236,
+   "est_flight_duration_min": 53,
+   "daily_flights_avg": 3,
+   "ats_airway": "A457 / W22",
+   "departure_runway": "14R",
+   "arrival_runway": "15",
+   "cruise_level": "FL280",
+   "route_string": "WMKK/14R WIEE/15",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/24_WMKK_WIEE.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WMKK",
+     "description": "Kuala Lumpur International Airport (Departure, runway 14R)",
+     "phase": "SID / Initial Climb",
+     "airway": "A457 / W22",
+     "position": {
+      "latitude": 2.72829,
+      "longitude": 101.70801
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "KUL14RD",
+     "description": "Departure fix, runway 14R heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 2.60262,
+      "longitude": 101.79222
+     },
+     "altitude_ft": 3100,
+     "flight_level": "3100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "PDG15",
+     "description": "Initial approach fix, 12 NM final runway 15 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -0.59186,
+      "longitude": 100.19456
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WIEE",
+     "description": "Minangkabau International Airport (Arrival, runway 15)",
+     "phase": "Final Approach",
+     "airway": "A457 / W22",
+     "position": {
+      "latitude": -0.78692,
+      "longitude": 100.281
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "PDG-KUL",
+   "corridor": "Malaysia - Sumatra",
+   "origin": {
+    "iata": "PDG",
+    "icao": "WIEE",
+    "airport": "Minangkabau International Airport",
+    "city": "Padang / Padang Pariaman"
+   },
+   "destination": {
+    "iata": "KUL",
+    "icao": "WMKK",
+    "airport": "Kuala Lumpur International Airport",
+    "city": "Sepang / Kuala Lumpur"
+   },
+   "distance_nm": 228,
+   "path_nm": 238,
+   "est_flight_duration_min": 53,
+   "daily_flights_avg": 3,
+   "ats_airway": "A457 / W22",
+   "departure_runway": "33",
+   "arrival_runway": "32L",
+   "cruise_level": "FL270",
+   "route_string": "WIEE/33 WMKK/32L",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/24_WIEE_WMKK.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIEE",
+     "description": "Minangkabau International Airport (Departure, runway 33)",
+     "phase": "SID / Initial Climb",
+     "airway": "A457 / W22",
+     "position": {
+      "latitude": -0.78692,
+      "longitude": 100.281
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "PDG33D",
+     "description": "Departure fix, runway 33 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -0.65277,
+      "longitude": 100.22155
+     },
+     "altitude_ft": 2900,
+     "flight_level": "2900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "KUL32LJ",
+     "description": "Arrival join point, 30° intercept to the runway 32L final (extrapolated)",
+     "phase": "STAR / Descent",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 2.46416,
+      "longitude": 101.83484
+     },
+     "altitude_ft": 5200,
+     "flight_level": "5200 FT",
+     "recommended_airspeed_kts": 220,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "KUL32L",
+     "description": "Initial approach fix, 12 NM final runway 32L (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 2.54725,
+      "longitude": 101.82932
+     },
+     "altitude_ft": 3600,
+     "flight_level": "3600 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 5,
+     "code": "WMKK",
+     "description": "Kuala Lumpur International Airport (Arrival, runway 32L)",
+     "phase": "Final Approach",
+     "airway": "A457 / W22",
+     "position": {
+      "latitude": 2.72829,
+      "longitude": 101.70801
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "KUL-KJT",
+   "corridor": "Malaysia - Java",
+   "origin": {
+    "iata": "KUL",
+    "icao": "WMKK",
+    "airport": "Kuala Lumpur International Airport",
+    "city": "Sepang / Kuala Lumpur"
+   },
+   "destination": {
+    "iata": "KJT",
+    "icao": "WICA",
+    "airport": "Kertajati International Airport",
+    "city": "Majalengka"
+   },
+   "distance_nm": 683,
+   "path_nm": 683,
+   "est_flight_duration_min": 118,
+   "daily_flights_avg": 3,
+   "ats_airway": "A464 / M635",
+   "departure_runway": "14R",
+   "arrival_runway": "14",
+   "cruise_level": "FL370",
+   "route_string": "WMKK/14R WICA/14",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/25_WMKK_WICA.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WMKK",
+     "description": "Kuala Lumpur International Airport (Departure, runway 14R)",
+     "phase": "SID / Initial Climb",
+     "airway": "A464 / M635",
+     "position": {
+      "latitude": 2.72829,
+      "longitude": 101.70801
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "KUL14RD",
+     "description": "Departure fix, runway 14R heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 2.60262,
+      "longitude": 101.79222
+     },
+     "altitude_ft": 3100,
+     "flight_level": "3100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "KJT14",
+     "description": "Initial approach fix, 12 NM final runway 14 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -6.4837,
+      "longitude": 108.02785
+     },
+     "altitude_ft": 3600,
+     "flight_level": "3600 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WICA",
+     "description": "Kertajati International Airport (Arrival, runway 14)",
+     "phase": "Final Approach",
+     "airway": "A464 / M635",
+     "position": {
+      "latitude": -6.64739,
+      "longitude": 108.16558
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "KJT-KUL",
+   "corridor": "Malaysia - Java",
+   "origin": {
+    "iata": "KJT",
+    "icao": "WICA",
+    "airport": "Kertajati International Airport",
+    "city": "Majalengka"
+   },
+   "destination": {
+    "iata": "KUL",
+    "icao": "WMKK",
+    "airport": "Kuala Lumpur International Airport",
+    "city": "Sepang / Kuala Lumpur"
+   },
+   "distance_nm": 683,
+   "path_nm": 683,
+   "est_flight_duration_min": 118,
+   "daily_flights_avg": 3,
+   "ats_airway": "A464 / M635",
+   "departure_runway": "32",
+   "arrival_runway": "32L",
+   "cruise_level": "FL360",
+   "route_string": "WICA/32 WMKK/32L",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/25_WICA_WMKK.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WICA",
+     "description": "Kertajati International Airport (Departure, runway 32)",
+     "phase": "SID / Initial Climb",
+     "airway": "A464 / M635",
+     "position": {
+      "latitude": -6.64739,
+      "longitude": 108.16558
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "KJT32D",
+     "description": "Departure fix, runway 32 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -6.53482,
+      "longitude": 108.07085
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "KUL32L",
+     "description": "Initial approach fix, 12 NM final runway 32L (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 2.54725,
+      "longitude": 101.82932
+     },
+     "altitude_ft": 3600,
+     "flight_level": "3600 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WMKK",
+     "description": "Kuala Lumpur International Airport (Arrival, runway 32L)",
+     "phase": "Final Approach",
+     "airway": "A464 / M635",
+     "position": {
+      "latitude": 2.72829,
+      "longitude": 101.70801
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "KUL-BDO",
+   "corridor": "Malaysia - Java",
+   "origin": {
+    "iata": "KUL",
+    "icao": "WMKK",
+    "airport": "Kuala Lumpur International Airport",
+    "city": "Sepang / Kuala Lumpur"
+   },
+   "destination": {
+    "iata": "BDO",
+    "icao": "WICC",
+    "airport": "Husein Sastranegara International Airport",
+    "city": "Bandung"
+   },
+   "distance_nm": 677,
+   "path_nm": 680,
+   "est_flight_duration_min": 117,
+   "daily_flights_avg": 3,
+   "ats_airway": "G579 / A585",
+   "departure_runway": "14R",
+   "arrival_runway": "11",
+   "cruise_level": "FL370",
+   "route_string": "WMKK/14R WICC/11",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/26_WMKK_WICC.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WMKK",
+     "description": "Kuala Lumpur International Airport (Departure, runway 14R)",
+     "phase": "SID / Initial Climb",
+     "airway": "G579 / A585",
+     "position": {
+      "latitude": 2.72829,
+      "longitude": 101.70801
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "KUL14RD",
+     "description": "Departure fix, runway 14R heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 2.60262,
+      "longitude": 101.79222
+     },
+     "altitude_ft": 3100,
+     "flight_level": "3100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "BDO11",
+     "description": "Initial approach fix, 12 NM final runway 11 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -6.83118,
+      "longitude": 107.3769
+     },
+     "altitude_ft": 5900,
+     "flight_level": "5900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WICC",
+     "description": "Husein Sastranegara International Airport (Arrival, runway 11)",
+     "phase": "Final Approach",
+     "airway": "G579 / A585",
+     "position": {
+      "latitude": -6.90062,
+      "longitude": 107.5765
+     },
+     "altitude_ft": 2400,
+     "flight_level": "2400 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "BDO-KUL",
+   "corridor": "Malaysia - Java",
+   "origin": {
+    "iata": "BDO",
+    "icao": "WICC",
+    "airport": "Husein Sastranegara International Airport",
+    "city": "Bandung"
+   },
+   "destination": {
+    "iata": "KUL",
+    "icao": "WMKK",
+    "airport": "Kuala Lumpur International Airport",
+    "city": "Sepang / Kuala Lumpur"
+   },
+   "distance_nm": 677,
+   "path_nm": 679,
+   "est_flight_duration_min": 117,
+   "daily_flights_avg": 3,
+   "ats_airway": "G579 / A585",
+   "departure_runway": "29",
+   "arrival_runway": "32L",
+   "cruise_level": "FL360",
+   "route_string": "WICC/29 WMKK/32L",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/26_WICC_WMKK.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WICC",
+     "description": "Husein Sastranegara International Airport (Departure, runway 29)",
+     "phase": "SID / Initial Climb",
+     "airway": "G579 / A585",
+     "position": {
+      "latitude": -6.90062,
+      "longitude": 107.5765
+     },
+     "altitude_ft": 2400,
+     "flight_level": "2400 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "BDO29D",
+     "description": "Departure fix, runway 29 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -6.85322,
+      "longitude": 107.44022
+     },
+     "altitude_ft": 5300,
+     "flight_level": "5300 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "KUL32L",
+     "description": "Initial approach fix, 12 NM final runway 32L (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 2.54725,
+      "longitude": 101.82932
+     },
+     "altitude_ft": 3600,
+     "flight_level": "3600 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WMKK",
+     "description": "Kuala Lumpur International Airport (Arrival, runway 32L)",
+     "phase": "Final Approach",
+     "airway": "G579 / A585",
+     "position": {
+      "latitude": 2.72829,
+      "longitude": 101.70801
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "KUL-HLP",
+   "corridor": "Malaysia - Java",
+   "origin": {
+    "iata": "KUL",
+    "icao": "WMKK",
+    "airport": "Kuala Lumpur International Airport",
+    "city": "Sepang / Kuala Lumpur"
+   },
+   "destination": {
+    "iata": "HLP",
+    "icao": "WIHH",
+    "airport": "Halim Perdanakusuma International Airport",
+    "city": "Jakarta"
+   },
+   "distance_nm": 623,
+   "path_nm": 637,
+   "est_flight_duration_min": 109,
+   "daily_flights_avg": 3,
+   "ats_airway": "G579 / A585",
+   "departure_runway": "14R",
+   "arrival_runway": "06",
+   "cruise_level": "FL370",
+   "route_string": "WMKK/14R WIHH/06",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/27_WMKK_WIHH.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WMKK",
+     "description": "Kuala Lumpur International Airport (Departure, runway 14R)",
+     "phase": "SID / Initial Climb",
+     "airway": "G579 / A585",
+     "position": {
+      "latitude": 2.72829,
+      "longitude": 101.70801
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "KUL14RD",
+     "description": "Departure fix, runway 14R heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 2.60262,
+      "longitude": 101.79222
+     },
+     "altitude_ft": 3100,
+     "flight_level": "3100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "HLP06J",
+     "description": "Arrival join point, 30° intercept to the runway 06 final (extrapolated)",
+     "phase": "STAR / Descent",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -6.3485,
+      "longitude": 106.61281
+     },
+     "altitude_ft": 5200,
+     "flight_level": "5200 FT",
+     "recommended_airspeed_kts": 220,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "HLP06",
+     "description": "Initial approach fix, 12 NM final runway 06 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -6.35605,
+      "longitude": 106.69626
+     },
+     "altitude_ft": 3600,
+     "flight_level": "3600 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 5,
+     "code": "WIHH",
+     "description": "Halim Perdanakusuma International Airport (Arrival, runway 06)",
+     "phase": "Final Approach",
+     "airway": "G579 / A585",
+     "position": {
+      "latitude": -6.26659,
+      "longitude": 106.89113
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "HLP-KUL",
+   "corridor": "Malaysia - Java",
+   "origin": {
+    "iata": "HLP",
+    "icao": "WIHH",
+    "airport": "Halim Perdanakusuma International Airport",
+    "city": "Jakarta"
+   },
+   "destination": {
+    "iata": "KUL",
+    "icao": "WMKK",
+    "airport": "Kuala Lumpur International Airport",
+    "city": "Sepang / Kuala Lumpur"
+   },
+   "distance_nm": 623,
+   "path_nm": 631,
+   "est_flight_duration_min": 109,
+   "daily_flights_avg": 3,
+   "ats_airway": "G579 / A585",
+   "departure_runway": "24",
+   "arrival_runway": "32L",
+   "cruise_level": "FL360",
+   "route_string": "WIHH/24 WMKK/32L",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/27_WIHH_WMKK.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIHH",
+     "description": "Halim Perdanakusuma International Airport (Departure, runway 24)",
+     "phase": "SID / Initial Climb",
+     "airway": "G579 / A585",
+     "position": {
+      "latitude": -6.26659,
+      "longitude": 106.89113
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "HLP24D",
+     "description": "Departure fix, runway 24 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -6.32812,
+      "longitude": 106.75712
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "KUL32L",
+     "description": "Initial approach fix, 12 NM final runway 32L (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 2.54725,
+      "longitude": 101.82932
+     },
+     "altitude_ft": 3600,
+     "flight_level": "3600 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WMKK",
+     "description": "Kuala Lumpur International Airport (Arrival, runway 32L)",
+     "phase": "Final Approach",
+     "airway": "G579 / A585",
+     "position": {
+      "latitude": 2.72829,
+      "longitude": 101.70801
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "KUL-SUB",
+   "corridor": "Malaysia - Java",
+   "origin": {
+    "iata": "KUL",
+    "icao": "WMKK",
+    "airport": "Kuala Lumpur International Airport",
+    "city": "Sepang / Kuala Lumpur"
+   },
+   "destination": {
+    "iata": "SUB",
+    "icao": "WARR",
+    "airport": "Juanda International Airport",
+    "city": "Surabaya"
+   },
+   "distance_nm": 899,
+   "path_nm": 902,
+   "est_flight_duration_min": 148,
+   "daily_flights_avg": 3,
+   "ats_airway": "A464 / M635",
+   "departure_runway": "14R",
+   "arrival_runway": "10",
+   "cruise_level": "FL370",
+   "route_string": "WMKK/14R WARR/10",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/28_WMKK_WARR.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WMKK",
+     "description": "Kuala Lumpur International Airport (Departure, runway 14R)",
+     "phase": "SID / Initial Climb",
+     "airway": "A464 / M635",
+     "position": {
+      "latitude": 2.72829,
+      "longitude": 101.70801
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "KUL14RD",
+     "description": "Departure fix, runway 14R heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 2.60262,
+      "longitude": 101.79222
+     },
+     "altitude_ft": 3100,
+     "flight_level": "3100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "SUB10",
+     "description": "Initial approach fix, 12 NM final runway 10 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -7.34532,
+      "longitude": 112.57461
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WARR",
+     "description": "Juanda International Airport (Arrival, runway 10)",
+     "phase": "Final Approach",
+     "airway": "A464 / M635",
+     "position": {
+      "latitude": -7.37985,
+      "longitude": 112.7869
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "SUB-KUL",
+   "corridor": "Malaysia - Java",
+   "origin": {
+    "iata": "SUB",
+    "icao": "WARR",
+    "airport": "Juanda International Airport",
+    "city": "Surabaya"
+   },
+   "destination": {
+    "iata": "KUL",
+    "icao": "WMKK",
+    "airport": "Kuala Lumpur International Airport",
+    "city": "Sepang / Kuala Lumpur"
+   },
+   "distance_nm": 899,
+   "path_nm": 901,
+   "est_flight_duration_min": 148,
+   "daily_flights_avg": 3,
+   "ats_airway": "A464 / M635",
+   "departure_runway": "28",
+   "arrival_runway": "32L",
+   "cruise_level": "FL360",
+   "route_string": "WARR/28 WMKK/32L",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/28_WARR_WMKK.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WARR",
+     "description": "Juanda International Airport (Departure, runway 28)",
+     "phase": "SID / Initial Climb",
+     "airway": "A464 / M635",
+     "position": {
+      "latitude": -7.37985,
+      "longitude": 112.7869
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "SUB28D",
+     "description": "Departure fix, runway 28 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -7.35611,
+      "longitude": 112.6409
+     },
+     "altitude_ft": 2900,
+     "flight_level": "2900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "KUL32L",
+     "description": "Initial approach fix, 12 NM final runway 32L (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 2.54725,
+      "longitude": 101.82932
+     },
+     "altitude_ft": 3600,
+     "flight_level": "3600 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WMKK",
+     "description": "Kuala Lumpur International Airport (Arrival, runway 32L)",
+     "phase": "Final Approach",
+     "airway": "A464 / M635",
+     "position": {
+      "latitude": 2.72829,
+      "longitude": 101.70801
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "KUL-DPS",
+   "corridor": "Malaysia - Bali",
+   "origin": {
+    "iata": "KUL",
+    "icao": "WMKK",
+    "airport": "Kuala Lumpur International Airport",
+    "city": "Sepang / Kuala Lumpur"
+   },
+   "destination": {
+    "iata": "DPS",
+    "icao": "WADD",
+    "airport": "I Gusti Ngurah Rai International Airport",
+    "city": "Denpasar, Bali"
+   },
+   "distance_nm": 1060,
+   "path_nm": 1064,
+   "est_flight_duration_min": 171,
+   "daily_flights_avg": 3,
+   "ats_airway": "A464 / M635",
+   "departure_runway": "14R",
+   "arrival_runway": "09",
+   "cruise_level": "FL370",
+   "route_string": "WMKK/14R WADD/09",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/29_WMKK_WADD.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WMKK",
+     "description": "Kuala Lumpur International Airport (Departure, runway 14R)",
+     "phase": "SID / Initial Climb",
+     "airway": "A464 / M635",
+     "position": {
+      "latitude": 2.72829,
+      "longitude": 101.70801
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "KUL14RD",
+     "description": "Departure fix, runway 14R heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 2.60262,
+      "longitude": 101.79222
+     },
+     "altitude_ft": 3100,
+     "flight_level": "3100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "DPS09",
+     "description": "Initial approach fix, 12 NM final runway 09 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -8.75691,
+      "longitude": 114.95176
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WADD",
+     "description": "I Gusti Ngurah Rai International Airport (Arrival, runway 09)",
+     "phase": "Final Approach",
+     "airway": "A464 / M635",
+     "position": {
+      "latitude": -8.7484,
+      "longitude": 115.16746
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "DPS-KUL",
+   "corridor": "Malaysia - Bali",
+   "origin": {
+    "iata": "DPS",
+    "icao": "WADD",
+    "airport": "I Gusti Ngurah Rai International Airport",
+    "city": "Denpasar, Bali"
+   },
+   "destination": {
+    "iata": "KUL",
+    "icao": "WMKK",
+    "airport": "Kuala Lumpur International Airport",
+    "city": "Sepang / Kuala Lumpur"
+   },
+   "distance_nm": 1060,
+   "path_nm": 1063,
+   "est_flight_duration_min": 171,
+   "daily_flights_avg": 3,
+   "ats_airway": "A464 / M635",
+   "departure_runway": "27",
+   "arrival_runway": "32L",
+   "cruise_level": "FL360",
+   "route_string": "WADD/27 WMKK/32L",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/29_WADD_WMKK.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WADD",
+     "description": "I Gusti Ngurah Rai International Airport (Departure, runway 27)",
+     "phase": "SID / Initial Climb",
+     "airway": "A464 / M635",
+     "position": {
+      "latitude": -8.7484,
+      "longitude": 115.16746
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "DPS27D",
+     "description": "Departure fix, runway 27 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -8.75426,
+      "longitude": 115.01912
+     },
+     "altitude_ft": 2900,
+     "flight_level": "2900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "KUL32L",
+     "description": "Initial approach fix, 12 NM final runway 32L (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 2.54725,
+      "longitude": 101.82932
+     },
+     "altitude_ft": 3600,
+     "flight_level": "3600 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WMKK",
+     "description": "Kuala Lumpur International Airport (Arrival, runway 32L)",
+     "phase": "Final Approach",
+     "airway": "A464 / M635",
+     "position": {
+      "latitude": 2.72829,
+      "longitude": 101.70801
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "KUL-YIA",
+   "corridor": "Malaysia - Java",
+   "origin": {
+    "iata": "KUL",
+    "icao": "WMKK",
+    "airport": "Kuala Lumpur International Airport",
+    "city": "Sepang / Kuala Lumpur"
+   },
+   "destination": {
+    "iata": "YIA",
+    "icao": "WAHI",
+    "airport": "Yogyakarta International Airport",
+    "city": "Kulon Progo / Yogyakarta"
+   },
+   "distance_nm": 811,
+   "path_nm": 813,
+   "est_flight_duration_min": 136,
+   "daily_flights_avg": 3,
+   "ats_airway": "G579 / W17",
+   "departure_runway": "14R",
+   "arrival_runway": "11",
+   "cruise_level": "FL370",
+   "route_string": "WMKK/14R WAHI/11",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/59_WMKK_WAHI.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WMKK",
+     "description": "Kuala Lumpur International Airport (Departure, runway 14R)",
+     "phase": "SID / Initial Climb",
+     "airway": "G579 / W17",
+     "position": {
+      "latitude": 2.72829,
+      "longitude": 101.70801
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "KUL14RD",
+     "description": "Departure fix, runway 14R heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 2.60262,
+      "longitude": 101.79222
+     },
+     "altitude_ft": 3100,
+     "flight_level": "3100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "YIA11",
+     "description": "Initial approach fix, 12 NM final runway 11 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -7.8312,
+      "longitude": 109.85407
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WAHI",
+     "description": "Yogyakarta International Airport (Arrival, runway 11)",
+     "phase": "Final Approach",
+     "airway": "G579 / W17",
+     "position": {
+      "latitude": -7.90531,
+      "longitude": 110.05725
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "YIA-KUL",
+   "corridor": "Malaysia - Java",
+   "origin": {
+    "iata": "YIA",
+    "icao": "WAHI",
+    "airport": "Yogyakarta International Airport",
+    "city": "Kulon Progo / Yogyakarta"
+   },
+   "destination": {
+    "iata": "KUL",
+    "icao": "WMKK",
+    "airport": "Kuala Lumpur International Airport",
+    "city": "Sepang / Kuala Lumpur"
+   },
+   "distance_nm": 811,
+   "path_nm": 812,
+   "est_flight_duration_min": 136,
+   "daily_flights_avg": 3,
+   "ats_airway": "G579 / W17",
+   "departure_runway": "29",
+   "arrival_runway": "32L",
+   "cruise_level": "FL360",
+   "route_string": "WAHI/29 WMKK/32L",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/59_WAHI_WMKK.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WAHI",
+     "description": "Yogyakarta International Airport (Departure, runway 29)",
+     "phase": "SID / Initial Climb",
+     "airway": "G579 / W17",
+     "position": {
+      "latitude": -7.90531,
+      "longitude": 110.05725
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "YIA29D",
+     "description": "Departure fix, runway 29 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -7.85423,
+      "longitude": 109.91717
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "KUL32L",
+     "description": "Initial approach fix, 12 NM final runway 32L (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 2.54725,
+      "longitude": 101.82932
+     },
+     "altitude_ft": 3600,
+     "flight_level": "3600 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WMKK",
+     "description": "Kuala Lumpur International Airport (Arrival, runway 32L)",
+     "phase": "Final Approach",
+     "airway": "G579 / W17",
+     "position": {
+      "latitude": 2.72829,
+      "longitude": 101.70801
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "KUL-UPG",
+   "corridor": "Malaysia - Sulawesi",
+   "origin": {
+    "iata": "KUL",
+    "icao": "WMKK",
+    "airport": "Kuala Lumpur International Airport",
+    "city": "Sepang / Kuala Lumpur"
+   },
+   "destination": {
+    "iata": "UPG",
+    "icao": "WAAA",
+    "airport": "Sultan Hasanuddin International Airport",
+    "city": "Makassar / Maros"
+   },
+   "distance_nm": 1168,
+   "path_nm": 1183,
+   "est_flight_duration_min": 187,
+   "daily_flights_avg": 3,
+   "ats_airway": "A464 / M774",
+   "departure_runway": "14R",
+   "arrival_runway": "03",
+   "cruise_level": "FL370",
+   "route_string": "WMKK/14R WAAA/03",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/60_WMKK_WAAA.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WMKK",
+     "description": "Kuala Lumpur International Airport (Departure, runway 14R)",
+     "phase": "SID / Initial Climb",
+     "airway": "A464 / M774",
+     "position": {
+      "latitude": 2.72829,
+      "longitude": 101.70801
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "KUL14RD",
+     "description": "Departure fix, runway 14R heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 2.60262,
+      "longitude": 101.79222
+     },
+     "altitude_ft": 3100,
+     "flight_level": "3100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "UPG03J",
+     "description": "Arrival join point, 30° intercept to the runway 03 final (extrapolated)",
+     "phase": "STAR / Descent",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -5.30726,
+      "longitude": 119.37161
+     },
+     "altitude_ft": 5100,
+     "flight_level": "5100 FT",
+     "recommended_airspeed_kts": 220,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "UPG03",
+     "description": "Initial approach fix, 12 NM final runway 03 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -5.2655,
+      "longitude": 119.44397
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 5,
+     "code": "WAAA",
+     "description": "Sultan Hasanuddin International Airport (Arrival, runway 03)",
+     "phase": "Final Approach",
+     "airway": "A464 / M774",
+     "position": {
+      "latitude": -5.08016,
+      "longitude": 119.551
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "UPG-KUL",
+   "corridor": "Malaysia - Sulawesi",
+   "origin": {
+    "iata": "UPG",
+    "icao": "WAAA",
+    "airport": "Sultan Hasanuddin International Airport",
+    "city": "Makassar / Maros"
+   },
+   "destination": {
+    "iata": "KUL",
+    "icao": "WMKK",
+    "airport": "Kuala Lumpur International Airport",
+    "city": "Sepang / Kuala Lumpur"
+   },
+   "distance_nm": 1168,
+   "path_nm": 1178,
+   "est_flight_duration_min": 187,
+   "daily_flights_avg": 3,
+   "ats_airway": "A464 / M774",
+   "departure_runway": "21",
+   "arrival_runway": "32L",
+   "cruise_level": "FL360",
+   "route_string": "WAAA/21 WMKK/32L",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/60_WAAA_WMKK.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WAAA",
+     "description": "Sultan Hasanuddin International Airport (Departure, runway 21)",
+     "phase": "SID / Initial Climb",
+     "airway": "A464 / M774",
+     "position": {
+      "latitude": -5.08016,
+      "longitude": 119.551
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "UPG21D",
+     "description": "Departure fix, runway 21 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -5.20775,
+      "longitude": 119.47733
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "KUL32L",
+     "description": "Initial approach fix, 12 NM final runway 32L (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 2.54725,
+      "longitude": 101.82932
+     },
+     "altitude_ft": 3600,
+     "flight_level": "3600 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WMKK",
+     "description": "Kuala Lumpur International Airport (Arrival, runway 32L)",
+     "phase": "Final Approach",
+     "airway": "A464 / M774",
+     "position": {
+      "latitude": 2.72829,
+      "longitude": 101.70801
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "BDO-KJT",
+   "corridor": "Java - Java",
+   "origin": {
+    "iata": "BDO",
+    "icao": "WICC",
+    "airport": "Husein Sastranegara International Airport",
+    "city": "Bandung"
+   },
+   "destination": {
+    "iata": "KJT",
+    "icao": "WICA",
+    "airport": "Kertajati International Airport",
+    "city": "Majalengka"
+   },
+   "distance_nm": 38,
+   "path_nm": 59,
+   "est_flight_duration_min": 28,
+   "daily_flights_avg": 2,
+   "ats_airway": "direct",
+   "departure_runway": "11",
+   "arrival_runway": "14",
+   "cruise_level": "7000 ft",
+   "route_string": "WICC/11 WICA/14",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/61_WICC_WICA.json",
+    "note": "Straight between Bandung and Kertajati over charted fixes, for turboprops"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WICC",
+     "description": "Husein Sastranegara International Airport (Departure, runway 11)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": -6.90062,
+      "longitude": 107.5765
+     },
+     "altitude_ft": 2400,
+     "flight_level": "2400 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "BDO11D",
+     "description": "Departure fix, runway 11 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -6.94799,
+      "longitude": 107.71281
+     },
+     "altitude_ft": 5300,
+     "flight_level": "5300 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "KJT14J",
+     "description": "Arrival join point, 30° intercept to the runway 14 final (extrapolated)",
+     "phase": "STAR / Descent",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -6.45507,
+      "longitude": 107.94915
+     },
+     "altitude_ft": 5200,
+     "flight_level": "5200 FT",
+     "recommended_airspeed_kts": 220,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "KJT14",
+     "description": "Initial approach fix, 12 NM final runway 14 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -6.4837,
+      "longitude": 108.02785
+     },
+     "altitude_ft": 3600,
+     "flight_level": "3600 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 5,
+     "code": "WICA",
+     "description": "Kertajati International Airport (Arrival, runway 14)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": -6.64739,
+      "longitude": 108.16558
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "KJT-BDO",
+   "corridor": "Java - Java",
+   "origin": {
+    "iata": "KJT",
+    "icao": "WICA",
+    "airport": "Kertajati International Airport",
+    "city": "Majalengka"
+   },
+   "destination": {
+    "iata": "BDO",
+    "icao": "WICC",
+    "airport": "Husein Sastranegara International Airport",
+    "city": "Bandung"
+   },
+   "distance_nm": 38,
+   "path_nm": 55,
+   "est_flight_duration_min": 28,
+   "daily_flights_avg": 2,
+   "ats_airway": "direct",
+   "departure_runway": "32",
+   "arrival_runway": "29",
+   "cruise_level": "6000 ft",
+   "route_string": "WICA/32 WICC/29",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/61_WICA_WICC.json",
+    "note": "Straight between Bandung and Kertajati over charted fixes, for turboprops"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WICA",
+     "description": "Kertajati International Airport (Departure, runway 32)",
+     "phase": "SID / Initial Climb",
+     "airway": "direct",
+     "position": {
+      "latitude": -6.64739,
+      "longitude": 108.16558
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "KJT32D",
+     "description": "Departure fix, runway 32 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -6.53482,
+      "longitude": 108.07085
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "BDO29J",
+     "description": "Arrival join point, 30° intercept to the runway 29 final (extrapolated)",
+     "phase": "Cruise",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -6.95452,
+      "longitude": 107.8586
+     },
+     "altitude_ft": 6000,
+     "flight_level": "6000 FT",
+     "recommended_airspeed_kts": 220,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "BDO29",
+     "description": "Initial approach fix, 12 NM final runway 29 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -6.96999,
+      "longitude": 107.77616
+     },
+     "altitude_ft": 5900,
+     "flight_level": "5900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 5,
+     "code": "WICC",
+     "description": "Husein Sastranegara International Airport (Arrival, runway 29)",
+     "phase": "Final Approach",
+     "airway": "direct",
+     "position": {
+      "latitude": -6.90062,
+      "longitude": 107.5765
+     },
+     "altitude_ft": 2400,
+     "flight_level": "2400 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "HLP-SIN",
+   "corridor": "Jakarta - Singapore",
+   "origin": {
+    "iata": "HLP",
+    "icao": "WIHH",
+    "airport": "Halim Perdanakusuma International Airport",
+    "city": "Jakarta"
+   },
+   "destination": {
+    "iata": "SIN",
+    "icao": "WSSS",
+    "airport": "Singapore Changi Airport",
+    "city": "Singapore"
+   },
+   "distance_nm": 489,
+   "path_nm": 501,
+   "est_flight_duration_min": 90,
+   "daily_flights_avg": 3,
+   "ats_airway": "G579",
+   "departure_runway": "06",
+   "arrival_runway": "02C",
+   "cruise_level": "FL360",
+   "route_string": "WIHH/06 WSSS/02C",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/62_WIHH_WSSS.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIHH",
+     "description": "Halim Perdanakusuma International Airport (Departure, runway 06)",
+     "phase": "SID / Initial Climb",
+     "airway": "G579",
+     "position": {
+      "latitude": -6.26659,
+      "longitude": 106.89113
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "HLP06D",
+     "description": "Departure fix, runway 06 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -6.20503,
+      "longitude": 107.02512
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "SIN02C",
+     "description": "Initial approach fix, 12 NM final runway 02C (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 1.14463,
+      "longitude": 103.90756
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WSSS",
+     "description": "Singapore Changi Airport (Arrival, runway 02C)",
+     "phase": "Final Approach",
+     "airway": "G579",
+     "position": {
+      "latitude": 1.34546,
+      "longitude": 103.992
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "SIN-HLP",
+   "corridor": "Jakarta - Singapore",
+   "origin": {
+    "iata": "SIN",
+    "icao": "WSSS",
+    "airport": "Singapore Changi Airport",
+    "city": "Singapore"
+   },
+   "destination": {
+    "iata": "HLP",
+    "icao": "WIHH",
+    "airport": "Halim Perdanakusuma International Airport",
+    "city": "Jakarta"
+   },
+   "distance_nm": 489,
+   "path_nm": 506,
+   "est_flight_duration_min": 90,
+   "daily_flights_avg": 3,
+   "ats_airway": "G579",
+   "departure_runway": "20C",
+   "arrival_runway": "24",
+   "cruise_level": "FL370",
+   "route_string": "WSSS/20C WIHH/24",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/62_WSSS_WIHH.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WSSS",
+     "description": "Singapore Changi Airport (Departure, runway 20C)",
+     "phase": "SID / Initial Climb",
+     "airway": "G579",
+     "position": {
+      "latitude": 1.34546,
+      "longitude": 103.992
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "SIN20CD",
+     "description": "Departure fix, runway 20C heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 1.20605,
+      "longitude": 103.93338
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "HLP24J",
+     "description": "Arrival join point, 30° intercept to the runway 24 final (extrapolated)",
+     "phase": "STAR / Descent",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -6.10901,
+      "longitude": 107.13422
+     },
+     "altitude_ft": 5200,
+     "flight_level": "5200 FT",
+     "recommended_airspeed_kts": 220,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "HLP24",
+     "description": "Initial approach fix, 12 NM final runway 24 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -6.17706,
+      "longitude": 107.08594
+     },
+     "altitude_ft": 3600,
+     "flight_level": "3600 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 5,
+     "code": "WIHH",
+     "description": "Halim Perdanakusuma International Airport (Arrival, runway 24)",
+     "phase": "Final Approach",
+     "airway": "G579",
+     "position": {
+      "latitude": -6.26659,
+      "longitude": 106.89113
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "HLP-DPS",
+   "corridor": "Java - Bali",
+   "origin": {
+    "iata": "HLP",
+    "icao": "WIHH",
+    "airport": "Halim Perdanakusuma International Airport",
+    "city": "Jakarta"
+   },
+   "destination": {
+    "iata": "DPS",
+    "icao": "WADD",
+    "airport": "I Gusti Ngurah Rai International Airport",
+    "city": "Denpasar, Bali"
+   },
+   "distance_nm": 515,
+   "path_nm": 518,
+   "est_flight_duration_min": 94,
+   "daily_flights_avg": 3,
+   "ats_airway": "W45",
+   "departure_runway": "06",
+   "arrival_runway": "09",
+   "cruise_level": "FL370",
+   "route_string": "WIHH/06 WADD/09",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/65_WIHH_WADD.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIHH",
+     "description": "Halim Perdanakusuma International Airport (Departure, runway 06)",
+     "phase": "SID / Initial Climb",
+     "airway": "W45",
+     "position": {
+      "latitude": -6.26659,
+      "longitude": 106.89113
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "HLP06D",
+     "description": "Departure fix, runway 06 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -6.20503,
+      "longitude": 107.02512
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "DPS09",
+     "description": "Initial approach fix, 12 NM final runway 09 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -8.75691,
+      "longitude": 114.95176
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WADD",
+     "description": "I Gusti Ngurah Rai International Airport (Arrival, runway 09)",
+     "phase": "Final Approach",
+     "airway": "W45",
+     "position": {
+      "latitude": -8.7484,
+      "longitude": 115.16746
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "DPS-HLP",
+   "corridor": "Java - Bali",
+   "origin": {
+    "iata": "DPS",
+    "icao": "WADD",
+    "airport": "I Gusti Ngurah Rai International Airport",
+    "city": "Denpasar, Bali"
+   },
+   "destination": {
+    "iata": "HLP",
+    "icao": "WIHH",
+    "airport": "Halim Perdanakusuma International Airport",
+    "city": "Jakarta"
+   },
+   "distance_nm": 515,
+   "path_nm": 519,
+   "est_flight_duration_min": 94,
+   "daily_flights_avg": 3,
+   "ats_airway": "W45",
+   "departure_runway": "27",
+   "arrival_runway": "24",
+   "cruise_level": "FL360",
+   "route_string": "WADD/27 WIHH/24",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/65_WADD_WIHH.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WADD",
+     "description": "I Gusti Ngurah Rai International Airport (Departure, runway 27)",
+     "phase": "SID / Initial Climb",
+     "airway": "W45",
+     "position": {
+      "latitude": -8.7484,
+      "longitude": 115.16746
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "DPS27D",
+     "description": "Departure fix, runway 27 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -8.75426,
+      "longitude": 115.01912
+     },
+     "altitude_ft": 2900,
+     "flight_level": "2900 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "HLP24",
+     "description": "Initial approach fix, 12 NM final runway 24 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -6.17706,
+      "longitude": 107.08594
+     },
+     "altitude_ft": 3600,
+     "flight_level": "3600 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WIHH",
+     "description": "Halim Perdanakusuma International Airport (Arrival, runway 24)",
+     "phase": "Final Approach",
+     "airway": "W45",
+     "position": {
+      "latitude": -6.26659,
+      "longitude": 106.89113
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "HLP-UPG",
+   "corridor": "Java - Sulawesi",
+   "origin": {
+    "iata": "HLP",
+    "icao": "WIHH",
+    "airport": "Halim Perdanakusuma International Airport",
+    "city": "Jakarta"
+   },
+   "destination": {
+    "iata": "UPG",
+    "icao": "WAAA",
+    "airport": "Sultan Hasanuddin International Airport",
+    "city": "Makassar / Maros"
+   },
+   "distance_nm": 760,
+   "path_nm": 766,
+   "est_flight_duration_min": 129,
+   "daily_flights_avg": 3,
+   "ats_airway": "G461 / W52",
+   "departure_runway": "06",
+   "arrival_runway": "03",
+   "cruise_level": "FL370",
+   "route_string": "WIHH/06 WAAA/03",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/67_WIHH_WAAA.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIHH",
+     "description": "Halim Perdanakusuma International Airport (Departure, runway 06)",
+     "phase": "SID / Initial Climb",
+     "airway": "G461 / W52",
+     "position": {
+      "latitude": -6.26659,
+      "longitude": 106.89113
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "HLP06D",
+     "description": "Departure fix, runway 06 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -6.20503,
+      "longitude": 107.02512
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "UPG03",
+     "description": "Initial approach fix, 12 NM final runway 03 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -5.2655,
+      "longitude": 119.44397
+     },
+     "altitude_ft": 3500,
+     "flight_level": "3500 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WAAA",
+     "description": "Sultan Hasanuddin International Airport (Arrival, runway 03)",
+     "phase": "Final Approach",
+     "airway": "G461 / W52",
+     "position": {
+      "latitude": -5.08016,
+      "longitude": 119.551
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "UPG-HLP",
+   "corridor": "Java - Sulawesi",
+   "origin": {
+    "iata": "UPG",
+    "icao": "WAAA",
+    "airport": "Sultan Hasanuddin International Airport",
+    "city": "Makassar / Maros"
+   },
+   "destination": {
+    "iata": "HLP",
+    "icao": "WIHH",
+    "airport": "Halim Perdanakusuma International Airport",
+    "city": "Jakarta"
+   },
+   "distance_nm": 760,
+   "path_nm": 764,
+   "est_flight_duration_min": 129,
+   "daily_flights_avg": 3,
+   "ats_airway": "G461 / W52",
+   "departure_runway": "21",
+   "arrival_runway": "24",
+   "cruise_level": "FL360",
+   "route_string": "WAAA/21 WIHH/24",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/67_WAAA_WIHH.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WAAA",
+     "description": "Sultan Hasanuddin International Airport (Departure, runway 21)",
+     "phase": "SID / Initial Climb",
+     "airway": "G461 / W52",
+     "position": {
+      "latitude": -5.08016,
+      "longitude": 119.551
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "UPG21D",
+     "description": "Departure fix, runway 21 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -5.20775,
+      "longitude": 119.47733
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "HLP24",
+     "description": "Initial approach fix, 12 NM final runway 24 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -6.17706,
+      "longitude": 107.08594
+     },
+     "altitude_ft": 3600,
+     "flight_level": "3600 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WIHH",
+     "description": "Halim Perdanakusuma International Airport (Arrival, runway 24)",
+     "phase": "Final Approach",
+     "airway": "G461 / W52",
      "position": {
       "latitude": -6.26659,
       "longitude": 106.89113

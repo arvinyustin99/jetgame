@@ -1,0 +1,61 @@
+{
+  "note": "v2.0: WIHH to WAHI on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY06": {
+        "next": [
+          "PW"
+        ]
+      },
+      "PW": {
+        "next": [
+          "BND"
+        ]
+      },
+      "BND": {
+        "next": [
+          "CLP"
+        ]
+      },
+      "CLP": {
+        "next": [
+          "WAHI"
+        ]
+      },
+      "WAHI": {
+        "next": [
+          "RWY29"
+        ]
+      }
+    },
+    "02": {
+      "RWY24": {
+        "next": [
+          "PW"
+        ]
+      },
+      "PW": {
+        "next": [
+          "BND"
+        ]
+      },
+      "BND": {
+        "next": [
+          "CLP"
+        ]
+      },
+      "CLP": {
+        "next": [
+          "WAHI"
+        ]
+      },
+      "WAHI": {
+        "next": [
+          "RWY11"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

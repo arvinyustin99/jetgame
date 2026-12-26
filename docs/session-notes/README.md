@@ -9,7 +9,7 @@ Collected 2026-12-24 at v1.22 (commit `fcd9a88`), before the 13 side sessions we
 
 | Item | Detail |
 |---|---|
-| **KUL (WMKK) and DJJ (WAJJ)** | Asked for on 2026-12-17 with routes KUL to KNO / CGK / SIN and DJJ to CGK / UPG. The map is ready; neither airport is built. DJJ: read `original-notes/east-map-handover.md` first. |
+| **DJJ (WAJJ)** | Asked for on 2026-12-17 with routes to CGK / UPG (KUL, asked for with it, is done in v2.0). The map is ready; the airport is not built. Read `original-notes/east-map-handover.md` first. |
 | **M774 KEVOK → TRIBO** | 331 NM without a fix. Needs AIP Indonesia ENR 3.3 (M774), the ENR 6 chart, or AirNav exports for WAGI / WAGS / WIOK. |
 | **T9 / T14 west of BUTNU** | No fix lists supplied, so CGK ⇄ MDC flies ABILO → BUTNU direct. |
 | **CGK 07L and 24** | No arrivals since the v1.16 charts. The supplied 07L departures also have no CA 2A or DOLTA 2A: check the source. |
@@ -116,3 +116,4 @@ Settled on 2026-12-24: `VIDUT` in TAROS 1D was a typo for `VIGUD`. The two-line 
 | North Sulawesi | Manado and four islands, reefs, fixed schedule | v1.14 |
 | Collapsed islands | 1,308 islands restored | v1.14 |
 | WSSS new SIDs/STARs | Changi set, new CGK charts, Bandung crash, clouds, volcanoes, Krakatau, sun, time zones | v1.14–1.22 |
+| HLP charts, KUL network | WIHH charts with VOR approaches for turboprops, enroute files 23-29 and 59-67, wide-body stands | v2.0 |

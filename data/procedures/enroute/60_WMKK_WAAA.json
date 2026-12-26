@@ -1,0 +1,171 @@
+{
+  "note": "v2.0: WMKK to WAAA on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY32L": {
+        "next": [
+          "RUSBU"
+        ]
+      },
+      "RUSBU": {
+        "next": [
+          "TOPOR"
+        ]
+      },
+      "TOPOR": {
+        "next": [
+          "ARAMA"
+        ]
+      },
+      "ARAMA": {
+        "next": [
+          "SJ35"
+        ]
+      },
+      "SJ35": {
+        "next": [
+          "LELIB"
+        ]
+      },
+      "LELIB": {
+        "next": [
+          "MASNI"
+        ]
+      },
+      "MASNI": {
+        "next": [
+          "SJ"
+        ]
+      },
+      "SJ": {
+        "next": [
+          "TPG"
+        ]
+      },
+      "TPG": {
+        "next": [
+          "OBDOS"
+        ]
+      },
+      "OBDOS": {
+        "next": [
+          "OLVES"
+        ]
+      },
+      "OLVES": {
+        "next": [
+          "LAWIB"
+        ]
+      },
+      "LAWIB": {
+        "next": [
+          "TRIBO"
+        ]
+      },
+      "TRIBO": {
+        "next": [
+          "KEVOK"
+        ]
+      },
+      "KEVOK": {
+        "next": [
+          "WAAA"
+        ]
+      },
+      "WAAA": {
+        "next": [
+          "RWY03"
+        ]
+      }
+    },
+    "02": {
+      "RWY14L": {
+        "next": [
+          "RUSBU"
+        ]
+      },
+      "RUSBU": {
+        "next": [
+          "TOPOR"
+        ]
+      },
+      "TOPOR": {
+        "next": [
+          "ARAMA"
+        ]
+      },
+      "ARAMA": {
+        "next": [
+          "SJ35"
+        ]
+      },
+      "SJ35": {
+        "next": [
+          "LELIB"
+        ]
+      },
+      "LELIB": {
+        "next": [
+          "MASNI"
+        ]
+      },
+      "MASNI": {
+        "next": [
+          "SJ"
+        ]
+      },
+      "SJ": {
+        "next": [
+          "TPG"
+        ]
+      },
+      "TPG": {
+        "next": [
+          "OBDOS"
+        ]
+      },
+      "OBDOS": {
+        "next": [
+          "BAVUS"
+        ]
+      },
+      "BAVUS": {
+        "next": [
+          "PNK"
+        ]
+      },
+      "PNK": {
+        "next": [
+          "TEPEV"
+        ]
+      },
+      "TEPEV": {
+        "next": [
+          "ENPIN"
+        ]
+      },
+      "ENPIN": {
+        "next": [
+          "BDM"
+        ]
+      },
+      "BDM": {
+        "next": [
+          "GURNI"
+        ]
+      },
+      "GURNI": {
+        "next": [
+          "WAAA"
+        ]
+      },
+      "WAAA": {
+        "next": [
+          "RWY03"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

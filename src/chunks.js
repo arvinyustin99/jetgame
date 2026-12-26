@@ -4,6 +4,7 @@ import { applyLandcover } from './landcover.js';
 import { project, WEST } from './geo.js';
 import { VOLCANOES } from './steam.js';
 import { HouseMap } from './houses.js';
+import { litWindows } from './windows.js';
 
 // v1.12 (second round): terrain shown finer around airports in dramatic country (BDO: the Bandung basin ringed by
 // volcanoes, 60 m heights). Inside r the camera keeps the 50 m grid up to 1,800 m above the ground and the 100 m grid
@@ -40,7 +41,7 @@ export class TerrainChunks {
     this.treeMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
     this.bldGeo = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
     this.houses = new HouseMap(field.airports || []); // v2.0: the real houses round SUB, KJT, DPS and LOP
-    this.bldMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+    this.bldMat = new THREE.MeshLambertMaterial({ color: 0xffffff }); litWindows(this.bldMat, 2, 'town');
     // v1.11 oil palm estates (field.palmBlock): a cheap layer of flat 100 m block tiles painted with the
     // brick-pattern crowns, shown below 10,000 ft only (above it the estates are just the terrain colour), and
     // real palm trees on the nearest tiles when low

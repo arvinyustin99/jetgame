@@ -427,7 +427,7 @@ export const SPECS = {
       ...link('K', 2412, 160, 30),
     ],
     pads: { '06': [-40, 14, 100], 24: [-40, 14, 110] }, notEntry: { '06': (s) => s > 2100, 24: (s) => s < 1100 || (s > 2300 && s < 2800) },
-    stands: [...row(-289, [834, 874, 914, 963, 1004, 1045, 1086, 1126, 1166, 1208, 1247, 1288, 1327, 1367, 1408, 1448], 'TERMINAL', 'N', '').map((g, i) => ({ ...g, term: i < 8 ? 'TERMINAL' : 'REMOTE' })), ...row(302, [1689, 1755, 1827, 1899, 1972, 2044], 'REMOTE', 'S', 'S')],
+    stands: [...row(-289, [834, 874, 914, 963, 1004, 1045, 1086, 1126, 1166, 1208, 1247, 1288, 1327, 1367, 1408, 1448], 'TERMINAL', 'N', '', 1, { spanM: 38 }).map((g, i) => ({ ...g, term: i < 8 ? 'TERMINAL' : 'REMOTE' })), ...row(302, [1689, 1755, 1827, 1899, 1972, 2044], 'REMOTE', 'S', 'S', 1, { spanM: 66 })],
     noBridges: true,
     paved: [
       { name: 'TURN PAD 06', sc: [[-5, -20], [-5, -75], [105, -75], [186, -20]] }, { name: 'TURN PAD 24', sc: [[2800, -20], [2885, -76], [2993, -76], [2993, -20]] },
@@ -759,7 +759,7 @@ export function build(icao, S) {
   const structures = {
     note: `${S.v || 'v2.0'}: ${S.name} (${icao}) from tools/osm-airports.mjs: OpenStreetMap outlines and roofs measured on Esri World Imagery, in metres east / north of the ARP ("en"). ${RWS.map((r) => `Runway ${r.idents.join('/')} ${r.lengthM} m x ${r.width} m`).join(', ')}; taxiway widths from the owner's brief.`,
     noseAlongLead: true, cargoVillage: false, ...(S.noBridges ? { jetbridges: { skipStands: gates.map((g) => g.id) } } : {}), ...(S.shore ? { shore: true } : {}), runwayWidthM: { all: S.width || RWS[0].width },
-    stands: Object.fromEntries(gates.map((g) => [g.id, { terminal: g.term, apron: g.apron, }])),
+    stands: Object.fromEntries(gates.map((g) => [g.id, { terminal: g.term, apron: g.apron, ...(g.spanM ? { spanM: g.spanM } : {}) }])),
     aprons: aprons.map((a) => ({ name: a.name, en: dp(a.sc, 1).map((i) => EN(a.sc[i])).slice(0, -1) })),
     buildings: [...S.buildings, ...osmB, ...blocks].map((b) => ({ name: b.name, style: b.style, height: b.height, ...(b.roof ? { roof: b.roof } : {}), en: b.sc.map(EN) })),
     ...ways(),

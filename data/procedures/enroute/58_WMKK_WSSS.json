@@ -1,0 +1,130 @@
+{
+  "note": "v2.0: WMKK to WSSS on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY14L": {
+        "next": [
+          "RUSBU"
+        ]
+      },
+      "RUSBU": {
+        "next": [
+          "TOPOR"
+        ]
+      },
+      "TOPOR": {
+        "next": [
+          "ARAMA"
+        ]
+      },
+      "ARAMA": {
+        "next": [
+          "LELIB"
+        ]
+      },
+      "LELIB": {
+        "next": [
+          "WSSS"
+        ]
+      },
+      "WSSS": {
+        "next": [
+          "RWY20C"
+        ]
+      }
+    },
+    "02": {
+      "RWY14R": {
+        "next": [
+          "RUSBU"
+        ]
+      },
+      "RUSBU": {
+        "next": [
+          "TOPOR"
+        ]
+      },
+      "TOPOR": {
+        "next": [
+          "ARAMA"
+        ]
+      },
+      "ARAMA": {
+        "next": [
+          "WSSS"
+        ]
+      },
+      "WSSS": {
+        "next": [
+          "RWY02R"
+        ]
+      }
+    },
+    "03": {
+      "RWY33": {
+        "next": [
+          "RUSBU"
+        ]
+      },
+      "RUSBU": {
+        "next": [
+          "TOPOR"
+        ]
+      },
+      "TOPOR": {
+        "next": [
+          "ARAMA"
+        ]
+      },
+      "ARAMA": {
+        "next": [
+          "LELIB"
+        ]
+      },
+      "LELIB": {
+        "next": [
+          "WSSS"
+        ]
+      },
+      "WSSS": {
+        "next": [
+          "RWY20C"
+        ]
+      }
+    },
+    "04": {
+      "RWY32R": {
+        "next": [
+          "RUSBU"
+        ]
+      },
+      "RUSBU": {
+        "next": [
+          "TOPOR"
+        ]
+      },
+      "TOPOR": {
+        "next": [
+          "ARAMA"
+        ]
+      },
+      "ARAMA": {
+        "next": [
+          "LELIB"
+        ]
+      },
+      "LELIB": {
+        "next": [
+          "WSSS"
+        ]
+      },
+      "WSSS": {
+        "next": [
+          "RWY20C"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

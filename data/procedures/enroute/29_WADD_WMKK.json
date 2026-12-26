@@ -1,0 +1,171 @@
+{
+  "note": "v2.0: WADD to WMKK on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY27": {
+        "next": [
+          "SRONO"
+        ]
+      },
+      "SRONO": {
+        "next": [
+          "UDONO"
+        ]
+      },
+      "UDONO": {
+        "next": [
+          "RAMPY"
+        ]
+      },
+      "RAMPY": {
+        "next": [
+          "SUMDI"
+        ]
+      },
+      "SUMDI": {
+        "next": [
+          "RAFIS"
+        ]
+      },
+      "RAFIS": {
+        "next": [
+          "MASRI"
+        ]
+      },
+      "MASRI": {
+        "next": [
+          "LAKUN"
+        ]
+      },
+      "LAKUN": {
+        "next": [
+          "GUKNO"
+        ]
+      },
+      "GUKNO": {
+        "next": [
+          "KIRDA"
+        ]
+      },
+      "KIRDA": {
+        "next": [
+          "REMES"
+        ]
+      },
+      "REMES": {
+        "next": [
+          "BOBAG"
+        ]
+      },
+      "BOBAG": {
+        "next": [
+          "ANBUS"
+        ]
+      },
+      "ANBUS": {
+        "next": [
+          "REKOP"
+        ]
+      },
+      "REKOP": {
+        "next": [
+          "GUPTA"
+        ]
+      },
+      "GUPTA": {
+        "next": [
+          "WMKK"
+        ]
+      },
+      "WMKK": {
+        "next": [
+          "RWY33"
+        ]
+      }
+    },
+    "02": {
+      "RWY09": {
+        "next": [
+          "TIRAS"
+        ]
+      },
+      "TIRAS": {
+        "next": [
+          "UDONO"
+        ]
+      },
+      "UDONO": {
+        "next": [
+          "RAMPY"
+        ]
+      },
+      "RAMPY": {
+        "next": [
+          "SUMDI"
+        ]
+      },
+      "SUMDI": {
+        "next": [
+          "RAFIS"
+        ]
+      },
+      "RAFIS": {
+        "next": [
+          "MASRI"
+        ]
+      },
+      "MASRI": {
+        "next": [
+          "LAKUN"
+        ]
+      },
+      "LAKUN": {
+        "next": [
+          "GUKNO"
+        ]
+      },
+      "GUKNO": {
+        "next": [
+          "KIRDA"
+        ]
+      },
+      "KIRDA": {
+        "next": [
+          "REMES"
+        ]
+      },
+      "REMES": {
+        "next": [
+          "BOBAG"
+        ]
+      },
+      "BOBAG": {
+        "next": [
+          "ANBUS"
+        ]
+      },
+      "ANBUS": {
+        "next": [
+          "REKOP"
+        ]
+      },
+      "REKOP": {
+        "next": [
+          "GUPTA"
+        ]
+      },
+      "GUPTA": {
+        "next": [
+          "WMKK"
+        ]
+      },
+      "WMKK": {
+        "next": [
+          "RWY14L"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

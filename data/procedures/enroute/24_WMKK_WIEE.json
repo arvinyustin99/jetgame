@@ -1,0 +1,61 @@
+{
+  "note": "v2.0: WMKK to WIEE on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY33": {
+        "next": [
+          "SALAX"
+        ]
+      },
+      "SALAX": {
+        "next": [
+          "PKU"
+        ]
+      },
+      "PKU": {
+        "next": [
+          "TMABY"
+        ]
+      },
+      "TMABY": {
+        "next": [
+          "WIEE"
+        ]
+      },
+      "WIEE": {
+        "next": [
+          "RWY15"
+        ]
+      }
+    },
+    "02": {
+      "RW15": {
+        "next": [
+          "SALAX"
+        ]
+      },
+      "SALAX": {
+        "next": [
+          "PKU"
+        ]
+      },
+      "PKU": {
+        "next": [
+          "TMABY"
+        ]
+      },
+      "TMABY": {
+        "next": [
+          "WIEE"
+        ]
+      },
+      "WIEE": {
+        "next": [
+          "RWY15"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

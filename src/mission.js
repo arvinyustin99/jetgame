@@ -449,7 +449,7 @@ export class Mission {
     if (this.phase === 'ENROUTE' && next && next.kind === 'approach') {
       this.phase = 'APPROACH';
       const loc = approachNav(this.arr.icao, this.arr.ident(this.arrDir)) === 'LOC'; // v1.14: a localizer / RNP runway (CGK 06/24) has no glide slope
-      this.g.message('Approach', `${loc ? 'LOC / RNP' : 'ILS'} runway ${this.arr.ident(this.arrDir)} · flaps & gear down, follow the ${loc ? '3° vertical path' : 'glide path'}`, 4);
+      this.g.message('Approach', `${/_VOR$/.test((this.stage.pilot && this.stage.pilot.route.star) || '') ? 'VOR' : loc ? 'LOC / RNP' : 'ILS'} runway ${this.arr.ident(this.arrDir)} · flaps & gear down, follow the ${loc ? '3° vertical path' : 'glide path'}`, 4);
     }
     if (!next && !this.stage.approach && !this.done) this.finish();
   }

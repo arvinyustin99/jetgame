@@ -1,0 +1,59 @@
+{
+  "note": "v2.0: BDO to KJT for turboprops: CC81 of the charted departure, round the south of Mount Manglayang (BDOKJT1, generated for the game, FICTIONAL), CC514, then the charted DAGOH 2C arrival from EKIMO.",
+  "direct": true,
+  "speed_kt": [
+    190,
+    220
+  ],
+  "route": {
+    "01": {
+      "RWY11": {
+        "next": [
+          "CC81"
+        ]
+      },
+      "CC81": {
+        "next": [
+          "BDOKJT1"
+        ]
+      },
+      "BDOKJT1": {
+        "next": [
+          "CC514"
+        ]
+      },
+      "CC514": {
+        "next": [
+          "EKIMO"
+        ]
+      },
+      "EKIMO": {
+        "next": [
+          "UBMER"
+        ]
+      },
+      "UBMER": {
+        "next": [
+          "KECAP"
+        ]
+      },
+      "KECAP": {
+        "next": [
+          "WICA"
+        ]
+      },
+      "WICA": {
+        "next": [
+          "RWY14"
+        ]
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "BDOKJT1",
+      "latitude": "S6 56.700",
+      "longitude": "E107 45.600"
+    }
+  ]
+}

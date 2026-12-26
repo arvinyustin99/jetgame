@@ -13,6 +13,8 @@ import { project, WEST } from './geo.js';
 import { WX, CloudyLayer, CLOUD_ALPHA, cloudStencil } from './weather.js';
 import { Steam } from './steam.js';
 import { horizonDip } from './cumulonimbus.js';
+import { houseK } from './windows.js';
+import { setNearAirports, nearAirports, townGain, TOWN_GAIN } from './near-airports.js'; // v2.0
 
 // Layer 1 = "world" (terrain, sky, water, clouds, airports, city lights): may be rendered at
 // reduced resolution when flying high. Layer 0 = player aircraft, boxes, lights, HUD-like 3D.
@@ -171,6 +173,7 @@ export class World {
     this.deck = new CloudDeck(scene, this.cloudy); // v1.7: the dispersed night cloud layer, 5,000–8,000 ft
     this.steam = new Steam(scene, field); // v1.18: over the volcanoes, in every weather
     this.wxId = 'fair'; this.wx = null; this.wxBelow = 0; this.wxDisk = 1; this.sunVeil = 0; // sunVeil: cloud layers in front of the sun's disk
+    setNearAirports(airports); // v2.0: before the lamps, tiles and towers
     this.cityLights = buildCityLights(field);
     scene.add(this.cityLights);
     this.skylines = new Skylines(scene, field);
@@ -179,7 +182,7 @@ export class World {
     for (const o of [this.sky, this.water, this.clouds.group, this.deck.group, this.cloudy.group, this.cloudy.fields.quad, this.cloudy.fields.solid, this.cloudy.lenses.mesh, this.steam.mesh, this.chunks.group, this.cityLights, this.lakes, this.far.mesh, this.skylines.group, this.bridges]) toWorldLayer(o);
     // v1.21: whatever the sun lights in this layer takes the shadows of the clouds
     for (const o of [this.water, this.lakes, this.far.mesh, this.skylines.group, this.bridges]) receiveCloudShadow(o);
-    for (const m of [this.chunks.material, this.chunks.treeMat, this.chunks.bldMat, this.chunks.palmTileMat, this.chunks.palmMat, this.skylines.mat]) patchCloudShadow(m);
+    for (const m of [this.chunks.material, this.chunks.treeMat, this.chunks.bldMat, this.chunks.palmTileMat, this.chunks.palmMat, this.skylines.mat, this.skylines.nearMat]) patchCloudShadow(m);
     this.radius = 12000;
     this.fogFar = 12000;
     // Forward-biased terrain (see OPTIMIZATION.md, round 4): tiles are streamed only inside a widened camera
@@ -314,7 +317,7 @@ export class World {
     this.waterMat.color.copy(s.water); this.waterMat.specular.copy(s.waterSpec);
     this.clouds.setTint(s);
     if (this._skyK !== s.skyline) { this._skyK = s.skyline; this.skylines.setNight(s.skyline); }
-    this.cityK = s.city;
+    this.cityK = s.city; this.houseNight = s.skyline;
     this.deck.setNight(s);
     if (this._apK !== s.airport) { this._apK = s.airport; for (const am of this.airportMeshes) am.setNight(s.airport); }
     this.nightK = s.night;
@@ -431,6 +434,7 @@ export class World {
     const dir = camera.getWorldDirection(this._v3 || (this._v3 = new THREE.Vector3()));
     const hl = Math.hypot(dir.x, dir.z) || 1;
     const halfH = Math.atan(Math.tan((Math.min(160, camera.fov * 1.3) * DEG) / 2) * camera.aspect) * 0.9;
+    houseK.value = (this.houseNight || 0) * townGain(cp.x, cp.z); // v2.0: houses are drawn only near the camera
     this.nightTiles(cp.y - Math.max(0, this.field.coarseHeight(cp.x, cp.z)));
     this.field.lcSlots.update(cp.x, cp.z, force || allAround); // v1.12: airport ground canvases nearest the camera (whole, while a stage loads)
     const pending = this.chunks.update(cp.x, cp.z, R, force ? 1e9 : 5, force, camAgl, view);
@@ -551,13 +555,14 @@ class LightSet {
     const B = new Map(), { pos, col } = this;
     for (let i = 0; i < pos.length; i += 3) {
       const k = Math.floor(pos[i] / block) + ',' + Math.floor(pos[i + 2] / block);
-      let b = B.get(k); if (!b) B.set(k, (b = { ox: pos[i], oz: pos[i + 2], p: [], c: [] }));
-      b.p.push(pos[i] - b.ox, pos[i + 1], pos[i + 2] - b.oz); b.c.push(col[i], col[i + 1], col[i + 2]);
+      let b = B.get(k); if (!b) B.set(k, (b = { ox: pos[i], oz: pos[i + 2], p: [], c: [], g: [] }));
+      b.p.push(pos[i] - b.ox, pos[i + 1], pos[i + 2] - b.oz); b.c.push(col[i], col[i + 1], col[i + 2]); b.g.push(Math.sqrt(townGain(pos[i], pos[i + 2])));
     }
     return [...B.values()].map((b) => {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3));
       g.setAttribute('color', new THREE.Float32BufferAttribute(b.c, 3));
+      g.setAttribute('lampK', new THREE.Float32BufferAttribute(b.g, 1));
       const p = new THREE.Points(g, mat);
       p.position.set(b.ox, 0, b.oz);
       p.userData.count = b.p.length / 3;
@@ -573,6 +578,8 @@ function buildCityLights(field) {
   x.fillStyle = gr; x.fillRect(0, 0, 16, 16);
   const g = new THREE.Group();
   g.material = new THREE.PointsMaterial({ size: 3.0, sizeAttenuation: false, vertexColors: true, map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, fog: true, opacity: 1 });
+  // v2.0: twice the light by the airports as twice the area: the colours are already full, brighter ones would only turn white
+  g.material.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float lampK;').replace('gl_PointSize = size;', 'gl_PointSize = size * lampK;'); };
   g.visible = false; g.userData.count = 0;
   if (field.landcover.world) for (const _ of addLights(field, g, field.landcover.world, 4242, { x0: field.X0, z0: field.Z0, x1: WEST.x1, z1: field.Z0 + (field.H - 1) * 1000 })) ;
   return g;
@@ -796,6 +803,7 @@ class Skylines {
         .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.6), vRoof);')
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= 1.0 - vRoof;');
     };
+    this.nearMat = this.mat.clone(); this.nearMat.onBeforeCompile = this.mat.onBeforeCompile; // v2.0: the towers by the airports, brighter
     this.geo = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0); this.field = field;
     this.cities = []; this.reds = []; this.count = 0; this.nightOn = false;
     this.redMat = new THREE.PointsMaterial({ color: 0xff3020, size: 3, sizeAttenuation: false, transparent: true, depthWrite: false });
@@ -839,7 +847,7 @@ class Skylines {
       if (!items.length) continue;
       let R = 0, top = 0;
       for (const it of items) { R = Math.max(R, Math.hypot(it[0] - ctr.x, it[2] - ctr.z) + 40); top = Math.max(top, it[1] + it[4]); }
-      const im = new THREE.InstancedMesh(geo, this.mat, items.length);
+      const im = new THREE.InstancedMesh(geo, nearAirports(ctr.x, ctr.z) > 0.5 ? this.nearMat : this.mat, items.length);
       items.forEach((it, i) => {
         p.set(it[0] - ctr.x, it[1], it[2] - ctr.z); sc.set(it[3], it[4], it[5]); q.setFromAxisAngle(Y, it[6] * Math.PI);
         m4.compose(p, q, sc); im.setMatrixAt(i, m4);
@@ -861,7 +869,7 @@ class Skylines {
     pts.position.set(ox, 0, oz); pts.frustumCulled = false; pts.visible = this.nightOn;
     this.group.add(pts); this.reds.push(pts);
   }
-  setNight(k) { this.mat.emissive.setRGB(k, k, k); this.nightOn = k > 0.3; for (const r of this.reds) r.visible = this.nightOn; }
+  setNight(k) { this.mat.emissive.setRGB(k, k, k); this.nearMat.emissive.setRGB(k * TOWN_GAIN, k * TOWN_GAIN, k * TOWN_GAIN); this.nightOn = k > 0.3; for (const r of this.reds) r.visible = this.nightOn; }
   update(cp, F) {
     for (const c of this.cities) c.im.visible = Math.hypot(c.x - cp.x, c.z - cp.z) - c.R < F;
   }

@@ -1,0 +1,136 @@
+{
+  "note": "v2.0: WICA to WMKK on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY32": {
+        "next": [
+          "SIRAW"
+        ]
+      },
+      "SIRAW": {
+        "next": [
+          "AMPEL"
+        ]
+      },
+      "AMPEL": {
+        "next": [
+          "EGUKO"
+        ]
+      },
+      "EGUKO": {
+        "next": [
+          "LAKUN"
+        ]
+      },
+      "LAKUN": {
+        "next": [
+          "GUKNO"
+        ]
+      },
+      "GUKNO": {
+        "next": [
+          "KIRDA"
+        ]
+      },
+      "KIRDA": {
+        "next": [
+          "REMES"
+        ]
+      },
+      "REMES": {
+        "next": [
+          "BOBAG"
+        ]
+      },
+      "BOBAG": {
+        "next": [
+          "ANBUS"
+        ]
+      },
+      "ANBUS": {
+        "next": [
+          "REKOP"
+        ]
+      },
+      "REKOP": {
+        "next": [
+          "GUPTA"
+        ]
+      },
+      "GUPTA": {
+        "next": [
+          "WMKK"
+        ]
+      },
+      "WMKK": {
+        "next": [
+          "RWY33"
+        ]
+      }
+    },
+    "02": {
+      "RWY14": {
+        "next": [
+          "CA"
+        ]
+      },
+      "CA": {
+        "next": [
+          "EGUKO"
+        ]
+      },
+      "EGUKO": {
+        "next": [
+          "LAKUN"
+        ]
+      },
+      "LAKUN": {
+        "next": [
+          "GUKNO"
+        ]
+      },
+      "GUKNO": {
+        "next": [
+          "KIRDA"
+        ]
+      },
+      "KIRDA": {
+        "next": [
+          "REMES"
+        ]
+      },
+      "REMES": {
+        "next": [
+          "BOBAG"
+        ]
+      },
+      "BOBAG": {
+        "next": [
+          "ANBUS"
+        ]
+      },
+      "ANBUS": {
+        "next": [
+          "REKOP"
+        ]
+      },
+      "REKOP": {
+        "next": [
+          "GUPTA"
+        ]
+      },
+      "GUPTA": {
+        "next": [
+          "WMKK"
+        ]
+      },
+      "WMKK": {
+        "next": [
+          "RWY14L"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

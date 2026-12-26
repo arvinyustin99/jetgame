@@ -1,0 +1,235 @@
+{
+  "note": "v2.0: WMKK to WIHH on the published airways and the charted SIDs and STARs, one route per runway combination.",
+  "base_leg": true,
+  "route": {
+    "01": {
+      "RWY32L": {
+        "next": [
+          "RUSBU"
+        ]
+      },
+      "RUSBU": {
+        "next": [
+          "TOPOR"
+        ]
+      },
+      "TOPOR": {
+        "next": [
+          "ARAMA"
+        ]
+      },
+      "ARAMA": {
+        "next": [
+          "SJ35"
+        ]
+      },
+      "SJ35": {
+        "next": [
+          "LELIB"
+        ]
+      },
+      "LELIB": {
+        "next": [
+          "MASNI"
+        ]
+      },
+      "MASNI": {
+        "next": [
+          "SJ"
+        ]
+      },
+      "SJ": {
+        "next": [
+          "BAVAL"
+        ]
+      },
+      "BAVAL": {
+        "next": [
+          "FIR07"
+        ]
+      },
+      "FIR07": {
+        "next": [
+          "NE"
+        ]
+      },
+      "NE": {
+        "next": [
+          "TODAK"
+        ]
+      },
+      "TODAK": {
+        "next": [
+          "BIDAK"
+        ]
+      },
+      "BIDAK": {
+        "next": [
+          "WIHH"
+        ]
+      },
+      "WIHH": {
+        "next": [
+          "RWY24"
+        ]
+      }
+    },
+    "02": {
+      "RWY33": {
+        "next": [
+          "SALAX"
+        ]
+      },
+      "SALAX": {
+        "next": [
+          "PKU"
+        ]
+      },
+      "PKU": {
+        "next": [
+          "JATAM"
+        ]
+      },
+      "JATAM": {
+        "next": [
+          "PLB"
+        ]
+      },
+      "PLB": {
+        "next": [
+          "BORAS"
+        ]
+      },
+      "BORAS": {
+        "next": [
+          "BIDAK"
+        ]
+      },
+      "BIDAK": {
+        "next": [
+          "WIHH"
+        ]
+      },
+      "WIHH": {
+        "next": [
+          "RWY24"
+        ]
+      }
+    },
+    "03": {
+      "RWY14L": {
+        "next": [
+          "RUSBU"
+        ]
+      },
+      "RUSBU": {
+        "next": [
+          "TOPOR"
+        ]
+      },
+      "TOPOR": {
+        "next": [
+          "ARAMA"
+        ]
+      },
+      "ARAMA": {
+        "next": [
+          "SJ35"
+        ]
+      },
+      "SJ35": {
+        "next": [
+          "LELIB"
+        ]
+      },
+      "LELIB": {
+        "next": [
+          "MASNI"
+        ]
+      },
+      "MASNI": {
+        "next": [
+          "SJ"
+        ]
+      },
+      "SJ": {
+        "next": [
+          "BAVAL"
+        ]
+      },
+      "BAVAL": {
+        "next": [
+          "FIR07"
+        ]
+      },
+      "FIR07": {
+        "next": [
+          "NE"
+        ]
+      },
+      "NE": {
+        "next": [
+          "TODAK"
+        ]
+      },
+      "TODAK": {
+        "next": [
+          "BIDAK"
+        ]
+      },
+      "BIDAK": {
+        "next": [
+          "WIHH"
+        ]
+      },
+      "WIHH": {
+        "next": [
+          "RWY06"
+        ]
+      }
+    },
+    "04": {
+      "RWY15": {
+        "next": [
+          "SALAX"
+        ]
+      },
+      "SALAX": {
+        "next": [
+          "PKU"
+        ]
+      },
+      "PKU": {
+        "next": [
+          "JATAM"
+        ]
+      },
+      "JATAM": {
+        "next": [
+          "PLB"
+        ]
+      },
+      "PLB": {
+        "next": [
+          "BORAS"
+        ]
+      },
+      "BORAS": {
+        "next": [
+          "BIDAK"
+        ]
+      },
+      "BIDAK": {
+        "next": [
+          "WIHH"
+        ]
+      },
+      "WIHH": {
+        "next": [
+          "RWY06"
+        ]
+      }
+    }
+  },
+  "waypoints": []
+}

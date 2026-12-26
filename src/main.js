@@ -1104,9 +1104,9 @@ class Game {
     ac.lightMode = lightModeFor(this.night, this.mission && this.mission.phase); // v1.12: taxi / take-off / landing lights after dark
     // v1.12 (second round): logo floodlights from dusk to sunrise, whatever the phase (aircraft-lights.js LOGO_LIGHT)
     const tod = this.world && this.world.tod;
-    ac.logoLight = tod ? tod.logo : 0;
+    ac.logoLight = tod ? 0.5 * tod.logo : 0;
     this.model.update(ac, t);
-    if (this.finK) this.finK.value = 0.8 * (tod ? tod.fin : 0); // v1.14: tail light, from dusk to sunrise in every phase
+    if (this.finK) this.finK.value = 0.4 * (tod ? tod.fin : 0); // v1.14: tail light, from dusk to sunrise in every phase
     // the whole model's world matrices now, for the beams below: updateWorldMatrix() on the body alone leaves it a
     // frame behind (three r187 skips a child whose own matrix did not change)
     r.updateMatrixWorld();

@@ -66,21 +66,30 @@ function* walkUp(nodes, to, trail = [to]) {
   for (const p of preds) if (!trail.includes(p)) yield* walkUp(nodes, p, [p, ...trail]);
 }
 
+export const isVorApproach = (name) => /_VOR$/.test(name);
+
 // ---------- restrictions ----------
-export const altFt = (a) => (a == null ? null : /^FL/i.test(a) ? +String(a).slice(2) * 100 : +a);
-const spdKt = (v) => (v == null ? null : parseFloat(v));
+// v2.0: a chart may say which way a limit goes ("above 4500", "below FL310", "below 210kt": WMKK); such a limit holds
+// at its own fix and is not carried on. A plain number keeps the rules above.
+export const altMode = (a) => (/^\s*(at or )?above\b/i.test(a ?? '') ? 'min' : /^\s*(at or )?below\b/i.test(a ?? '') ? 'max' : null);
+const bare = (a) => String(a).replace(/^\s*(at or )?(above|below)\s+/i, '').trim();
+export const altFt = (a) => { if (a == null) return null; const t = bare(a); return /^FL/i.test(t) ? +t.slice(2) * 100 : +t; };
+const spdKt = (v) => (v == null ? null : parseFloat(bare(v)));
 function effRestr(nodes, branch, kind) {
   const out = {}; let alt = null, spd = null;
   for (const id of branch) {
-    const n = nodes[id] || {};
+    const n = nodes[id] || {}, own = altMode(n.altitude), ownSpd = altMode(n.airspeed);
     const altIn = n.altitude == null && alt != null, spdIn = n.airspeed == null && spd != null;
     if (n.altitude != null) alt = n.altitude;
     if (n.airspeed != null) spd = n.airspeed;
+    const mode = own || (kind === 'SID' ? 'min' : 'max');
     out[id] = {
-      alt: alt == null ? null : `${kind === 'SID' ? '≥' : '≤'}${alt}`, spd: spd == null ? null : `≤${spd}`,
-      altFt: altFt(alt), spdKt: spdKt(spd), altMode: alt == null ? null : kind === 'SID' ? 'min' : 'max',
+      alt: alt == null ? null : `${mode === 'min' ? '≥' : '≤'}${bare(alt)}`, spd: spd == null ? null : `≤${bare(spd)}`,
+      altFt: altFt(alt), spdKt: spdKt(spd), altMode: alt == null ? null : mode,
       inherited: [altIn && 'alt', spdIn && 'spd'].filter(Boolean),
     };
+    if (own) alt = null;
+    if (ownSpd) spd = null;
   }
   return out;
 }
@@ -260,7 +269,9 @@ export function planProcedures(D, orig, dst, wantRoute = null) {
   const dWp = chain[1], d2 = chain[2] !== dst ? chain[2] : null, d3 = d2 && chain[3] !== dst ? chain[3] : null;
   const aWp = chain[chain.length - 2], a0 = chain.length > 3 ? chain[chain.length - 3] : null, a00 = chain.length > 4 ? chain[chain.length - 4] : null;
   const ao = D.airports[orig] || { procs: {}, runways: {} }, ad = D.airports[dst] || { procs: {}, runways: {} };
-  const Po = procTrees(ao.procs), Pd = procTrees(ad.procs), Ro = ao.runways, Rd = ad.runways;
+  // v2.0: the VOR approaches (WIHH "APCH KOMIT_VOR", "APCH ANRAP_VOR") are for the turboprop (direct) routes only:
+  // a direct route whose last fix starts one flies it; every other route never sees them
+  const Po = procTrees(ao.procs), Pd = procTrees(ad.procs).filter((p) => isVorApproach(p.name) === !!er.direct), Ro = ao.runways, Rd = ad.runways;
   for (const p of Pd.filter((q) => q.kind === 'STAR')) {
     const ends = p.sinks.map(rwOf).filter(Boolean);
     if (p.named && ends.length && !ends.includes(p.named)) issues.push(`${dst} "${p.name}" ends at RW${ends.join('/RW')}; planned to RW${p.named}`);
@@ -284,13 +295,13 @@ export function planProcedures(D, orig, dst, wantRoute = null) {
     return { rw, candidates: c, best, status: best ? 'ok' : c.length ? 'turn too sharp' : 'no SID from this runway' };
   });
   const arr = only(Rd, force.arr).map((rw) => {
-    const c = er.direct ? [] : starCandidates(Pd, rw, aWp, a0, fix, Rd[rw], a00);
+    const c = er.direct ? starCandidates(Pd.filter((p) => p.roots.includes(aWp)), rw, aWp, a0, fix, Rd[rw], a00) : starCandidates(Pd, rw, aWp, a0, fix, Rd[rw], a00);
     if (rw === force.arr && !c.some((x) => x.ok) && fix[aWp]) c.push(rank({ proc: `RW${rw} direct`, branch: [], join: 0, star: true, how: er.direct ? 'direct' : 'direct (no STAR to this runway)',
       seq: [{ id: aWp, pos: fix[aWp], alt: null, spd: null, kind: 'enroute' }, { id: `RW${rw}`, pos: Rd[rw], alt: null, spd: null, kind: 'rwy' }], prev: a0 && fix[a0] ? { id: a0, pos: fix[a0] } : null }));
     const best = c.find((x) => x.ok) || null;
     return { rw, candidates: c, best, status: best ? 'ok' : c.length ? 'turn too sharp' : 'no STAR to this runway' };
   });
-  return { orig, dst, routeId, routeIds: ids, chain, routeNodes: route, speedKt: er.speedKt || null, stepMaxFt: er.stepMaxFt || null, skipFixes: er.skipFixes || null, stepName: er.stepName || null, baseLeg: !!er.baseLeg, direct: !!er.direct, D: dWp, A: aWp, dep, arr, issues, noPos, fix, Ro, Rd, Po, Pd, force };
+  return { orig, dst, routeId, routeIds: ids, chain, routeNodes: route, speedKt: er.speedKt || null, stepMaxFt: er.stepMaxFt || null, skipFixes: er.skipFixes || null, stepName: er.stepName || null, baseLeg: !!er.baseLeg, direct: !!er.direct, prop: !!(er.direct || er.prop), D: dWp, A: aWp, dep, arr, issues, noPos, fix, Ro, Rd, Po, Pd, force };
 }
 
 // A2 / A3: keep the wanted runway if it has a procedure, otherwise one of the runways that do, picked with
@@ -315,7 +326,7 @@ export function procedureOptions(D, icao) {
   const sids = [], stars = [], seen = new Set();
   const named = (l) => /^[A-Z]{2,5} ?\d[A-Z]$/.test(l); // a published designator such as SALAX 1A / MASBO 3A
   for (const p of procTrees(ap.procs)) {
-    const label = p.name.replace(/^(DEPT|APCH|ARR|STAR)\s+/i, '').replace(/_/g, ' ');
+    const label = p.name.replace(/^(DEPT|APCH|ARR|STAR)\s+/i, '').replace(/_/g, ' ') + (isVorApproach(p.name) ? ' (turboprops)' : '');
     if (p.kind === 'SID') {
       for (const root of p.roots.filter((r) => rwOf(r))) for (const branch of walkDown(p.nodes, root)) {
         if (branch.length < 2) continue;
@@ -332,7 +343,7 @@ export function procedureOptions(D, icao) {
         const key = 'A' + branch.join(' ');
         if (seen.has(key)) continue; seen.add(key);
         const RS = effRestr(p.nodes, branch, 'STAR');
-        stars.push({ rw: rwOf(sink), proc: p.name, label: rwOf(label) ? `${branch[0]} arrival` : `${label} via ${branch[0]}`, entry: branch[0],
+        stars.push({ rw: rwOf(sink), proc: p.name, label: rwOf(label) ? `${branch[0]} arrival` : isVorApproach(p.name) ? label : `${label} via ${branch[0]}`, entry: branch[0], vor: isVorApproach(p.name),
           seq: branch.slice(0, -1).map((id) => ({ id, pos: D.fixes[id] || null, ...RS[id] })) });
       }
     }
