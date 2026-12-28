@@ -5,7 +5,13 @@
 import { tasks } from './lifecycle.js';
 
 export class MenuBackground {
-  constructor(el, { folder = 'assets/', prefix = 'main_menu_background_', ext = '.jpg', max = 99, interval = 30000 } = {}) {
+  constructor(el, {
+    folder = 'assets/',
+    prefix = 'main_menu_background_',
+    ext = '.jpg',
+    max = 99,
+    interval = 30000
+  } = {}) {
     this.el = el;
     this.layers = [...el.querySelectorAll('.bg')];
     this.opt = { folder, prefix, ext, max };
@@ -18,7 +24,10 @@ export class MenuBackground {
     this.probe(1);
   }
 
-  url(n) { const o = this.opt; return `${o.folder}${o.prefix}${String(n).padStart(2, '0')}${o.ext}`; }
+  url(n) {
+    const o = this.opt;
+    return `${o.folder}${o.prefix}${String(n).padStart(2, '0')}${o.ext}`;
+  }
 
   // check files one at a time; the first photo shows as soon as it has loaded
   probe(n) {
@@ -51,12 +60,18 @@ export class MenuBackground {
   }
 
   restartTimer() {
-    tasks.clearInterval(this.timer); this.timer = null;
-    if (this.visible && !this.disposed && this.urls.length > 1) this.timer = tasks.interval(() => this.next(), this.interval);
+    tasks.clearInterval(this.timer);
+    this.timer = null;
+    if (this.visible && !this.disposed && this.urls.length > 1)
+      this.timer = tasks.interval(() => this.next(), this.interval);
   }
 
   // stop rotating (the photo on screen stays) and stop looking for more files
-  dispose() { this.disposed = true; tasks.clearInterval(this.timer); this.timer = null; }
+  dispose() {
+    this.disposed = true;
+    tasks.clearInterval(this.timer);
+    this.timer = null;
+  }
 
   show(on) {
     if (on === this.visible) return;

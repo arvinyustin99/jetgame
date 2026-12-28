@@ -1,0 +1,51 @@
+{
+  "note": "v2.0: BTJ to KNO. 01 over OPUNG (T10) onto the Medan chart; 02 over AVDIN, then HOSTA.",
+  "route": {
+    "01": {
+      "WITT": {
+        "next": [
+          "OPUNG"
+        ]
+      },
+      "OPUNG": {
+        "next": [
+          "WIMM"
+        ]
+      }
+    },
+    "02": {
+      "WITT": {
+        "next": [
+          "AVDIN"
+        ]
+      },
+      "AVDIN": {
+        "next": [
+          "HOSTA"
+        ]
+      },
+      "HOSTA": {
+        "next": [
+          "WIMM"
+        ]
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "OPUNG",
+      "latitude": "N4 31.348",
+      "longitude": "E97 0.590"
+    },
+    {
+      "name": "AVDIN",
+      "latitude": "N4 56.183",
+      "longitude": "E97 18.017"
+    },
+    {
+      "name": "HOSTA",
+      "latitude": "N4 41.772",
+      "longitude": "E97 29.873"
+    }
+  ]
+}

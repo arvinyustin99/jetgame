@@ -3,7 +3,7 @@ import { smoothstep } from './util.js';
 import { CU, CU_SHAPE } from './cufields.js';
 import { CB, CB_MAX, cbReach } from './cumulonimbus.js';
 
-// v1.21: the shadows of the cumulonimbus and of the congestus / radiatus fields on the ground (Cloudy, by day).
+// the shadows of the cumulonimbus and of the congestus / radiatus fields on the ground (Cloudy, by day).
 // One map from above, 205 km square round the camera, holds how much of the sun each place at sea level loses: every texel looks up along
 // the sun's direction and asks each cloud for its outline at its own height. R: the fields, G: the towers. Only the overall shape counts,
 // and the higher the part of the cloud, the wider and vaguer its edge (SOFT). It is drawn again only when the camera has moved 3 km or
@@ -13,20 +13,30 @@ const N = 512, M = 400, SIZE = N * M, STEP = 8 * M; // texels, metres a texel
 const SOFT = [150, 0.16]; // half width of an edge (m): 150 + 16 % of the height, so 0.35 km for the fields, 0.5-2.5 km for a tower from base to top
 export const SHADOW = { dark: 0.88, sky: 0.38 }; // share of the sun's light lost in the middle, and of the sky's light (a big cloud hides much of the sky too)
 
-const uni = { uCsMap: { value: null }, uCsAt: { value: new THREE.Vector3() }, uCsSun: { value: new THREE.Vector2() }, uCsK: { value: 0 } };
+const uni = {
+  uCsMap: { value: null },
+  uCsAt: { value: new THREE.Vector3() },
+  uCsSun: { value: new THREE.Vector2() },
+  uCsK: { value: 0 }
+};
 const done = new WeakSet();
 // let the lit materials of an object receive the shadows
 export function receiveCloudShadow(obj) {
-  obj.traverse((o) => { for (const m of [].concat(o.material || [])) patch(m); });
+  obj.traverse((o) => {
+    for (const m of [].concat(o.material || [])) patch(m);
+  });
 }
 export function patch(m) {
   if (!(m.isMeshLambertMaterial || m.isMeshPhongMaterial) || done.has(m)) return;
   done.add(m);
   // three.js names a program by the text of onBeforeCompile, which would now be the same for all: name the edit inside instead
-  const prev = m.onBeforeCompile, key = Object.hasOwn(m, 'customProgramCacheKey') ? m.customProgramCacheKey.bind(m) : () => prev.toString();
+  const prev = m.onBeforeCompile,
+    key = Object.hasOwn(m, 'customProgramCacheKey') ? m.customProgramCacheKey.bind(m) : () => prev.toString();
   m.onBeforeCompile = function (sh, r) {
-    prev.call(m, sh, r); Object.assign(sh.uniforms, uni);
-    sh.fragmentShader = 'uniform sampler2D uCsMap; uniform vec3 uCsAt; uniform vec2 uCsSun; uniform float uCsK;\n' + sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+    prev.call(m, sh, r);
+    Object.assign(sh.uniforms, uni);
+    sh.fragmentShader = 'uniform sampler2D uCsMap; uniform vec3 uCsAt; uniform vec2 uCsSun; uniform float uCsK;\n'
+      + sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       if (uCsK > 0.0) { // uCsAt: the camera from the middle of the map (x, height, z)
         vec3 cs = (vec4(-vViewPosition, 0.0) * viewMatrix).xyz + uCsAt; vec2 cq = abs(cs.xz - uCsSun * cs.y) / ${(SIZE / 2).toFixed(1)};
         if (max(cq.x, cq.y) < 1.0) {
@@ -70,35 +80,117 @@ const FRAG = `precision highp float; layout(location = 0) out vec4 oCol; in vec2
 
 export class CloudShadow {
   constructor() {
-    this.tow = new Float32Array(CB_MAX * 8 * 4); this.tex = new THREE.DataTexture(this.tow, 8, CB_MAX, THREE.RGBAFormat, THREE.FloatType);
+    this.tow = new Float32Array(CB_MAX * 8 * 4);
+    this.tex = new THREE.DataTexture(this.tow, 8, CB_MAX, THREE.RGBAFormat, THREE.FloatType);
     const v2 = () => ({ value: new THREE.Vector2() });
-    this.u = { tTow: { value: this.tex }, uN: { value: 0 }, uS: v2(), uField: { value: 0 }, uMO: v2(), uO1: v2(), uO2: v2(), uO3: v2(), uRow: { value: 0 }, uPix: { value: M } };
-    this.key = null; this.draws = 0; this.at = new THREE.Vector2(); this.s = new THREE.Vector2();
+    this.u = {
+      tTow: { value: this.tex },
+      uN: { value: 0 },
+      uS: v2(),
+      uField: { value: 0 },
+      uMO: v2(),
+      uO1: v2(),
+      uO2: v2(),
+      uO3: v2(),
+      uRow: { value: 0 },
+      uPix: { value: M }
+    };
+    this.key = null;
+    this.draws = 0;
+    this.at = new THREE.Vector2();
+    this.s = new THREE.Vector2();
   }
-  off() { uni.uCsK.value = 0; this.key = null; }
+  off() {
+    uni.uCsK.value = 0;
+    this.key = null;
+  }
   // cells: the towers; fields: CuFields; dir: toward the sun; elev: its height (deg); cp: the camera
   render(r, cp, cells, fields, dir, elev) {
     const K = uni.uCsK.value = SHADOW.dark * smoothstep(3, 9, elev);
     if (K <= 0) return;
-    const x = Math.round(cp.x / STEP) * STEP, z = Math.round(cp.z / STEP) * STEP, y = Math.max(dir.y, 0.12), sx = dir.x / y, sz = dir.z / y;
+    const x = Math.round(cp.x / STEP) * STEP,
+      z = Math.round(cp.z / STEP) * STEP,
+      y = Math.max(dir.y, 0.12),
+      sx = dir.x / y,
+      sz = dir.z / y;
     uni.uCsAt.value.set(cp.x - this.at.x, cp.y, cp.z - this.at.y);
-    if (this.key === fields.key && this.cells === cells && x === this.at.x && z === this.at.y && Math.hypot(sx - this.s.x, sz - this.s.y) < 0.004 * (1 + sx * sx + sz * sz) && this.seed === fields.seed) return;
-    this.key = fields.key; this.cells = cells; this.seed = fields.seed; this.at.set(x, z); this.s.set(sx, sz); this.draws++;
-    uni.uCsAt.value.set(cp.x - x, cp.y, cp.z - z); uni.uCsSun.value.copy(this.s);
+    if (this.key === fields.key
+      && this.cells === cells
+      && x === this.at.x
+      && z === this.at.y
+      && Math.hypot(sx - this.s.x, sz - this.s.y) < 0.004 * (1 + sx * sx + sz * sz)
+      && this.cover === Math.round(fields.cover * 50)
+      && this.seed === fields.seed)
+      return;
+    this.key = fields.key;
+    this.cover = Math.round(fields.cover * 50);
+    this.cells = cells;
+    this.seed = fields.seed;
+    this.at.set(x, z);
+    this.s.set(sx, sz);
+    this.draws++;
+    uni.uCsAt.value.set(cp.x - x, cp.y, cp.z - z);
+    uni.uCsSun.value.copy(this.s);
     const D = this.tow, u = this.u;
     cells.forEach((q, i) => {
-      const t = (k) => q.turrets[k] ? [q.turrets[k][0], q.turrets[k][1], q.turrets[k][2], q.turrets[k][3]] : [0, 0, 1, -1e6];
-      D.set([q.x - x, q.z - z, q.base, q.top, q.R, q.Ra, q.wx, q.wz, q.sx - x, q.sz - z, cbReach(q), q.lean, ...q.prof, q.anvAt, ...t(0), ...t(1), (q.anvBase + q.anvTop) / 2, q.asp, q.foot + 0.6 * CB.collar.out, q.cu], i * 32);
+      const t = (k) =>
+        q.turrets[k] ? [q.turrets[k][0], q.turrets[k][1], q.turrets[k][2], q.turrets[k][3]] : [0, 0, 1, -1e6];
+      D.set(
+        [
+          q.x - x,
+          q.z - z,
+          q.base,
+          q.top,
+          q.R,
+          q.Ra,
+          q.wx,
+          q.wz,
+          q.sx - x,
+          q.sz - z,
+          cbReach(q),
+          q.lean,
+          ...q.prof,
+          q.anvAt,
+          ...t(0),
+          ...t(1),
+          (q.anvBase + q.anvTop) / 2,
+          q.asp,
+          q.foot + 0.6 * CB.collar.out,
+          q.cu
+        ],
+        i * 32
+      );
     });
-    this.tex.needsUpdate = true; u.uN.value = cells.length; u.uS.value.copy(this.s); u.uField.value = fields.any && fields.show ? 1 : 0;
+    this.tex.needsUpdate = true;
+    u.uN.value = cells.length;
+    u.uS.value.copy(this.s);
+    u.uField.value = fields.any && fields.show ? 1 : 0;
     if (u.uField.value) fields.bake();
     fields.origin(u, x, z);
     if (!this.rt) {
-      Object.assign(u, { tMap: fields.u.tMap, tCu: fields.u.tCu, tLobe: fields.u.tLobe, uW: fields.u.uW });
-      this.rt = new THREE.WebGLRenderTarget(N, N, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false }); uni.uCsMap.value = this.rt.texture;
-      this.pass = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, uniforms: u, vertexShader: 'out vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: FRAG }));
-      this.pass.frustumCulled = false; this.scene = new THREE.Scene(); this.scene.add(this.pass); this.cam = new THREE.Camera();
+      Object.assign(u, { tMap: fields.u.tMap, tCu: fields.u.tCu, tCuI: fields.u.tCuI, uCov: fields.u.uCov, tLobe: fields.u.tLobe, uW: fields.u.uW });
+      this.rt = new THREE.WebGLRenderTarget(N, N, {
+        minFilter: THREE.LinearFilter,
+        magFilter: THREE.LinearFilter,
+        depthBuffer: false
+      });
+      uni.uCsMap.value = this.rt.texture;
+      this.pass = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+        glslVersion: THREE.GLSL3,
+        depthTest: false,
+        depthWrite: false,
+        uniforms: u,
+        vertexShader: 'out vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+        fragmentShader: FRAG
+      }));
+      this.pass.frustumCulled = false;
+      this.scene = new THREE.Scene();
+      this.scene.add(this.pass);
+      this.cam = new THREE.Camera();
     }
-    const old = r.getRenderTarget(); r.setRenderTarget(this.rt); r.render(this.scene, this.cam); r.setRenderTarget(old);
+    const old = r.getRenderTarget();
+    r.setRenderTarget(this.rt);
+    r.render(this.scene, this.cam);
+    r.setRenderTarget(old);
   }
 }

@@ -203,20 +203,24 @@ These are listed in `.gitignore`:
 
 ### Music
 
-Put the tracks in `assets/` and the build copies them into `dist/assets/`:
+The game's own pieces are `assets/music_*.m4a` (menu, taxi, climb, cruise_sunrise, cruise_noon, cruise_evening, descent,
+scenario_morning, results). `node tools/music/render.mjs taxi` makes one again from its notes in `tools/music/songs.mjs` (needs ffmpeg and
+macOS `afconvert`); if its length changes, update `LOOPS` in `src/music.js`. Take-off, final approach and landing are silent.
+
+Your own mp3 files play only when a piece is missing. To hear one instead, put its name first in `MUSIC_FILES`
+(`src/music.js`):
 
 ```
-assets/main_menu_music.mp3        main menu and pause
-assets/taxiing_music.mp3          boarding, taxi out, taxi in (silent if missing)
-assets/takeoff_music.mp3          climb from liftoff to cruise (the take-off roll is silent)
-assets/light_cruising_music.mp3   cruise, daytime
-assets/dark_crusing_music.mp3     cruise, daybreak and night
-assets/landing_music.mp3          descent until the final approach (final and landing are silent)
-assets/flight_summary_music.mp3   results screen (silent if missing)
+assets/main_menu_music.mp3        menu
+assets/taxiing_music.mp3          taxi
+assets/takeoff_music.mp3          climb
+assets/light_cruising_music.mp3   cruise_sunrise, cruise_noon
+assets/dark_crusing_music.mp3     cruise_evening
+assets/landing_music.mp3          descent
+assets/flight_summary_music.mp3   results
 ```
 
-A missing track falls back to the built-in procedural soundtrack, except taxiing and flight summary, which stay
-silent. The exact file names the game accepts are in `src/music.js` (`MUSIC_FILES`). Menu photos are
+Menu photos are
 `assets/main_menu_background_01.jpg`, `_02.jpg`, … numbered from 01 with no gaps.
 
 ### Saves
@@ -233,7 +237,8 @@ out of git. Rebuilding does not delete them.
 build.mjs          build script (data modules → bundle → dist/)
 template.html      HTML shell; the bundled game is inlined into it
 src/               game source (ES modules)
-  main.js          entry point, game loop, menus
+  main.js          entry point, game loop, one flight step
+  game/            the parts of the game, one job each: camera-rig, controls, panels, alerts, stage-starter, flight-end, menu, ...
   version.js       current version number
   config.js        aircraft specs, liveries, airports, stages
   flight.js        flight model (pure JS, testable in Node)
@@ -262,7 +267,7 @@ preview/           screenshots per version (preview/v1.11/ …)
 
 W/S pitch (inverted by default; option in the menu) · A/D bank, steer on the ground · ←/→ or Q/E rudder · ↑/↓ thrust ·
 R/F airbrake · C wheel brakes (hold) · Space speed brake, and parks and finishes inside the assigned gate ·
-G / T flaps down / up (UP, 1, 2, 3) · H gear · V camera · K speed card & keys panel · M map · Z time compression · P pause · F1 help.
+G / T flaps down / up (UP, 1, 2, 3) · H gear · V camera · K speed card & keys panel · M map · I map / V/S calculator · Z time compression · P pause · F1 help.
 Keys can be rebound in `src/input.js` (`KEYMAP` / `KEY_EVENTS`). Full details are in `PROMPT.md` section 6.
 
 ## Performance
@@ -304,6 +309,17 @@ node tools/lakes-east.mjs
 ```
 
 Use `--world` in place of `--east` for the western sheet. A finer height box inside the east: `--east --name=… --bounds=N,S,W,E --cell=200`.
+
+A detailed region (Bekasi to Bandung: `priangan`, Bali: `bali`): its height box as above (90 m, zoom 12), then its roads and buildings
+from saved OpenStreetMap answers (the queries are described in the tools) and its satellite ground, then `node build.mjs`:
+
+```bash
+node tools/corridor.mjs bali DIR
+```
+
+```bash
+node tools/regions.mjs bali
+```
 
 ## Sources and credits
 

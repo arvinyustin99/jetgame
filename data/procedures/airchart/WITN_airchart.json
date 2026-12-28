@@ -1,0 +1,58 @@
+{
+  "APCH BTJ_1A": {
+    "SB281": {
+      "altitude": "3000",
+      "airspeed": null,
+      "next": [
+        "SB282"
+      ]
+    },
+    "SB282": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "SB283"
+      ]
+    },
+    "SB283": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "SB284"
+      ]
+    },
+    "SB284": {
+      "altitude": "1700",
+      "airspeed": null,
+      "next": [
+        "RWY28"
+      ]
+    },
+    "RWY28": {
+      "altitude": null,
+      "airspeed": null,
+      "next": []
+    }
+  },
+  "DEPT BTJ_1B": {
+    "RWY10": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "SBG10A2"
+      ]
+    },
+    "SBG10A2": {
+      "altitude": null,
+      "airspeed": null,
+      "next": [
+        "SBG10B"
+      ]
+    },
+    "SBG10B": {
+      "altitude": null,
+      "airspeed": null,
+      "next": []
+    }
+  }
+}

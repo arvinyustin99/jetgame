@@ -23,10 +23,15 @@ const TEX = {};
 function arrowTexture(type) {
   if (TEX[type]) return TEX[type];
   const W = 512, H = 250; // same aspect as the board (6.5 × 3.2)
-  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
   const x = c.getContext('2d');
-  x.fillStyle = YELLOW; x.fillRect(0, 0, W, H);
-  x.strokeStyle = BLACK; x.lineWidth = 8; x.strokeRect(10, 10, W - 20, H - 20); // inner border line
+  x.fillStyle = YELLOW;
+  x.fillRect(0, 0, W, H);
+  x.strokeStyle = BLACK;
+  x.lineWidth = 8;
+  x.strokeRect(10, 10, W - 20, H - 20); // inner border line
   x.fillStyle = BLACK;
   x.save();
   x.translate(W / 2, H / 2);
@@ -54,7 +59,12 @@ function arrowTexture(type) {
   return t;
 }
 
-function disposeTextures() { for (const k of Object.keys(TEX)) { TEX[k].dispose(); delete TEX[k]; } }
+function disposeTextures() {
+  for (const k of Object.keys(TEX)) {
+    TEX[k].dispose();
+    delete TEX[k];
+  }
+}
 
 export class TaxiSigns {
   constructor(scene) {
@@ -79,7 +89,8 @@ export class TaxiSigns {
     this.half = bodyLength / 2;
     const n = line.length;
     const cum = new Float64Array(n);
-    for (let i = 1; i < n; i++) cum[i] = cum[i - 1] + Math.hypot(line[i].x - line[i - 1].x, line[i].z - line[i - 1].z);
+    for (let i = 1; i < n; i++)
+      cum[i] = cum[i - 1] + Math.hypot(line[i].x - line[i - 1].x, line[i].z - line[i - 1].z);
     this.cum = cum;
     const total = cum[n - 1];
 
@@ -95,7 +106,10 @@ export class TaxiSigns {
       if (to - from <= STRAIGHT_MIN) return;
       let s = from + Math.min(STRAIGHT_FIRST, (to - from) * 0.4);
       for (let k = 0; k < 50; k++) {
-        if (s > lastSign + 1) { signs.push({ type: 'straight', station: s }); lastSign = s; }
+        if (s > lastSign + 1) {
+          signs.push({ type: 'straight', station: s });
+          lastSign = s;
+        }
         s += STRAIGHT_REPEAT;
         if (to - s <= STRAIGHT_MIN) break;
       }
@@ -107,7 +121,13 @@ export class TaxiSigns {
       if (st > s1) st = s1; // degenerate: arc right after the previous one
       addStraights(boundary, st);
       const dir = this._turnSide(c) || c.dir;
-      signs.push({ type: dir === 'left' ? 'left' : 'right', station: st, turnDeg: c.turnDeg, arcStart: s0, arcEnd: s1 });
+      signs.push({
+        type: dir === 'left' ? 'left' : 'right',
+        station: st,
+        turnDeg: c.turnDeg,
+        arcStart: s0,
+        arcEnd: s1
+      });
       lastSign = st;
       boundary = Math.max(boundary, s1);
     }
@@ -130,8 +150,16 @@ export class TaxiSigns {
     grp.position.set(ox, elev, oz);
     const placard = new THREE.Group();
     const dark = new THREE.MeshLambertMaterial({ color: 0x1a1a1a });
-    const frameGeo = new THREE.BoxGeometry(BOARD_W + 2 * FRAME, BOARD_H + 2 * FRAME, DEPTH).translate(0, BOARD_Y + BOARD_H / 2, 0);
-    const faceGeo = new THREE.PlaneGeometry(BOARD_W, BOARD_H).translate(0, BOARD_Y + BOARD_H / 2, DEPTH / 2 + 0.02);
+    const frameGeo = new THREE.BoxGeometry(BOARD_W + 2 * FRAME, BOARD_H + 2 * FRAME, DEPTH).translate(
+      0,
+      BOARD_Y + BOARD_H / 2,
+      0
+    );
+    const faceGeo = new THREE.PlaneGeometry(BOARD_W, BOARD_H).translate(
+      0,
+      BOARD_Y + BOARD_H / 2,
+      DEPTH / 2 + 0.02
+    );
     const frame = new THREE.Mesh(frameGeo, dark);
     const face = new THREE.Mesh(faceGeo, dark); // arrow material set per sign
     face.renderOrder = 1;
@@ -147,7 +175,10 @@ export class TaxiSigns {
     this.face = face;
     this.scene.add(grp);
 
-    this.idx = 0; this.station = 0; this.cur = -1; this._seeded = false;
+    this.idx = 0;
+    this.station = 0;
+    this.cur = -1;
+    this._seeded = false;
     this.setNight(this.night);
   }
 
@@ -162,7 +193,10 @@ export class TaxiSigns {
     const m = Math.hypot(t0x, t0z) * Math.hypot(t1x, t1z);
     if (!m || Math.abs(cr) / m < 0.05) return null;
     const side = cr > 0 ? 'right' : 'left';
-    if (c.dir && c.dir !== side && !TaxiSigns._warned) { TaxiSigns._warned = true; console.warn(`TaxiSigns: corner dir '${c.dir}' disagrees with the line geometry ('${side}'); using the geometry`); }
+    if (c.dir && c.dir !== side && !TaxiSigns._warned) {
+      TaxiSigns._warned = true;
+      console.warn(`TaxiSigns: corner dir '${c.dir}' disagrees with the line geometry ('${side}'); using the geometry`);
+    }
     return side;
   }
 
@@ -170,11 +204,17 @@ export class TaxiSigns {
   _pointAt(s) {
     const L = this.line, cum = this.cum, n = L.length;
     let lo = 0, hi = n - 1;
-    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (cum[mid] <= s) lo = mid; else hi = mid; }
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (cum[mid] <= s) lo = mid; else hi = mid;
+    }
     const a = L[lo], b = L[hi];
     const len = cum[hi] - cum[lo] || 1;
     const f = Math.max(0, Math.min(1, (s - cum[lo]) / len));
-    let tx = b.x - a.x, tz = b.z - a.z; const tl = Math.hypot(tx, tz) || 1; tx /= tl; tz /= tl;
+    let tx = b.x - a.x, tz = b.z - a.z;
+    const tl = Math.hypot(tx, tz) || 1;
+    tx /= tl;
+    tz /= tl;
     return { x: a.x + (b.x - a.x) * f, z: a.z + (b.z - a.z) * f, tx, tz };
   }
 
@@ -182,7 +222,14 @@ export class TaxiSigns {
     if (!this.faceMats[type]) {
       const map = arrowTexture(type);
       // unlit: full brightness day and night (illuminated taxi sign)
-      const m = new THREE.MeshBasicMaterial({ map, color: 0xffffff, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+      const m = new THREE.MeshBasicMaterial({
+        map,
+        color: 0xffffff,
+        toneMapped: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1
+      });
       this.faceMats[type] = m;
     }
     return this.faceMats[type];
@@ -207,14 +254,18 @@ export class TaxiSigns {
     if (!this.group || !this.signs) return;
     const n = this.line.length, cum = this.cum;
     let p;
-    if (!this._seeded) { p = this._project(x, z, 0, n - 1); this._seeded = true; }
+    if (!this._seeded) {
+      p = this._project(x, z, 0, n - 1);
+      this._seeded = true;
+    }
     else {
       // window: a few segments back, up to ~250 m ahead
       const i0 = Math.max(0, this.idx - 3);
       let i1 = this.idx + 1;
       while (i1 < n - 1 && cum[i1] - cum[this.idx] < 250) i1++;
       p = this._project(x, z, i0, i1);
-      if (p.d2 > 80 * 80) { // lost (teleport, big detour): search forward from here
+      if (p.d2 > 80 * 80) {
+        // lost (teleport, big detour): search forward from here
         const q = this._project(x, z, i0, n - 1);
         if (q.d2 < p.d2) p = q;
       }
@@ -251,7 +302,17 @@ export class TaxiSigns {
   get current() {
     const s = this.signs && this.cur >= 0 ? this.signs[this.cur] : null;
     if (!s) return null;
-    return { type: s.type, station: s.station, index: this.cur, count: this.signs.length, x: s.x, z: s.z, side: s.side, distance: s.station - this.station, turnDeg: s.turnDeg };
+    return {
+      type: s.type,
+      station: s.station,
+      index: this.cur,
+      count: this.signs.length,
+      x: s.x,
+      z: s.z,
+      side: s.side,
+      distance: s.station - this.station,
+      turnDeg: s.turnDeg
+    };
   }
 
   // all planned signs (debug)
@@ -265,8 +326,16 @@ export class TaxiSigns {
       for (const m of Object.values(this.faceMats)) m.dispose();
       disposeTextures();
     }
-    this.group = null; this.placard = null; this.face = null;
-    this.signs = []; this.faceMats = {}; this._geos = []; this._mats = [];
-    this.cur = -1; this.idx = 0; this.station = 0; this._seeded = false;
+    this.group = null;
+    this.placard = null;
+    this.face = null;
+    this.signs = [];
+    this.faceMats = {};
+    this._geos = [];
+    this._mats = [];
+    this.cur = -1;
+    this.idx = 0;
+    this.station = 0;
+    this._seeded = false;
   }
 }

@@ -1,5 +1,5 @@
 import { createRequire } from 'module'; const require = createRequire(import.meta.url); const { chromium } = require('playwright');
-// v1.7 night A/B: cloud deck off/on, city lights at the v1.6 count (228k, via drawRange) vs all, at in-flight pixel scales.
+// (needs a build before v2.0: the night deck it switches is gone) v1.7 night A/B: cloud deck off/on, city lights at the v1.6 count (228k, via drawRange) vs all, at in-flight pixel scales.
 // usage: serve dist/ (python3 -m http.server 8765), then node tools/perf/night-ab.mjs
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });

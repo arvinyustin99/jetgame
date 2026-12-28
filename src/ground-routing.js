@@ -7,7 +7,7 @@
 //   runway first: the fewest metres rolled on it, then the shortest way, then the gentler turns. A crossing counts as
 //   crossPenaltyDeg / distDegPerM = 300 m of taxiway. A turn-off sharper than SHARP_OFF_DEG (back over the shoulder)
 //   is taken only when it saves SHARP_OFF_M of runway.
-// v1.12 (second round): the objective is the turning effort, not the sum of turn angles. Each turn of a° costs
+// the objective is the turning effort, not the sum of turn angles. Each turn of a° costs
 //   a up to opts.sharpDeg (45°) and a + (a − 45)² / 15 beyond (90° = 225, 120° = 495), so two 45° turns beat
 //   one 90° corner and a path curving through several short segments beats one that turns square. A small
 //   distance term (opts.distDegPerM, 0.06 per metre: 1 km = 60) trades a little length for gentler turns.
@@ -36,7 +36,7 @@
 //  - Landing runway: rollout only along runway edges within opts.rolloutConeDeg of the landing bearing;
 //    vacate onto a normal taxiway edge (at exitNodeId if given); never re-entered.
 //  - Other runways: crossing = enter at runway node R from a taxiway and leave on a normal taxiway edge on the
-//    opposite side of the runway axis. v1.14: straight over at R itself where a taxiway continues there (it was
+//    opposite side of the runway axis. straight over at R itself where a taxiway continues there (it was
 //    forbidden: CGK 06 → T3-H went on at N4, 450 m along 07L and off at N3). Rolling along the crossed runway to
 //    another node (<= opts.maxCrossM, monotonically away from R) costs opts.crossRollDegPerM per metre, so it is
 //    used only when no straight crossing leads to the goal. With opts.crossRollIfShorter (WSSS) the route under
@@ -55,26 +55,26 @@
 export const CROSS_PENALTY_DEG = 45;
 export const MAX_CROSS_M = 450;
 export const CROSS_ROLL_DEG_PER_M = 20; // a crossed runway is left as soon as possible: 1 m along it = 133 m of taxiway
-// v1.14: aerodromes where a straight crossing is not worth a detour: when the route that rolls along the crossed
+// aerodromes where a straight crossing is not worth a detour: when the route that rolls along the crossed
 // runway (the rule before v1.14: off at another node than on, no cost per metre) is shorter, it is taken instead
 export const CROSS_ROLL_IF_SHORTER = ['WSSS'];
-// v2.0: aerodromes where the runway in use may itself be crossed, straight over and only when nothing else leads to
+// aerodromes where the runway in use may itself be crossed, straight over and only when nothing else leads to
 // the goal: at KUL every link from Terminal 2 to 14R/32L (P1-P4) meets its first kilometre, so a departure from 32L
 // or a landing on 14R has to cross it at C2-P2 or C3-P3.
 export const CROSS_OWN_RUNWAY = ['WMKK'];
-export const UTURN_LAST = ['WIII']; // v2.0: the rule below here too (its rapid exits lie on their real curves)
-export const UTURN_OFF_DEG = 150, UTURN_OFF_M = 2000; // v2.0, the same aerodromes: a rapid exit for the opposite direction only when no other exit is left
+export const UTURN_LAST = ['WIII']; // the rule below here too (its rapid exits lie on their real curves)
+export const UTURN_OFF_DEG = 150, UTURN_OFF_M = 2000; // the same aerodromes: a rapid exit for the opposite direction only when no other exit is left
 export const THR_OMIT_M = 250;
 export const SHARP_DEG = 45;
 export const DIST_DEG_PER_M = 0.15;
-export const ARR_M_PER_EFFORT = 0.15, SHARP_OFF_DEG = 115, SHARP_OFF_M = 400; // v1.21 arrivals: a 90° corner counts as 29 m of taxiway
+export const ARR_M_PER_EFFORT = 0.15, SHARP_OFF_DEG = 115, SHARP_OFF_M = 400; // arrivals: a 90° corner counts as 29 m of taxiway
 
 const LV_NORMAL = 0, LV_RUNWAY = 1, LV_SECONDARY = 2, LV_PRIMARY = 3;
 const LEVEL_NAMES = ['normal', 'runway', 'secondary', 'primary'];
 
 const D_APRON = 0, D_PRIMARY = 1, D_NORMAL = 2, D_CROSS = 3, D_DEPRWY = 4;
 const A_ROLL = 0, A_NORMAL = 1, A_PRIMARY = 2, A_SECONDARY = 3, A_CROSS = 4;
-// v1.14 (twenty-seventh round): padTurn arrivals: on the end turn pad, then backtracking the landing runway
+// padTurn arrivals: on the end turn pad, then backtracking the landing runway
 const A_PAD = 5, A_BACK = 6;
 const NPHASE = 7;
 
@@ -128,7 +128,10 @@ export function createGroundRouter(graphJson, opts = {}) {
     const t = n.bearingDeg / DEG;
     const east = n.distanceM * Math.sin(t), north = n.distanceM * Math.cos(t);
     nodes.set(n.id, { ...n, east, north });
-    idx.set(n.id, i); nodeIds[i] = n.id; nx[i] = east; ny[i] = north;
+    idx.set(n.id, i);
+    nodeIds[i] = n.id;
+    nx[i] = east;
+    ny[i] = north;
     if (n.type === 'runway') nRwy[i] = rwyIndex.has(n.runway) ? rwyIndex.get(n.runway) : -2;
     if (n.type === 'gate') nIsGate[i] = 1;
   }
@@ -137,18 +140,20 @@ export function createGroundRouter(graphJson, opts = {}) {
   const eA = new Int32Array(E), eB = new Int32Array(E);
   const eLen = new Float64Array(E), eHead = new Float64Array(E); // heading A->B
   const eLv = new Uint8Array(E), eRwy = new Int16Array(E).fill(-1);
-  // v1.12 (second round): one-way use ("use": "departure" | "arrival"): BDO stands are entered from Primary
+  // one-way use ("use": "departure" | "arrival"): BDO stands are entered from Primary
   // Taxiway 1 and left forward onto Primary Taxiway 2 (no push-back), so each lead-in serves one direction only
   const eUse = new Uint8Array(E);
-  const ePad = new Uint8Array(E); // v1.14: turn-pad edges (cds_twy)
+  const ePad = new Uint8Array(E); // turn-pad edges (cds_twy)
   const edgeIds = new Array(E), eBase = new Array(E);
   const edgeIdx = new Map();
   const deg = new Int32Array(N);
   for (let k = 0; k < E; k++) {
     const e = rawEdges[k];
     const a = idx.get(e.from), b = idx.get(e.to);
-    if (a === undefined || b === undefined) throw new Error(`ground-routing: edge ${e.id} references unknown node`);
-    eA[k] = a; eB[k] = b;
+    if (a === undefined || b === undefined)
+      throw new Error(`ground-routing: edge ${e.id} references unknown node`);
+    eA[k] = a;
+    eB[k] = b;
     const dx = nx[b] - nx[a], dy = ny[b] - ny[a];
     eLen[k] = Math.hypot(dx, dy);
     eHead[k] = ((Math.atan2(dx, dy) * DEG) + 360) % 360;
@@ -156,26 +161,45 @@ export function createGroundRouter(graphJson, opts = {}) {
     eUse[k] = e.use === 'departure' ? 1 : e.use === 'arrival' ? 2 : 0;
     ePad[k] = e.pad ? 1 : 0;
     if (e.type === 'runway') eRwy[k] = rwyIndex.has(e.runway) ? rwyIndex.get(e.runway) : -2;
-    edgeIds[k] = e.id; eBase[k] = e.baseName; edgeIdx.set(e.id, k);
-    deg[a]++; deg[b]++;
+    edgeIds[k] = e.id;
+    eBase[k] = e.baseName;
+    edgeIdx.set(e.id, k);
+    deg[a]++;
+    deg[b]++;
   }
-  // v1.14 (twenty-seventh round): taxiway nodes of a turn pad (an end of a pad edge, not on a runway)
+  // taxiway nodes of a turn pad (an end of a pad edge, not on a runway)
   const nPad = new Uint8Array(N);
-  for (let k = 0; k < E; k++) if (ePad[k]) { if (nRwy[eA[k]] === -1) nPad[eA[k]] = 1; if (nRwy[eB[k]] === -1) nPad[eB[k]] = 1; }
+  for (let k = 0; k < E; k++)
+    if (ePad[k]) {
+      if (nRwy[eA[k]] === -1) nPad[eA[k]] = 1;
+      if (nRwy[eB[k]] === -1) nPad[eB[k]] = 1;
+    }
   // CSR adjacency (undirected -> both directions)
   const adjStart = new Int32Array(N + 1);
   for (let i = 0; i < N; i++) adjStart[i + 1] = adjStart[i] + deg[i];
   const fill = adjStart.slice(0, N);
   const adjTo = new Int32Array(2 * E), adjEdge = new Int32Array(2 * E), adjHead = new Float64Array(2 * E);
   for (let k = 0; k < E; k++) {
-    let p = fill[eA[k]]++; adjTo[p] = eB[k]; adjEdge[p] = k; adjHead[p] = eHead[k];
-    p = fill[eB[k]]++; adjTo[p] = eA[k]; adjEdge[p] = k; adjHead[p] = (eHead[k] + 180) % 360;
+    let p = fill[eA[k]]++;
+    adjTo[p] = eB[k];
+    adjEdge[p] = k;
+    adjHead[p] = eHead[k];
+    p = fill[eB[k]]++;
+    adjTo[p] = eA[k];
+    adjEdge[p] = k;
+    adjHead[p] = (eHead[k] + 180) % 360;
   }
   const adj = new Map();
   for (let i = 0; i < N; i++) {
     const list = [];
     for (let p = adjStart[i]; p < adjStart[i + 1]; p++) {
-      list.push({ to: nodeIds[adjTo[p]], edgeId: edgeIds[adjEdge[p]], headingDeg: adjHead[p], lengthM: eLen[adjEdge[p]], level: LEVEL_NAMES[eLv[adjEdge[p]]] });
+      list.push({
+        to: nodeIds[adjTo[p]],
+        edgeId: edgeIds[adjEdge[p]],
+        headingDeg: adjHead[p],
+        lengthM: eLen[adjEdge[p]],
+        level: LEVEL_NAMES[eLv[adjEdge[p]]]
+      });
     }
     adj.set(nodeIds[i], list);
   }
@@ -186,7 +210,12 @@ export function createGroundRouter(graphJson, opts = {}) {
   (graphJson.runways || []).forEach((r, ri) => {
     const b = (r.halves[0]?.bearingDeg ?? 0) / DEG;
     const thr = idx.get(r.halves[0]?.thrNodeId);
-    rwyAxis[ri] = { ox: thr !== undefined ? nx[thr] : 0, oy: thr !== undefined ? ny[thr] : 0, ux: Math.sin(b), uy: Math.cos(b) };
+    rwyAxis[ri] = {
+      ox: thr !== undefined ? nx[thr] : 0,
+      oy: thr !== undefined ? ny[thr] : 0,
+      ux: Math.sin(b),
+      uy: Math.cos(b)
+    };
     for (const h of r.halves) {
       halves.set(h.designator, {
         rwy: ri, bearing: h.bearingDeg, thr: idx.has(h.thrNodeId) ? idx.get(h.thrNodeId) : -1,
@@ -202,48 +231,105 @@ export function createGroundRouter(graphJson, opts = {}) {
   // ---- reusable search storage ----
   const GOAL = N;
   let cap = 0;
-  let stNode, stEdge, stPhase, stMask, stCross, stParent, stFlag, stClosed, stTurn, stDist, stHead, stBt, stGeo;
+  let stNode,
+    stEdge,
+    stPhase,
+    stMask,
+    stCross,
+    stParent,
+    stFlag,
+    stClosed,
+    stTurn,
+    stDist,
+    stHead,
+    stBt,
+    stGeo;
   function grow(min) {
-    let c = cap || 1024; while (c < min) c *= 2;
-    const ni = (old, T) => { const a = new T(c); if (old) a.set(old); return a; };
-    stNode = ni(stNode, Int32Array); stEdge = ni(stEdge, Int32Array); stPhase = ni(stPhase, Uint8Array);
-    stMask = ni(stMask, Float64Array); stCross = ni(stCross, Int32Array); stParent = ni(stParent, Int32Array);
-    stFlag = ni(stFlag, Uint8Array); stClosed = ni(stClosed, Uint8Array);
-    stGeo = ni(stGeo, Float64Array); stTurn = ni(stTurn, Float64Array); stDist = ni(stDist, Float64Array); stHead = ni(stHead, Float64Array); stBt = ni(stBt, Float64Array);
+    let c = cap || 1024;
+    while (c < min) c *= 2;
+    const ni = (old, T) => {
+      const a = new T(c);
+      if (old) a.set(old);
+      return a;
+    };
+    stNode = ni(stNode, Int32Array);
+    stEdge = ni(stEdge, Int32Array);
+    stPhase = ni(stPhase, Uint8Array);
+    stMask = ni(stMask, Float64Array);
+    stCross = ni(stCross, Int32Array);
+    stParent = ni(stParent, Int32Array);
+    stFlag = ni(stFlag, Uint8Array);
+    stClosed = ni(stClosed, Uint8Array);
+    stGeo = ni(stGeo, Float64Array);
+    stTurn = ni(stTurn, Float64Array);
+    stDist = ni(stDist, Float64Array);
+    stHead = ni(stHead, Float64Array);
+    stBt = ni(stBt, Float64Array);
     cap = c;
   }
   grow(1024);
-  let hCap = 2048, hS = new Int32Array(hCap), hB = new Float64Array(hCap), hT = new Float64Array(hCap), hD = new Float64Array(hCap), hN = 0;
+  let hCap = 2048,
+    hS = new Int32Array(hCap),
+    hB = new Float64Array(hCap),
+    hT = new Float64Array(hCap),
+    hD = new Float64Array(hCap),
+    hN = 0;
   const EPS = cfg.turnEps, BEPS = 0.01;
   // lexicographic: runway backtrack (m), then effort (turns + distance term), then distance (m)
-  const less = (b1, t1, d1, b2, t2, d2) => (b1 < b2 - BEPS) || (b1 <= b2 + BEPS && ((t1 < t2 - EPS) || (t1 <= t2 + EPS && d1 < d2)));
+  const less = (b1, t1, d1, b2, t2, d2) =>
+    (b1 < b2 - BEPS) || (b1 <= b2 + BEPS && ((t1 < t2 - EPS) || (t1 <= t2 + EPS && d1 < d2)));
   function hPush(s, b, t, d) {
     if (hN === hCap) {
       hCap *= 2;
-      const a = new Int32Array(hCap); a.set(hS); hS = a;
-      const e = new Float64Array(hCap); e.set(hB); hB = e;
-      const f = new Float64Array(hCap); f.set(hT); hT = f;
-      const c = new Float64Array(hCap); c.set(hD); hD = c;
+      const a = new Int32Array(hCap);
+      a.set(hS);
+      hS = a;
+      const e = new Float64Array(hCap);
+      e.set(hB);
+      hB = e;
+      const f = new Float64Array(hCap);
+      f.set(hT);
+      hT = f;
+      const c = new Float64Array(hCap);
+      c.set(hD);
+      hD = c;
     }
     let i = hN++;
     while (i > 0) {
       const p = (i - 1) >> 1;
       if (!less(b, t, d, hB[p], hT[p], hD[p])) break;
-      hS[i] = hS[p]; hB[i] = hB[p]; hT[i] = hT[p]; hD[i] = hD[p]; i = p;
+      hS[i] = hS[p];
+      hB[i] = hB[p];
+      hT[i] = hT[p];
+      hD[i] = hD[p];
+      i = p;
     }
-    hS[i] = s; hB[i] = b; hT[i] = t; hD[i] = d;
+    hS[i] = s;
+    hB[i] = b;
+    hT[i] = t;
+    hD[i] = d;
   }
   function hPop() {
     const top = hS[0];
     const s = hS[--hN], b = hB[hN], t = hT[hN], d = hD[hN];
     let i = 0;
-    for (;;) {
-      let c = 2 * i + 1; if (c >= hN) break;
+    for (; ;) {
+      let c = 2 * i + 1;
+      if (c >= hN) break;
       if (c + 1 < hN && less(hB[c + 1], hT[c + 1], hD[c + 1], hB[c], hT[c], hD[c])) c++;
       if (!less(hB[c], hT[c], hD[c], b, t, d)) break;
-      hS[i] = hS[c]; hB[i] = hB[c]; hT[i] = hT[c]; hD[i] = hD[c]; i = c;
+      hS[i] = hS[c];
+      hB[i] = hB[c];
+      hT[i] = hT[c];
+      hD[i] = hD[c];
+      i = c;
     }
-    if (hN > 0) { hS[i] = s; hB[i] = b; hT[i] = t; hD[i] = d; }
+    if (hN > 0) {
+      hS[i] = s;
+      hB[i] = b;
+      hT[i] = t;
+      hD[i] = d;
+    }
     return top;
   }
 
@@ -259,10 +345,22 @@ export function createGroundRouter(graphJson, opts = {}) {
       if (stClosed[s] || !less(bt, turn, dist, stBt[s], stTurn[s], stDist[s])) return;
     } else {
       if (nSt === cap) grow(nSt + 1);
-      s = nSt++; keyMap.set(key, s);
-      stNode[s] = node; stEdge[s] = edge; stPhase[s] = phase; stMask[s] = mask; stCross[s] = cross; stClosed[s] = 0;
+      s = nSt++;
+      keyMap.set(key, s);
+      stNode[s] = node;
+      stEdge[s] = edge;
+      stPhase[s] = phase;
+      stMask[s] = mask;
+      stCross[s] = cross;
+      stClosed[s] = 0;
     }
-    stTurn[s] = turn; stDist[s] = dist; stParent[s] = parent; stFlag[s] = flag; stHead[s] = head; stBt[s] = bt; stGeo[s] = geo;
+    stTurn[s] = turn;
+    stDist[s] = dist;
+    stParent[s] = parent;
+    stFlag[s] = flag;
+    stHead[s] = head;
+    stBt[s] = bt;
+    stGeo[s] = geo;
     hPush(s, bt, turn, dist);
   }
 
@@ -270,9 +368,12 @@ export function createGroundRouter(graphJson, opts = {}) {
     const bits = new Map();
     if (via && via.length) {
       if (via.length > 20) throw new Error('ground-routing: at most 20 via names');
-      via.forEach((name, i) => { if (!bits.has(name)) bits.set(name, Math.pow(2, i)); });
+      via.forEach((name, i) => {
+        if (!bits.has(name)) bits.set(name, Math.pow(2, i));
+      });
     }
-    let full = 0; for (const v of bits.values()) full += v;
+    let full = 0;
+    for (const v of bits.values()) full += v;
     return { bits, full };
   }
   const edgeBit = (bits, k) => bits.get(eBase[k]) || 0;
@@ -293,7 +394,8 @@ export function createGroundRouter(graphJson, opts = {}) {
       }
       s = p;
     }
-    nodeSeq.reverse(); edgeSeq.reverse();
+    nodeSeq.reverse();
+    edgeSeq.reverse();
     const costDeg = stTurn[goalState];
     const res = {
       ok: true, nodes: nodeSeq, edges: edgeSeq,
@@ -303,9 +405,15 @@ export function createGroundRouter(graphJson, opts = {}) {
     return Object.assign(res, extra.fields);
   }
 
-  function resetSearch() { nSt = 0; hN = 0; keyMap = new Map(); }
+  function resetSearch() {
+    nSt = 0;
+    hN = 0;
+    keyMap = new Map();
+  }
 
-  function fail(reason) { return { ok: false, nodes: [], edges: [], turnDeg: Infinity, distanceM: Infinity, reason }; }
+  function fail(reason) {
+    return { ok: false, nodes: [], edges: [], turnDeg: Infinity, distanceM: Infinity, reason };
+  }
 
   // Shared crossing step (non-active runway). Returns new phase or -1. Sets out.cross.
   // cur: current node, k: edge, to: next node.
@@ -317,11 +425,13 @@ export function createGroundRouter(graphJson, opts = {}) {
       const dTo = Math.hypot(nx[to] - nx[entry], ny[to] - ny[entry]);
       const dCur = Math.hypot(nx[cur] - nx[entry], ny[cur] - ny[entry]);
       if (dTo > cfg.maxCrossM || dTo <= dCur) return -1;
-      out.cross = curCross; return crossPhase;
+      out.cross = curCross;
+      return crossPhase;
     }
     if (eLv[k] !== LV_NORMAL || (rollCross && cur === entry) || nRwy[to] !== -1) return -1;
     if (sideOf(ri, to) === side) return -1;
-    out.cross = -1; return exitPhase;
+    out.cross = -1;
+    return exitPhase;
   }
 
   const out = { cross: -1 };
@@ -329,13 +439,25 @@ export function createGroundRouter(graphJson, opts = {}) {
   let crossOwn = false; // true while searching with the runway in use open for crossing (see crossOwnRunway)
   const shorter = (search) => (q) => {
     let res = search(q);
-    if (!res.ok && cfg.crossOwnRunway) { crossOwn = true; try { res = search(q); if (res.ok) res.crossedOwn = true; } finally { crossOwn = false; } }
+    if (!res.ok && cfg.crossOwnRunway) {
+      crossOwn = true;
+      try {
+        res = search(q);
+        if (res.ok) res.crossedOwn = true;
+      } finally {
+        crossOwn = false;
+      }
+    }
     if (!cfg.crossRollIfShorter) return res;
     rollCross = true;
     try {
       const prev = search(q);
-      return prev.ok && (!res.ok || (prev.distanceM < res.distanceM - 1e-6 && prev.runwayBacktrackM <= res.runwayBacktrackM && (prev.rollM || 0) <= (res.rollM || 0) + 0.1)) ? prev : res;
-    } finally { rollCross = false; }
+      return prev.ok && (!res.ok || (prev.distanceM < res.distanceM - 1e-6 && prev.runwayBacktrackM <= res.runwayBacktrackM && (prev.rollM || 0) <= (res.rollM || 0) + 0.1))
+        ? prev
+        : res;
+    } finally {
+      rollCross = false;
+    }
   };
 
   // ---------------- departure ----------------
@@ -365,11 +487,13 @@ export function createGroundRouter(graphJson, opts = {}) {
       if (ph === D_DEPRWY && mask === full) {
         const align = turnBetween(inH, h.bearing), ea = effort(align);
         if (cur === thr) {
-          if (inE < 0 || eLen[inE] >= cfg.thrOmitM || eLv[inE] !== LV_RUNWAY) relax(GOAL, -1, 0, 0, -1, NaN, t0 + ea, d0, s, 0, b0, g0 + align);
+          if (inE < 0 || eLen[inE] >= cfg.thrOmitM || eLv[inE] !== LV_RUNWAY)
+            relax(GOAL, -1, 0, 0, -1, NaN, t0 + ea, d0, s, 0, b0, g0 + align);
         } else {
           for (let p = adjStart[cur]; p < adjStart[cur + 1]; p++) {
             const k = adjEdge[p];
-            if (adjTo[p] === thr && eLv[k] === LV_RUNWAY && eLen[k] < cfg.thrOmitM) relax(GOAL, -1, 0, 0, -1, NaN, t0 + ea, d0, s, 1, b0, g0 + align);
+            if (adjTo[p] === thr && eLv[k] === LV_RUNWAY && eLen[k] < cfg.thrOmitM)
+              relax(GOAL, -1, 0, 0, -1, NaN, t0 + ea, d0, s, 1, b0, g0 + align);
           }
         }
       }
@@ -382,7 +506,9 @@ export function createGroundRouter(graphJson, opts = {}) {
         let np = -1, cross = -1, pen = 0;
         switch (ph) {
           case D_APRON:
-            if (lv === LV_SECONDARY) np = D_APRON; else if (lv === LV_PRIMARY) np = D_PRIMARY; else if (lv === LV_NORMAL) np = D_NORMAL;
+            if (lv === LV_SECONDARY) np = D_APRON;
+            else if (lv === LV_PRIMARY) np = D_PRIMARY;
+            else if (lv === LV_NORMAL) np = D_NORMAL;
             break;
           case D_PRIMARY:
             if (lv === LV_PRIMARY) np = D_PRIMARY; else if (lv === LV_NORMAL) np = D_NORMAL;
@@ -392,13 +518,17 @@ export function createGroundRouter(graphJson, opts = {}) {
             else if (lv === LV_PRIMARY && bits.has(eBase[k])) np = D_NORMAL;
             break;
           case D_CROSS:
-            np = crossStep(stCross[s], cur, k, to, D_CROSS, D_NORMAL, out); cross = out.cross;
+            np = crossStep(stCross[s], cur, k, to, D_CROSS, D_NORMAL, out);
+            cross = out.cross;
             if (lv === LV_RUNWAY && !rollCross) pen = eLen[k] * cfg.crossRollDegPerM;
             if (lv === LV_RUNWAY && eRwy[k] === depRwy) np = -1;
             break;
           case D_DEPRWY:
-            if (lv === LV_RUNWAY && eRwy[k] === depRwy && turnBetween(adjHead[p], towardThr) <= cfg.depConeDeg) np = D_DEPRWY;
-            // v1.14 (twenty-seventh round): a backtrack turns round on the end pad (off the runway onto the pad and
+            if (lv === LV_RUNWAY
+              && eRwy[k] === depRwy
+              && turnBetween(adjHead[p], towardThr) <= cfg.depConeDeg)
+              np = D_DEPRWY;
+            // a backtrack turns round on the end pad (off the runway onto the pad and
             // back onto it) instead of a 180° turn on the runway before the line-up (WAMN, 30 m wide)
             else if (lv === LV_NORMAL && (ePad[k] || (nPad[cur] && nRwy[to] === depRwy))) np = D_DEPRWY;
             break;
@@ -408,19 +538,49 @@ export function createGroundRouter(graphJson, opts = {}) {
         if (lv !== LV_RUNWAY && nRwy[to] !== -1 && !(ph === D_DEPRWY && np === D_DEPRWY)) {
           if (lv !== LV_NORMAL || np !== D_NORMAL) continue;
           if (nRwy[to] === depRwy) {
-            if (crossOwn) relax(to, k, D_CROSS, orMask(mask, edgeBit(bits, k)), to * 2 + sideOf(depRwy, cur), adjHead[p], t0 + effort((inH === inH) ? turnBetween(inH, adjHead[p]) : 0) + cfg.crossPenaltyDeg + eLen[k] * cfg.distDegPerM, d0 + eLen[k], s, 0, b0, g0 + ((inH === inH) ? turnBetween(inH, adjHead[p]) : 0));
+            if (crossOwn)
+              relax(
+                to,
+                k,
+                D_CROSS,
+                orMask(mask, edgeBit(bits, k)),
+                to * 2 + sideOf(depRwy, cur),
+                adjHead[p],
+                t0 + effort((inH === inH) ? turnBetween(inH, adjHead[p]) : 0) + cfg.crossPenaltyDeg
+                + eLen[k] * cfg.distDegPerM,
+                d0 + eLen[k],
+                s,
+                0,
+                b0,
+                g0 + ((inH === inH) ? turnBetween(inH, adjHead[p]) : 0)
+              );
             if (!(h.entries.has(to) || to === thr)) continue;
             np = D_DEPRWY;
           } else {
             if (nRwy[to] < 0) continue;
-            np = D_CROSS; cross = to * 2 + sideOf(nRwy[to], cur); pen = cfg.crossPenaltyDeg;
+            np = D_CROSS;
+            cross = to * 2 + sideOf(nRwy[to], cur);
+            pen = cfg.crossPenaltyDeg;
           }
         }
         const head = adjHead[p];
         const turn = (inH === inH) ? turnBetween(inH, head) : 0;
         // runway backtrack: every metre rolled along the departure runway before the line-up point
         const bt = b0 + (lv === LV_RUNWAY && np === D_DEPRWY ? eLen[k] : 0);
-        relax(to, k, np, orMask(mask, edgeBit(bits, k)), cross, head, t0 + effort(turn) + pen + eLen[k] * cfg.distDegPerM, d0 + eLen[k], s, 0, bt, g0 + turn);
+        relax(
+          to,
+          k,
+          np,
+          orMask(mask, edgeBit(bits, k)),
+          cross,
+          head,
+          t0 + effort(turn) + pen + eLen[k] * cfg.distDegPerM,
+          d0 + eLen[k],
+          s,
+          0,
+          bt,
+          g0 + turn
+        );
       }
     }
     return fail(`no legal route from ${gateId} to ${runway} under hierarchy/runway rules`);
@@ -432,7 +592,15 @@ export function createGroundRouter(graphJson, opts = {}) {
   // padTurn (v1.14, twenty-seventh round): when no exit ahead leads to the gate (Melonguane: stand G-2 lies off the
   // link behind the touchdown, and the runway has no parallel taxiway), the route may roll on to the turn pad at the
   // far end, turn on it, backtrack the landing runway and vacate at an exit behind. Used only as a fallback.
-  function arrival({ runway, startNodeId, gateId, exitNodeId, earliestExitNodeId, via, padTurn = false } = {}) {
+  function arrival({
+    runway,
+    startNodeId,
+    gateId,
+    exitNodeId,
+    earliestExitNodeId,
+    via,
+    padTurn = false
+  } = {}) {
     const h = halves.get(runway);
     if (!h) return fail(`unknown runway half ${runway}`);
     const st = idx.get(startNodeId);
@@ -446,11 +614,14 @@ export function createGroundRouter(graphJson, opts = {}) {
       if (ex < 0 || nRwy[ex] !== h.rwy) return fail(`exit node ${exitNodeId} is not on the landing runway`);
       const b = h.bearing / DEG;
       const along = (n) => (nx[n] - nx[st]) * Math.sin(b) + (ny[n] - ny[st]) * Math.cos(b);
-      if (along(ex) < -1) return fail(`exit node ${exitNodeId} is behind ${startNodeId} along the landing direction`);
+      if (along(ex) < -1)
+        return fail(`exit node ${exitNodeId} is behind ${startNodeId} along the landing direction`);
     }
     let minAlong = -Infinity;
-    const bL = h.bearing / DEG, alongS = (n) => (nx[n] - nx[st]) * Math.sin(bL) + (ny[n] - ny[st]) * Math.cos(bL);
-    if (ex < 0 && earliestExitNodeId != null && idx.has(earliestExitNodeId)) minAlong = alongS(idx.get(earliestExitNodeId)) - 1;
+    const bL = h.bearing / DEG,
+      alongS = (n) => (nx[n] - nx[st]) * Math.sin(bL) + (ny[n] - ny[st]) * Math.cos(bL);
+    if (ex < 0 && earliestExitNodeId != null && idx.has(earliestExitNodeId))
+      minAlong = alongS(idx.get(earliestExitNodeId)) - 1;
     const { bits, full } = viaSetup(via);
     const lRwy = h.rwy, cone = cfg.rolloutConeDeg;
     // incoming heading: runway edge from the node behind startNodeId, else the landing bearing
@@ -459,7 +630,11 @@ export function createGroundRouter(graphJson, opts = {}) {
       const k = adjEdge[p];
       if (eLv[k] !== LV_RUNWAY || eRwy[k] !== lRwy) continue;
       const hIn = (adjHead[p] + 180) % 360; // heading from neighbour to st
-      if (turnBetween(hIn, h.bearing) <= cone) { initEdge = k; initHead = hIn; break; }
+      if (turnBetween(hIn, h.bearing) <= cone) {
+        initEdge = k;
+        initHead = hIn;
+        break;
+      }
     }
     resetSearch();
     relax(st, initEdge, A_ROLL, 0, -1, initHead, 0, 0, -1, 0);
@@ -469,7 +644,8 @@ export function createGroundRouter(graphJson, opts = {}) {
       stClosed[s] = 1;
       const cur = stNode[s];
       const ph = stPhase[s], mask = stMask[s];
-      if (cur === g && mask === full) return finish(s, { crossPhase: A_CROSS, fields: { runwayBacktrackM: 0, rollM: stBt[s] } });
+      if (cur === g && mask === full)
+        return finish(s, { crossPhase: A_CROSS, fields: { runwayBacktrackM: 0, rollM: stBt[s] } });
       const inH = stHead[s], inE = stEdge[s], t0 = stTurn[s], d0 = stDist[s], g0 = stGeo[s], b0 = stBt[s];
       for (let p = adjStart[cur]; p < adjStart[cur + 1]; p++) {
         const k = adjEdge[p];
@@ -495,7 +671,9 @@ export function createGroundRouter(graphJson, opts = {}) {
             } else if (lv === LV_NORMAL && !ePad[k]) np = A_NORMAL;
             break;
           case A_NORMAL:
-            if (lv === LV_NORMAL) np = A_NORMAL; else if (lv === LV_PRIMARY) np = A_PRIMARY; else if (lv === LV_SECONDARY) np = A_SECONDARY;
+            if (lv === LV_NORMAL) np = A_NORMAL;
+            else if (lv === LV_PRIMARY) np = A_PRIMARY;
+            else if (lv === LV_SECONDARY) np = A_SECONDARY;
             break;
           case A_PRIMARY:
             if (lv === LV_PRIMARY) np = A_PRIMARY; else if (lv === LV_SECONDARY) np = A_SECONDARY;
@@ -504,7 +682,8 @@ export function createGroundRouter(graphJson, opts = {}) {
             if (lv === LV_SECONDARY) np = A_SECONDARY;
             break;
           case A_CROSS:
-            np = crossStep(stCross[s], cur, k, to, A_CROSS, A_NORMAL, out); cross = out.cross;
+            np = crossStep(stCross[s], cur, k, to, A_CROSS, A_NORMAL, out);
+            cross = out.cross;
             if (lv === LV_RUNWAY && !rollCross) pen = eLen[k] * cfg.crossRollDegPerM;
             if (lv === LV_RUNWAY && eRwy[k] === lRwy) np = -1;
             break;
@@ -513,11 +692,28 @@ export function createGroundRouter(graphJson, opts = {}) {
         if (lv !== LV_RUNWAY && nRwy[to] !== -1 && np !== A_BACK) {
           if (lv !== LV_NORMAL || np !== A_NORMAL) continue;
           if ((nRwy[to] === lRwy && !crossOwn) || nRwy[to] < 0) continue; // never re-enter the landing runway
-          np = A_CROSS; cross = to * 2 + sideOf(nRwy[to], cur); pen = cfg.crossPenaltyDeg;
+          np = A_CROSS;
+          cross = to * 2 + sideOf(nRwy[to], cur);
+          pen = cfg.crossPenaltyDeg;
         }
         const head = adjHead[p], turn = turnBetween(inH, head);
-        if (np === A_ROLL || np === A_BACK) roll = eLen[k]; else if (ph === A_ROLL && turn > SHARP_OFF_DEG) roll = cfg.uturnLast && turn > UTURN_OFF_DEG ? UTURN_OFF_M : SHARP_OFF_M;
-        relax(to, k, np, orMask(mask, edgeBit(bits, k)), cross, head, t0 + eLen[k] + effort(turn) * ARR_M_PER_EFFORT + pen / cfg.distDegPerM, d0 + eLen[k], s, 0, b0 + roll, g0 + turn);
+        if (np === A_ROLL || np === A_BACK) roll = eLen[k];
+        else if (ph === A_ROLL && turn > SHARP_OFF_DEG)
+          roll = cfg.uturnLast && turn > UTURN_OFF_DEG ? UTURN_OFF_M : SHARP_OFF_M;
+        relax(
+          to,
+          k,
+          np,
+          orMask(mask, edgeBit(bits, k)),
+          cross,
+          head,
+          t0 + eLen[k] + effort(turn) * ARR_M_PER_EFFORT + pen / cfg.distDegPerM,
+          d0 + eLen[k],
+          s,
+          0,
+          b0 + roll,
+          g0 + turn
+        );
       }
     }
     return fail(`no legal route from ${startNodeId} (${runway}) to ${gateId} under hierarchy/runway rules`);
@@ -532,7 +728,16 @@ export function createGroundRouter(graphJson, opts = {}) {
   return {
     nodes, adj, config: cfg,
     edges: new Map(rawEdges.map((e, k) => [e.id, { ...e, lengthM: eLen[k], headingDeg: eHead[k] }])),
-    halves: new Map([...halves].map(([d, v]) => [d, { designator: d, bearingDeg: v.bearing, thrNodeId: nodeIds[v.thr], entryNodeIds: [...v.entries].map((i) => nodeIds[i]) }])),
+    halves: new Map([...halves].map(([d, v]) =>
+      [
+        d,
+        {
+          designator: d,
+          bearingDeg: v.bearing,
+          thrNodeId: nodeIds[v.thr],
+          entryNodeIds: [...v.entries].map((i) => nodeIds[i])
+        }
+      ])),
     departure: shorter(departure), arrival: shorter(arrival), levelOf,
   };
 }

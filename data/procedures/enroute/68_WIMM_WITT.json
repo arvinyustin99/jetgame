@@ -1,0 +1,41 @@
+{
+  "note": "v2.0: KNO to BTJ. 01 over OPUNG, OPUNG 1K; 02 over DUAMO (W11), DUAMO 3D.",
+  "route": {
+    "01": {
+      "WIMM": {
+        "next": [
+          "OPUNG"
+        ]
+      },
+      "OPUNG": {
+        "next": [
+          "WITT"
+        ]
+      }
+    },
+    "02": {
+      "WIMM": {
+        "next": [
+          "DUAMO"
+        ]
+      },
+      "DUAMO": {
+        "next": [
+          "WITT"
+        ]
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "OPUNG",
+      "latitude": "N4 31.348",
+      "longitude": "E97 0.590"
+    },
+    {
+      "name": "DUAMO",
+      "latitude": "N5 15.961",
+      "longitude": "E97 30.676"
+    }
+  ]
+}

@@ -7,10 +7,12 @@ import fs from 'node:fs';
 const WANT = [ // OSM id, name, level m (as the height source has it), cell m of the distance grid, simplified to m, smallest island km²
   [306034, 'Lake Toba', 901, 60, 22, 0.01], [322577254, 'Danau Sidihoni', null, 40, 10, 1], [12850005, 'Danau Aek Natonang', null, 40, 10, 1],
   // the reservoirs on the Citarum between Purwakarta and Bandung: green, turbid water
-  [6495627, 'Waduk Jatiluhur', null, 40, 12, 0.01, 1], [551779, 'Waduk Cirata', null, 40, 12, 0.01, 1], [296847, 'Waduk Saguling', null, 40, 12, 0.01, 1]];
+  [6495627, 'Waduk Jatiluhur', null, 40, 12, 0.01, 1], [551779, 'Waduk Cirata', null, 40, 12, 0.01, 1], [296847, 'Waduk Saguling', null, 40, 12, 0.01, 1],
+  // Bali: the caldera lakes
+  [9747883, 'Danau Batur', null, 40, 10, 1], [7776252, 'Danau Beratan', null, 40, 10, 1], [1447118450, 'Danau Buyan', null, 40, 10, 1], [1447091495, 'Danau Tamblingan', null, 40, 10, 1]];
 const EL = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')).elements, KX = 111.32 * Math.cos((2.6 * Math.PI) / 180), KY = 110.574;
-const { readDem } = await import('./landcover.mjs'), TOBA = readDem('data/terrain/world-toba.dem.json'), PRI = readDem('data/terrain/world-priangan.dem.json'), OLD = JSON.parse(fs.readFileSync('data/lakes-west.json', 'utf8')).lakes;
-const hAt = (la, lo, D = la > 0 ? TOBA : PRI) => D.heights[Math.floor(((D.bounds.north - la) / (D.bounds.north - D.bounds.south)) * D.h) * D.w + Math.floor(((lo - D.bounds.west) / (D.bounds.east - D.bounds.west)) * D.w)];
+const { readDem } = await import('./landcover.mjs'), TOBA = readDem('data/terrain/world-toba.dem.json'), PRI = readDem('data/terrain/world-priangan.dem.json'), BALI = readDem('data/terrain/east-bali.dem.json'), OLD = JSON.parse(fs.readFileSync('data/lakes-west.json', 'utf8')).lakes;
+const hAt = (la, lo, D = la > 0 ? TOBA : lo > 114 ? BALI : PRI) => D.heights[Math.floor(((D.bounds.north - la) / (D.bounds.north - D.bounds.south)) * D.h) * D.w + Math.floor(((lo - D.bounds.west) / (D.bounds.east - D.bounds.west)) * D.w)];
 const km2 = (r) => { let s = 0; for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; s += a[1] * b[0] - b[1] * a[0]; } return Math.abs(s / 2) * KX * KY; };
 function chain(ways) {
   const out = []; ways = ways.map((w) => w.slice());

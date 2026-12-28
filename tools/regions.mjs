@@ -1,7 +1,7 @@
 // v2.0: finer satellite ground for whole regions, between the sheets (400 m) and the airports (20-40 m): North Sumatra round Lake
 // Toba, from Sidikalang and Merek to Sibolga, and the island of Nias → data/airports/landcover/region-<name>.landcover.json (100 m cells).
 //
-//   node tools/regions.mjs toba|nias|priangan [--roads=FILE] [--look=DIR] [--offline]
+//   node tools/regions.mjs toba|nias|priangan|bali [--roads=FILE] [--look=DIR] [--offline]
 //
 // --roads: an Overpass answer (ways with geometry, © OpenStreetMap contributors, ODbL): trunk and primary roads are drawn into the
 // grid (class 10); a file is only needed the first time, the roads are kept in data/regions-roads.json.
@@ -31,7 +31,11 @@ const REGIONS = {
   toba: { b: [3.0, 1.6, 98.35, 99.35], dem: 'world-toba' }, nias: { b: [1.58, 0.5, 97.02, 97.98], dem: 'world-nias' },
   // Bekasi, Karawang, Purwakarta, Cimahi, Bandung: 50 m cells (zoom 13), as towns, factories and paddies lie close together; the roads
   // come from tools/corridor.mjs; ponds and rivers are their own class (11)
-  priangan: { b: [-6.08, -7.02, 106.93, 107.78], dem: 'world-priangan', cell: 50, z: 13, java: 1 },
+  priangan: { b: [-6.08, -7.02, 106.93, 107.78], dem: 'world-priangan', cell: 50, z: 13, java: 1, roads: 'priangan', rivers: 'rivers' },
+  // Bali with Nusa Penida: the same, but its shore is mapped, so the sea is what lies outside it
+  bali: { b: [-8.04, -8.88, 114.42, 115.73], dem: 'east-bali', sheet: 'east', cell: 50, z: 13, java: 1, shore: 1, roads: 'bali', rivers: 'rivers-bali', town: 1,
+    // bare lava and ash, no town: [lat, lon, m] (Agung, Batur). Clouds left in the picture over the forest of the west: [n, s, w, e], above m
+    rock: [[-8.343, 115.508, 3500], [-8.228, 115.383, 5000]], cloud: [-8.17, -8.32, 114.60, 114.86, 250] },
 };
 // the towns: [lat, lon, radius m]: built-up ground there where the picture is not forest (OSM place nodes)
 const TOWNS = [[2.6075, 98.6959, 900], [2.2601, 98.7500, 1300], [2.2130, 98.9762, 1300], [2.0230, 98.9649, 1500], [1.7370, 98.7846, 1700], [1.6822, 98.8234, 1100], [2.3335, 99.0668, 1300], [2.6618, 98.9392, 900], [2.4448, 99.1561, 900], [2.3526, 99.1263, 700], [2.6509, 98.8635, 450], [2.6706, 98.8608, 450], [2.4340, 98.8849, 500], [2.7584, 98.2985, 1300], [2.9441, 98.5246, 700],
@@ -39,7 +43,7 @@ const TOWNS = [[2.6075, 98.6959, 900], [2.2601, 98.7500, 1300], [2.2130, 98.9762
 const name = process.argv[2], R = REGIONS[name], args = process.argv.slice(3), opt = (k) => (args.find((a) => a.startsWith(`--${k}=`)) || '').slice(k.length + 3);
 if (!R) throw new Error('region?');
 const LAYER = 's2cloudless-2024_3857', Z = R.z || 12, CACHE = path.join('tools', 'out', 'tiles', LAYER, String(Z)), CELL = R.cell || 100;
-const [north, south, west, east] = R.b, DN = readDem(`data/terrain/${R.dem}.dem.json`), DW = readDem('data/terrain/world.dem.json'), inD = (la, lo) => la < DN.bounds.north && la > DN.bounds.south && lo > DN.bounds.west && lo < DN.bounds.east, W = Math.round((east - west) * 111320 / CELL), H = Math.round((north - south) * 110574 / CELL);
+const [north, south, west, east] = R.b, DN = readDem(`data/terrain/${R.dem}.dem.json`), DW = readDem(`data/terrain/${R.sheet || 'world'}.dem.json`), inD = (la, lo) => la < DN.bounds.north && la > DN.bounds.south && lo > DN.bounds.west && lo < DN.bounds.east, W = Math.round((east - west) * 111320 / CELL), H = Math.round((north - south) * 110574 / CELL);
 const tileXY = (lat, lon) => { const n = 2 ** Z, s = Math.sin((lat * Math.PI) / 180); return [((lon + 180) / 360) * n, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n]; };
 const tiles = new Map();
 async function load(x, y) {
@@ -82,10 +86,12 @@ function javaClass(r, g, b) {
 }
 function java(q, v, h, sl, r, g, b) {
   if (lake[q]) return 1;
-  if (h <= 1 && b > r + 4) return 0;
+  if (R.shore ? h <= 1 && !land[q] : h <= 1 && b > r + 4) return 0;
   if (v[1] > 2 && h < 60 && sl < 0.03) return 11;
   const town = v[5] + v[6];
-  if (town > 2 && sl < 0.35) return v[5] > v[6] ? 5 : 6;
+  if (R.rock && r >= g - 5 && R.rock.some(([la, lo, m]) => Math.hypot((la - lat((q / W | 0) + 0.5)) * 110574, (lo - lon((q % W) + 0.5)) * 110100) < m)) return 4;
+  if (R.cloud && h > R.cloud[4] && lat(q / W | 0) < R.cloud[0] && lat(q / W | 0) > R.cloud[1] && lon(q % W) > R.cloud[2] && lon(q % W) < R.cloud[3]) { if (b > 62) lum[q] = 34; if (v[3] <= 2 || b > 62) return 2; }
+  if (town > (R.town || 2) && sl < 0.35) return v[5] > v[6] ? 5 : 6;
   if (v[4] + town > 2) return 4;
   if (h < 75 && sl < 0.035) return lum[q] < 24 ? 2 : 3; // the plain
   return v[3] > v[2] ? 3 : 2;
@@ -109,7 +115,7 @@ for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
   else if (sl > 0.35 && (best === 5 || best === 6)) best = 4; // bare rock and landslips on a steep wall, not a town
   cls[q] = best;
 }
-if (R.java) { // the sea: blue cells at sea level that hang together; what else is blue there are fish ponds
+if (R.java && !R.shore) { // the sea: blue cells at sea level that hang together; what else is blue there are fish ponds
   const seen = new Uint8Array(W * H);
   for (let q0 = 0; q0 < W * H; q0++) if (cls[q0] === 0 && !seen[q0]) {
     const S = [q0]; seen[q0] = 1; for (let k = 0; k < S.length; k++) { const q = S[k], i = q % W; for (const p of [i ? q - 1 : -1, i < W - 1 ? q + 1 : -1, q - W, q + W]) if (p >= 0 && p < W * H && cls[p] === 0 && !seen[p]) { seen[p] = 1; S.push(p); } }
@@ -129,6 +135,11 @@ for (const [la, lo, rad] of TOWNS) {
   }
   if (args.includes('-v')) console.log('  town', la, lo, n, 'cells');
 }
+if (R.shore) { // beaches: bright cells along the sea are sand, not town
+  const s = cls.slice(); let n = 0;
+  for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const q = j * W + i; if (s[q] < 2 || lum[q] < 74 || ![q - 1, q + 1, q - W, q + W].some((p) => s[p] === 0)) continue; cls[q] = 4; n++; }
+  console.log('beaches', n, 'cells');
+}
 // the main roads
 const RF = 'data/regions-roads.json', all = fs.existsSync(RF) ? JSON.parse(fs.readFileSync(RF, 'utf8')) : { source: '© OpenStreetMap contributors, ODbL', roads: [] };
 if (opt('roads')) {
@@ -136,14 +147,14 @@ if (opt('roads')) {
   fs.writeFileSync(RF, JSON.stringify(all));
 }
 let nr = 0;
-for (const r of name === 'priangan' ? all.priangan : all.roads) for (let k = 0; k + 1 < r.length; k++) {
+for (const r of all[R.roads || 'roads']) for (let k = 0; k + 1 < r.length; k++) {
   const p = r[k], q = r[k + 1], n = Math.ceil(Math.hypot((q[0] - p[0]) * 110574, (q[1] - p[1]) * 111320) / 40) + 1;
   for (let t = 0; t <= n; t++) { const i = Math.floor(((p[1] + ((q[1] - p[1]) * t) / n - west) / (east - west)) * W), j = Math.floor(((north - p[0] - ((q[0] - p[0]) * t) / n) / (north - south)) * H); if (i >= 0 && j >= 0 && i < W && j < H && cls[j * W + i] >= 2 && cls[j * W + i] < 5) { cls[j * W + i] = 10; nr++; } }
 }
 // the rivers (tools/corridor.mjs): the wide ones as outlines, the Citarum as a line
-if (name === 'priangan') {
-  const m = new Uint8Array(W * H); fill(all.rivers.areas, m, 1);
-  for (const r of all.rivers.lines) for (let k = 0; k + 1 < r.length; k++) for (let t = 0, n = Math.ceil(Math.hypot(r[k + 1][0] - r[k][0], r[k + 1][1] - r[k][1]) * 5500) + 1; t <= n; t++) { const i = Math.floor(((r[k][1] + ((r[k + 1][1] - r[k][1]) * t) / n - west) / (east - west)) * W), j = Math.floor(((north - r[k][0] - ((r[k + 1][0] - r[k][0]) * t) / n) / (north - south)) * H); if (i >= 0 && j >= 0 && i < W && j < H) m[j * W + i] = 1; }
+if (R.rivers) {
+  const rivers = all[R.rivers], m = new Uint8Array(W * H); fill(rivers.areas, m, 1);
+  for (const r of rivers.lines) for (let k = 0; k + 1 < r.length; k++) for (let t = 0, n = Math.ceil(Math.hypot(r[k + 1][0] - r[k][0], r[k + 1][1] - r[k][1]) * 5500) + 1; t <= n; t++) { const i = Math.floor(((r[k][1] + ((r[k + 1][1] - r[k][1]) * t) / n - west) / (east - west)) * W), j = Math.floor(((north - r[k][0] - ((r[k + 1][0] - r[k][0]) * t) / n) / (north - south)) * H); if (i >= 0 && j >= 0 && i < W && j < H) m[j * W + i] = 1; }
   for (let q = 0; q < W * H; q++) if (m[q] && cls[q] > 1 && cls[q] !== 10) cls[q] = 11;
 }
 const tex = new Uint8Array(W * H);

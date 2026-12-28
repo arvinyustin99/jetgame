@@ -804,8 +804,8 @@
      "phase": "Final Approach",
      "airway": "STAR / approach (extrapolated)",
      "position": {
-      "latitude": -0.59186,
-      "longitude": 100.19456
+      "latitude": -0.59222,
+      "longitude": 100.19087
      },
      "altitude_ft": 3500,
      "flight_level": "3500 FT",
@@ -821,8 +821,8 @@
      "phase": "Final Approach",
      "airway": "direct",
      "position": {
-      "latitude": -0.78692,
-      "longitude": 100.281
+      "latitude": -0.7859,
+      "longitude": 100.28037
      },
      "altitude_ft": 0,
      "flight_level": "0 FT",
@@ -870,8 +870,8 @@
      "phase": "SID / Initial Climb",
      "airway": "direct",
      "position": {
-      "latitude": -0.78692,
-      "longitude": 100.281
+      "latitude": -0.7859,
+      "longitude": 100.28037
      },
      "altitude_ft": 0,
      "flight_level": "0 FT",
@@ -887,8 +887,8 @@
      "phase": "SID / Initial Climb",
      "airway": "SID (extrapolated)",
      "position": {
-      "latitude": -0.65277,
-      "longitude": 100.22155
+      "latitude": -0.6527,
+      "longitude": 100.21882
      },
      "altitude_ft": 2900,
      "flight_level": "2900 FT",
@@ -1055,8 +1055,8 @@
      "phase": "STAR / Descent",
      "airway": "STAR / approach (extrapolated)",
      "position": {
-      "latitude": -0.50905,
-      "longitude": 100.20341
+      "latitude": -0.50929,
+      "longitude": 100.19842
      },
      "altitude_ft": 5100,
      "flight_level": "5100 FT",
@@ -1072,8 +1072,8 @@
      "phase": "Final Approach",
      "airway": "STAR / approach (extrapolated)",
      "position": {
-      "latitude": -0.59186,
-      "longitude": 100.19456
+      "latitude": -0.59222,
+      "longitude": 100.19087
      },
      "altitude_ft": 3500,
      "flight_level": "3500 FT",
@@ -1089,8 +1089,8 @@
      "phase": "Final Approach",
      "airway": "W22",
      "position": {
-      "latitude": -0.78692,
-      "longitude": 100.281
+      "latitude": -0.7859,
+      "longitude": 100.28037
      },
      "altitude_ft": 0,
      "flight_level": "0 FT",
@@ -1138,8 +1138,8 @@
      "phase": "SID / Initial Climb",
      "airway": "W22",
      "position": {
-      "latitude": -0.78692,
-      "longitude": 100.281
+      "latitude": -0.7859,
+      "longitude": 100.28037
      },
      "altitude_ft": 0,
      "flight_level": "0 FT",
@@ -1155,8 +1155,8 @@
      "phase": "SID / Initial Climb",
      "airway": "SID (extrapolated)",
      "position": {
-      "latitude": -0.65277,
-      "longitude": 100.22155
+      "latitude": -0.6527,
+      "longitude": 100.21882
      },
      "altitude_ft": 2900,
      "flight_level": "2900 FT",
@@ -8102,7 +8102,7 @@
    ]
   },
   {
-   "route_id": "KNO-SBG",
+   "route_id": "KNO-BTJ",
    "corridor": "North Sumatra - Aceh",
    "origin": {
     "iata": "KNO",
@@ -8111,32 +8111,32 @@
     "city": "Medan / Deli Serdang"
    },
    "destination": {
-    "iata": "SBG",
-    "icao": "WITN",
-    "airport": "Maimun Saleh Airport",
-    "city": "Sabang, Weh island"
+    "iata": "BTJ",
+    "icao": "WITT",
+    "airport": "Sultan Iskandar Muda International Airport",
+    "city": "Banda Aceh"
    },
-   "distance_nm": 250,
-   "path_nm": 259,
-   "est_flight_duration_min": 73,
-   "daily_flights_avg": 1,
-   "ats_airway": "direct",
-   "departure_runway": "23",
-   "arrival_runway": "28",
-   "cruise_level": "FL140",
-   "route_string": "WIMM/23 WITN/28",
+   "distance_nm": 235.6,
+   "path_nm": 274,
+   "est_flight_duration_min": 53,
+   "daily_flights_avg": 3,
+   "ats_airway": "T10",
+   "departure_runway": "05",
+   "arrival_runway": "17",
+   "cruise_level": "FL260",
+   "route_string": "WIMM/05 WITT/17",
    "source": {
     "type": "game procedures (v2.0)",
-    "reference": "data/procedures/enroute/44_WIMM_WITN.json",
-    "note": "Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)"
+    "reference": "data/procedures/enroute/68_WIMM_WITT.json",
+    "note": "Charted SID, published airways and charted STAR"
    },
    "waypoints": [
     {
      "sequence": 1,
      "code": "WIMM",
-     "description": "Kualanamu International Airport (Departure, runway 23)",
+     "description": "Kualanamu International Airport (Departure, runway 05)",
      "phase": "SID / Initial Climb",
-     "airway": "direct",
+     "airway": "T10",
      "position": {
       "latitude": 3.63787,
       "longitude": 98.87053
@@ -8150,13 +8150,13 @@
     },
     {
      "sequence": 2,
-     "code": "KNO23D",
-     "description": "Departure fix, runway 23 heading + 8 NM (extrapolated)",
+     "code": "KNO05D",
+     "description": "Departure fix, runway 05 heading + 8 NM (extrapolated)",
      "phase": "SID / Initial Climb",
      "airway": "SID (extrapolated)",
      "position": {
-      "latitude": 3.53136,
-      "longitude": 98.76456
+      "latitude": 3.74194,
+      "longitude": 98.97409
      },
      "altitude_ft": 3000,
      "flight_level": "3000 FT",
@@ -8167,16 +8167,16 @@
     },
     {
      "sequence": 3,
-     "code": "SBG28",
-     "description": "Initial approach fix, 12 NM final runway 28 (extrapolated)",
+     "code": "BTJ17",
+     "description": "Initial approach fix, 12 NM final runway 17 (extrapolated)",
      "phase": "Final Approach",
      "airway": "STAR / approach (extrapolated)",
      "position": {
-      "latitude": 5.84611,
-      "longitude": 95.54662
+      "latitude": 5.73471,
+      "longitude": 95.37675
      },
-     "altitude_ft": 3900,
-     "flight_level": "3900 FT",
+     "altitude_ft": 3700,
+     "flight_level": "3700 FT",
      "recommended_airspeed_kts": 210,
      "airspeed_type": "IAS",
      "verified": false,
@@ -8184,16 +8184,16 @@
     },
     {
      "sequence": 4,
-     "code": "WITN",
-     "description": "Maimun Saleh Airport (Arrival, runway 28)",
+     "code": "WITT",
+     "description": "Sultan Iskandar Muda International Airport (Arrival, runway 17)",
      "phase": "Final Approach",
-     "airway": "direct",
+     "airway": "T10",
      "position": {
-      "latitude": 5.87476,
-      "longitude": 95.33934
+      "latitude": 5.52573,
+      "longitude": 95.41985
      },
-     "altitude_ft": 400,
-     "flight_level": "400 FT",
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
      "recommended_airspeed_kts": 145,
      "airspeed_type": "IAS",
      "verified": true,
@@ -8202,13 +8202,13 @@
    ]
   },
   {
-   "route_id": "SBG-KNO",
+   "route_id": "BTJ-KNO",
    "corridor": "North Sumatra - Aceh",
    "origin": {
-    "iata": "SBG",
-    "icao": "WITN",
-    "airport": "Maimun Saleh Airport",
-    "city": "Sabang, Weh island"
+    "iata": "BTJ",
+    "icao": "WITT",
+    "airport": "Sultan Iskandar Muda International Airport",
+    "city": "Banda Aceh"
    },
    "destination": {
     "iata": "KNO",
@@ -8216,33 +8216,33 @@
     "airport": "Kualanamu International Airport",
     "city": "Medan / Deli Serdang"
    },
-   "distance_nm": 250,
-   "path_nm": 264,
-   "est_flight_duration_min": 73,
-   "daily_flights_avg": 1,
-   "ats_airway": "direct",
-   "departure_runway": "10",
-   "arrival_runway": "05",
-   "cruise_level": "FL150",
-   "route_string": "WITN/10 WIMM/05",
+   "distance_nm": 235.6,
+   "path_nm": 270,
+   "est_flight_duration_min": 53,
+   "daily_flights_avg": 3,
+   "ats_airway": "T10",
+   "departure_runway": "17",
+   "arrival_runway": "23",
+   "cruise_level": "FL270",
+   "route_string": "WITT/17 WIMM/23",
    "source": {
     "type": "game procedures (v2.0)",
-    "reference": "data/procedures/enroute/44_WITN_WIMM.json",
-    "note": "Straight from a fix off the departure runway to the final, for turboprops (fixes fictional)"
+    "reference": "data/procedures/enroute/68_WITT_WIMM.json",
+    "note": "Charted SID, published airways and charted STAR"
    },
    "waypoints": [
     {
      "sequence": 1,
-     "code": "WITN",
-     "description": "Maimun Saleh Airport (Departure, runway 10)",
+     "code": "WITT",
+     "description": "Sultan Iskandar Muda International Airport (Departure, runway 17)",
      "phase": "SID / Initial Climb",
-     "airway": "direct",
+     "airway": "T10",
      "position": {
-      "latitude": 5.87476,
-      "longitude": 95.33934
+      "latitude": 5.52573,
+      "longitude": 95.41985
      },
-     "altitude_ft": 400,
-     "flight_level": "400 FT",
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
      "recommended_airspeed_kts": 210,
      "airspeed_type": "IAS",
      "verified": true,
@@ -8250,16 +8250,16 @@
     },
     {
      "sequence": 2,
-     "code": "SBG10D",
-     "description": "Departure fix, runway 10 heading + 8 NM (extrapolated)",
+     "code": "BTJ17D",
+     "description": "Departure fix, runway 17 heading + 8 NM (extrapolated)",
      "phase": "SID / Initial Climb",
      "airway": "SID (extrapolated)",
      "position": {
-      "latitude": 5.85528,
-      "longitude": 95.48029
+      "latitude": 5.38206,
+      "longitude": 95.44948
      },
-     "altitude_ft": 3200,
-     "flight_level": "3200 FT",
+     "altitude_ft": 3100,
+     "flight_level": "3100 FT",
      "recommended_airspeed_kts": 210,
      "airspeed_type": "IAS",
      "verified": false,
@@ -8267,47 +8267,230 @@
     },
     {
      "sequence": 3,
-     "code": "KNO05J2",
-     "description": "Arrival join point, 30° intercept to the runway 05 final (extrapolated)",
-     "phase": "STAR / Descent",
-     "airway": "STAR / approach (extrapolated)",
-     "position": {
-      "latitude": 3.46224,
-      "longitude": 98.63702
-     },
-     "altitude_ft": 5100,
-     "flight_level": "5100 FT",
-     "recommended_airspeed_kts": 220,
-     "airspeed_type": "IAS",
-     "verified": false,
-     "source": "extrapolated"
-    },
-    {
-     "sequence": 4,
-     "code": "KNO05",
-     "description": "Initial approach fix, 12 NM final runway 05 (extrapolated)",
+     "code": "KNO23",
+     "description": "Initial approach fix, 12 NM final runway 23 (extrapolated)",
      "phase": "Final Approach",
      "airway": "STAR / approach (extrapolated)",
      "position": {
-      "latitude": 3.48408,
-      "longitude": 98.71753
+      "latitude": 3.78925,
+      "longitude": 99.02116
      },
-     "altitude_ft": 3500,
-     "flight_level": "3500 FT",
+     "altitude_ft": 3600,
+     "flight_level": "3600 FT",
      "recommended_airspeed_kts": 210,
      "airspeed_type": "IAS",
      "verified": false,
      "source": "extrapolated"
     },
     {
-     "sequence": 5,
+     "sequence": 4,
      "code": "WIMM",
-     "description": "Kualanamu International Airport (Arrival, runway 05)",
+     "description": "Kualanamu International Airport (Arrival, runway 23)",
      "phase": "Final Approach",
-     "airway": "direct",
+     "airway": "T10",
      "position": {
       "latitude": 3.63787,
       "longitude": 98.87053
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "CGK-BTJ",
+   "corridor": "Jakarta - Sumatra",
+   "origin": {
+    "iata": "CGK",
+    "icao": "WIII",
+    "airport": "Soekarno-Hatta International Airport",
+    "city": "Jakarta / Tangerang"
+   },
+   "destination": {
+    "iata": "BTJ",
+    "icao": "WITT",
+    "airport": "Sultan Iskandar Muda International Airport",
+    "city": "Banda Aceh"
+   },
+   "distance_nm": 971.6,
+   "path_nm": 1014,
+   "est_flight_duration_min": 170,
+   "daily_flights_avg": 5,
+   "ats_airway": "T10",
+   "departure_runway": "25R",
+   "arrival_runway": "17",
+   "cruise_level": "FL360",
+   "route_string": "WIII/25R WITT/17",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/69_WIII_WITT.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WIII",
+     "description": "Soekarno-Hatta International Airport (Departure, runway 25R)",
+     "phase": "SID / Initial Climb",
+     "airway": "T10",
+     "position": {
+      "latitude": -6.1364,
+      "longitude": 106.65904
+     },
+     "altitude_ft": 0,
+     "flight_level": "0 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "CGK25RD",
+     "description": "Departure fix, runway 25R heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": -6.19097,
+      "longitude": 106.52212
+     },
+     "altitude_ft": 3000,
+     "flight_level": "3000 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "BTJ17",
+     "description": "Initial approach fix, 12 NM final runway 17 (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": 5.73471,
+      "longitude": 95.37675
+     },
+     "altitude_ft": 3700,
+     "flight_level": "3700 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WITT",
+     "description": "Sultan Iskandar Muda International Airport (Arrival, runway 17)",
+     "phase": "Final Approach",
+     "airway": "T10",
+     "position": {
+      "latitude": 5.52573,
+      "longitude": 95.41985
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 145,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    }
+   ]
+  },
+  {
+   "route_id": "BTJ-CGK",
+   "corridor": "Jakarta - Sumatra",
+   "origin": {
+    "iata": "BTJ",
+    "icao": "WITT",
+    "airport": "Sultan Iskandar Muda International Airport",
+    "city": "Banda Aceh"
+   },
+   "destination": {
+    "iata": "CGK",
+    "icao": "WIII",
+    "airport": "Soekarno-Hatta International Airport",
+    "city": "Jakarta / Tangerang"
+   },
+   "distance_nm": 971.6,
+   "path_nm": 1019,
+   "est_flight_duration_min": 170,
+   "daily_flights_avg": 5,
+   "ats_airway": "T5",
+   "departure_runway": "17",
+   "arrival_runway": "25R",
+   "cruise_level": "FL370",
+   "route_string": "WITT/17 WIII/25R",
+   "source": {
+    "type": "game procedures (v2.0)",
+    "reference": "data/procedures/enroute/69_WITT_WIII.json",
+    "note": "Charted SID, published airways and charted STAR"
+   },
+   "waypoints": [
+    {
+     "sequence": 1,
+     "code": "WITT",
+     "description": "Sultan Iskandar Muda International Airport (Departure, runway 17)",
+     "phase": "SID / Initial Climb",
+     "airway": "T5",
+     "position": {
+      "latitude": 5.52573,
+      "longitude": 95.41985
+     },
+     "altitude_ft": 100,
+     "flight_level": "100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": true,
+     "source": "OurAirports"
+    },
+    {
+     "sequence": 2,
+     "code": "BTJ17D",
+     "description": "Departure fix, runway 17 heading + 8 NM (extrapolated)",
+     "phase": "SID / Initial Climb",
+     "airway": "SID (extrapolated)",
+     "position": {
+      "latitude": 5.38206,
+      "longitude": 95.44948
+     },
+     "altitude_ft": 3100,
+     "flight_level": "3100 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 3,
+     "code": "CGK25R",
+     "description": "Initial approach fix, 12 NM final runway 25R (extrapolated)",
+     "phase": "Final Approach",
+     "airway": "STAR / approach (extrapolated)",
+     "position": {
+      "latitude": -6.05703,
+      "longitude": 106.8582
+     },
+     "altitude_ft": 3600,
+     "flight_level": "3600 FT",
+     "recommended_airspeed_kts": 210,
+     "airspeed_type": "IAS",
+     "verified": false,
+     "source": "extrapolated"
+    },
+    {
+     "sequence": 4,
+     "code": "WIII",
+     "description": "Soekarno-Hatta International Airport (Arrival, runway 25R)",
+     "phase": "Final Approach",
+     "airway": "T5",
+     "position": {
+      "latitude": -6.1364,
+      "longitude": 106.65904
      },
      "altitude_ft": 0,
      "flight_level": "0 FT",
@@ -8334,13 +8517,13 @@
     "city": "Sabang, Weh island"
    },
    "distance_nm": 22,
-   "path_nm": 42,
+   "path_nm": 27,
    "est_flight_duration_min": 17,
    "daily_flights_avg": 1,
    "ats_airway": "direct",
    "departure_runway": "35",
    "arrival_runway": "28",
-   "cruise_level": "6000 ft",
+   "cruise_level": "3000 ft",
    "route_string": "WITT/35 WITN/28",
    "source": {
     "type": "game procedures (v2.0)",
@@ -9857,8 +10040,8 @@
      "phase": "SID / Initial Climb",
      "airway": "direct",
      "position": {
-      "latitude": -0.78692,
-      "longitude": 100.281
+      "latitude": -0.7859,
+      "longitude": 100.28037
      },
      "altitude_ft": 0,
      "flight_level": "0 FT",
@@ -9874,8 +10057,8 @@
      "phase": "SID / Initial Climb",
      "airway": "SID (extrapolated)",
      "position": {
-      "latitude": -0.65277,
-      "longitude": 100.22155
+      "latitude": -0.6527,
+      "longitude": 100.21882
      },
      "altitude_ft": 2900,
      "flight_level": "2900 FT",
@@ -9991,8 +10174,8 @@
      "phase": "Final Approach",
      "airway": "STAR / approach (extrapolated)",
      "position": {
-      "latitude": -0.59186,
-      "longitude": 100.19456
+      "latitude": -0.59222,
+      "longitude": 100.19087
      },
      "altitude_ft": 3500,
      "flight_level": "3500 FT",
@@ -10008,8 +10191,8 @@
      "phase": "Final Approach",
      "airway": "direct",
      "position": {
-      "latitude": -0.78692,
-      "longitude": 100.281
+      "latitude": -0.7859,
+      "longitude": 100.28037
      },
      "altitude_ft": 0,
      "flight_level": "0 FT",
@@ -10057,8 +10240,8 @@
      "phase": "SID / Initial Climb",
      "airway": "direct",
      "position": {
-      "latitude": -0.78692,
-      "longitude": 100.281
+      "latitude": -0.7859,
+      "longitude": 100.28037
      },
      "altitude_ft": 0,
      "flight_level": "0 FT",
@@ -10074,8 +10257,8 @@
      "phase": "SID / Initial Climb",
      "airway": "SID (extrapolated)",
      "position": {
-      "latitude": -0.65277,
-      "longitude": 100.22155
+      "latitude": -0.6527,
+      "longitude": 100.21882
      },
      "altitude_ft": 2900,
      "flight_level": "2900 FT",
@@ -10191,8 +10374,8 @@
      "phase": "Final Approach",
      "airway": "STAR / approach (extrapolated)",
      "position": {
-      "latitude": -0.59186,
-      "longitude": 100.19456
+      "latitude": -0.59222,
+      "longitude": 100.19087
      },
      "altitude_ft": 3500,
      "flight_level": "3500 FT",
@@ -10208,8 +10391,8 @@
      "phase": "Final Approach",
      "airway": "direct",
      "position": {
-      "latitude": -0.78692,
-      "longitude": 100.281
+      "latitude": -0.7859,
+      "longitude": 100.28037
      },
      "altitude_ft": 0,
      "flight_level": "0 FT",
@@ -11559,8 +11742,8 @@
      "phase": "Final Approach",
      "airway": "STAR / approach (extrapolated)",
      "position": {
-      "latitude": -0.59186,
-      "longitude": 100.19456
+      "latitude": -0.59222,
+      "longitude": 100.19087
      },
      "altitude_ft": 3500,
      "flight_level": "3500 FT",
@@ -11576,8 +11759,8 @@
      "phase": "Final Approach",
      "airway": "A457 / W22",
      "position": {
-      "latitude": -0.78692,
-      "longitude": 100.281
+      "latitude": -0.7859,
+      "longitude": 100.28037
      },
      "altitude_ft": 0,
      "flight_level": "0 FT",
@@ -11625,8 +11808,8 @@
      "phase": "SID / Initial Climb",
      "airway": "A457 / W22",
      "position": {
-      "latitude": -0.78692,
-      "longitude": 100.281
+      "latitude": -0.7859,
+      "longitude": 100.28037
      },
      "altitude_ft": 0,
      "flight_level": "0 FT",
@@ -11642,8 +11825,8 @@
      "phase": "SID / Initial Climb",
      "airway": "SID (extrapolated)",
      "position": {
-      "latitude": -0.65277,
-      "longitude": 100.22155
+      "latitude": -0.6527,
+      "longitude": 100.21882
      },
      "altitude_ft": 2900,
      "flight_level": "2900 FT",

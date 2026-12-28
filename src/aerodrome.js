@@ -1,7 +1,7 @@
 import { project } from './geo.js';
 import { AERODROMES } from './gen/aerodromes.js';
 
-// v1.8: aerodromes rebuilt from an ARP-polar node-and-edge graph (data/aerodromes/<ICAO>/). Every point is
+// aerodromes rebuilt from an ARP-polar node-and-edge graph (data/aerodromes/<ICAO>/). Every point is
 // (bearingDeg, distanceM) from the ARP: east = d·sin θ, north = d·cos θ, then lat/lon from the ARP
 // (lat += north / 111320, lon += east / (111320 · cos lat)) and the game's own projection.
 export { AERODROMES };
@@ -25,7 +25,16 @@ export function applyAerodrome(def) {
   const rws = G.runways.map((r) => {
     const [h0, h1] = r.halves;
     const le = W(h0.thrNodeId), he = W(h1.thrNodeId);
-    return { name: r.name, idents: (A.idents && A.idents[r.name]) || [h0.designator.replace(/^RWY?/, ''), h1.designator.replace(/^RWY?/, '')], le, he, len: Math.hypot(he.x - le.x, he.z - le.z), wid: r.widthM, halves: r.halves };
+    return {
+      name: r.name,
+      idents: (A.idents && A.idents[r.name])
+        || [h0.designator.replace(/^RWY?/, ''), h1.designator.replace(/^RWY?/, '')],
+      le,
+      he,
+      len: Math.hypot(he.x - le.x, he.z - le.z),
+      wid: r.widthM,
+      halves: r.halves
+    };
   });
   const act = rws.find((r) => r.name === A.activeRunway) || rws[0];
   const hdg = ((Math.atan2(act.he.x - act.le.x, -(act.he.z - act.le.z)) * 180 / Math.PI) + 360) % 360;
@@ -34,7 +43,13 @@ export function applyAerodrome(def) {
     ...def,
     x: (act.le.x + act.he.x) / 2, z: (act.le.z + act.he.z) / 2,
     heading: hdg, length: act.len, width: act.wid, idents: act.idents,
-    rwOther: rws.filter((r) => r !== act).map((r) => ({ idents: r.idents, le: { x: r.le.x, z: r.le.z }, he: { x: r.he.x, z: r.he.z }, len: r.len, wid: r.wid })),
+    rwOther: rws.filter((r) => r !== act).map((r) => ({
+      idents: r.idents,
+      le: { x: r.le.x, z: r.le.z },
+      he: { x: r.he.x, z: r.he.z },
+      len: r.len,
+      wid: r.wid
+    })),
     elev: def.elev, arp: { x: arp.x, z: arp.z },
     aero: A, aeroRunways: rws,
   };

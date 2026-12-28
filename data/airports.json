@@ -164,19 +164,19 @@
    "icao": "WIEE",
    "name": "Minangkabau International Airport",
    "city": "Padang / Padang Pariaman",
-   "lat": -0.786917,
-   "lon": 100.281002,
+   "lat": -0.785899,
+   "lon": 100.280369,
    "elevation_ft": 18,
    "runway": {
     "idents": [
      "15",
      "33"
     ],
-    "heading_true": 156.1,
+    "heading_true": 155.2,
     "length_m": 3000,
     "width_m": 45
    },
-   "note": "",
+   "note": "Runway 15/33, 3,000 m x 45 m (rebuilt from the map in v2.0)",
    "other_runways": []
   },
   "DJB": {
@@ -710,8 +710,8 @@
    "icao": "WITN",
    "name": "Maimun Saleh Airport",
    "city": "Sabang, Weh island",
-   "lat": 5.874758,
-   "lon": 95.339338,
+   "lat": 5.874757,
+   "lon": 95.339343,
    "elevation_ft": 386,
    "runway": {
     "idents": [
@@ -719,10 +719,10 @@
      "28"
     ],
     "heading_true": 97.9,
-    "length_m": 1849,
+    "length_m": 1850,
     "width_m": 30
    },
-   "note": "Runway 10/28, 1,849 m x 30 m (added in v2.0)",
+   "note": "Runway 10/28, 1,850 m x 30 m (added in v2.0); landings on 28 and take-offs on 10 only",
    "other_runways": []
   },
   "UPG": {

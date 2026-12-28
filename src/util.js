@@ -46,7 +46,8 @@ export function hash2(x, z, seed = 0) {
 // smooth value noise on the integer lattice, 0 ... 1
 export function vnoise(x, z, seed) {
   const i = Math.floor(x), j = Math.floor(z), u = smoothstep(0, 1, x - i), v = smoothstep(0, 1, z - j);
-  return (hash2(i, j, seed) * (1 - u) + hash2(i + 1, j, seed) * u) * (1 - v) + (hash2(i, j + 1, seed) * (1 - u) + hash2(i + 1, j + 1, seed) * u) * v;
+  return (hash2(i, j, seed) * (1 - u) + hash2(i + 1, j, seed) * u) * (1 - v)
+    + (hash2(i, j + 1, seed) * (1 - u) + hash2(i + 1, j + 1, seed) * u) * v;
 }
 export function isaDensity(h) {
   const t = Math.max(0.3, 1 - 2.25577e-5 * h);

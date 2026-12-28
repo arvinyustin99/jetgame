@@ -1,19 +1,15 @@
-// v1.21: how often the low cloud fields of Cloudy weather occur (src/cufields.js): half of the 100,000 km2 squares, one field each,
-// both kinds in it, size and area share; the same place for the same seed.
-import { CU, cuField, cuAt } from '../src/cufields.js';
-let n = 0, have = 0, w = 0, rad = 0, pts = 0, fail = 0; const o = {};
-const check = (ok, t) => { console.log((ok ? 'ok   ' : 'FAIL ') + t); if (!ok) fail++; };
-for (let s = 1; s <= 200; s++) for (let i = -8; i < 8; i++) for (let j = -8; j < 8; j++) { n++; if (cuField(i, j, s * 4999)) have++; }
-for (let s = 1; s <= 60; s++) for (let i = 0; i < 40; i++) for (let j = 0; j < 40; j++) { cuAt(i * 37000, j * 41000, s * 7919, o); pts++; if (o.w > 0.5) { w++; if (o.rad > 0.5) rad++; } }
-const p = have / n * 100, km2 = w / pts * 1e5 / (p / 100);
-check(Math.abs(CU.square ** 2 - 1e11) < 1, 'a square is 100,000 km2');
-check(Math.abs(p - 50) < 1.5, `a field in ${p.toFixed(1)} % of ${n} squares`);
-check(rad / w > 0.3 && rad / w < 0.7, `radiatus ${(rad / w * 100).toFixed(0)} %, congestus ${(100 - rad / w * 100).toFixed(0)} % of the covered area`);
-console.log(`     covered ${(w / pts * 100).toFixed(1)} % of the map, about ${Math.round(km2 / 1000)},000 km2 a field`);
-const a = JSON.stringify(cuField(2, 3, 77)), b = JSON.stringify(cuField(2, 3, 77)); check(a === b, 'the same field for the same seed');
-// every place has the same chance, wherever it lies (projection as in the game)
-const share = [['CGK', -6.12, 106.65], ['SIN', 1.36, 103.99], ['KNO', 3.64, 98.88], ['UPG', -5.06, 119.55], ['MDC', 1.55, 124.93], ['Java Sea', -4, 108]].map(([c, la, lo]) => {
-  const x = (lo - 101) * 111320 * Math.cos(0.3 * Math.PI / 180), z = -(la + 0.3) * 110574; let k = 0; for (let s = 0; s < 20000; s++) { cuAt(x, z, s * 49 + 5, o); if (o.w > 0.5) k++; } return [c, k / 200];
-});
-check(share.every(([, v]) => v > 11 && v < 21), 'overhead at a place, % of flights: ' + share.map(([c, v]) => `${c} ${v.toFixed(1)}`).join(', '));
-process.exit(fail ? 1 : 0);
+// v2.0: the ceiling of Cloudy weather (src/cufields.js): how much of the map it closes, which kinds it has, and that they change gradually.
+import { cuAt } from '../src/cufields.js';
+let fail = 0; const o = {}, check = (ok, t) => { console.log((ok ? 'ok   ' : 'FAIL ') + t); if (!ok) fail++; };
+let pts = 0, w = 0, k = { stratocumulus: 0, congestus: 0, radiatus: 0, nimbostratus: 0 }, sky = [];
+for (let s = 1; s <= 60; s++) for (let i = 0; i < 40; i++) for (let j = 0; j < 40; j++) {
+  cuAt(i * 37000, j * 41000, s * 7919, o); pts++; if (o.w <= 0.5) continue; w++;
+  k[o.rad > 0.5 ? 'radiatus' : o.tow > 0.5 ? 'congestus' : o.ns > 0.5 ? 'nimbostratus' : 'stratocumulus']++;
+}
+check(w / pts > 0.8 && w / pts < 0.95, `closed over ${(w / pts * 100).toFixed(1)} % of the map`);
+check(Object.values(k).every((v) => v / w > 0.08), Object.entries(k).map(([n, v]) => `${n} ${(v / w * 100).toFixed(0)} %`).join(', '));
+for (let s = 1; s <= 300; s++) { let n = 0; for (let a = 0; a < 200; a++) { const r = 40000 * Math.sqrt((a + 0.5) / 200), t = a * 2.4; if (cuAt(s * 61000 + r * Math.cos(t), s * 37000 + r * Math.sin(t), s * 97, o).w > 0.35) n++; } sky.push(n / 200); } // the sky of 40 km round a place
+sky.sort((a, b) => a - b); check(sky[60] > 0.7, `cover of the sky at a place: median ${(sky[150] * 100).toFixed(0)} %, one flight in five below ${(sky[60] * 100).toFixed(0)} %`);
+let step = 0; for (let s = 1; s <= 40; s++) { let p = null; for (let x = 0; x < 2e6; x += 2000) { cuAt(x, s * 1e5, s * 31, o); if (p) step = Math.max(step, Math.abs(o.tow - p[0]), Math.abs(o.ns - p[1]), Math.abs(o.rad - p[2])); p = [o.tow, o.ns, o.rad]; } }
+check(step < 0.12, `largest change of kind over 2 km: ${step.toFixed(2)}`);
+const a = JSON.stringify(cuAt(2e5, 3e5, 77, {})); check(a === JSON.stringify(cuAt(2e5, 3e5, 77, {})), 'the same place for the same seed'); process.exit(fail ? 1 : 0);

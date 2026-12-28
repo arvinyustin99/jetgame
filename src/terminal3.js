@@ -4,7 +4,7 @@ import * as THREE from 'three';
 // Walls carry a curtain-wall texture (light blue-grey square panes in a darker mullion grid) mapped in
 // world metres so every pane stays PANE m square; the roof is a thin slab offset OVERHANG m outside the
 // footprint on every side, with a fascia band and a soffit.
-// v1.8c: slim curtain wall (mullions ≈ 0.12 m, floor transoms ≈ 0.25 m, was 0.49 / 0.68 m), a departures-level
+// slim curtain wall (mullions ≈ 0.12 m, floor transoms ≈ 0.25 m, was 0.49 / 0.68 m), a departures-level
 // walkway ledge round the facade, and slim metal guard rails (top rail, mid rail, balusters) along the walkway
 // edge and the roof edge. Rails and the walkway go into the fascia list: no extra material or draw call.
 //
@@ -23,16 +23,20 @@ export function t3GlassTexture() {
   const S = 1024, N = T3.panesPerTile, c = document.createElement('canvas');
   c.width = c.height = S;
   const x = c.getContext('2d'), p = S / N, m = Math.max(2, Math.round(p * 0.0175));
-  x.fillStyle = '#56626d'; x.fillRect(0, 0, S, S); // mullions
-  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-    const px = i * p + m, py = j * p + m, w = p - 2 * m;
-    const k = ((i * 7 + j * 13) % 5) / 5; // slight pane-to-pane tint variation
-    const g = x.createLinearGradient(px, py, px + w, py + w);
-    g.addColorStop(0, `rgb(${200 + k * 18 | 0},${216 + k * 14 | 0},${228 + k * 10 | 0})`);
-    g.addColorStop(1, `rgb(${150 + k * 16 | 0},${172 + k * 14 | 0},${192 + k * 12 | 0})`);
-    x.fillStyle = g; x.fillRect(px, py, w, w);
-    x.fillStyle = 'rgba(255,255,255,0.10)'; x.fillRect(px, py, w, w * 0.12); // top reflection strip
-  }
+  x.fillStyle = '#56626d';
+  x.fillRect(0, 0, S, S); // mullions
+  for (let i = 0; i < N; i++)
+    for (let j = 0; j < N; j++) {
+      const px = i * p + m, py = j * p + m, w = p - 2 * m;
+      const k = ((i * 7 + j * 13) % 5) / 5; // slight pane-to-pane tint variation
+      const g = x.createLinearGradient(px, py, px + w, py + w);
+      g.addColorStop(0, `rgb(${200 + k * 18 | 0},${216 + k * 14 | 0},${228 + k * 10 | 0})`);
+      g.addColorStop(1, `rgb(${150 + k * 16 | 0},${172 + k * 14 | 0},${192 + k * 12 | 0})`);
+      x.fillStyle = g;
+      x.fillRect(px, py, w, w);
+      x.fillStyle = 'rgba(255,255,255,0.10)';
+      x.fillRect(px, py, w, w * 0.12); // top reflection strip
+    }
   // a heavier transom every second row (floor slabs)
   x.fillStyle = '#2f3943';
   for (let j = 0; j <= N; j += 2) x.fillRect(0, j * p - m * 2, S, m * 4);
@@ -47,13 +51,23 @@ export function buildTerminal3(footprint, opts = {}) {
   const K = { ...T3, ...opts };
   const out = { glass: [], roof: [], fascia: [], dark: [] };
   let P = footprint.map(([a, b]) => [a, b]);
-  if (P.length > 2) { const f = P[0], l = P[P.length - 1]; if (Math.hypot(f[0] - l[0], f[1] - l[1]) < 1e-6) P.pop(); }
+  if (P.length > 2) {
+    const f = P[0], l = P[P.length - 1];
+    if (Math.hypot(f[0] - l[0], f[1] - l[1]) < 1e-6) P.pop();
+  }
   if (P.length < 3) return out;
   let area2 = 0;
-  for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; area2 += p[0] * q[1] - q[0] * p[1]; }
+  for (let i = 0; i < P.length; i++) {
+    const p = P[i], q = P[(i + 1) % P.length];
+    area2 += p[0] * q[1] - q[0] * p[1];
+  }
   if (area2 < 0) P.reverse();
   const n = P.length, H = K.height, tile = K.pane * K.panesPerTile;
-  const edgeN = (i) => { const p = P[i], q = P[(i + 1) % n]; const da = q[0] - p[0], db = q[1] - p[1], l = Math.hypot(da, db); return [db / l, -da / l]; };
+  const edgeN = (i) => {
+    const p = P[i], q = P[(i + 1) % n];
+    const da = q[0] - p[0], db = q[1] - p[1], l = Math.hypot(da, db);
+    return [db / l, -da / l];
+  };
   // mitred outward offset of the footprint by d m (line intersections of the offset edges)
   const offset = (d) => P.map((p, i) => {
     const n0 = edgeN((i - 1 + n) % n), n1 = edgeN(i);
@@ -77,7 +91,10 @@ export function buildTerminal3(footprint, opts = {}) {
     const cx = -(q[1] - p[1]), cz = q[0] - p[0]; // triangle 0-1-2 normal
     const flip = cx * nn[0] + cz * nn[1] < 0;
     const order = flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3];
-    for (const k of order) { pos.push(v[k][0][0], v[k][1], v[k][0][1]); uv.push(us[k], vs[k]); }
+    for (const k of order) {
+      pos.push(v[k][0][0], v[k][1], v[k][0][1]);
+      uv.push(us[k], vs[k]);
+    }
     return geo(pos, uvOn ? uv : null);
   };
 
@@ -102,7 +119,8 @@ export function buildTerminal3(footprint, opts = {}) {
   // in the fascia grey; a downward normal leaves the cantilever underside near-black
   const soffit = geo(bot), nrm = soffit.attributes.normal;
   for (let i = 0; i < nrm.count; i++) nrm.setXYZ(i, 0, 1, 0);
-  out.roof.push(geo(top)); out.fascia.push(soffit);
+  out.roof.push(geo(top));
+  out.fascia.push(soffit);
   // fascia band around the slab edge, and a recessed shadow band between the wall top and the slab
   for (let i = 0; i < n; i++) {
     const nn = edgeN(i);
@@ -115,7 +133,8 @@ export function buildTerminal3(footprint, opts = {}) {
   if (K.walkDepth > 0) {
     const Wd = offset(K.walkDepth), wy1 = K.walkY, wy0 = wy1 - K.walkSlab;
     const wt = [];
-    for (let i = 0; i < n; i++) { // ring quads between the facade line and the ledge edge
+    for (let i = 0; i < n; i++) {
+      // ring quads between the facade line and the ledge edge
       const a = P[i], b = P[(i + 1) % n], c = Wd[(i + 1) % n], d = Wd[i];
       for (const [h, up] of [[wy1, true], [wy0, false]]) {
         const q = [a, b, c, d], o = up ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]; // a, b, c, d run clockwise in (a, b): upward
@@ -132,22 +151,26 @@ export function buildTerminal3(footprint, opts = {}) {
 }
 
 // Guard rails along closed rings: [ring points (a, b), base height, inset toward the ring centroid].
-// Top rail and mid rail as square tubes, balusters as triangular prisms every postSp m. One geometry.
+// Top rail and mid rail as square tubes, balusters as upright strips every postSp m. One geometry.
 function railGeo(rings, K) {
   const pos = [];
   const quad = (A, B, C, D) => pos.push(...A, ...B, ...C, ...A, ...C, ...D);
   // square tube from p to q (3D), half width h: four side faces
   const tube = (p, q, h) => {
-    const dx = q[0] - p[0], dz = q[2] - p[2], L = Math.hypot(dx, dz) || 1, sx = (-dz / L) * h, sz = (dx / L) * h;
+    const dx = q[0] - p[0],
+      dz = q[2] - p[2],
+      L = Math.hypot(dx, dz) || 1,
+      sx = (-dz / L) * h,
+      sz = (dx / L) * h;
     const c = (o, s, u) => [o[0] + sx * s, o[1] + h * u, o[2] + sz * s];
     quad(c(p, 1, 1), c(q, 1, 1), c(q, -1, 1), c(p, -1, 1)); // top
     quad(c(p, -1, -1), c(q, -1, -1), c(q, 1, -1), c(p, 1, -1)); // bottom
     quad(c(p, 1, -1), c(q, 1, -1), c(q, 1, 1), c(p, 1, 1));
     quad(c(p, -1, 1), c(q, -1, 1), c(q, -1, -1), c(p, -1, -1));
   };
-  const post = (a, b, y0, y1, r) => { // triangular prism (both sides drawn by the DoubleSide fascia material)
-    const v = [0, 2.094, 4.189].map((t) => [a + Math.cos(t) * r, b + Math.sin(t) * r]);
-    for (let i = 0; i < 3; i++) { const p = v[i], q = v[(i + 1) % 3]; quad([p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], [p[0], y1, p[1]]); }
+  const post = (a, b, y0, y1, r, ux, uz) => {
+    // an upright strip along the rail (both sides drawn by the DoubleSide fascia material)
+    quad([a - ux * r, y0, b - uz * r], [a + ux * r, y0, b + uz * r], [a + ux * r, y1, b + uz * r], [a - ux * r, y1, b - uz * r]);
   };
   for (const [ring, yb, inset] of rings) {
     // pull each corner toward the inside along its bisector (the ring is CCW: inward = left of each edge)
@@ -166,7 +189,10 @@ function railGeo(rings, K) {
       tube([p[0], yt, p[1]], [q[0], yt, q[1]], h);
       tube([p[0], ym, p[1]], [q[0], ym, q[1]], h * 0.6);
       const k = Math.max(1, Math.round(L / K.postSp));
-      for (let j = 0; j < k; j++) { const t = j / k; post(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, yb, yt, K.postW * 0.6); }
+      for (let j = 0; j < k; j++) {
+        const t = j / k;
+        post(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, yb, yt, K.postW * 0.6, (q[0] - p[0]) / (L || 1), (q[1] - p[1]) / (L || 1));
+      }
     }
   }
   const g = new THREE.BufferGeometry();

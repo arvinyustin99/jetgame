@@ -1,5 +1,5 @@
 // v2.0: airports traced from the map: SUB / WARR, KJT / WICA, DPS / WADD, LOP / WADL, KUL / WMKK.
-// v2.0: DTB / WIMN, GNS / WIMB, FLZ / WIMS, SBG / WITN (centre lines drawn by hand: `lines`), SOC / WAHQ, BTJ / WITT, HLP / WIHH.
+// v2.0: DTB / WIMN, GNS / WIMB, FLZ / WIMS, SBG / WITN (centre lines drawn by hand: `lines`), SOC / WAHQ, BTJ / WITT, HLP / WIHH, PDG / WIEE.
 // Reads data/airports/osm/<ICAO>.osm.json.gz (OpenStreetMap ways, ODbL) and the specs below (measured on Esri World
 // Imagery z18 and the owner's brief: runway sizes, taxiway widths and surfaces, approach lights), and writes
 //   data/airports/v2/<ICAO>_Aerodrome_Graph.json   nodes and edges for importV2
@@ -25,6 +25,7 @@ const stands = (c, m, term, apron) => Object.entries(m).map(([k, s]) => ({ id: `
 const col = (sx, c, term, apron, pre, k0 = 1, more = {}) => c.map((x, i) => ({ id: `G-${pre}${k0 + i}`, s: sx, c: x, term, apron, side: 's', ...more }));
 // rect [s0, s1, c0, c1]
 const R = ([s0, s1, c0, c1]) => [[s0, c0], [s1, c0], [s1, c1], [s0, c1]];
+const V = ([s0, s1, c0, c1]) => [[s0, c0], [s0, c1], [s1, c1], [s1, c0]]; // the same, its first edge along c
 const B = (name, style, rect, height, roof) => ({ name, style, height, roof, sc: rect.length === 4 && !Array.isArray(rect[0]) ? R(rect) : rect });
 const hips = (list, w, c0, c1, base, rise, col) => list.map((s) => B('', 'nus-hip', [s - w / 2, s + w / 2, c0, c1], rise, { baseM: base, color: col }));
 // stands from measured stop points { id: [s, c] }; x: the axis the lead-in runs along, nose: which way the nose points on it
@@ -355,9 +356,9 @@ export const SPECS = {
     houseH: 4.2, wall: 'java', fill: true,
   },
   WITN: {
-    v: 'v2.0', iata: 'SBG', name: 'Maimun Saleh', minLead: 30, idents: ['10', '28'], thr: [0, 1849], width: 30, lengthM: 1849,
-    desc: 'Maimun Saleh, Sabang, on Weh island, the westernmost airport of Indonesia: runway 10/28, 1,849 m x 30 m on a wooded shelf 118 m above the sea. Link A leads south to the civil apron; the air force base has two concrete aprons (B, C) and a hangar north of the runway. Aircraft backtrack and turn on the pads at the runway ends.',
-    taxi: { A: W(18), B: W(18, 'concrete'), C: W(15), APN: W(18), CDS: W(18) }, pri: [],
+    v: 'v2.0', iata: 'SBG', name: 'Maimun Saleh', minLead: 30, idents: ['10', '28'], thr: [0, 1850], width: 30, lengthM: 1850,
+    desc: 'Maimun Saleh, Sabang, on Weh island, the westernmost airport of Indonesia: runway 10/28, 1,850 m x 30 m on a wooded shelf 118 m above the sea. Link A leads south to the civil apron; the air force base has two concrete aprons (B, C) and a hangar north of the runway. Aircraft backtrack and turn on the pads at the runway ends. An obstacle behind the 10 end: landings on 28 only, take-offs on 10 only.',
+    taxi: { A: W(23), B: W(23, 'concrete'), C: W(23), APN: W(23), CDS: W(23) }, pri: [],
     lines: [...link('A', 1170, 197, 20), { name: 'APN', p: [[1170, 197], [1284, 197]] }, turn([1170, 197], [1, 0], [0, -1], 18),
       { name: 'B', p: [[990, 0], [976, -20], [972, -42], [980, -62], [998, -84], [1005, -108]] }, { name: 'B', p: [[925, 0], [946, -22], [972, -42]] }, { name: 'C', p: [[1404, 0], [1396, -26], [1343, -88], [1340, -132]] }],
     pads: { 10: 26, 28: -26 },
@@ -452,6 +453,60 @@ export const SPECS = {
     blockAs: { 570535: { style: 'nus-gable', height: 11, roof: { color: 'grey', doors: true } }, 570534: { style: 'nus-gable', height: 12, roof: { color: 'white', doors: true } }, 551172: { style: 'nus-gable', height: 9, roof: { color: 'white', doors: true } }, 570544: { style: 'nus-gable', height: 15, roof: { color: 'tan', doors: true } }, 551166: { style: 'nus-gable', height: 12, roof: { color: 'cream', doors: true } }, 551171: { style: 'nus-gable', height: 14, roof: { color: 'tan', doors: true } },
       570542: { style: 'nus-barrel', height: 8, roof: { baseM: 11, color: 'grey', axis: 'c', body: true, doors: true } }, 570538: { hangar: 15 }, 551168: { hangar: 15 }, 242663: { hangar: 19 }, 694603: { style: 'nus-barrel', height: 8, roof: { baseM: 11, color: 'cream', axis: 'c', body: true, doors: true } }, 570953: { hangar: 18 }, 904691: { hangar: 20 }, 895626: { style: 'nus-hiphouse', height: 7 } },
     houseH: 4.8, wall: 'java', maxHouses: 26000, houseGrow: 1.45,
+  },
+  WIEE: { // v2.0: OpenStreetMap + Esri World Imagery z18 + photographs from the ground (Wikimedia Commons); taxiway letters, stand numbers, building heights, tower and PAPI side ESTIMATED until the owner's chart arrives
+    v: 'v2.0', iata: 'PDG', name: 'Minangkabau International', idents: ['15', '33'], thr: [0, 3000], width: 45, lengthM: 3000,
+    desc: 'Minangkabau International, Padang: runway 15/33, 3,000 m x 45 m along the coast. The terminal with its horned gonjong roofs, the railway station and the car park lie inland, north-east of the runway; the apron joins the runway by two taxiways, A in the middle and B to the south, and a second small apron lies further south. No parallel taxiway: departures backtrack and turn on the pads at the runway ends.',
+    taxi: { A: W(23), B: W(23), APN: W(23, 'concrete'), CDS: W(23) }, pri: ['APN'],
+    lines: [
+      ...link('A', 1501, -334, 48), ...link('B', 2000, -357, 48),
+      { name: 'APN', p: [[1501, -334], [1594, -334], [1612, -337], [1636, -354], [1654, -357], [2000, -357], [2262, -357], [2280, -362], [2290, -378], [2292, -400]] },
+      turn([1501, -334], [1, 0], [0, 1], 30), turn([2000, -357], [1, 0], [0, 1], 34), turn([2000, -357], [-1, 0], [0, 1], 34),
+    ],
+    pads: { 15: [-34, 14, 120], 33: [-34, 14, 110] },
+    stands: [...Object.entries({ 1: [1531, -450], 2: [1603, -450], 3: [1696, -453], 4: [1746, -455], 5: [1808, -457], 6: [1860, -457], 7: [1917, -456], 8: [1981, -455] }).map(([k, [s, c]]) => ({ id: `G-${k}`, s, c, term: k < 7 ? 'TERMINAL' : 'REMOTE', apron: 'N', spanM: k < 3 ? 61 : 36 })), { id: 'G-9', s: 2292, c: -466, term: 'REMOTE', apron: 'S', nose: -1, spanM: 36 }],
+    paved: [
+      { name: 'TURN PAD 15', sc: [[-4, -20], [-4, -46], [120, -46], [160, -20]] }, { name: 'TURN PAD 33', sc: [[2850, -20], [2884, -46], [2996, -46], [2996, -20]] },
+      { name: 'OLD PAD', sc: [[262, -20], [266, -66], [345, -66], [437, -20]] }, { name: 'MID PAD', sc: [[980, -20], [995, -45], [1090, -45], [1105, -20]] },
+      { name: 'SERVICE STRIP', sc: [[1356, -462], [1405, -491], [2098, -491], [2098, -474], [1838, -470]] },
+    ],
+    lights: { 15: { type: 'simple' }, 33: { type: 'none' } }, papi: { 15: -1, 33: -1 }, roadTol: 0.7,
+    tower: { sc: [2026, -498], heightM: 34 }, complex: [[1340, 2330, -800, -495]],
+    buildings: [
+      // the terminal: glazed body under a flat concrete roof, the kerb hall on round columns, the gate corridor on stilts
+      B('TERMINAL', 'nus-body', [1497, 1862, -538, -491], 9.5, { glass: true, sign: true, color: 'concrete' }), B('', 'nus-body', [1862, 1890, -548, -512], 8, { glass: true, color: 'concrete' }),
+      B('KERB HALL', 'lm-canopy', [1497, 1862, -552.4, -538], 1.7, { baseM: 5.4, columnM: 0.65, stepM: 11, inM: 1.8 }),
+      B('TERMINAL', 'lm-corridor', [1490, 1884, -489, -478], 4.4, { baseM: 4.4 }), ...[1531, 1603, 1696, 1746, 1808, 1852].map((s) => B('', 'lm-corridor', [s - 5, s + 5, -492, -488], 4.2, { baseM: 4.4 })),
+      // the three gonjong roofs along the building, three horns behind each other at both ends (slate over the old hall, brown over the new)
+      B('', 'lm-gonjong', [1505, 1582, -530, -505], 13, { baseM: 9.8, tiers: 3, color: 'slate' }), B('', 'lm-gonjong', [1590, 1665, -530, -505], 13, { baseM: 9.8, tiers: 3, color: 'slate' }),
+      B('', 'lm-gonjong', [1700, 1831, -537, -505], 18, { baseM: 9.8, tiers: 3, color: 'brown' }),
+      // the wings over the kerb road
+      ...[[1509, 1530, -574], [1542, 1565, -574], [1598, 1618, -574], [1624, 1644, -574]].map(([a, b, c]) => B('', 'lm-gonjong', [a, b, c, -531], 4.6, { baseM: 8, axis: 'c', horn: -1, posts: true, gable: 'white', color: 'slate' })),
+      ...[[1685, 1697, -565], [1711, 1725.5, -574], [1725.5, 1740, -574], [1754, 1774, -576], [1788, 1804, -575], [1804, 1820, -575], [1836, 1849, -564]].map(([a, b, c]) => B('', 'lm-gonjong', [a, b, c, -531], 5.4, { baseM: 8, axis: 'c', horn: -1, posts: true, color: 'brown' })),
+      // on the roof: the red and white striped hall, plant rooms
+      ...[[1699, 1712, 'white'], [1712, 1727, 'red'], [1727, 1737, 'white']].map(([a, b, c]) => B('', 'nus-flat', [a, b, -503, -493], 2.4, { baseM: 9.6, color: c })), B('', 'nus-flat', [1744, 1752, -503, -496], 3, { baseM: 9.6, color: 'brown' }), B('', 'nus-flat', [1836, 1858, -532, -510], 2.6, { baseM: 9.6, color: 'concrete' }), B('', 'nus-flat', [1670, 1692, -530, -512], 2.4, { baseM: 9.6, color: 'concrete' }),
+      B('PLANT', 'nus-body', [1479, 1496, -541, -497], 6, { color: 'grey' }), B('', 'nus-flat', [1483, 1492, -536, -506], 1.6, { baseM: 6, color: 'grey' }),
+      // the railway station: entrance hall, the train hall under a red horned roof, platforms, the covered bridge to the terminal
+      B('STATION', 'nus-body', [1514, 1554, -706, -684], 8, { glass: true, color: 'cream' }), B('', 'lm-gonjong', [1512, 1556, -770, -683], 10, { baseM: 8.6, axis: 'c', tiers: 1, posts: true, color: 'red', gable: 'white' }), B('', 'lm-gonjong', [1552, 1574, -722, -700], 6, { baseM: 7, axis: 's', posts: true, color: 'red', gable: 'white' }),
+      ...[[1518.5, 1528, -806, -770], [1536.5, 1544.5, -806, -770]].map((r) => B('', 'lm-canopy', r, 0.6, { baseM: 5.4, columnM: 0.25, stepM: 12 })), ...[[1519.5, 1528, -803, -706], [1536.5, 1544, -803, -706]].map((r) => B('', 'nus-flat', r, 1, { color: 'concrete' })),
+      B('', 'lm-corridor', V([1529.5, 1539.5, -684, -573]), 4.6, { baseM: 4.6, color: 'rose' }), B('', 'lm-corridor', V([1530.5, 1538.5, -573, -538]), 4.6, { baseM: 5, color: 'red', solid: true }),
+      B('', 'nus-barrel', [1546, 1566, -852, -808], 5, { baseM: 6, color: 'blue', axis: 'c', body: true, doors: true }), B('', 'nus-barrel', [1569, 1592, -886, -790], 6, { baseM: 6, color: 'blue', axis: 'c', body: true, doors: true }), B('', 'nus-barrel', [1567, 1588, -1097, -1043], 5, { baseM: 6, color: 'blue', axis: 'c', body: true, doors: true }),
+      // car park, monument in the roundabout, covered walk, toll gate, mosque
+      B('CAR PARK', 'lm-slab', [1612, 1876, -632, -571], 0.09, { color: 'asphalt' }), ...[[1618, 1664], [1672, 1697], [1705, 1738], [1746, 1773], [1781, 1847], [1855, 1873]].map(([a, b]) => B('', 'nus-cars', V([a, b, -625, -577]), 2)),
+      B('MONUMENT', 'lm-slab', Array.from({ length: 24 }, (_, i) => { const r = i % 3 === 0 ? 25 : i % 3 === 1 ? 22 : 18, t = (i / 24) * 2 * Math.PI; return [1767 + r * Math.cos(t), -696 + r * Math.sin(t)]; }), 1.2, { color: 'white' }), B('', 'nus-hip', [1762, 1772, -701, -691], 4, { baseM: 4.6, color: 'brown', posts: true }),
+      B('', 'lm-canopy', strip('', [[1893, -543], [1908, -546], [1920, -551], [1931, -559], [1939, -570], [1942, -590], [1942, -640]], 4).sc, 0.5, { baseM: 3.3, columnM: 0.14, stepM: 9, inM: 0.5 }), B('TOLL GATE', 'lm-canopy', [1761, 1794, -1067, -1055], 1.2, { baseM: 6, columnM: 0.5, stepM: 40 }),
+      B('MOSQUE', 'nus-body', [[1895, -993], [1916, -1014], [1895, -1036], [1873, -1015]], 7, { glass: true, color: 'white' }), B('', 'nus-hip', [[1895, -998], [1911, -1014], [1895, -1031], [1878, -1015]], 5, { baseM: 7.4, color: 'grey' }), B('', 'nus-dome', [1890, 1900, -1020, -1010], 7, { baseM: 10.5, color: 'white' }),
+      // the hangar on the south apron, fuel tanks
+      B('HANGAR', 'nus-gable', [2268, 2311, -547, -498], 13, { color: 'yellow', doors: true }), ...[[1382, -668, 8], [1382, -686, 8], [1400, -668, 8], [1400, -686, 8], [1451, -684, 9]].map(([s, c, r]) => B('', 'nus-tank', [s - r, s + r, c - r, c + r], 11, {})),
+    ],
+    woods: [
+      { d: 15, p: [[1130, -420], [1340, -470], [1345, -600], [1360, -700], [1480, -700], [1490, -870], [1130, -870]] }, { d: 15, p: [[1600, -760], [1735, -765], [1750, -1000], [1610, -1010]] },
+      { d: 15, p: [[1950, -770], [2090, -785], [2340, -780], [2340, -960], [1960, -960]] }, { d: 15, p: [[2335, -560], [2660, -565], [2660, -800], [2335, -800]] },
+      ...[1668, 1701, 1742, 1777, 1851].map((s) => ({ d: 13, row: true, p: [[s, -578], [s, -624]] })), { d: 11, row: true, p: [[1536, -640], [1536, -585]].map(([s, c]) => [s + 18, c]) }, { d: 12, row: true, p: [[1880, -640], [1885, -590], [1905, -575]] }, { d: 14, row: true, p: [[1948, -560], [1948, -640]] },
+      { d: 16, row: true, p: [[1756, -800], [1759, -980], [1765, -1090], [1800, -1230]] }, { d: 16, row: true, p: [[1785, -820], [1787, -980], [1800, -1090], [1830, -1230]] },
+    ],
+    blockAs: { 21751: { style: 'nus-gable', height: 9, roof: { color: 'yellow', doors: true } }, 21749: { style: 'nus-gable', height: 8, roof: { color: 'yellow', doors: true } }, 21748: { style: 'nus-gable', height: 6, roof: { color: 'yellow' } }, 21747: { style: 'nus-hiphouse', height: 5, roof: { color: 'red' } }, 21742: { style: 'nus-gable', height: 7, roof: { color: 'yellow', doors: true } }, 21745: { height: 8, roof: { glass: true, color: 'white' } }, 21744: { height: 11, roof: { color: 'concrete' } }, 21743: { height: 8, roof: { color: 'yellow' } }, 21738: { style: 'nus-gable', height: 6, roof: { color: 'red' } }, 21740: { height: 8, roof: { color: 'concrete' } } },
+    houseH: 4.4, wall: 'lombok',
   },
 };
 
@@ -749,9 +804,10 @@ export function build(icao, S) {
     const f = `data/airports/osm/${icao}.roads.json`; if (!fs.existsSync(f)) return {};
     const J = JSON.parse(fs.readFileSync(f, 'utf8')), thin = (P, tol) => dp(P, tol).map((i) => EN(P[i])), out = {};
     const runs = (q) => (q.tunnel ? [] : q.bridge || !S.runways ? [q.p.map(sc)] : cutUnder(q.p.map(sc)));
-    out.roads = J.roads.flatMap((q) => runs(q).map((P) => ({ name: q.name, widthM: q.widthM, lanes: q.lanes, ...(q.oneway ? { oneway: true } : {}), ...(q.bridge ? (S.runways ? { flyover: true } : { bridge: true }) : {}), en: thin(P, S.runways ? 1.5 : 4) })));
+    out.roads = J.roads.flatMap((q) => runs(q).map((P) => ({ name: q.name, widthM: q.widthM, lanes: q.lanes, ...(q.oneway ? { oneway: true } : {}), ...(q.bridge ? (S.runways ? { flyover: true } : { bridge: true }) : {}), en: thin(P, S.roadTol || (S.runways ? 1.5 : 4)) })));
     if (J.rails) out.rails = J.rails.flatMap((q) => runs(q).map((P) => ({ name: q.name, ...(q.bridge ? { flyover: true } : {}), en: thin(P, 0.6) })));
     if (J.fences) out.fences = J.fences.map((q) => ({ en: thin(q.p.map(sc), 1.5) }));
+    if (S.woods) out.woods = S.woods.map((q) => ({ spacingM: q.d, ...(q.row ? { row: true } : {}), en: q.p.map(EN) }));
     if (J.palms) out.palms = J.palms.map((q) => ({ en: thin(q.p.map(sc), 6) }));
     return out;
   };

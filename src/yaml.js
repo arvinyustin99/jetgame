@@ -63,12 +63,15 @@ function splitKey(line) {
   // returns [key, rest] for "key: rest" (key may be quoted), or null
   let i = 0, key;
   if (line[0] === '"') {
-    let j = 1; while (j < line.length && !(line[j] === '"' && line[j - 1] !== '\\')) j++;
-    key = JSON.parse(line.slice(0, j + 1)); i = j + 1;
+    let j = 1;
+    while (j < line.length && !(line[j] === '"' && line[j - 1] !== '\\')) j++;
+    key = JSON.parse(line.slice(0, j + 1));
+    i = j + 1;
   } else {
     const m = /^([^:#]+?):(\s|$)/.exec(line);
     if (!m) return null;
-    key = m[1].trim(); i = m[1].length;
+    key = m[1].trim();
+    i = m[1].length;
   }
   if (line[i] !== ':') return null;
   return [key, line.slice(i + 1).trim()];
@@ -78,7 +81,10 @@ export function parseYAML(text) {
   const src = text.replace(/^﻿/, '');
   const trimmed = src.trim();
   if (trimmed.startsWith('{') || trimmed.startsWith('[')) return JSON.parse(trimmed);
-  const lines = src.split(/\r?\n/).map((raw) => ({ ind: raw.length - raw.trimStart().length, txt: raw.trim() }))
+  const lines = src.split(/\r?\n/).map((raw) => ({
+    ind: raw.length - raw.trimStart().length,
+    txt: raw.trim()
+  }))
     .filter((l) => l.txt && !l.txt.startsWith('#') && l.txt !== '---');
   let i = 0;
   function block(ind) {
@@ -93,7 +99,10 @@ export function parseYAML(text) {
       if (!kv) throw new Error(`YAML: cannot read line ${i + 1}: ${lines[i].txt}`);
       const [k, rest] = kv;
       i++;
-      if (rest === '') out[k] = i < lines.length && lines[i].ind > ind ? block(lines[i].ind) : (i < lines.length && lines[i].ind === ind && lines[i].txt.startsWith('- ') ? list(ind) : null);
+      if (rest === '')
+        out[k] = i < lines.length && lines[i].ind > ind
+          ? block(lines[i].ind)
+          : (i < lines.length && lines[i].ind === ind && lines[i].txt.startsWith('- ') ? list(ind) : null);
       else out[k] = parseScalar(rest);
       first = false;
     }
@@ -101,15 +110,24 @@ export function parseYAML(text) {
   }
   function list(ind) {
     const out = [];
-    while (i < lines.length && lines[i].ind === ind && (lines[i].txt.startsWith('- ') || lines[i].txt === '-')) {
+    while (i < lines.length
+      && lines[i].ind === ind
+      && (lines[i].txt.startsWith('- ') || lines[i].txt === '-')) {
       const rest = lines[i].txt === '-' ? '' : lines[i].txt.slice(2);
-      if (rest === '') { i++; out.push(i < lines.length && lines[i].ind > ind ? block(lines[i].ind) : null); continue; }
+      if (rest === '') {
+        i++;
+        out.push(i < lines.length && lines[i].ind > ind ? block(lines[i].ind) : null);
+        continue;
+      }
       const kv = rest[0] !== '"' || /^"[^"]*":/.test(rest) ? splitKey(rest) : null;
       if (kv) {
         // map item: first key on the dash line, following keys indented by 2
         lines[i] = { ind: ind + 2, txt: rest };
         out.push(map(ind + 2, true));
-      } else { out.push(parseScalar(rest)); i++; }
+      } else {
+        out.push(parseScalar(rest));
+        i++;
+      }
     }
     return out;
   }

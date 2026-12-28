@@ -64,13 +64,13 @@ if (q.turrets.some(([a, b, r]) => (dx - a) ** 2 + (dz - b) ** 2 < r * r)) return
       c._ap = null; c.anchors = []; c.seed = i % 24 + 1; c.cbCache.clear(); Y.reset(c.seed);
       const p = { x: X0 + rnd() * (X1 - X0), y: 1000, z: Z0 + rnd() * (Z1 - Z0) }; c.cbKey = null; c.placeCells(p); Y.place(p, c.cells);
       for (let k = 0; k < 40; k++) {
-        const x = p.x + (rnd() - 0.5) * 60000, z = p.z + (rnd() - 0.5) * 60000, mt = c.relief.cell(Math.floor(x / 3000), Math.floor(z / 3000)).mt, st = Y.alpha('stratus', x, z) > 0.25, al = Y.alpha('alto', x, z) > 0.25, ci = Y.alpha('cirrus', x, z) > 0.2, w = Y.cover(x, z, 3), g = w < 0.4 ? 0 : w < 0.6 ? 1 : 2;
+        const x = p.x + (rnd() - 0.5) * 60000, z = p.z + (rnd() - 0.5) * 60000, mt = c.relief.cell(Math.floor(x / 3000), Math.floor(z / 3000)).mt, st = Y.alpha({ kind: 'stratus' }, x, z) > 0.25, al = Y.alpha({ kind: 'alto' }, x, z) > 0.25, ci = Y.alpha({ kind: 'cirrus' }, x, z) > 0.2, w = Y.cover(x, z, 3), g = w < 0.4 ? 0 : w < 0.6 ? 1 : 2;
         n[0]++; a[1] += al; a[2] += ci; W[g][0]++; W[g][1] += al; W[g][2] += ci; if (mt < 0.05) { n[1]++; a[0] += st; }
-        for (const q of g_airports) if (Math.hypot(q.x - x, q.z - z) < 15000) { tried++; nearAp += Y.alpha('stratus', x, z) > 0.02; }
+        for (const q of g_airports) if (Math.hypot(q.x - x, q.z - z) < 15000) { tried++; nearAp += Y.alpha({ kind: 'stratus' }, x, z) > 0.02; }
       }
     }
     // and right round every airport
-    for (const q of g_airports) { const p = { x: q.x, y: 500, z: q.z }; c.cbKey = null; c.placeCells(p); Y.key = null; Y.place(p, c.cells); for (let k = 0; k < 400; k++) { const r = Math.sqrt(rnd()) * 15000, t = rnd() * 6.2832; tried++; nearAp += Y.alpha('stratus', q.x + r * Math.cos(t), q.z + r * Math.sin(t)) > 0.02; } }
+    for (const q of g_airports) { const p = { x: q.x, y: 500, z: q.z }; c.cbKey = null; c.placeCells(p); Y.key = null; Y.place(p, c.cells); for (let k = 0; k < 400; k++) { const r = Math.sqrt(rnd()) * 15000, t = rnd() * 6.2832; tried++; nearAp += Y.alpha({ kind: 'stratus' }, q.x + r * Math.cos(t), q.z + r * Math.sin(t)) > 0.02; } }
     const pc = (v) => +(100 * v).toFixed(1); out.layers = { stratusOverFlatGroundPct: pc(a[0] / n[1]), altostratusPct: pc(a[1] / n[0]), cirrusPct: pc(a[2] / n[0]), byPattern: Object.fromEntries(['open', 'layered', 'stormy'].map((k, i) => [k, { sharePct: pc(W[i][0] / n[0]), altostratusPct: pc(W[i][1] / W[i][0]), cirrusPct: pc(W[i][2] / W[i][0]) }])), stratusWithin15kmOfAnAirport: nearAp + ' of ' + tried };
   }
   for (const k in low) out['low cumulus, ' + k + ' ground'] = { cells: low[k][0], cellsWithCloudPct: +(100 * low[k][1] / low[k][0]).toFixed(1), puffsPer100km2: +(low[k][2] / low[k][0] / 9 * 100).toFixed(1) };

@@ -18,7 +18,7 @@ export const SPINES = [
   ],
   // south-west Java: Banten hills, Halimun-Salak, Priangan highlands
   [[-6.55, 105.95, 400, 18], [-6.80, 106.50, 800, 30], [-7.00, 107.25, 800, 40], [-7.15, 108.30, 800, 36]],
-  // v1.7 Central Java: North Serayu range (Slamet to Dieng), South Serayu and the Menoreh hills west of
+  // Central Java: North Serayu range (Slamet to Dieng), South Serayu and the Menoreh hills west of
   // Yogyakarta, the Southern Mountains (Gunung Kidul karst to Pacitan) and the low Kendeng hills
   [[-7.25, 108.95, 900, 18], [-7.22, 109.40, 1300, 16], [-7.20, 109.85, 1700, 14]],
   [[-7.50, 109.30, 450, 12], [-7.55, 109.70, 500, 12], [-7.65, 110.10, 700, 10]],
@@ -27,7 +27,13 @@ export const SPINES = [
   // southern West Java hills (Tasikmalaya to Pangandaran)
   [[-7.45, 107.60, 650, 18], [-7.55, 108.10, 600, 16], [-7.60, 108.55, 350, 12]],
   // Titiwangsa (Main Range), Malay Peninsula
-  [[6.10, 101.05, 900, 22], [4.70, 101.35, 1400, 28], [3.70, 101.72, 1100, 24], [2.95, 102.05, 750, 20], [2.45, 102.45, 450, 14]],
+  [
+    [6.10, 101.05, 900, 22],
+    [4.70, 101.35, 1400, 28],
+    [3.70, 101.72, 1100, 24],
+    [2.95, 102.05, 750, 20],
+    [2.45, 102.45, 450, 14]
+  ],
   // Tahan range (Taman Negara)
   [[5.10, 102.10, 900, 26], [4.40, 102.40, 1200, 28], [3.90, 102.60, 700, 22]],
 ];
@@ -60,7 +66,7 @@ export const PEAKS = [
   [-6.716, 106.733, 2211, 8, 'Salak'],
   [-6.780, 106.970, 3019, 11, 'Gede-Pangrango'],
   [-6.770, 107.600, 2084, 9, 'Tangkuban Perahu'],
-  // the ring of volcanoes around the Bandung basin (v1.6)
+  // the ring of volcanoes around the Bandung basin
   [-6.770, 107.530, 2050, 6, 'Burangrang'], [-6.830, 107.720, 2206, 6, 'Bukit Tunggul'], [-6.880, 107.770, 1818, 5, 'Manglayang'],
   [-7.160, 107.400, 2434, 7, 'Patuha'], [-7.210, 107.630, 2182, 6, 'Wayang-Windu'], [-7.140, 107.840, 2249, 6, 'Guntur'],
   [-7.320, 107.860, 2821, 8, 'Cikuray'], [-7.220, 107.720, 2608, 6, 'Kendang'],
@@ -68,7 +74,7 @@ export const PEAKS = [
   [-7.320, 107.730, 2665, 8, 'Papandayan'],
   [-7.320, 107.860, 2821, 8, 'Cikuray'],
   [-6.892, 108.400, 3078, 10, 'Ciremai'],
-  // v1.7: Central Java, Yogyakarta and the east of West Java
+  // Central Java, Yogyakarta and the east of West Java
   [-7.242, 109.208, 3428, 16, 'Slamet'], [-7.300, 109.992, 3136, 10, 'Sindoro'], [-7.384, 110.070, 3371, 11, 'Sumbing'],
   [-7.540, 110.446, 2930, 10, 'Merapi'], [-7.455, 110.440, 3145, 11, 'Merbabu'], [-7.627, 111.192, 3265, 14, 'Lawu'],
   [-7.180, 110.330, 2050, 9, 'Ungaran'], [-7.370, 110.400, 1894, 6, 'Telomoyo'], [-6.620, 110.880, 1602, 12, 'Muria'],
@@ -125,7 +131,7 @@ export const CITIES = [
   [1.330, 103.830, 11, 'Singapore'], [1.490, 103.740, 7, 'Johor Bahru'], [3.140, 101.690, 13, 'Kuala Lumpur'],
   [3.040, 101.450, 5, 'Klang'], [2.730, 101.940, 4, 'Seremban'], [2.200, 102.250, 5, 'Malacca'], [4.600, 101.080, 5, 'Ipoh'],
   [1.740, 98.780, 2.5, 'Sibolga'], [2.330, 99.060, 2, 'Balige'], [2.660, 98.935, 1.5, 'Parapat'],
-  // v1.7: Central Java, Yogyakarta, the rest of West Java and the western edge of East Java
+  // Central Java, Yogyakarta, the rest of West Java and the western edge of East Java
   [-6.990, 110.420, 9, 'Semarang'], [-7.800, 110.370, 8, 'Yogyakarta'], [-7.570, 110.820, 7, 'Surakarta'],
   [-7.480, 110.220, 3, 'Magelang'], [-7.330, 110.500, 3, 'Salatiga'], [-7.430, 109.240, 4.5, 'Purwokerto'],
   [-6.870, 109.140, 4, 'Tegal'], [-6.890, 109.670, 4, 'Pekalongan'], [-6.710, 108.560, 5, 'Cirebon'],
@@ -144,7 +150,7 @@ export const CITIES = [
   [-6.570, 107.760, 2.5, 'Subang'], [-6.820, 107.140, 3, 'Cianjur'], [-7.690, 108.650, 1.5, 'Pangandaran'],
   [-7.630, 111.520, 4, 'Madiun'], [-7.400, 111.450, 2, 'Ngawi'], [-7.870, 111.460, 3, 'Ponorogo'],
   [-7.650, 111.330, 2, 'Magetan'], [-7.150, 111.880, 2.5, 'Bojonegoro'], [-8.200, 111.100, 2, 'Pacitan'],
-  // v1.10: the Medan–Kuala Lumpur–Singapore corridor. North Sumatra's east coast and the Riau shore
+  // the Medan–Kuala Lumpur–Singapore corridor. North Sumatra's east coast and the Riau shore
   [3.780, 98.690, 2.5, 'Belawan'], [3.730, 98.450, 2.5, 'Stabat'], [3.910, 98.430, 1.5, 'Tanjung Pura'], [4.020, 98.280, 2, 'Pangkalan Brandan'],
   [3.550, 98.870, 2.5, 'Lubuk Pakam'], [3.570, 98.960, 2, 'Perbaungan'], [3.450, 99.150, 1.5, 'Sei Rampah'], [3.330, 99.160, 3.5, 'Tebing Tinggi'],
   [3.360, 99.440, 1.5, 'Kuala Tanjung'], [3.170, 99.420, 1.5, 'Lima Puluh'], [2.980, 99.620, 3.5, 'Kisaran'], [2.970, 99.800, 3, 'Tanjung Balai'],
@@ -168,7 +174,7 @@ export const CITIES = [
   [1.320, 103.645, 2.5, 'Tuas'],
 ];
 
-// v1.14: the northern Malay Peninsula (the west sheet's later towns, kept apart so the older towns' night lights stay
+// the northern Malay Peninsula (the west sheet's later towns, kept apart so the older towns' night lights stay
 // where they were) and the towns of the east sheet (src/geo.js EAST): east Java to Papua.
 export const CITIES_NORTH = [
   [5.414, 100.320, 5, 'George Town'], [5.340, 100.290, 3.5, 'Bayan Lepas'], [5.400, 100.375, 3.5, 'Butterworth'], [5.363, 100.463, 4, 'Bukit Mertajam'],
@@ -179,16 +185,16 @@ export const CITIES_NORTH = [
   [7.010, 100.475, 5, 'Hat Yai'], [7.200, 100.595, 3.5, 'Songkhla'], [6.540, 101.280, 3, 'Yala'], [6.870, 101.250, 3, 'Pattani'],
   [6.425, 101.820, 2.5, 'Narathiwat'], [6.030, 101.965, 2, 'Sungai Kolok'], [6.620, 100.070, 2, 'Satun'], [7.560, 99.610, 3, 'Trang'],
   [7.620, 100.080, 2.5, 'Phatthalung'], [7.885, 98.390, 4.5, 'Phuket'],
-  // v2.0: Nias, the Batu islands and the Mentawai islands
+  // Nias, the Batu islands and the Mentawai islands
   [1.285, 97.615, 2.5, 'Gunungsitoli'], [0.570, 97.820, 1.5, 'Teluk Dalam'], [1.395, 97.175, 1.2, 'Lahewa'], [0.965, 97.440, 1, 'Sirombu'], [1.110, 97.545, 1, 'Gido'],
   [1.389, 97.359, 0.8, 'Lotu'], [0.900, 97.583, 0.7, 'Lolowau'], [0.854, 97.807, 0.6, 'Gomo'],
-  // v2.0: round Lake Toba and Sibolga (OSM place nodes)
+  // round Lake Toba and Sibolga (OSM place nodes)
   [2.608, 98.697, 1.2, 'Pangururan'], [2.260, 98.750, 1.8, 'Dolok Sanggul'], [2.213, 98.976, 1.8, 'Siborong-borong'], [2.023, 98.965, 2, 'Tarutung'], [1.682, 98.823, 1.5, 'Pandan'],
   [2.445, 99.156, 1.2, 'Porsea'], [2.353, 99.126, 0.9, 'Laguboti'], [2.651, 98.862, 0.7, 'Tomok'], [2.671, 98.861, 0.6, 'Tuktuk'], [2.752, 98.744, 0.6, 'Simanindo'], [2.434, 98.885, 0.7, 'Nainggolan'], [2.455, 98.978, 0.6, 'Onan Runggu'],
   [2.758, 98.298, 2, 'Sidikalang'], [2.944, 98.525, 1, 'Merek'], [2.876, 98.681, 0.6, 'Haranggaol'],
   [-0.050, 98.285, 1, 'Pulau Tello'], [-1.600, 99.205, 1.2, 'Muara Siberut'], [-1.150, 98.975, 1, 'Muara Sikabaluan'], [-2.035, 99.585, 1.5, 'Tuapejat'],
   [-2.370, 99.720, 0.8, 'Sioban'], [-2.780, 100.210, 1.2, 'Sikakap'],
-  // v2.0: Bekasi to Bandung (OSM place nodes)
+  // Bekasi to Bandung (OSM place nodes)
   [-6.873, 107.542, 4, 'Cimahi'], [-6.262, 107.146, 4, 'Cikarang'], [-6.259, 107.056, 3, 'Tambun'], [-6.409, 107.463, 3, 'Cikampek'], [-6.154, 107.294, 2, 'Rengasdengklok'], [-6.407, 107.003, 3.5, 'Cileungsi'], [-6.503, 107.045, 1.8, 'Jonggol'],
   [-6.641, 107.390, 1.6, 'Plered'], [-6.842, 107.473, 2.2, 'Padalarang'], [-6.811, 107.617, 1.8, 'Lembang'], [-7.030, 107.520, 2.2, 'Soreang'], [-6.941, 107.743, 2.5, 'Cileunyi'], [-6.813, 107.251, 1.5, 'Ciranjang'],
 ];
@@ -230,7 +236,7 @@ export const CITIES_EAST = [
   [7.070, 125.600, 7, 'Davao'], [6.920, 122.080, 5, 'Zamboanga'], [6.115, 125.170, 4.5, 'General Santos'], [7.220, 124.245, 3, 'Cotabato'],
 ];
 
-// v1.10: settled lowland belts outside Java (kampung villages under fruit trees and oil palm, zinc roofs):
+// settled lowland belts outside Java (kampung villages under fruit trees and oil palm, zinc roofs):
 // [lat1, lon1, lat2, lon2, half-width km]. Strength fades to nothing at the half-width.
 export const SETTLED = [
   [4.05, 98.25, 3.55, 98.90, 30], [3.55, 98.90, 2.95, 99.85, 32], [2.95, 99.85, 2.10, 100.85, 22], // North Sumatra east coast
@@ -239,8 +245,8 @@ export const SETTLED = [
   [2.80, 101.75, 2.20, 102.35, 24], [2.20, 102.35, 1.80, 102.95, 26], [1.80, 102.95, 1.45, 103.45, 24], // Negeri Sembilan, Malacca, Muar, Batu Pahat
   [2.05, 103.30, 1.45, 103.75, 22], [1.45, 103.45, 1.50, 104.00, 16], // Kluang – Johor Bahru, the Johor Strait shore
   [1.20, 103.95, 1.03, 104.10, 9], [1.13, 104.30, 0.90, 104.50, 10], [1.03, 103.40, 0.96, 103.45, 6], // Batam, Bintan, Karimun
-  [6.45, 100.25, 5.65, 100.45, 20], [5.65, 100.45, 4.85, 100.65, 18], [5.45, 100.28, 5.30, 100.25, 8], [6.15, 102.20, 5.75, 102.45, 16], // v1.14: Perlis and Kedah, Province Wellesley, Penang, Kelantan
-  [1.38, 97.55, 1.00, 97.65, 7], [1.00, 97.65, 0.60, 97.85, 6], [1.38, 97.15, 1.30, 97.35, 5], // v2.0: the east, south and north coasts of Nias
+  [6.45, 100.25, 5.65, 100.45, 20], [5.65, 100.45, 4.85, 100.65, 18], [5.45, 100.28, 5.30, 100.25, 8], [6.15, 102.20, 5.75, 102.45, 16], // Perlis and Kedah, Province Wellesley, Penang, Kelantan
+  [1.38, 97.55, 1.00, 97.65, 7], [1.00, 97.65, 0.60, 97.85, 6], [1.38, 97.15, 1.30, 97.35, 5], // the east, south and north coasts of Nias
 ];
 
 // High-rise clusters, by real skyline density: [lat, lon, radius km, towers, min height m, max height m, city].
@@ -264,35 +270,67 @@ export const SKYLINES = [
   // Kuala Lumpur
   [3.150, 101.710, 3.0, 160, 80, 450, 'Kuala Lumpur'],
   // Sumatra and the islands
-  [3.110, 101.620, 1.5, 40, 40, 140, 'Petaling Jaya'], [3.070, 101.520, 1.2, 15, 30, 110, 'Shah Alam'], [2.930, 101.690, 1.2, 15, 40, 140, 'Putrajaya'],
+  [
+    3.110,
+    101.620,
+    1.5,
+    40,
+    40,
+    140,
+    'Petaling Jaya'
+  ], [3.070, 101.520, 1.2, 15, 30, 110, 'Shah Alam'], [2.930, 101.690, 1.2, 15, 40, 140, 'Putrajaya'],
   [1.425, 103.635, 1.2, 15, 40, 150, 'Iskandar Puteri'], [1.470, 103.900, 1.0, 6, 30, 80, 'Pasir Gudang'],
   [1.143, 104.012, 2.5, 35, 50, 150, 'Batam'], [1.128, 104.055, 1.5, 15, 40, 110, 'Batam'], [3.588, 98.675, 2.5, 45, 50, 160, 'Medan'],
-  [-2.983, 104.755, 2.0, 18, 40, 120, 'Palembang'], [0.510, 101.447, 2.0, 14, 40, 110, 'Pekanbaru'], [-5.420, 105.260, 1.5, 8, 35, 90, 'Bandar Lampung'],
+  [-2.983, 104.755, 2.0, 18, 40, 120, 'Palembang'], [0.510, 101.447, 2.0, 14, 40, 110, 'Pekanbaru'], [
+    -5.420,
+    105.260,
+    1.5,
+    8,
+    35,
+    90,
+    'Bandar Lampung'
+  ],
   [-0.940, 100.360, 1.5, 6, 30, 70, 'Padang'], [-1.610, 103.610, 1.2, 4, 30, 70, 'Jambi'], [5.550, 95.320, 1.0, 2, 30, 50, 'Banda Aceh'],
-  [-3.800, 102.280, 1.0, 2, 30, 50, 'Bengkulu'], [-2.130, 106.110, 1.0, 3, 30, 60, 'Pangkalpinang'], [0.920, 104.450, 1.0, 4, 30, 70, 'Tanjung Pinang'],
-  // v1.7: Central Java and Yogyakarta
+  [-3.800, 102.280, 1.0, 2, 30, 50, 'Bengkulu'], [
+    -2.130,
+    106.110,
+    1.0,
+    3,
+    30,
+    60,
+    'Pangkalpinang'
+  ], [0.920, 104.450, 1.0, 4, 30, 70, 'Tanjung Pinang'],
+  // Central Java and Yogyakarta
   [-6.985, 110.415, 1.5, 25, 40, 110, 'Semarang'], [-7.780, 110.385, 1.5, 15, 30, 70, 'Yogyakarta'], [-7.565, 110.815, 1.2, 12, 30, 90, 'Solo'],
   [-6.720, 108.550, 1.0, 5, 30, 60, 'Cirebon'],
-  // v1.14: the northern Peninsula
+  // the northern Peninsula
   [5.425, 100.325, 2.2, 70, 50, 230, 'George Town'], [5.330, 100.295, 1.8, 30, 50, 130, 'Bayan Lepas'], [5.400, 100.370, 1.2, 12, 40, 110, 'Butterworth'],
   [6.120, 100.368, 1.0, 4, 30, 80, 'Alor Setar'], [7.010, 100.475, 1.2, 10, 30, 100, 'Hat Yai'], [6.125, 102.240, 1.0, 5, 30, 80, 'Kota Bharu'],
   [3.810, 103.330, 1.2, 6, 30, 90, 'Kuantan'],
-  // v2.0: the new towns and factory towns east of Bekasi (towers of Lippo Cikarang, Meikarta and Jababeka; heights ESTIMATED)
+  // the new towns and factory towns east of Bekasi (towers of Lippo Cikarang, Meikarta and Jababeka; heights ESTIMATED)
   [-6.335, 107.130, 1.6, 34, 50, 150, 'Cikarang'], [-6.290, 107.160, 1.8, 18, 40, 110, 'Cikarang'], [-6.262, 107.080, 1.5, 10, 40, 100, 'Tambun'], [-6.322, 107.300, 1.8, 14, 35, 95, 'Karawang'],
 ];
-// v1.14: the east sheet, built with it
+// the east sheet, built with it
 export const SKYLINES_EAST = [
   [-7.265, 112.740, 2.5, 70, 50, 200, 'Surabaya'], [-7.285, 112.675, 2.0, 35, 50, 190, 'Surabaya'], [-7.275, 112.790, 1.8, 25, 50, 160, 'Surabaya'],
   [-5.145, 119.415, 1.8, 35, 40, 150, 'Makassar'], [-5.155, 119.445, 1.6, 15, 40, 130, 'Makassar'], [-1.270, 116.835, 1.5, 15, 40, 110, 'Balikpapan'],
   [-0.495, 117.145, 1.3, 8, 35, 90, 'Samarinda'], [-3.325, 114.600, 1.3, 8, 35, 80, 'Banjarmasin'], [1.485, 124.835, 1.3, 12, 35, 100, 'Manado'],
-  [5.980, 116.075, 1.5, 25, 40, 140, 'Kota Kinabalu'], [7.070, 125.610, 1.6, 20, 40, 130, 'Davao'], [-7.975, 112.630, 1.2, 8, 30, 80, 'Malang'],
+  [
+    5.980,
+    116.075,
+    1.5,
+    25,
+    40,
+    140,
+    'Kota Kinabalu'
+  ], [7.070, 125.610, 1.6, 20, 40, 130, 'Davao'], [-7.975, 112.630, 1.2, 8, 30, 80, 'Malang'],
 ];
 
-// v1.10: crossings of the Johor Strait: [name, lat1, lon1, lat2, lon2, deck width m, deck height m at the middle,
+// crossings of the Johor Strait: [name, lat1, lon1, lat2, lon2, deck width m, deck height m at the middle,
 // height at the ends, kind]. The Causeway is a low rock embankment, the Second Link a girder bridge.
 export const BRIDGES = [
   ['Johor–Singapore Causeway', 1.4497, 103.7692, 1.4591, 103.7697, 32, 5, 5, 'causeway'],
   ['Malaysia–Singapore Second Link', 1.3489, 103.6362, 1.3656, 103.6331, 25, 26, 9, 'bridge'],
-  // v2.0: over the Tano Ponggol canal at Pangururan, the road to Samosir (deck heights above the sea; the lake lies at 901 m)
+  // over the Tano Ponggol canal at Pangururan, the road to Samosir (deck heights above the sea; the lake lies at 901 m)
   ['Aek Tano Ponggol', 2.6105, 98.6915, 2.6100, 98.6950, 16, 917, 906, 'bridge'],
 ];

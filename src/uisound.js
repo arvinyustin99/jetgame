@@ -21,7 +21,13 @@ export class UiSound {
 
   // release the decoders and network handles of the <audio> elements
   dispose() {
-    for (const a of this.pool) { try { a.pause(); a.removeAttribute('src'); a.load(); } catch (e) { /* ignore */ } }
+    for (const a of this.pool) {
+      try {
+        a.pause();
+        a.removeAttribute('src');
+        a.load();
+      } catch (e) { /* ignore */ }
+    }
     this.pool = [];
     this.ok = false;
     this.disposed = true;
@@ -30,8 +36,16 @@ export class UiSound {
   click() {
     if (this.disposed) return;
     if (this.fx.muted) return;
-    if (this.ok === false) { this.fx.uiTick(); return; }
+    if (this.ok === false) {
+      this.fx.uiTick();
+      return;
+    }
     const a = this.pool[this.i++ % this.pool.length];
-    try { a.volume = this.volume; a.currentTime = 0; const p = a.play(); if (p) p.catch(() => {}); } catch (e) { /* ignore */ }
+    try {
+      a.volume = this.volume;
+      a.currentTime = 0;
+      const p = a.play();
+      if (p) p.catch(() => {});
+    } catch (e) { /* ignore */ }
   }
 }

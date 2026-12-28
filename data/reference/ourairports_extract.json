@@ -177,14 +177,15 @@
      "he": "33",
      "length_ft": 9843.0,
      "width_ft": 148.0,
-     "le_lat": -0.775647,
-     "le_lon": 100.276001,
-     "he_lat": -0.798186,
-     "he_lon": 100.286003,
-     "le_hdgT": 155.0,
+     "le_lat": -0.7735988,
+     "le_lon": 100.2746858,
+     "he_lat": -0.7981994,
+     "he_lon": 100.2860514,
+     "le_hdgT": 155.06,
      "surface": "ASP"
     }
-   ]
+   ],
+   "source_v20": "v2.0: runway ends from OpenStreetMap, checked on Esri World Imagery (tools/osm-airports.mjs); the OurAirports threshold of 15 lay about 270 m down the runway"
   },
   "DJB": {
    "iata": "DJB",
@@ -939,19 +940,19 @@
    "ourairports_ident": "WITN",
    "gps_code": "WITN",
    "name": "Maimun Saleh Airport",
-   "lat": 5.874758,
-   "lon": 95.339338,
+   "lat": 5.874757,
+   "lon": 95.339343,
    "elevation_ft": 386,
    "runways": [
     {
      "le": "10",
      "he": "28",
-     "length_ft": 6066,
+     "length_ft": 6070,
      "width_ft": 98,
      "le_lat": 5.8759004,
      "le_lon": 95.3310682,
-     "he_lat": 5.8736157,
-     "he_lon": 95.3476086,
+     "he_lat": 5.8736145,
+     "he_lon": 95.3476175,
      "surface": "ASP"
     }
    ],

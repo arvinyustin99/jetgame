@@ -1,5 +1,5 @@
 {
-  "note": "v2.0: BTJ to SBG for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL).",
+  "note": "v2.0: BTJ to SBG for turboprops (Saturday noon, Sunday sunset): north off RWY 35, then a left curve of 3 NM radius from the south onto the RWY 28 final, 4 NM out. RWY 10 is not used for landing (obstacle behind it). Fixes generated for the game (FICTIONAL).",
   "direct": true,
   "speed_kt": [
     190,
@@ -14,15 +14,25 @@
       },
       "BTJ35A": {
         "next": [
-          "SBG28E"
+          "SB281"
         ]
       },
-      "SBG28E": {
+      "SB281": {
         "next": [
-          "SBG28F2"
+          "SB282"
         ]
       },
-      "SBG28F2": {
+      "SB282": {
+        "next": [
+          "SB283"
+        ]
+      },
+      "SB283": {
+        "next": [
+          "SB284"
+        ]
+      },
+      "SB284": {
         "next": [
           "WITN"
         ]
@@ -41,14 +51,24 @@
       "longitude": "E95 24.485"
     },
     {
-      "name": "SBG28E",
-      "latitude": "N5 48.208",
-      "longitude": "E95 29.404"
+      "name": "SB281",
+      "latitude": "N5 48.483",
+      "longitude": "E95 27.412"
     },
     {
-      "name": "SBG28F2",
-      "latitude": "N5 51.455",
-      "longitude": "E95 27.827"
+      "name": "SB282",
+      "latitude": "N5 50.024",
+      "longitude": "E95 27.219"
+    },
+    {
+      "name": "SB283",
+      "latitude": "N5 51.263",
+      "longitude": "E95 26.277"
+    },
+    {
+      "name": "SB284",
+      "latitude": "N5 51.867",
+      "longitude": "E95 24.839"
     }
   ]
 }

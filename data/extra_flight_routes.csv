@@ -83,8 +83,8 @@ KNO-DPS,Sumatra - Bali,KNO,WIMM,Kualanamu International Airport,Medan / Deli Ser
 DPS-KNO,Sumatra - Bali,DPS,WADD,I Gusti Ngurah Rai International Airport,Denpasar Bali,KNO,WIMM,Kualanamu International Airport,Medan / Deli Serdang,1227,195,3,21,W12 / T5,"Modelled route (v2.0; three times a day at fixed times)"
 SIN-KJT,Singapore - Java,SIN,WSSS,Singapore Changi Airport,Singapore,KJT,WICA,Kertajati International Airport,Majalengka,541,97,0.6,4,M635,"Modelled route (v2.0; Saturdays and Sundays only)"
 KJT-SIN,Singapore - Java,KJT,WICA,Kertajati International Airport,Majalengka,SIN,WSSS,Singapore Changi Airport,Singapore,541,97,0.6,4,M635,"Modelled route (v2.0; Saturdays and Sundays only)"
-KNO-SBG,North Sumatra - Aceh,KNO,WIMM,Kualanamu International Airport,Medan / Deli Serdang,SBG,WITN,Maimun Saleh Airport,Sabang Weh island,250,73,1,7,direct,"Modelled route (v2.0; turboprops only)"
-SBG-KNO,North Sumatra - Aceh,SBG,WITN,Maimun Saleh Airport,Sabang Weh island,KNO,WIMM,Kualanamu International Airport,Medan / Deli Serdang,250,73,1,7,direct,"Modelled route (v2.0; turboprops only)"
+KNO-BTJ,North Sumatra - Aceh,KNO,WIMM,Kualanamu International Airport,Medan / Deli Serdang,BTJ,WITT,Sultan Iskandar Muda International Airport,Banda Aceh,234,53,3,21,T10,Modelled route (v2.0; three times a day at fixed times)
+BTJ-KNO,North Sumatra - Aceh,BTJ,WITT,Sultan Iskandar Muda International Airport,Banda Aceh,KNO,WIMM,Kualanamu International Airport,Medan / Deli Serdang,234,53,3,21,T10,Modelled route (v2.0; three times a day at fixed times)
 BTJ-SBG,Aceh,BTJ,WITT,Sultan Iskandar Muda International Airport,Banda Aceh,SBG,WITN,Maimun Saleh Airport,Sabang Weh island,22,17,1,7,direct,"Modelled route (v2.0; turboprops only)"
 SBG-BTJ,Aceh,SBG,WITN,Maimun Saleh Airport,Sabang Weh island,BTJ,WITT,Sultan Iskandar Muda International Airport,Banda Aceh,22,17,1,7,direct,"Modelled route (v2.0; turboprops only)"
 BTJ-PEN,Aceh - Penang,BTJ,WITT,Sultan Iskandar Muda International Airport,Banda Aceh,PEN,WMKP,Penang International Airport,Penang / Bayan Lepas,291,83,1,7,direct,"Modelled route (v2.0; turboprops only)"

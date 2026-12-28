@@ -14,8 +14,8 @@
 // both: by file name (timestamp, then counter), then by last-modified time.
 import { Store } from './store.js';
 
-export const SAVE_RE = /^saves_(\d{8})_(\d{6})_(\d{3})(?:-(\d+))?\.json$/i; // v1.6
-export const OLD_SAVE_RE = /^save_(\d{10})_(\d{4})_(\d+)\.json$/i; // v1.5 and older
+export const SAVE_RE = /^saves_(\d{8})_(\d{6})_(\d{3})(?:-(\d+))?\.json$/i;
+export const OLD_SAVE_RE = /^save_(\d{10})_(\d{4})_(\d+)\.json$/i; // and older
 const pad = (v, n = 2) => String(v).padStart(n, '0');
 
 export function saveFileName(d, dup = 0) {
@@ -41,7 +41,10 @@ const isSaveFile = (name) => /^saves?_.*\.json$/i.test(name);
 
 // a data/saves folder reached through a FileSystemDirectoryHandle (disk or OPFS)
 class DirSaves {
-  constructor(dir, where) { this.dir = dir; this.where = where; }
+  constructor(dir, where) {
+    this.dir = dir;
+    this.where = where;
+  }
   async list() {
     const out = [];
     for await (const [name, h] of this.dir.entries()) {
@@ -54,7 +57,8 @@ class DirSaves {
   async write(name, text) {
     const h = await this.dir.getFileHandle(name, { create: true });
     const w = await h.createWritable();
-    await w.write(text); await w.close();
+    await w.write(text);
+    await w.close();
   }
 }
 
@@ -63,10 +67,17 @@ class IdbSaves {
   constructor() { this.where = 'browser'; }
   async list() {
     const rows = await Store.listVals('save:');
-    return rows.filter((r) => r && isSaveFile(r.name)).map((r) => ({ name: r.name, lastModified: r.lastModified, size: r.text.length, where: this.where, read: async () => r.text }));
+    return rows.filter((r) => r && isSaveFile(r.name)).map((r) => ({
+      name: r.name,
+      lastModified: r.lastModified,
+      size: r.text.length,
+      where: this.where,
+      read: async () => r.text
+    }));
   }
   async write(name, text) {
-    if (!(await Store.putVal('save:' + name, { name, text, lastModified: Date.now() }))) throw new Error('browser storage unavailable');
+    if (!(await Store.putVal('save:' + name, { name, text, lastModified: Date.now() })))
+      throw new Error('browser storage unavailable');
   }
 }
 
@@ -90,7 +101,8 @@ export class SaveManager {
 
   async init() {
     try {
-      const canWrite = typeof FileSystemFileHandle !== 'undefined' && 'createWritable' in FileSystemFileHandle.prototype;
+      const canWrite = typeof FileSystemFileHandle !== 'undefined'
+        && 'createWritable' in FileSystemFileHandle.prototype;
       if (!canWrite || !navigator.storage || !navigator.storage.getDirectory) throw new Error('no OPFS');
       const root = await navigator.storage.getDirectory();
       this.browser = new DirSaves(await subdir(root, 'saves'), 'browser');
@@ -98,7 +110,12 @@ export class SaveManager {
     } catch (e) { this.browser = new IdbSaves(); }
     if (!this.diskSupported) return;
     // v1.6 writes to <game folder>/saves; a link made by v1.5 (…/data/saves) has to be made again
-    if (/data\/saves$/i.test(this.diskLabel || '')) { await Store.delVal('savesDir'); Store.set('savesDirLabel', ''); this.diskLabel = ''; return; }
+    if (/data\/saves$/i.test(this.diskLabel || '')) {
+      await Store.delVal('savesDir');
+      Store.set('savesDirLabel', '');
+      this.diskLabel = '';
+      return;
+    }
     const h = await Store.getVal('savesDir');
     if (!h || !h.queryPermission) return;
     this.diskHandle = h;
@@ -108,13 +125,20 @@ export class SaveManager {
     } catch (e) { this.diskState = 'needs-permission'; }
   }
 
-  useDisk(h) { this.disk = new DirSaves(h, 'disk'); this.diskHandle = h; this.diskState = 'ready'; }
+  useDisk(h) {
+    this.disk = new DirSaves(h, 'disk');
+    this.diskHandle = h;
+    this.diskState = 'ready';
+  }
 
   // needs a user gesture (click / key press)
   async reconnectDisk() {
     if (this.diskState !== 'needs-permission' || !this.diskHandle) return this.diskState === 'ready';
     try {
-      if ((await this.diskHandle.requestPermission({ mode: 'readwrite' })) === 'granted') { this.useDisk(this.diskHandle); return true; }
+      if ((await this.diskHandle.requestPermission({ mode: 'readwrite' })) === 'granted') {
+        this.useDisk(this.diskHandle);
+        return true;
+      }
     } catch (e) { /* stays needs-permission */ }
     return false;
   }
@@ -125,10 +149,25 @@ export class SaveManager {
     const picked = await window.showDirectoryPicker({ id: 'jetline-saves', mode: 'readwrite' });
     let dir, label;
     let distDir = null;
-    if (picked.name.toLowerCase() !== 'dist') { try { distDir = await picked.getDirectoryHandle('dist'); } catch (e) { distDir = null; } }
-    if (picked.name.toLowerCase() === 'saves') { dir = picked; label = picked.name; }
-    else if (distDir) { dir = await subdir(distDir, 'saves'); label = `${picked.name}/dist/saves`; }
-    else { dir = await subdir(picked, 'saves'); label = `${picked.name}/saves`; }
+    if (picked.name.toLowerCase() !== 'dist') {
+      try {
+        distDir = await picked.getDirectoryHandle('dist');
+      } catch (e) {
+        distDir = null;
+      }
+    }
+    if (picked.name.toLowerCase() === 'saves') {
+      dir = picked;
+      label = picked.name;
+    }
+    else if (distDir) {
+      dir = await subdir(distDir, 'saves');
+      label = `${picked.name}/dist/saves`;
+    }
+    else {
+      dir = await subdir(picked, 'saves');
+      label = `${picked.name}/saves`;
+    }
     await Store.putVal('savesDir', dir);
     Store.set('savesDirLabel', label);
     this.diskLabel = label;
@@ -139,7 +178,9 @@ export class SaveManager {
   async unlinkDisk() {
     await Store.delVal('savesDir');
     Store.set('savesDirLabel', '');
-    this.disk = null; this.diskHandle = null; this.diskLabel = '';
+    this.disk = null;
+    this.diskHandle = null;
+    this.diskLabel = '';
     this.diskState = this.diskSupported ? 'unlinked' : 'unsupported';
   }
 
@@ -171,8 +212,19 @@ export class SaveManager {
       while (existing.has(name.toLowerCase())) name = saveFileName(now, ++dup);
       const text = JSON.stringify({ ...data, file: name, saved: now.toISOString() }, null, 2) + '\n';
       const wrote = [];
-      if (this.disk) { try { await this.disk.write(name, text); wrote.push('disk'); } catch (e) { this.diskState = 'needs-permission'; this.disk = null; } }
-      try { await this.browser.write(name, text); wrote.push('browser'); } catch (e) { /* storage full or blocked */ }
+      if (this.disk) {
+        try {
+          await this.disk.write(name, text);
+          wrote.push('disk');
+        } catch (e) {
+          this.diskState = 'needs-permission';
+          this.disk = null;
+        }
+      }
+      try {
+        await this.browser.write(name, text);
+        wrote.push('browser');
+      } catch (e) { /* storage full or blocked */ }
       return { name, wrote, text };
     };
     if (navigator.locks && navigator.locks.request) return navigator.locks.request('jetline-saves', run);
@@ -181,8 +233,10 @@ export class SaveManager {
 
   // where saves go, in words
   describe() {
-    if (this.diskState === 'ready') return `your game folder (${this.diskLabel || 'dist/saves'}) and this browser`;
-    if (this.diskState === 'needs-permission') return `this browser (click anywhere to reconnect ${this.diskLabel || 'dist/saves'})`;
+    if (this.diskState === 'ready')
+      return `your game folder (${this.diskLabel || 'dist/saves'}) and this browser`;
+    if (this.diskState === 'needs-permission')
+      return `this browser (click anywhere to reconnect ${this.diskLabel || 'dist/saves'})`;
     return "this browser's saves folder";
   }
 }

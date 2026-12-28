@@ -436,10 +436,10 @@ body.night #mapwrap { filter:brightness(.8); }
     <kbd>G T</kbd><span>Flaps down / up · <kbd>H</kbd> gear · <kbd>V</kbd> camera · hold <kbd>B</kbd> look back</span>
     <kbd>Space</kbd><span>Speed brake · at your gate: park &amp; finish</span>
     <kbd>K</kbd><span>Speed card &amp; this panel hide / show</span>
-    <kbd>M</kbd><span>Map zoom · <kbd>Z</kbd> time × · <kbd>P</kbd> pause · <kbd>F1</kbd> help</span>
+    <kbd>M</kbd><span>Map zoom · <kbd>I</kbd> V/S calc · <kbd>Z</kbd> time × · <kbd>P</kbd> pause · <kbd>F1</kbd> help</span>
   </div>
   <div id="mapwrap">
-    <div id="maptabs"><button id="mt-map" class="on">MAP</button><button id="mt-vs">V/S CALC</button></div>
+    <div id="maptabs"><button id="mt-map" class="on">MAP</button><button id="mt-vs" title="Map or calculator: I">V/S CALC</button></div>
     <canvas id="map"></canvas>
     <div id="vscalc" class="hidden">
       <div><span>CALCULATED</span><b id="vc-time"></b></div><div><span>IAS</span><b id="vc-ias"></b></div><div><span>NEXT</span><b id="vc-wpt"></b></div><div><span>DISTANCE</span><b id="vc-dist"></b></div><div><span>ALTITUDE</span><b id="vc-alt"></b></div>
@@ -542,7 +542,7 @@ body.night #mapwrap { filter:brightness(.8); }
       <span>Music volume</span><input type="range" id="opt-musicvol" min="0" max="1" step="0.05">
       <span>Engine volume</span><input type="range" id="opt-enginevol" min="0" max="1.5" step="0.05">
     </div>
-    <div class="note" style="font-size:11px;opacity:.6;margin-top:6px">Music files load from the <b>assets/</b> folder next to the game: main_menu_music.mp3, takeoff_music.mp3 (climb to cruise), light_cruising_music.mp3, dark_crusing_music.mp3, landing_music.mp3 (descent to final), taxiing_music.mp3 (taxi), flight_summary_music.mp3 (results). Takeoff roll and final approach are silent. Built-in tracks stand in for missing files, except taxi and summary, which stay silent.<br><span id="music-status"></span></div>
+    <div class="note" style="font-size:11px;opacity:.6;margin-top:6px">Music files load from the <b>assets/</b> folder next to the game: one piece each for the menu, taxi, climb, descent and results, and three for the cruise (sunrise, noon, evening). Take-off roll, final approach and landing are silent. If a piece is missing, your own mp3 or a built-in track stands in.<br><span id="music-status"></span></div>
     <div class="filerow" id="ef-engine"><span>Engine sound</span><span class="fn">synthesized</span><label class="pick">Use a recording<input type="file" accept="audio/*"></label><button>✕</button></div>
     <h3>Options</h3>
     <div class="opts">
@@ -665,7 +665,7 @@ body.night #mapwrap { filter:brightness(.8); }
       <tr><td><kbd>V</kbd></td><td>Camera: chase → nose camera (horizon, terrain, sky + HUD) → fin-top camera (fuselage top and wings + HUD) → belly camera (under the fuselage, looking at the belly and the nose gear). Also the CAM button.</td></tr>
       <tr><td>hold <kbd>B</kbd></td><td>Rear view: a chase camera ahead of the nose, looking back past the aircraft. Release to return to the camera you were using.</td></tr>
       <tr><td><kbd>H</kbd></td><td>Gear lever (locked while on the ground). Gear down adds a lot of drag.</td></tr>
-      <tr><td><kbd>M</kbd> <kbd>Z</kbd> <kbd>P</kbd></td><td>Map zoom · time acceleration (enroute only) · pause.</td></tr>
+      <tr><td><kbd>M</kbd> <kbd>I</kbd> <kbd>Z</kbd> <kbd>P</kbd></td><td>Map zoom · map or vertical speed calculator · time acceleration (enroute only) · pause.</td></tr>
     </table>
     <h3>Flight phases &amp; scoring</h3>
     <table>
@@ -675,7 +675,7 @@ body.night #mapwrap { filter:brightness(.8); }
       <tr><td>Approach</td><td>Glide slope &amp; localizer diamonds on the HUD and the PAPI lights (2 white + 2 red = on path) are sampled all the way down. Flaps 1 (G) as you descend toward the approach, 2 before the 6 NM box, 3 with the gear down before the 4 NM box.</td></tr>
       <tr><td>Landing</td><td>Sink rate, distance from the aiming-point markers (400 m), centreline and attitude. Gear up = crash.</td></tr>
       <tr><td>Parking</td><td>Follow the docking guide, stop with the nose on the stop bar, then press Space to park. Scored on how close you are to the stop bar.</td></tr>
-      <tr><td>Landing replay</td><td>After the flight the results offer your landing, from 0.7 NM until 10 seconds after you slow below 30 kt: chase, belly and behind-PAPI cameras (<kbd>V</kbd>), <kbd>Space</kbd> to pause, mouse wheel to zoom, <kbd>Esc</kbd> to go back. Saving the video or leaving the results deletes it.</td></tr>
+      <tr><td>Landing replay</td><td>After the flight the results offer your landing, from 5 NM until 10 seconds after you slow below 30 kt: chase, belly and behind-PAPI cameras (<kbd>V</kbd>), <kbd>Space</kbd> to pause, mouse wheel to zoom, <kbd>Esc</kbd> to go back. Saving the video or leaving the results deletes it.</td></tr>
       <tr><td>Prompts</td><td>The card at the top left announces the next action about a minute ahead with a countdown; the yellow bar at the bottom is what to do right now.</td></tr>
       <tr><td>HUD</td><td>The circle with wings is the flight-path symbol: green = safe, amber/red = close to stall, flashing = stalled.</td></tr>
     </table>

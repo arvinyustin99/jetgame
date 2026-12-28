@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mulberry32, hash2, vnoise, smoothstep, DEG } from './util.js';
 
-// v1.17: the cumulonimbus of Cloudy weather. Where the towers stand (cbTile, shared by both looks), the ray-marched
+// the cumulonimbus of Cloudy weather. Where the towers stand (cbTile, shared by both looks), the ray-marched
 // look (CbMarch) and the light shafts. The billboard look (?cb=puffs) is in weather.js.
 //
 // Ray march: one full-screen pass into a small target of its own, before the world pass. For each pixel it walks through
@@ -16,20 +16,20 @@ const EARTH_R = 6371000;
 // The requested look, in its own units.
 export const CB = {
   baseFt: [10500, 12500], topFt: [46000, 52000], // condensation level and overshooting top
-  pouch: 760, //               v1.22: how far down the underside reaches while it fades out (m below the base; what one sees of it ends after 1,000-2,000 ft): hanging pouches, thinner and thinner
-  collar: { base: 3000 * FT, fade: 330, out: 7000, cell: 3600 }, // v1.22: cumulus congestus just round the foot: base of its own (m), how far that fades out downward, reach past the foot, spacing of the heads
+  pouch: 760, //               how far down the underside reaches while it fades out (m below the base; what one sees of it ends after 1,000-2,000 ft): hanging pouches, thinner and thinner
+  collar: { base: 3000 * FT, fade: 330, out: 7000, cell: 3600 }, // cumulus congestus just round the foot: base of its own (m), how far that fades out downward, reach past the foot, spacing of the heads
   extinction: 0.1, //          per metre at full density (0.08–0.12): opaque within ~40 m
   scatter: { octaves: 3, a: 0.55, b: 0.13 }, // multiple scattering: octave i carries a^i of the light and sees b^i of the optical depth
   powder: 0.8, //              how much the creases and the thick interior darken (0 = off)
-  silver: 1.5, //              forward-scattered light through thin edges (silver lining)
-  // How often. 0.13 = about 6 towers per 100,000 km2, the user's choice (v1.16 had 5.7); 0.3 = 11-12; above that the tiles fill up
+  silver: 2.1, //              forward-scattered light through thin edges (silver lining)
+  // How often. 0.3 = 11-12 towers per 100,000 km2 (v2.0, the dark and monstrous Cloudy; 0.13 = about 6 before); above that the tiles fill up
   // and the count grows more slowly. Change this one number, then check with tools/test-cb-tiles.mjs and tools/perf/cloud-cover.mjs.
-  frequency: 0.13,
-  airportChance: 0.2, // that an airport of the flight has a tower 25-40 km away: about what the frequency gives any place (0.18)
+  frequency: 0.3,
+  airportChance: 0.6, // that an airport of the flight has a tower 25-40 km away: more than the frequency gives any place (about 0.4), so most flights meet one early
   noise: { size: 64, worley: [4, 8, 16], tile: 14000, detailTile: 3300 }, // one baked 3D texture, read at two scales (m)
   steps: 72, lightSteps: 6, //  most steps along the view ray / toward the sun
   scale: 0.5, //               its target: at most this share of the canvas (and never finer than the world pass)
-  rays: { strength: 0.75, samples: 24, g: 0.7 }, // light shafts: Mie phase (Henyey-Greenstein g)
+  rays: { strength: 0.2, cap: 0.45, samples: 24, g: 0.7 }, // light shafts: Mie phase (Henyey-Greenstein g)
 };
 
 // How far the horizon lies below the horizontal, seen from h metres up (degrees): 3.4° at 37,000 ft. A cloud at that height keeps
@@ -38,7 +38,8 @@ export const horizonDip = (h) => Math.acos(EARTH_R / (EARTH_R + Math.max(0, h)))
 
 // The weather pattern of a flight: 0 open sky ... 1 stormy, in areas some 200-600 km across. It sets how many towers there are and how much
 // of the other layers (skylayers.js).
-export const pattern = (x, z, seed) => 0.7 * vnoise(x / 330000, z / 330000, seed * 8 + 7) + 0.3 * vnoise(x / 140000, z / 140000, seed * 8 + 9);
+export const pattern = (x, z, seed) =>
+  0.7 * vnoise(x / 330000, z / 330000, seed * 8 + 7) + 0.3 * vnoise(x / 140000, z / 140000, seed * 8 + 9);
 export const WIND = 0.5; // where the upper wind blows to (rad from +x toward +z): anvils, cirrus and the fibres of the altostratus
 
 // --------------------------------------------------------------------- forms
@@ -50,14 +51,115 @@ export const WIND = 0.5; // where the upper wind blows to (rad from +x toward +z
 //   turrets: up to two more towers: [distance from the axis (x R), radius (x R), top (share of the height)]; row: true = in line with the wind,
 //   one on each side; rough: size of the billows and of the bulges stacked up the trunk (x 1); highTop: use the upper part of the top range
 export const CB_FORMS = [
-  { id: 'tower', name: 'single tower, compact top', R: [4300, 5200], prof: [1.05, 0.86, 1.02], lean: [600, 1600], Ra: [0, 0], turrets: [[1.05, 0.55, 0.5]], rough: 1 },
-  { id: 'anvil', name: 'classic anvil', R: [4300, 5600], prof: [1.12, 0.93, 0.76], lean: [2000, 3200], Ra: [13000, 16500], asp: 0.78, shift: 0.4, thick: [3300, 3900], dome: 1400, turrets: [], rough: 1 },
-  { id: 'cluster', name: 'cluster of turrets', R: [3700, 4400], prof: [1.15, 0.95, 0.9], lean: [500, 1500], Ra: [0, 0], turrets: [[2.0, 0.84, 0.74], [1.85, 0.74, 0.5]], rough: 0.9 },
-  { id: 'massive', name: 'massive cell, overshooting dome', R: [6600, 7800], prof: [1.08, 1.0, 0.8], lean: [1200, 2200], Ra: [12000, 14500], asp: 0.88, shift: 0.35, thick: [3400, 4000], dome: 2500, turrets: [[1.05, 0.5, 0.42]], rough: 1.1 },
-  { id: 'leaning', name: 'slender, leaning', R: [3000, 3600], prof: [1.35, 0.9, 0.85], lean: [8000, 10500], Ra: [5500, 7500], asp: 0.7, shift: 0.4, thick: [2200, 2700], dome: 1200, turrets: [], rough: 0.8 },
-  { id: 'old', name: 'old cell, wide anvil, thin trunk', R: [3900, 4600], prof: [0.95, 0.58, 0.95], lean: [2600, 3800], Ra: [17000, 20000], asp: 0.72, shift: 0.4, thick: [3000, 3600], dome: 1100, turrets: [], rough: 1.15 },
-  { id: 'supercell', name: 'supercell', giant: true, R: [10800, 12200], prof: [1.02, 1.1, 0.8], lean: [1000, 1800], Ra: [20500, 22500], asp: 0.93, shift: 0.22, thick: [4200, 4800], dome: 3200, turrets: [[0.95, 0.42, 0.55], [0.95, 0.36, 0.36]], rough: 1.3, highTop: true },
-  { id: 'complex', name: 'merged storm complex', giant: true, R: [7000, 7800], prof: [1.12, 1.0, 0.86], lean: [600, 1200], Ra: [23500, 25500], asp: 0.66, shift: 0.05, thick: [3400, 4000], dome: 3200, turrets: [[1.55, 0.88, 1.0], [1.55, 0.8, 0.95]], row: true, rough: 1.25, highTop: true },
+  {
+    id: 'tower',
+    name: 'single tower, compact top',
+    R: [4300, 5200],
+    prof: [1.05, 0.86, 1.02],
+    lean: [600, 1600],
+    Ra: [0, 0],
+    turrets: [[1.05, 0.55, 0.5]],
+    rough: 1
+  },
+  {
+    id: 'anvil',
+    name: 'classic anvil',
+    R: [4300, 5600],
+    prof: [1.12, 0.93, 0.76],
+    lean: [2000, 3200],
+    Ra: [13000, 16500],
+    asp: 0.78,
+    shift: 0.4,
+    thick: [3300, 3900],
+    dome: 1400,
+    turrets: [],
+    rough: 1
+  },
+  {
+    id: 'cluster',
+    name: 'cluster of turrets',
+    R: [3700, 4400],
+    prof: [1.15, 0.95, 0.9],
+    lean: [500, 1500],
+    Ra: [0, 0],
+    turrets: [[2.0, 0.84, 0.74], [1.85, 0.74, 0.5]],
+    rough: 0.9
+  },
+  {
+    id: 'massive',
+    name: 'massive cell, overshooting dome',
+    R: [6600, 7800],
+    prof: [1.08, 1.0, 0.8],
+    lean: [1200, 2200],
+    Ra: [12000, 14500],
+    asp: 0.88,
+    shift: 0.35,
+    thick: [3400, 4000],
+    dome: 2500,
+    turrets: [[1.05, 0.5, 0.42]],
+    rough: 1.1
+  },
+  {
+    id: 'leaning',
+    name: 'slender, leaning',
+    R: [3000, 3600],
+    prof: [1.35, 0.9, 0.85],
+    lean: [8000, 10500],
+    Ra: [5500, 7500],
+    asp: 0.7,
+    shift: 0.4,
+    thick: [2200, 2700],
+    dome: 1200,
+    turrets: [],
+    rough: 0.8
+  },
+  {
+    id: 'old',
+    name: 'old cell, wide anvil, thin trunk',
+    R: [3900, 4600],
+    prof: [0.95, 0.58, 0.95],
+    lean: [2600, 3800],
+    Ra: [17000, 20000],
+    asp: 0.72,
+    shift: 0.4,
+    thick: [3000, 3600],
+    dome: 1100,
+    turrets: [],
+    rough: 1.15
+  },
+  {
+    id: 'supercell',
+    name: 'supercell',
+    giant: true,
+    R: [10800, 12200],
+    prof: [1.02, 1.1, 0.8],
+    lean: [1000, 1800],
+    Ra: [20500, 22500],
+    asp: 0.93,
+    shift: 0.22,
+    thick: [4200, 4800],
+    dome: 3200,
+    turrets: [[0.95, 0.42, 0.55], [0.95, 0.36, 0.36]],
+    rough: 1.3,
+    highTop: true
+  },
+  {
+    id: 'complex',
+    name: 'merged storm complex',
+    giant: true,
+    R: [7000, 7800],
+    prof: [1.12, 1.0, 0.86],
+    lean: [600, 1200],
+    Ra: [23500, 25500],
+    asp: 0.66,
+    shift: 0.05,
+    thick: [3400, 4000],
+    dome: 3200,
+    turrets: [[1.55, 0.88, 1.0], [1.55, 0.8, 0.95]],
+    row: true,
+    rough: 1.25,
+    highTop: true
+  },
 ];
 // radius of the circle (round sx, sz) that holds a tower with its collar; q.rb, for the spacing of the towers, is without it
 export const cbReach = (q) => q.cu ? Math.max(q.rb, Math.abs(q.off) + q.foot + CB.collar.out + 2500) : q.rb;
@@ -65,24 +167,57 @@ const BILLOW = 1900; // how far the billows can reach past the smooth shape (m)
 // one tower of form f with its foot at x, z. All its anvils and lean follow one wind (it turns only a little from place to place), so neighbours stream the same way.
 export function cbShape(x, z, seed, f) {
   const F = CB_FORMS[f], r = mulberry32(seed), pick = (a) => a[0] + r() * (a[1] - a[0]);
-  const wind = WIND + (vnoise(x / 400000, z / 400000, 85) - 0.5) * 0.5 + (r() - 0.5) * 0.25, wx = Math.cos(wind), wz = Math.sin(wind);
-  const t0 = CB.topFt[0] + (F.highTop ? 4000 : 500), top = (t0 + r() * (CB.topFt[1] - t0)) * FT, base = (CB.baseFt[0] + r() * (CB.baseFt[1] - CB.baseFt[0])) * FT;
-  const q = { x, z, seed, form: f, giant: !!F.giant, wx, wz, top, base, R: pick(F.R), Ra: pick(F.Ra), lean: pick(F.lean), prof: F.prof.map((v) => v * (0.94 + r() * 0.12)), asp: (F.asp || 1) * (0.93 + r() * 0.12), rough: F.rough * (0.9 + r() * 0.2) };
-  q.anvTop = q.Ra ? top - F.dome : top - q.R * q.prof[2]; q.anvBase = q.Ra ? q.anvTop - pick(F.thick) : top;
+  const wind = WIND + (vnoise(x / 400000, z / 400000, 85) - 0.5) * 0.5 + (r() - 0.5) * 0.25,
+    wx = Math.cos(wind),
+    wz = Math.sin(wind);
+  const t0 = CB.topFt[0] + (F.highTop ? 4000 : 500),
+    top = (t0 + r() * (CB.topFt[1] - t0)) * FT,
+    base = (CB.baseFt[0] + r() * (CB.baseFt[1] - CB.baseFt[0])) * FT;
+  const q = {
+    x,
+    z,
+    seed,
+    form: f,
+    giant: !!F.giant,
+    wx,
+    wz,
+    top,
+    base,
+    R: pick(F.R),
+    Ra: pick(F.Ra),
+    lean: pick(F.lean),
+    prof: F.prof.map((v) => v * (0.94 + r() * 0.12)),
+    asp: (F.asp || 1) * (0.93 + r() * 0.12),
+    rough: F.rough * (0.9 + r() * 0.2)
+  };
+  q.anvTop = q.Ra ? top - F.dome : top - q.R * q.prof[2];
+  q.anvBase = q.Ra ? q.anvTop - pick(F.thick) : top;
   q.anvAt = q.Ra ? q.lean + F.shift * q.Ra : 0; // the anvil's middle, downwind of the foot
   const turn = r() * Math.PI * 2;
   q.turrets = F.turrets.map(([d, k, h], i) => {
-    const a = F.row ? wind + i * Math.PI + (r() - 0.5) * 0.3 : turn + i * (2.4 + r()), D = d * q.R * (0.9 + r() * 0.2);
-    return [Math.cos(a) * D, Math.sin(a) * D, k * q.R * (0.9 + r() * 0.2), base + (top - base) * Math.min(1, h * (0.92 + r() * 0.14))];
+    const a = F.row ? wind + i * Math.PI + (r() - 0.5) * 0.3 : turn + i * (2.4 + r()),
+      D = d * q.R * (0.9 + r() * 0.2);
+    return [
+      Math.cos(a) * D,
+      Math.sin(a) * D,
+      k * q.R * (0.9 + r() * 0.2),
+      base + (top - base) * Math.min(1, h * (0.92 + r() * 0.14))
+    ];
   });
   // the bounding circle: parts as [downwind, across, radius]
-  const pad = BILLOW * q.rough, w = q.R * (Math.max(...q.prof) + 0.07 * q.rough * q.rough) + pad, parts = [[0, 0, w], [q.lean, 0, w]];
+  const pad = BILLOW * q.rough,
+    w = q.R * (Math.max(...q.prof) + 0.07 * q.rough * q.rough) + pad,
+    parts = [[0, 0, w], [q.lean, 0, w]];
   if (q.Ra) parts.push([q.anvAt, 0, q.Ra * 1.05 + 900]);
-  for (const [tx, tz, tr] of q.turrets) for (const l of [0, q.lean]) parts.push([tx * wx + tz * wz + l, -tx * wz + tz * wx, tr + pad]);
+  for (const [tx, tz, tr] of q.turrets)
+    for (const l of [0, q.lean]) parts.push([tx * wx + tz * wz + l, -tx * wz + tz * wx, tr + pad]);
   const lo = Math.min(...parts.map((p) => p[0] - p[2])), hi = Math.max(...parts.map((p) => p[0] + p[2]));
-  q.off = (lo + hi) / 2; q.rb = Math.max(...parts.map((p) => Math.hypot(p[0] - q.off, p[1]) + p[2]));
-  q.foot = Math.max(q.R * q.prof[0], ...q.turrets.map((t) => Math.hypot(t[0], t[1]) + t[2])); q.cu = CB.collar.base; // cu: base of the collar (0 = none; weather.js sets it over high ground)
-  q.sx = x + wx * q.off; q.sz = z + wz * q.off;
+  q.off = (lo + hi) / 2;
+  q.rb = Math.max(...parts.map((p) => Math.hypot(p[0] - q.off, p[1]) + p[2]));
+  q.foot = Math.max(q.R * q.prof[0], ...q.turrets.map((t) => Math.hypot(t[0], t[1]) + t[2]));
+  q.cu = CB.collar.base; // cu: base of the collar (0 = none; weather.js sets it over high ground)
+  q.sx = x + wx * q.off;
+  q.sz = z + wz * q.off;
   return q;
 }
 // is the point under the tower, a turret or the anvil?
@@ -109,7 +244,11 @@ export const CB_COMMON = CB_FORMS.map((_, i) => i).filter((i) => !CB_FORMS[i].gi
 const WEIGHT = [0.7, 1.3, 0.5, 1.3, 0.5, 1.4, 1, 1], JIT = 2000, VARIANTS = 6, NTOW = 4;
 const CB_MEAN = 3.85, CB_GIANT = 0.8; // per unit of frequency: towers per tile; the chance that a tile with room for a giant asks for one (of neighbours that ask, one gets it): 10 % of all towers at the shipped frequency
 // the largest circle each form can need
-export const CB_RMAX = CB_FORMS.map((_, f) => { let m = 0; for (let i = 0; i < 1500; i++) m = Math.max(m, cbShape(0, 0, i * 7919 + 1, f).rb); return m + 700; });
+export const CB_RMAX = CB_FORMS.map((_, f) => {
+  let m = 0;
+  for (let i = 0; i < 1500; i++) m = Math.max(m, cbShape(0, 0, i * 7919 + 1, f).rb);
+  return m + 700;
+});
 const _set = new Map();
 // tile content: circles { x, z (from the tile's corner), form }. mine: bits W, E, N, S = this tile may cross that edge. forms: tried in turn
 export function cbTileContent(mine, n, variant, set) {
@@ -117,50 +256,96 @@ export function cbTileContent(mine, n, variant, set) {
   let out = _set.get(key);
   if (out) return out;
   const forms = set < 2 ? CB_GROUPS[set] : [CB_GIANTS[set - 2]], F = forms.length;
-  const rnd = mulberry32(key * 2654435 + 17), L = CB_TILE, lim = (bit) => (mine & bit ? CB_CROSS : -(CB_CROSS + CB_GAP));
+  const rnd = mulberry32(key * 2654435 + 17),
+    L = CB_TILE,
+    lim = (bit) => (mine & bit ? CB_CROSS : -(CB_CROSS + CB_GAP));
   out = [];
   let first = 0, u = rnd() * forms.reduce((a, f) => a + WEIGHT[f], 0);
   while (first < F - 1 && u >= WEIGHT[forms[first]]) u -= WEIGHT[forms[first++]];
-  for (let k = 0; k < n; k++) for (let t = 0; t < 900; t++) {
-    const form = forms[(first + k + Math.floor(t / 300)) % F], R = CB_RMAX[form] + JIT; // if a form does not fit, the next one
-    const x0 = Math.max(0, R - lim(1)), x1 = Math.min(L, L + lim(2) - R), z0 = Math.max(0, R - lim(4)), z1 = Math.min(L, L + lim(8) - R);
-    if (x1 < x0 || z1 < z0) continue;
-    const x = x0 + rnd() * (x1 - x0), z = z0 + rnd() * (z1 - z0), c = Math.SQRT2 * (R + CB_GAP / 2);
-    if (Math.min(Math.hypot(x, z), Math.hypot(L - x, z), Math.hypot(x, L - z), Math.hypot(L - x, L - z)) < c) continue;
-    if (out.some((o) => Math.hypot(o.x - x, o.z - z) < CB_RMAX[o.form] + JIT + R + CB_GAP)) continue;
-    out.push({ x, z, form }); break;
-  }
+  for (let k = 0; k < n; k++)
+    for (let t = 0; t < 900; t++) {
+      const form = forms[(first + k + Math.floor(t / 300)) % F], R = CB_RMAX[form] + JIT; // if a form does not fit, the next one
+      const x0 = Math.max(0, R - lim(1)),
+        x1 = Math.min(L, L + lim(2) - R),
+        z0 = Math.max(0, R - lim(4)),
+        z1 = Math.min(L, L + lim(8) - R);
+      if (x1 < x0 || z1 < z0) continue;
+      const x = x0 + rnd() * (x1 - x0), z = z0 + rnd() * (z1 - z0), c = Math.SQRT2 * (R + CB_GAP / 2);
+      if (Math.min(
+        Math.hypot(x, z),
+        Math.hypot(L - x, z),
+        Math.hypot(x, L - z),
+        Math.hypot(L - x, L - z)
+      ) < c)
+        continue;
+      if (out.some((o) => Math.hypot(o.x - x, o.z - z) < CB_RMAX[o.form] + JIT + R + CB_GAP)) continue;
+      out.push({ x, z, form });
+      break;
+    }
   _set.set(key, out);
   return out;
 }
 // edge colours: of the west edge and the north edge (h) of tile ix, iz; its east and south ones belong to the next tiles
 export const cbEdge = (ix, iz, h, seed) => (hash2(ix, iz, seed * 8 + (h ? 2 : 1)) < 0.5 ? 0 : 1);
-const cbMine = (ix, iz, seed) => (cbEdge(ix, iz, false, seed) ? 0 : 1) | (cbEdge(ix + 1, iz, false, seed) ? 2 : 0) | (cbEdge(ix, iz, true, seed) ? 0 : 4) | (cbEdge(ix, iz + 1, true, seed) ? 8 : 0); // colour 1: the tile west (north) of the edge may cross it
+const cbMine = (ix, iz, seed) =>
+  (cbEdge(ix, iz, false, seed) ? 0 : 1) | (cbEdge(ix + 1, iz, false, seed) ? 2 : 0) | (cbEdge(ix, iz, true, seed) ? 0 : 4) | (cbEdge(ix, iz + 1, true, seed) ? 8 : 0); // colour 1: the tile west (north) of the edge may cross it
 // a tile asks for a giant with its own number, if its edges leave room for one
 const cbAsk = (ix, iz, seed) => (cbTileContent(cbMine(ix, iz, seed), 1, 0, 2).length ? hash2(ix, iz, seed * 8 + 6) : 9);
 export function cbTile(ix, iz, seed, freq = CB.frequency) {
-  const mine = cbMine(ix, iz, seed), variant = Math.floor(hash2(ix, iz, seed * 8 + 4) * VARIANTS), rnd = mulberry32(Math.floor(hash2(ix, iz, seed * 8 + 5) * 1e9));
+  const mine = cbMine(ix, iz, seed),
+    variant = Math.floor(hash2(ix, iz, seed * 8 + 4) * VARIANTS),
+    rnd = mulberry32(Math.floor(hash2(ix, iz, seed * 8 + 5) * 1e9));
   let slots = null;
   const g = cbAsk(ix, iz, seed);
   if (g < freq * CB_GIANT) {
     let first = true; // the lowest number of the nine tiles gets it
-    for (let b = -1; b <= 1 && first; b++) for (let a = -1; a <= 1 && first; a++) if ((a || b) && cbAsk(ix + a, iz + b, seed) <= g) first = false;
-    if (first) { const f = rnd() < 0.5 ? 2 : 3; slots = cbTileContent(mine, 1, variant, f); if (!slots.length) slots = cbTileContent(mine, 1, variant, 5 - f); if (!slots.length) slots = null; }
+    for (let b = -1; b <= 1 && first; b++)
+      for (let a = -1; a <= 1 && first; a++)
+        if ((a || b) && cbAsk(ix + a, iz + b, seed) <= g) first = false;
+    if (first) {
+      const f = rnd() < 0.5 ? 2 : 3;
+      slots = cbTileContent(mine, 1, variant, f);
+      if (!slots.length) slots = cbTileContent(mine, 1, variant, 5 - f);
+      if (!slots.length) slots = null;
+    }
   }
   if (!slots) {
     // how many: Poisson round the mean, which follows the weather pattern, so there are empty skies and now and then a group
     const mean = freq * CB_MEAN * (0.12 + 1.76 * smoothstep(0.25, 0.75, pattern((ix + 0.5) * CB_TILE, (iz + 0.5) * CB_TILE, seed)));
     let u = hash2(ix, iz, seed * 8 + 3), n = 0, p = Math.exp(-mean);
-    while (n < NTOW && u >= p) { u -= p; n++; p *= mean / n; }
+    while (n < NTOW && u >= p) {
+      u -= p;
+      n++;
+      p *= mean / n;
+    }
     slots = cbTileContent(mine, n, variant, (ix + iz) & 1);
   }
   const towers = slots.map((c) => {
-    const s = Math.floor(rnd() * 1e9), a = rnd() * 6.2832, d = Math.sqrt(rnd()) * JIT, X = ix * CB_TILE + c.x + Math.cos(a) * d, Z = iz * CB_TILE + c.z + Math.sin(a) * d;
+    const s = Math.floor(rnd() * 1e9),
+      a = rnd() * 6.2832,
+      d = Math.sqrt(rnd()) * JIT,
+      X = ix * CB_TILE + c.x + Math.cos(a) * d,
+      Z = iz * CB_TILE + c.z + Math.sin(a) * d;
     const q = cbShape(X, Z, s, c.form); // the slot is where the middle of the bounding circle goes
-    q.x -= q.wx * q.off; q.z -= q.wz * q.off; q.sx = X; q.sz = Z;
+    q.x -= q.wx * q.off;
+    q.z -= q.wz * q.off;
+    q.sx = X;
+    q.sz = Z;
     return q;
   });
-  return { ix, iz, edges: { W: cbEdge(ix, iz, false, seed), E: cbEdge(ix + 1, iz, false, seed), N: cbEdge(ix, iz, true, seed), S: cbEdge(ix, iz + 1, true, seed) }, mine, variant, towers };
+  return {
+    ix,
+    iz,
+    edges: {
+      W: cbEdge(ix, iz, false, seed),
+      E: cbEdge(ix + 1, iz, false, seed),
+      N: cbEdge(ix, iz, true, seed),
+      S: cbEdge(ix, iz + 1, true, seed)
+    },
+    mine,
+    variant,
+    towers
+  };
 }
 
 // --------------------------------------------------------------------- baked noise
@@ -171,31 +356,70 @@ export const noiseTexture = () => _noise || (_noise = bakeNoise()); // also for 
 function bakeNoise() {
   const { size: N, worley } = CB.noise, out = new Uint8Array(N * N * N * 4), rnd = mulberry32(4711);
   worley.forEach((F, ch) => {
-    const P = new Float32Array(F * F * F * 3); for (let i = 0; i < P.length; i++) P[i] = rnd();
+    const P = new Float32Array(F * F * F * 3);
+    for (let i = 0; i < P.length; i++) P[i] = rnd();
     const s = N / F, D = new Float32Array(27), O = new Int32Array(27 * 3);
-    for (let cz = 0; cz < F; cz++) for (let cy = 0; cy < F; cy++) for (let cx = 0; cx < F; cx++) {
-      // the 27 feature points round this cell, in voxels from the cell's corner
-      let n = 0; const Q = new Float32Array(81);
-      for (let c = -1; c <= 1; c++) for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) {
-        const k = ((((cz + c + F) % F) * F + ((cy + b + F) % F)) * F + ((cx + a + F) % F)) * 3;
-        Q[n++] = a + P[k]; Q[n++] = b + P[k + 1]; Q[n++] = c + P[k + 2];
-      }
-      for (let k = 0; k < s; k++) for (let j = 0; j < s; j++) for (let i = 0; i < s; i++) {
-        const x = (i + 0.5) / s, y = (j + 0.5) / s, z = (k + 0.5) / s; let m = 9;
-        for (let q = 0; q < 81; q += 3) { const dx = Q[q] - x, dy = Q[q + 1] - y, dz = Q[q + 2] - z, d = dx * dx + dy * dy + dz * dz; if (d < m) m = d; }
-        out[(((cz * s + k) * N + cy * s + j) * N + cx * s + i) * 4 + ch] = 255 * Math.max(0, 1 - Math.sqrt(m));
-      }
-    }
+    for (let cz = 0; cz < F; cz++)
+      for (let cy = 0; cy < F; cy++)
+        for (let cx = 0; cx < F; cx++) {
+          // the 27 feature points round this cell, in voxels from the cell's corner
+          let n = 0;
+          const Q = new Float32Array(81);
+          for (let c = -1; c <= 1; c++)
+            for (let b = -1; b <= 1; b++)
+              for (let a = -1; a <= 1; a++) {
+                const k = ((((cz + c + F) % F) * F + ((cy + b + F) % F)) * F + ((cx + a + F) % F)) * 3;
+                Q[n++] = a + P[k];
+                Q[n++] = b + P[k + 1];
+                Q[n++] = c + P[k + 2];
+              }
+          for (let k = 0; k < s; k++)
+            for (let j = 0; j < s; j++)
+              for (let i = 0; i < s; i++) {
+                const x = (i + 0.5) / s, y = (j + 0.5) / s, z = (k + 0.5) / s;
+                let m = 9;
+                for (let q = 0; q < 81; q += 3) {
+                  const dx = Q[q] - x, dy = Q[q + 1] - y, dz = Q[q + 2] - z, d = dx * dx + dy * dy + dz * dz;
+                  if (d < m) m = d;
+                }
+                out[(((cz * s + k) * N + cy * s + j) * N + cx * s + i) * 4 + ch] = 255 * Math.max(0, 1 - Math.sqrt(m));
+              }
+        }
   });
-  const F = 4, V = new Float32Array(F * F * F); for (let i = 0; i < V.length; i++) V[i] = rnd();
-  const S = (t) => t * t * (3 - 2 * t), at = (x, y, z) => V[((z % F) * F + (y % F)) * F + (x % F)], L = (a, b, t) => a + (b - a) * t;
-  for (let z = 0; z < N; z++) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const X = x / N * F, Y = y / N * F, Z = z / N * F, i = X | 0, j = Y | 0, k = Z | 0, u = S(X - i), v = S(Y - j), w = S(Z - k);
-    out[((z * N + y) * N + x) * 4 + 3] = 255 * L(L(L(at(i, j, k), at(i + 1, j, k), u), L(at(i, j + 1, k), at(i + 1, j + 1, k), u), v), L(L(at(i, j, k + 1), at(i + 1, j, k + 1), u), L(at(i, j + 1, k + 1), at(i + 1, j + 1, k + 1), u), v), w);
-  }
+  const F = 4, V = new Float32Array(F * F * F);
+  for (let i = 0; i < V.length; i++) V[i] = rnd();
+  const S = (t) => t * t * (3 - 2 * t),
+    at = (x, y, z) => V[((z % F) * F + (y % F)) * F + (x % F)],
+    L = (a, b, t) => a + (b - a) * t;
+  for (let z = 0; z < N; z++)
+    for (let y = 0; y < N; y++)
+      for (let x = 0; x < N; x++) {
+        const X = x / N * F,
+          Y = y / N * F,
+          Z = z / N * F,
+          i = X | 0,
+          j = Y | 0,
+          k = Z | 0,
+          u = S(X - i),
+          v = S(Y - j),
+          w = S(Z - k);
+        out[((z * N + y) * N + x) * 4 + 3] = 255 * L(
+          L(L(at(i, j, k), at(i + 1, j, k), u), L(at(i, j + 1, k), at(i + 1, j + 1, k), u), v),
+          L(
+            L(at(i, j, k + 1), at(i + 1, j, k + 1), u),
+            L(at(i, j + 1, k + 1), at(i + 1, j + 1, k + 1), u),
+            v
+          ),
+          w
+        );
+      }
   const t = new THREE.Data3DTexture(out, N, N, N);
-  t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
-  t.generateMipmaps = true; t.unpackAlignment = 1; t.needsUpdate = true;
+  t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping;
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.unpackAlignment = 1;
+  t.needsUpdate = true;
   return t;
 }
 
@@ -215,6 +439,7 @@ const MARCH = `precision highp float; precision highp sampler3D;
   uniform sampler3D tNoise; uniform vec4 uA[${NMAX}]; uniform vec4 uB[${NMAX}]; uniform vec4 uC[${NMAX}]; uniform vec4 uD[${NMAX}]; uniform vec4 uE[${NMAX}]; uniform vec4 uG[${NMAX}]; uniform vec4 uH[${NMAX}]; uniform vec4 uK[${NMAX}]; uniform int uN;
   uniform float uCamY; uniform vec3 uL; uniform vec3 uSun; uniform vec3 uMoon; uniform vec3 uAmbT; uniform vec3 uAmbB; uniform float uSunE; uniform float uDirect;
   uniform vec3 uFog; uniform vec4 uHaze; uniform float uPix; uniform float uLogF; uniform float uFwd;
+  uniform sampler2D tFront; uniform float uFront; // the thick cloud of cufields.js, already drawn, when it lies before the towers (seen from below)
   uniform int uSteps; uniform int uLSteps; uniform float uMs; uniform float uPow; uniform float uSil; uniform float uSigma;
   ${VIEW} ${BAYER} ${SUNLIGHT}
   // the tower being walked through. A: axis x, z (from the camera), base, top; B: trunk radius, anvil radius, wind x, z; C: noise offset, circle's
@@ -224,7 +449,7 @@ const MARCH = `precision highp float; precision highp sampler3D;
   vec4 A, B, C, D, E, G, H, K; float veil, deep, col, trunk; // set by cloud(): how far below the solid cloud (m), the share of the density left there, 1 in the collar, distance to the tower without its collar
   float turret(vec2 q, float y, vec4 t){ return length(vec2(length(q - t.xy), max(y - t.w + t.z, 0.0))) - t.z; }
   float smin(float a, float b, float k){ float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0); return mix(b, a, h) - k * h * (1.0 - h); }
-  // v1.22: cumulus congestus along the foot of the tower: heads on a jittered grid. Against the tower they stand taller than its base, outward they
+  // cumulus congestus along the foot of the tower: heads on a jittered grid. Against the tower they stand taller than its base, outward they
   // get lower and fewer, as in a flanking line. s: distance from the outline of the foot
   float foot(vec2 q){ float d = length(q) - B.x * D.y; if (E.z > 0.0) d = min(d, length(q - E.xy) - E.z); if (G.z > 0.0) d = min(d, length(q - G.xy) - G.z); return d; }
   float collar(vec2 q, float y){
@@ -258,7 +483,7 @@ const MARCH = `precision highp float; precision highp sampler3D;
     crease = 0.5; veil = 1.0; deep = 0.0; col = 0.0;
     float sk = K.x > 0.0 && p.y < A.z + 5500.0 ? collar(q, p.y) : 1e5;
     if (min(d - 1900.0, sk) > 600.0) { trunk = d - 1900.0; return min(trunk, sk - 100.0); } // the noise moves the collar's surface only where sk < 430
-    // v1.21: the underside is no flat cut: rounded pouches (mammatus) 400-800 m across hang below the base line, with folds between
+    // the underside is no flat cut: rounded pouches (mammatus) 400-800 m across hang below the base line, with folds between
     // them that reach a little above it; toward the rim it curves up into the side
     float lobe = 0.0, lo = -1e4, under = 1.0 - smoothstep(A.z + 250.0, A.z + 1100.0, p.y);
     if (under > 0.0) {
@@ -266,7 +491,7 @@ const MARCH = `precision highp float; precision highp sampler3D;
       float big = smoothstep(0.3, 0.7, textureLod(tNoise, vec3(q.y, C.x * 7000.0, q.x) / 21000.0, 0.0).r); // some parts of the base hang much lower than others
       lobe = smoothstep(0.22, 0.78, m.r * 0.72 + m.g * 0.28); lo = A.z + 100.0 - (${CB.pouch.toFixed(1)} + 100.0) * 1.0 - p.y; float w = max(A.z + 1000.0 - p.y, 0.0); d += w * w / 2800.0; // and it narrows downward
       deep = max(A.z + 380.0 + 650.0 * smoothstep(0.45, 1.15, r / rc) - 900.0 * (0.12 + 0.88 * big) * (0.35 + 0.65 * lobe) * (1.0 - 0.75 * smoothstep(0.35, 1.0, r / rc)) - p.y, 0.0); // the middle hangs lowest, the rim curves up
-      veil = max(exp(-deep / 24.0), 0.006 * exp(-deep / 150.0) * smoothstep(0.0, 260.0, p.y - A.z + ${CB.pouch.toFixed(1)})); // v1.22: no floor. A ray from the side crosses 10 km of this, so the density first falls to a veil one can just see through, and then fades out slowly
+      veil = max(exp(-deep / 24.0), 0.006 * exp(-deep / 150.0) * smoothstep(0.0, 260.0, p.y - A.z + ${CB.pouch.toFixed(1)})); // no floor. A ray from the side crosses 10 km of this, so the density first falls to a veil one can just see through, and then fades out slowly
     }
     float anv = B.y > 0.0 ? smoothstep(C.z - 900.0, C.z + 500.0, p.y) * smoothstep(0.0, 2500.0, r - rc) : 0.0, amp = mix(H.y, 0.5, anv);
     vec3 w = vec3(q.x, p.y - A.z, q.y) + C.x * 9000.0;
@@ -291,6 +516,8 @@ const MARCH = `precision highp float; precision highp sampler3D;
   }
   float hg(float c, float g){ return (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * c, 1.5); }
   void main(){
+    if (uFront > 0.5) { vec2 px = 1.5 / vec2(textureSize(tFront, 0)); // hidden behind it with a texel to spare: nothing to work out, but no light shafts either
+      if (min(min(texture(tFront, vUv + px).a, texture(tFront, vUv - px).a), min(texture(tFront, vUv + vec2(px.x, -px.y)).a, texture(tFront, vUv + vec2(-px.x, px.y)).a)) > 0.98) { oCol = vec4(sqrt(uAmbB), 1.0); oDep = vec4(1.0, 0.0, 0.0, 1.0); return; } }
     vec3 v = viewDir(vUv); float vl = length(v); vec3 rd = v / vl; float j = bayer(gl_FragCoord.xy);
     float T = 1.0, tHit = 0.0; vec3 sum = vec3(0.0); float far = 0.0; int left = uSteps;
     float iy = 1.0 / (abs(rd.y) < 1e-5 ? 1e-5 : rd.y), a2 = max(dot(rd.xz, rd.xz), 1e-8);
@@ -307,7 +534,7 @@ const MARCH = `precision highp float; precision highp sampler3D;
       for (int k = 0; k < uSteps && t < t1; k++) {
         vec3 p = vec3(rd.x * t, uCamY + rd.y * t, rd.z * t); float px = t * uPix, d = cloud(p, px, true, x);
         if (d < 0.0) {
-          if (dp > 0.0 && t - tp > 70.0) { for (int r = 0; r < 6; r++) { float g = 0.5 * (tp + t); if (cloud(vec3(rd.x * g, uCamY + rd.y * g, rd.z * g), px, true, x) < 0.0) t = g; else tp = g; } dp = -1.0; continue; } // v1.22: back to the surface, no dots
+          if (dp > 0.0 && t - tp > 70.0) { for (int r = 0; r < 6; r++) { float g = 0.5 * (tp + t); if (cloud(vec3(rd.x * g, uCamY + rd.y * g, rd.z * g), px, true, x) < 0.0) t = g; else tp = g; } dp = -1.0; continue; } // back to the surface, no dots
           dp = -1.0; float ds = max(45.0, px * 0.6), dens = clamp(-d / mix(140.0, mix(420.0, 90.0, smoothstep(20.0, 200.0, deep)), 1.0 - smoothstep(A.z - 60.0, A.z + 350.0, p.y)), 0.0, 1.0) * smoothstep(150.0, 480.0, t);
           if (col > 0.5) dens = clamp(-d / 170.0, 0.0, 1.0) * smoothstep(150.0, 480.0, t);
           dens *= veil; ds = max(ds, min(deep * 0.5, 300.0));
@@ -321,8 +548,8 @@ const MARCH = `precision highp float; precision highp sampler3D;
       // one lighting sample per tower, at the mean depth of what the ray saw
       vec3 p = vec3(rd.x * td, uCamY + rd.y * td, rd.z * td); float px = td * uPix, h = clamp((p.y - A.z) / (A.w - A.z), 0.0, 1.0);
       h = mix(h, 0.6 * clamp((p.y - K.x) / 2600.0, 0.0, 1.0), cw / tw); // the collar counts from its own base
-      float tau = 0.0, s = 70.0, at = 0.0, y;
-      for (int k = 0; k < uLSteps; k++) { // toward the sun: steps of 70 m growing to 3.6 km, 6.5 km in all
+      float tau = 0.0, s = 70.0, at = 0.0, y; bool lost = td > uHaze.y; // all haze: its light does not show
+      for (int k = 0; k < uLSteps && !lost; k++) { // toward the sun: steps of 70 m growing to 3.6 km, 6.5 km in all
         at += s; vec3 q = p + uL * (at - 0.5 * s);
         if (q.y > bot && q.y < A.w) { float c = cloud(q, max(px, s * 0.5), k < 2, y); tau += clamp(max(-c, 0.35 * smoothstep(500.0, 2000.0, s) * max(320.0, 0.6 * s) - trunk) / max(320.0, 0.6 * s), 0.0, 1.0) * s; } // (not the collar: its distance is capped) long steps count a near miss in part, so they cannot jump over an anvil
         s *= 2.2;
@@ -332,7 +559,7 @@ const MARCH = `precision highp float; precision highp sampler3D;
       float lit = exp(-tau) + uMs * (${CB.scatter.a} * exp(-${CB.scatter.b} * tau) + ${(CB.scatter.a ** 2).toFixed(4)} * exp(-${(CB.scatter.b ** 2).toFixed(5)} * tau));
       lit *= mix(1.0, smoothstep(0.24, 0.62, cr), uPow); // powder: folds and thick interior dark, billows bright
       // silver lining: where the ray soon leaves the cloud again the sun behind it comes through
-      float thin = uSil > 0.0 ? smoothstep(-900.0, 100.0, cloud(p + rd * (700.0 + px * 2.0), max(px, 200.0), false, y)) : 0.0;
+      float thin = uSil > 0.0 && !lost ? smoothstep(-900.0, 100.0, cloud(p + rd * (700.0 + px * 2.0), max(px, 200.0), false, y)) : 0.0;
       float rim = uSil * thin * pow(max(mu, 0.0), 5.0) * 1.6 * exp(-0.006 * tau);
       vec3 key = sunAt(p.y) * uDirect + uMoon;
       vec3 amb = mix(uAmbB, uAmbT, 0.12 + 0.88 * h) * mix(1.0, 0.1 + 1.3 * smoothstep(0.25, 0.65, cr), uPow);
@@ -359,10 +586,10 @@ const RAYS = `precision highp float; layout(location = 0) out vec4 oCol; in vec2
       l += w * (1.0 - texture(tCloud, clamp(p, 0.002, 0.998)).a) * smoothstep(-uDip - 0.012, -uDip + 0.004, r.y); W += w; w *= 0.965; }
     float c = dot(normalize(viewDir(vUv)), uSunDir), g = ${CB.rays.g};
     float ph = (1.0 - g) * (1.0 - g) * (1.0 - g) / pow(1.0 + g * g - 2.0 * g * c, 1.5); // 1 toward the sun
-    oCol = vec4(vec3(clamp(uK * ph * pow(l / W, 1.7), 0.0, 1.0)), 1.0);
+    oCol = vec4(vec3(clamp(uK * min(ph, ${CB.rays.cap}) * pow(l / W, 1.7), 0.0, 1.0)), 1.0);
   }`;
 
-// v1.22: a cloud picture is blended in, thin edges and all, without writing depth; this second quad then writes the depth of its solid part only, so
+// a cloud picture is blended in, thin edges and all, without writing depth; this second quad then writes the depth of its solid part only, so
 // a thin edge hides nothing that is drawn later (it showed as a bright outline)
 export function solidQuad(quad, stencil) {
   const m = new THREE.Mesh(quad.geometry, stencil(new THREE.ShaderMaterial({
@@ -370,93 +597,178 @@ export function solidQuad(quad, stencil) {
     fragmentShader: `precision highp float; layout(location = 0) out highp vec4 pc_fragColor; in vec2 vUv; uniform sampler2D tCol; uniform sampler2D tDep;
       void main(){ if (texture(tCol, vUv).a < 0.6) discard; vec2 d = texture(tDep, vUv).rg; gl_FragDepth = d.r + d.g / 255.0; pc_fragColor = vec4(0.0); }`,
   })));
-  m.frustumCulled = false; m.visible = false;
+  m.frustumCulled = false;
+  m.visible = false;
   return m;
 }
 export class CbMarch {
   constructor(stencil) {
-    const V3 = () => ({ value: new THREE.Vector3() }), Cc = () => ({ value: new THREE.Color() }), arr = () => ({ value: Array.from({ length: NMAX }, () => new THREE.Vector4()) });
+    const V3 = () => ({ value: new THREE.Vector3() }),
+      Cc = () => ({ value: new THREE.Color() }),
+      arr = () => ({ value: Array.from({ length: NMAX }, () => new THREE.Vector4()) });
     this.view = { uF: V3(), uR: V3(), uU: V3() };
-    this.u = { ...this.view, tNoise: { value: null }, uA: arr(), uB: arr(), uC: arr(), uD: arr(), uE: arr(), uG: arr(), uH: arr(), uK: arr(), uN: { value: 0 }, uCamY: { value: 0 }, uL: V3(), uSun: Cc(), uMoon: Cc(), uAmbT: Cc(), uAmbB: Cc(), uSunE: { value: 0 }, uDirect: { value: 1 },
-      uFog: Cc(), uHaze: { value: new THREE.Vector4() }, uPix: { value: 0 }, uLogF: { value: 1 }, uSteps: { value: CB.steps }, uLSteps: { value: CB.lightSteps }, uMs: { value: 1 }, uPow: { value: CB.powder }, uSil: { value: CB.silver }, uSigma: { value: CB.extinction } };
+    this.u = {
+      ...this.view, tNoise: { value: null }, uA: arr(), uB: arr(), uC: arr(), uD: arr(), uE: arr(), uG: arr(), uH: arr(), uK: arr(), uN: { value: 0 }, uCamY: { value: 0 }, uL: V3(), uSun: Cc(), uMoon: Cc(), uAmbT: Cc(), uAmbB: Cc(), uSunE: { value: 0 }, uDirect: { value: 1 },
+      uFog: Cc(), uHaze: { value: new THREE.Vector4() }, uPix: { value: 0 }, uLogF: { value: 1 }, tFront: { value: null }, uFront: { value: 0 }, uSteps: { value: CB.steps }, uLSteps: { value: CB.lightSteps }, uMs: { value: 1 }, uPow: { value: CB.powder }, uSil: { value: CB.silver }, uSigma: { value: CB.extinction }
+    };
     const full = { depthTest: false, depthWrite: false, glslVersion: THREE.GLSL3, vertexShader: VERT };
     this.march = new THREE.ShaderMaterial({ ...full, uniforms: this.u, fragmentShader: MARCH });
-    this.rays = new THREE.ShaderMaterial({ ...full, uniforms: { ...this.view, tCloud: { value: null }, uSunUv: { value: new THREE.Vector2() }, uSunDir: V3(), uDip: { value: 0 }, uK: { value: 0 } }, fragmentShader: RAYS });
+    this.rays = new THREE.ShaderMaterial({
+      ...full,
+      uniforms: {
+        ...this.view,
+        tCloud: { value: null },
+        uSunUv: { value: new THREE.Vector2() },
+        uSunDir: V3(),
+        uDip: { value: 0 },
+        uK: { value: 0 }
+      },
+      fragmentShader: RAYS
+    });
     const quad = new THREE.PlaneGeometry(2, 2);
-    this.pass = new THREE.Mesh(quad, this.march); this.pass.frustumCulled = false;
-    this.scene = new THREE.Scene(); this.scene.add(this.pass); this.cam = new THREE.Camera();
+    this.pass = new THREE.Mesh(quad, this.march);
+    this.pass.frustumCulled = false;
+    this.scene = new THREE.Scene();
+    this.scene.add(this.pass);
+    this.cam = new THREE.Camera();
     // drawn into the world pass
-    // v1.22: in two parts. Seen from below, what stands lower than the altostratus is drawn after that sheet (low), or the sheet would show through its soft base
-    const tex = { tCol: { value: null }, tDep: { value: null }, uSplit: { value: 0 } }, part = (late) => new THREE.Mesh(quad, stencil(new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, glslVersion: THREE.GLSL3, vertexShader: VERT, uniforms: tex,
-      fragmentShader: `precision highp float; layout(location = 0) out highp vec4 pc_fragColor; in vec2 vUv; uniform sampler2D tCol; uniform sampler2D tDep; uniform float uSplit;
+    // in two parts. Seen from below, what stands lower than the altostratus is drawn after that sheet (low), or the sheet would show through its soft base
+    const tex = { tCol: { value: null }, tDep: { value: null }, uSplit: { value: 0 } },
+      part = (late) => new THREE.Mesh(quad, stencil(new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, glslVersion: THREE.GLSL3, vertexShader: VERT, uniforms: tex,
+        fragmentShader: `precision highp float; layout(location = 0) out highp vec4 pc_fragColor; in vec2 vUv; uniform sampler2D tCol; uniform sampler2D tDep; uniform float uSplit;
         void main(){ vec4 c = texture(tCol, vUv); vec3 d = texture(tDep, vUv).rgb; if (c.a < 0.03 || ${late ? 'd.b * uSplit < 0.5' : 'd.b * uSplit > 0.5'}) discard; gl_FragDepth = d.r + d.g / 255.0;
           pc_fragColor = linearToOutputTexel(vec4(c.rgb * c.rgb, c.a)); }`,
-    })));
-    this.quad = part(false); this.low = part(true); this.solid = solidQuad(this.quad, stencil);
+      })));
+    this.quad = part(false);
+    this.low = part(true);
+    this.solid = solidQuad(this.quad, stencil);
     this.glow = new THREE.Mesh(quad, new THREE.ShaderMaterial({
-      glslVersion: THREE.GLSL3, vertexShader: VERT, uniforms: { tRay: { value: null }, uCol: Cc(), uZ: { value: 0.9 } }, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+      glslVersion: THREE.GLSL3, vertexShader: VERT, uniforms: {
+        tRay: { value: null },
+        uCol: Cc(),
+        uZ: { value: 0.9 }
+      }, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
       fragmentShader: `precision highp float; layout(location = 0) out highp vec4 pc_fragColor; in vec2 vUv; uniform sampler2D tRay; uniform vec3 uCol; uniform float uZ;
         void main(){ gl_FragDepth = uZ; pc_fragColor = linearToOutputTexel(vec4(uCol * texture(tRay, vUv).r, 1.0)); }`,
     }));
-    for (const [m, o] of [[this.quad, 1], [this.solid, 1.01], [this.low, 1.65], [this.glow, 5]]) { m.frustumCulled = false; m.renderOrder = o; m.visible = false; }
-    this.on = { march: true, rays: true }; this.nView = 0; this.rayK = 0;
-    this.sz = new THREE.Vector2(); this.v = new THREE.Vector3();
+    for (const [m, o] of [[this.quad, 1], [this.solid, 1.01], [this.low, 1.65], [this.glow, 5]]) {
+      m.frustumCulled = false;
+      m.renderOrder = o;
+      m.visible = false;
+    }
+    this.on = { march: true, rays: true };
+    this.nView = 0;
+    this.rayK = 0;
+    this.sz = new THREE.Vector2();
+    this.v = new THREE.Vector3();
   }
   // cells: the towers around; a: the light (weather.js cbLight); haze: vec4. k: scale of the world pass
-  render(r, cam, k, cells, a, fogColor, haze) {
+  render(r, cam, k, cells, a, fogColor, haze, front = null) {
     const show = this.on.march && cells.length > 0;
     this.quad.visible = this.low.visible = this.solid.visible = this.glow.visible = false;
     if (!show) return;
     cam.updateMatrixWorld();
-    const u = this.u, e = cam.matrixWorld.elements, cp = this.v.setFromMatrixPosition(cam.matrixWorld), th = Math.tan(cam.fov * DEG / 2), tw = th * cam.aspect;
-    const F = u.uF.value.set(-e[8], -e[9], -e[10]); u.uR.value.set(e[0], e[1], e[2]).multiplyScalar(tw); u.uU.value.set(e[4], e[5], e[6]).multiplyScalar(th);
+    const u = this.u,
+      e = cam.matrixWorld.elements,
+      cp = this.v.setFromMatrixPosition(cam.matrixWorld),
+      th = Math.tan(cam.fov * DEG / 2),
+      tw = th * cam.aspect;
+    const F = u.uF.value.set(-e[8], -e[9], -e[10]);
+    u.uR.value.set(e[0], e[1], e[2]).multiplyScalar(tw);
+    u.uU.value.set(e[4], e[5], e[6]).multiplyScalar(th);
     // the towers in view, nearest first (a cone round the view, widened by each one's size)
     const half = Math.atan(Math.hypot(tw, th)), list = [];
     for (const q of cells) {
-      const dx = q.sx - cp.x, dz = q.sz - cp.z, dy = (q.base + q.top) / 2 - cp.y, d = Math.hypot(dx, dy, dz), rad = Math.hypot(cbReach(q), (q.top - q.base) / 2 + 3000);
-      if (d > rad && Math.acos(Math.max(-1, Math.min(1, (dx * F.x + dy * F.y + dz * F.z) / d))) > half + Math.asin(rad / d)) continue;
+      const dx = q.sx - cp.x,
+        dz = q.sz - cp.z,
+        dy = (q.base + q.top) / 2 - cp.y,
+        d = Math.hypot(dx, dy, dz),
+        rad = Math.hypot(cbReach(q), (q.top - q.base) / 2 + 3000);
+      if (d > rad
+        && Math.acos(Math.max(-1, Math.min(1, (dx * F.x + dy * F.y + dz * F.z) / d))) > half + Math.asin(rad / d))
+        continue;
       list.push([Math.hypot(dx, dz), q]);
     }
     list.sort((x, y) => x[0] - y[0]);
     const n = this.nView = u.uN.value = Math.min(NMAX, list.length);
     if (!n) return;
-    if (!u.tNoise.value) { const t = performance.now(); u.tNoise.value = noiseTexture(); this.bakeMs = performance.now() - t; }
+    if (!u.tNoise.value) {
+      const t = performance.now();
+      u.tNoise.value = noiseTexture();
+      this.bakeMs = performance.now() - t;
+    }
     for (let i = 0; i < n; i++) {
       const q = list[i][1];
-      u.uA.value[i].set(q.x - cp.x, q.z - cp.z, q.base, q.top); u.uB.value[i].set(q.R, q.Ra, q.wx, q.wz); u.uC.value[i].set((q.seed % 1000) / 1000, q.off, q.anvBase, q.anvTop);
-      u.uD.value[i].set(q.lean, ...q.prof); u.uE.value[i].set(...(q.turrets[0] || NONE)); u.uG.value[i].set(...(q.turrets[1] || NONE)); u.uK.value[i].set(q.cu, CB.collar.out, 0, 0); u.uH.value[i].set(cbReach(q), q.rough, q.asp, q.anvAt);
+      u.uA.value[i].set(q.x - cp.x, q.z - cp.z, q.base, q.top);
+      u.uB.value[i].set(q.R, q.Ra, q.wx, q.wz);
+      u.uC.value[i].set((q.seed % 1000) / 1000, q.off, q.anvBase, q.anvTop);
+      u.uD.value[i].set(q.lean, ...q.prof);
+      u.uE.value[i].set(...(q.turrets[0] || NONE));
+      u.uG.value[i].set(...(q.turrets[1] || NONE));
+      u.uK.value[i].set(q.cu, CB.collar.out, 0, 0);
+      u.uH.value[i].set(cbReach(q), q.rough, q.asp, q.anvAt);
     }
     r.getDrawingBufferSize(this.sz);
     const near = cp.y < 2000 && list.some(([d, q]) => q.cu && d < cbReach(q)); // under or beside a collar it fills the view: coarser there
-    const s = Math.min(k, CB.scale) * (near ? 0.75 : 1), w = Math.max(64, Math.floor(this.sz.x * s)), h = Math.max(64, Math.floor(this.sz.y * s));
+    const s = Math.min(k, CB.scale) * (near ? 0.75 : 1),
+      w = Math.max(64, Math.floor(this.sz.x * s)),
+      h = Math.max(64, Math.floor(this.sz.y * s));
     if (!this.rt) {
       const o = { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false };
       this.rt = new THREE.WebGLRenderTarget(w, h, { ...o, count: 2 });
       this.rayRT = new THREE.WebGLRenderTarget(w >> 1, h >> 1, { depthBuffer: false });
-      const c = this.quad.material.uniforms; c.tCol.value = this.rt.textures[0]; c.tDep.value = this.rt.textures[1];
-      this.rays.uniforms.tCloud.value = this.rt.textures[0]; this.glow.material.uniforms.tRay.value = this.rayRT.texture;
+      const c = this.quad.material.uniforms;
+      c.tCol.value = this.rt.textures[0];
+      c.tDep.value = this.rt.textures[1];
+      this.rays.uniforms.tCloud.value = this.rt.textures[0];
+      this.glow.material.uniforms.tRay.value = this.rayRT.texture;
     }
-    if (this.rt.width !== w || this.rt.height !== h) { this.rt.setSize(w, h); this.rayRT.setSize(w >> 1, h >> 1); }
-    u.uCamY.value = cp.y; u.uPix.value = 2 * th / h; u.uLogF.value = 1 / Math.log2(cam.far + 1);
-    u.uL.value.copy(a.dir); u.uSun.value.copy(a.sun); u.uMoon.value.copy(a.moon); u.uAmbT.value.copy(a.ambTop); u.uAmbB.value.copy(a.ambBase); u.uSunE.value = a.elev * DEG;
-    u.uFog.value.copy(fogColor); u.uHaze.value.copy(haze);
+    if (this.rt.width !== w || this.rt.height !== h) {
+      this.rt.setSize(w, h);
+      this.rayRT.setSize(w >> 1, h >> 1);
+    }
+    u.tFront.value = front;
+    u.uFront.value = front ? 1 : 0;
+    u.uCamY.value = cp.y;
+    u.uPix.value = 2 * th / h;
+    u.uLogF.value = 1 / Math.log2(cam.far + 1);
+    u.uL.value.copy(a.dir);
+    u.uSun.value.copy(a.sun);
+    u.uMoon.value.copy(a.moon);
+    u.uAmbT.value.copy(a.ambTop);
+    u.uAmbB.value.copy(a.ambBase);
+    u.uSunE.value = a.elev * DEG;
+    u.uFog.value.copy(fogColor);
+    u.uHaze.value.copy(haze);
     const old = r.getRenderTarget();
-    this.pass.material = this.march; r.setRenderTarget(this.rt); r.render(this.scene, this.cam);
-    this.quad.visible = this.solid.visible = true; this.low.visible = cp.y < ALTO_Y; this.quad.material.uniforms.uSplit.value = this.low.visible ? 1 : 0;
+    this.pass.material = this.march;
+    r.setRenderTarget(this.rt);
+    r.render(this.scene, this.cam);
+    this.quad.visible = this.solid.visible = true;
+    this.low.visible = cp.y < ALTO_Y;
+    this.quad.material.uniforms.uSplit.value = this.low.visible ? 1 : 0;
     // light shafts: only with the sun above the camera's horizon and in or near the view
     const S = a.sunDir, f = S.dot(F), dip = horizonDip(cp.y), R = this.rays.uniforms;
     let K = 0;
     if (this.on.rays && f > 0.15) {
-      const x = S.dot(u.uR.value) / (tw * tw) / f, y = S.dot(u.uU.value) / (th * th) / f, out = Math.max(Math.abs(x), Math.abs(y));
-      K = CB.rays.strength * (1 - smoothstep(1.05, 1.7, out)) * smoothstep(-0.6, 0.4, a.elev + dip) * a.rayK * (0.45 + 0.55 * smoothstep(3000, 9000, cp.y));
+      const x = S.dot(u.uR.value) / (tw * tw) / f,
+        y = S.dot(u.uU.value) / (th * th) / f,
+        out = Math.max(Math.abs(x), Math.abs(y));
+      K = CB.rays.strength * (1.9 - 0.9 * smoothstep(5, 18, a.elev)) * (1 - smoothstep(1.05, 1.7, out)) * smoothstep(-0.6, 0.4, a.elev + dip) * a.rayK * (0.45 + 0.55 * smoothstep(3000, 9000, cp.y));
       R.uSunUv.value.set(x * 0.5 + 0.5, y * 0.5 + 0.5);
     }
     this.rayK = K;
     if (K > 0.01) {
-      R.uSunDir.value.copy(S); R.uDip.value = dip * DEG; R.uK.value = K;
-      this.pass.material = this.rays; r.setRenderTarget(this.rayRT); r.render(this.scene, this.cam);
-      const g = this.glow.material.uniforms; g.uCol.value.copy(a.rayCol); g.uZ.value = Math.log2(1 + 25000) / Math.log2(cam.far + 1); // haze beyond 25 km only: nothing in front of nearer ground
+      R.uSunDir.value.copy(S);
+      R.uDip.value = dip * DEG;
+      R.uK.value = K;
+      this.pass.material = this.rays;
+      r.setRenderTarget(this.rayRT);
+      r.render(this.scene, this.cam);
+      const g = this.glow.material.uniforms;
+      g.uCol.value.copy(a.rayCol);
+      g.uZ.value = Math.log2(1 + 25000) / Math.log2(cam.far + 1); // haze beyond 25 km only: nothing in front of nearer ground
       this.glow.visible = true;
     }
     r.setRenderTarget(old);

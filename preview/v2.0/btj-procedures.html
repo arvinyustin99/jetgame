@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>BTJ / WITT departures and arrivals</title><style>:root{--surface-1:#fff;--text-primary:#1a1a1a;--text-secondary:#666;--text-muted:#878787;--border:rgba(11,11,11,.12);--border-strong:#c2c2c2;--bg-neutral:#eceae4;--bg-accent:#E6F1FB;--text-accent:#0C447C;--border-accent:#185FA5;--font-sans:system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{--surface-1:#191919;--text-primary:#efefef;--text-secondary:#9c9c9c;--border:rgba(255,255,255,.12);--border-strong:#555;--bg-neutral:#2b2b28;--bg-accent:#0C447C;--text-accent:#B5D4F4;--border-accent:#85B7EB}}
+body{margin:0 auto;max-width:980px;padding:16px;background:var(--surface-1);color:var(--text-primary);font-family:var(--font-sans)}
+button{font:14px var(--font-sans);color:inherit;background:transparent;border:1px solid var(--border-strong);border-radius:8px;padding:6px 12px;cursor:pointer}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}</style><body><h2 class="sr-only">Map of Banda Aceh airport departures from runways 17 and 35 and arrivals to runway 17, with the height limit at each waypoint</h2>
+<style>
+#tabs button[aria-pressed=true],#procs button[aria-pressed=true]{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+#procs button{font-size:13px;padding:4px 10px}
+#map text{font-family:var(--font-sans);paint-order:stroke;stroke:var(--surface-1);stroke-width:3px;stroke-linejoin:round}
+</style>
+<div id="tabs" style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px"></div>
+<div id="procs" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px"></div>
+<svg id="map" viewBox="0 0 680 516" width="100%" role="img" aria-label="Map of the selected Banda Aceh procedures" style="border:0.5px solid var(--border);border-radius:12px;display:block"></svg>
+<p id="seq" aria-live="polite" aria-atomic="true" style="font-size:14px;line-height:1.7;color:var(--text-primary);margin:12px 0 0;min-height:48px"></p>
+<script>
+const F={AKPUM:[-122.7,-46.6],URDAM:[-56.6,-9.2],TENOM:[-49.4,-5],TT424:[-25.6,8.6],IRMUS:[-10.4,16.9],VAVDO:[-3.6,17.4],TT501:[-2.7,13.1],TT502:[-1.6,7.7],TT503:[-.5,2.3],BUDGA:[78.8,-83.6],UDODO:[30.8,-40],TT409:[24.5,-16.4],TT427:[9.3,15.3],UPSOL:[3.7,19.6],ELDEL:[168.7,-219.2],IVRAR:[49.6,-88.7],TASEK:[172,-16],DUAMO:[124.9,-15.6],LAWAH:[49.7,-6.4],TT413:[29.9,0],TT425:[14.6,11.2],OPUNG:[95,-60.2],AKBUR:[42.4,-27],ANSAX:[5.3,28.5],TT1500:[.4,-2.1],TT421:[0,.1],TT1500A:[2.1,-3.9],TT1500B:[4.5,-3.4],TT1500C:[5.3,-1.1],TT414:[-16.3,1.9],OTKUL:[-38.8,-17.3],SUPMI:[6.2,-8.1],TT410:[28.9,-8.3],AVDIN:[112.3,-35.4],BULVA:[-84.8,-57.5],TT411:[18.6,-24.1],TT406:[9.7,2.2],TT422:[15.4,18.5],TT426:[9.6,24.3],TT2000:[-.6,3.1],TEUKU:[6.1,7.8],BELRI:[8.6,-5.5],TT419:[9.3,9.7],TT407:[22.8,13.7],TT408:[12.3,22.9],RWY17:[-.16,.8],RWY35:[.16,-.8]};
+const fin=' VAVDO TT501 TT502 TT503 RWY17',S={
+'Departures runway 17':{'OTKUL 1A':'RWY17 TT1500 TT1500A TT1500B TT1500C TT421 TT414 OTKUL','BULVA 1C':'RWY17 TT1500 TT1500A TT1500B TT1500C TT421 TT414 OTKUL BULVA','ANSAX 2E':'RWY17 TT1500 TT406 TT422 TT426 ANSAX','DUAMO 2E':'RWY17 SUPMI TT410 DUAMO','TASEK 1B':'RWY17 SUPMI TT410 DUAMO TASEK','AVDIN 1C':'RWY17 SUPMI TT410 AVDIN','OPUNG 1G':'RWY17 SUPMI TT410 AKBUR OPUNG','ELDEL 1C':'RWY17 SUPMI TT411 UDODO ELDEL','IVRAR 1C':'RWY17 SUPMI TT411 IVRAR'},
+'Departures runway 35':{'OTKUL 1B':'RWY35 TT2000 TT414 OTKUL','BULVA 1D':'RWY35 TT2000 TT414 OTKUL BULVA','ANSAX 2F':'RWY35 TT2000 TT419 TT407 TT408 ANSAX','DUAMO 2F':'RWY35 TT2000 TEUKU TT410 DUAMO','TASEK 1D':'RWY35 TT2000 TEUKU TT410 DUAMO TASEK','AVDIN 1D':'RWY35 TT2000 TEUKU TT410 AVDIN','OPUNG 1H':'RWY35 TT2000 TEUKU TT410 AKBUR OPUNG','ELDEL 1D':'RWY35 TT2000 TEUKU BELRI TT411 UDODO ELDEL','IVRAR 1D':'RWY35 TT2000 TEUKU BELRI TT411 IVRAR'},
+'Arrivals runway 17':{'AKPUM 1A':'AKPUM URDAM TENOM TT424 IRMUS'+fin,'URDAM 1A':'URDAM TENOM TT424 IRMUS'+fin,'ANSAX 3D':'ANSAX UPSOL'+fin,'DUAMO 3D':'DUAMO LAWAH TT413 TT425 TT427 UPSOL'+fin,'TASEK 1F':'TASEK DUAMO LAWAH TT413 TT425 TT427 UPSOL'+fin,'OPUNG 1K':'OPUNG AKBUR TT409 TT425 TT427 UPSOL'+fin,'BUDGA 1B':'BUDGA UDODO TT409 TT425 TT427 UPSOL'+fin,'ELDEL 1F':'ELDEL UDODO TT409 TT425 TT427 UPSOL'+fin,'IVRAR 1F':'IVRAR UDODO TT409 TT425 TT427 UPSOL'+fin}};
+const arr={TENOM:'≤10,000',TT424:'≤8,000',IRMUS:'≥7,000',TT501:'3,500',TT502:'2,300',TT409:'≥FL150',TT413:'≥FL150',TT425:'≥FL110',TT427:'9,500',UPSOL:'8,000',ANSAX:'≤9,000'};
+const d17={TT1500:'1,500',TT414:'≥9,000',TT422:'≤8,500',TT426:'≥10,000',TT410:'≤10,000',TT411:'≥8,000'};
+const d35={TT2000:'2,000',TT414:'≤4,000',TT419:'≤4,000',TT407:'≤8,500',TT408:'≥10,000',TEUKU:'≤4,000',TT410:'≤10,000',BELRI:'≤8,000',TT411:'≤FL140'};
+const tabs=Object.keys(S),col=['#D85A30','#7F77DD','#1D9E75'];let T=0,P=null;
+const alt=(n,p)=>T==2?(n=='VAVDO'?(/AKPUM|URDAM|TASEK|DUAMO/.test(p)?'5,000':''):arr[n]||''):(T?d35:d17)[n]||'';
+const X=v=>+(340+6.6*v).toFixed(1),Y=v=>+(215-6.6*v).toFixed(1);
+const land=['23.1,-64.7 11.7,-53.8 8.7,-53.3 9.1,-51 6.3,-49.8 4.1,-45.8 .2,-41.6 -4.2,-29.3 -7.3,-24.5 -8.4,-24.2 -7,-21.2 -10.3,-17.6 -11.1,-14.6 -13.2,-14 -11.1,-10.8 -9.8,-6.9 -11.6,-1.2 -13.2,1.2 -11.8,3.3 -8.4,3 .7,7.7 5.4,4.6 6.7,5.8 9.3,6.4 20.5,3 28,-.8 28.9,-4.5 30.6,-6.7 37.9,-12.8 42.2,-14.6 52.1,-16 56.1,-18 60.3,-18.5 90,-18 90,-80 23,-80','-18.2,11.1 -17.1,9.9 -17.8,8.6 -19.5,9.5 -21.4,7.8 -21.4,9.5 -22.3,9.8 -21.4,12.4 -23.6,12.4 -24.2,13.2 -22.9,14.1 -21.7,13.9','-4.6,22.3 -2.3,18.9 -2.3,16.9 -3.8,18.1 -3.8,16.2 -4.9,15.2 -8.8,16.9 -12.4,22.6 -12.2,23.1 -10.3,22.8 -8.1,19.9 -7.3,19.9 -5.7,22.4','-14.6,6.2 -13.7,4.9 -15.6,4.2 -18.4,5.2 -16.5,8.3'];
+const left=/^(VAVDO|TT50\d|TT2000|TT421|IRMUS|TEUKU|BELRI|TT427|TT426|TT414)$/;
+const inV=p=>Math.abs(p[0])<51&&p[1]<32&&p[1]>-45;
+function edge(a,b){let t=1;for(const [i,lo,hi] of [[0,-48,48],[1,-43,30]]){const d=b[i]-a[i];if(b[i]>hi&&d)t=Math.min(t,(hi-a[i])/d);if(b[i]<lo&&d)t=Math.min(t,(lo-a[i])/d)}return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}
+function draw(){
+const G=S[tabs[T]],c=col[T];let h=land.map(l=>`<polygon points="${l.split(' ').map(q=>{q=q.split(',');return X(+q[0])+','+Y(+q[1])}).join(' ')}" fill="var(--bg-neutral)" stroke="var(--border-strong)" stroke-width="1"/>`).join('');
+h+=[10,20,30].map(r=>`<circle cx="340" cy="215" r="${6.6*r}" fill="none" stroke="var(--border)" stroke-dasharray="2 5"/><text x="${X(-r*.707)}" y="${Y(-r*.707)}" font-size="11" fill="var(--text-muted)" text-anchor="middle">${r} NM</text>`).join('');
+h+=`<text x="${X(-8)}" y="${Y(23.6)}" font-size="11" fill="var(--text-muted)" text-anchor="middle">Sabang</text>`;
+const line=(p,w,s)=>{const L=p.split(' ');let d='';L.forEach((n,i)=>{const q=F[n];d+=(i?'L':'M')+X(q[0])+','+Y(q[1])});return `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linejoin="round"/>`};
+for(const k in G)h+=line(G[k],P?1:2,P?'var(--border-strong)':c);
+if(P)h+=line(G[P],3,c);
+h+=`<line x1="${X(-.16)}" y1="${Y(.8)}" x2="${X(.16)}" y2="${Y(-.8)}" stroke="var(--text-primary)" stroke-width="5"/>`;
+const names=new Set,ends={};
+for(const k in G){if(P&&k!=P)continue;const L=G[k].split(' ');L.forEach((n,i)=>{if(n.startsWith('RWY'))return;if(inV(F[n]))names.add(n);else{for(const j of [i-1,i+1])if(L[j]&&inV(F[L[j]])){const e=edge(F[L[j]],F[n]);ends[n]=ends[n]||e}}})}
+const B=[[330,200,350,230]];for(const n of names)B.push([X(F[n][0])-5,Y(F[n][1])-5,X(F[n][0])+5,Y(F[n][1])+5]);
+const segs=[];for(const k in G){if(P&&k!=P)continue;const L=G[k].split(' ');for(let i=1;i<L.length;i++){const a=F[L[i-1]],b=F[L[i]];for(let t=0;t<=1;t+=.02)segs.push([X(a[0]+(b[0]-a[0])*t),Y(a[1]+(b[1]-a[1])*t)])}}
+function put(x,y,n,a,d0){const wd=n.length*7.6+(a?a.length*7+4:0);let best=null,bs=1e9;for(const [dx,dy,an] of [[8,4,0],[-8,4,1],[8,-8,0],[-8,-8,1],[8,16,0],[-8,16,1],[0,-10,.5],[0,20,.5],[10,-20,0],[-10,-20,1],[10,30,0],[-10,30,1],[0,-26,.5],[0,36,.5],[-10,-36,1],[10,-36,0],[-10,-52,1],[10,-52,0],[-10,-68,1]]){const x0=x+dx-an*wd,r=[x0-2,y+dy-11,x0+wd+2,y+dy+4];let c=Math.hypot(dx,dy-4)*.12;if(r[0]<4||r[2]>676||r[1]<4||r[3]>512)c+=1000;for(const b of B)if(r[0]<b[2]&&r[2]>b[0]&&r[1]<b[3]&&r[3]>b[1])c+=100;for(const q of segs)if(q[0]>r[0]&&q[0]<r[2]&&q[1]>r[1]&&q[1]<r[3])c+=1;if(c<bs){bs=c;best=[x0,y+dy,r]}}B.push(best[2]);return `<text x="${best[0].toFixed(1)}" y="${best[1].toFixed(1)}" font-size="12" fill="var(--text-primary)">${n}${a?` <tspan fill="var(--text-secondary)">${a}</tspan>`:''}</text>`}
+let tx='';for(const n of names){const[x,y]=F[n];h+=`<circle cx="${X(x)}" cy="${Y(y)}" r="4" fill="${c}" stroke="var(--surface-1)" stroke-width="1.5"/>`;tx+=put(X(x),Y(y),n.replace(/^TT1500([ABC])$/,'$1'),P?alt(n,P):'')}
+for(const n in ends){const[x,y]=ends[n];tx+=put(X(x),Y(y),'to '.repeat(T!=2)+'from '.repeat(T==2)+n,Math.round(Math.hypot(...F[n]))+' NM')}
+h+=tx;
+document.getElementById('map').innerHTML=h;
+document.getElementById('seq').textContent=P?G[P].split(' ').map(n=>{const a=alt(n,P);return n+(a?' ('+a+(a.includes('FL')?'':' ft')+')':'')}).join(' → '):'All '+Object.keys(G).length+' procedures. Choose one to see its heights.';
+document.querySelectorAll('#tabs button').forEach((b,i)=>b.setAttribute('aria-pressed',i==T));
+const box=document.getElementById('procs');if(box.dataset.t!=T){box.dataset.t=T;box.replaceChildren(...['All',...Object.keys(G)].map(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>{P=k=='All'?null:k;draw()};return b}))}
+box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.textContent==(P||'All')))}
+document.getElementById('tabs').replaceChildren(...tabs.map((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{T=i;P=null;draw()};return b}));
+draw();
+</script></body></html>

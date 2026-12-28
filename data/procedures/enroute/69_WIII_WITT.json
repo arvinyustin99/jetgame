@@ -1,0 +1,126 @@
+{
+  "note": "v2.0: CGK to BTJ. 01 on T10 (GOMEL OVSET AKPER OPUNG), OPUNG 1K; 02 on W12 (DOLTA KUALS AVKUR MEDIA MDN JILAT OPUNG).",
+  "route": {
+    "01": {
+      "WIII": {
+        "next": [
+          "GOMEL"
+        ]
+      },
+      "GOMEL": {
+        "next": [
+          "OVSET"
+        ]
+      },
+      "OVSET": {
+        "next": [
+          "AKPER"
+        ]
+      },
+      "AKPER": {
+        "next": [
+          "OPUNG"
+        ]
+      },
+      "OPUNG": {
+        "next": [
+          "WITT"
+        ]
+      }
+    },
+    "02": {
+      "WIII": {
+        "next": [
+          "DOLTA"
+        ]
+      },
+      "DOLTA": {
+        "next": [
+          "KUALS"
+        ]
+      },
+      "KUALS": {
+        "next": [
+          "AVKUR"
+        ]
+      },
+      "AVKUR": {
+        "next": [
+          "MEDIA"
+        ]
+      },
+      "MEDIA": {
+        "next": [
+          "MDN"
+        ]
+      },
+      "MDN": {
+        "next": [
+          "JILAT"
+        ]
+      },
+      "JILAT": {
+        "next": [
+          "OPUNG"
+        ]
+      },
+      "OPUNG": {
+        "next": [
+          "WITT"
+        ]
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "GOMEL",
+      "latitude": "S5 11.233",
+      "longitude": "E105 49.900"
+    },
+    {
+      "name": "OVSET",
+      "latitude": "S1 33.900",
+      "longitude": "E102 41.567"
+    },
+    {
+      "name": "AKPER",
+      "latitude": "N1 46.470",
+      "longitude": "E99 34.512"
+    },
+    {
+      "name": "OPUNG",
+      "latitude": "N4 31.348",
+      "longitude": "E97 0.590"
+    },
+    {
+      "name": "DOLTA",
+      "latitude": "S5 7.569",
+      "longitude": "E105 55.497"
+    },
+    {
+      "name": "KUALS",
+      "latitude": "S1 8.628",
+      "longitude": "E103 8.597"
+    },
+    {
+      "name": "AVKUR",
+      "latitude": "S0 20.948",
+      "longitude": "E102 20.143"
+    },
+    {
+      "name": "MEDIA",
+      "latitude": "N1 56.696",
+      "longitude": "E100 2.740"
+    },
+    {
+      "name": "MDN",
+      "latitude": "N3 30.273",
+      "longitude": "E98 36.462"
+    },
+    {
+      "name": "JILAT",
+      "latitude": "N4 24.528",
+      "longitude": "E97 11.377"
+    }
+  ]
+}

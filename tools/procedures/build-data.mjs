@@ -75,17 +75,62 @@ export function runwayThresholds(ap) {
   return out;
 }
 
+// "HDG 169 TILL 1500" in a chart: fly the runway heading until 1,500 ft. The leg gets an imaginary fix where the climb
+// reaches that height, CLIMB_GRADIENT from the start of the take-off run (owner: 8.0-8.2 % on average), named for the
+// airport and the height (WITT: TT1500). Its box sits exactly at that height ("climb").
+const CLIMB_GRADIENT = 0.081;
+// A chart that then turns back (WITT OTKUL 1A: TT421 is over the airport, 178 deg behind TT1500) gets three more imaginary
+// fixes round a TURN_BACK_NM turn on the shorter side (TT1500A, B, C), or the aircraft would cut both boxes.
+const TURN_BACK_DEG = 135, TURN_BACK_NM = 2.5;
+function headingLegs(icao, procs, runways, elevFt, legFix, airnav) {
+  const out = {};
+  for (const [proc, nodes] of Object.entries(procs)) {
+    const names = {}, turns = {};
+    for (const k of Object.keys(nodes)) {
+      const m = /^HDG (\d{3}) TILL (\d+)$/.exec(k);
+      if (!m) continue;
+      const from = Object.keys(nodes).find((n) => (nodes[n].next || []).includes(k)), t = runways[(/^RWY?(\d{2}[LCR]?)$/.exec(from) || [])[1]];
+      if (!t) continue; // only straight off a runway
+      if (Math.abs(((t.hdg - +m[1] + 540) % 360) - 180) > 10) throw new Error(`${icao} ${proc}: "${k}" is not the heading of ${from}`);
+      const pos = dest(t, t.hdg, ((+m[2] - elevFt) * 0.3048) / CLIMB_GRADIENT);
+      const fix = { lat: +pos.lat.toFixed(6), lon: +pos.lon.toFixed(6), src: `${icao} heading leg (imaginary)`, climb: +m[2] };
+      let id = `${icao.slice(2)}${m[2]}`;
+      if (legFix[id] && (legFix[id].lat !== fix.lat || legFix[id].lon !== fix.lon)) id += from.replace(/^RWY?/, '_');
+      legFix[id] = fix;
+      names[k] = id;
+      const to = airnav?.[(nodes[k].next || [])[0]], dh = to ? ((brg(pos, to) - t.hdg + 540) % 360) - 180 : 0;
+      if (Math.abs(dh) > TURN_BACK_DEG) {
+        const side = Math.sign(dh), R = TURN_BACK_NM * 1852, mid = dest(pos, t.hdg + 90 * side, R);
+        turns[id] = [60, 120, 180].map((a, i) => {
+          const q = dest(mid, t.hdg + side * (a - 90), R), n = id + 'ABC'[i];
+          legFix[n] = { lat: +q.lat.toFixed(6), lon: +q.lon.toFixed(6), src: `${icao} turn back after ${id} (imaginary)` };
+          return n;
+        });
+      }
+    }
+    const nm = (k) => names[k] || k;
+    out[proc] = Object.fromEntries(Object.entries(nodes).map(([k, n]) => [nm(k), names[k] ? { ...n, altitude: `above ${legFix[nm(k)].climb}`, next: n.next } : { ...n, ...(n.next ? { next: n.next.map(nm) } : {}) }]));
+    for (const [id, T] of Object.entries(turns)) {
+      const to = out[proc][id].next;
+      out[proc][id].next = [T[0]];
+      T.forEach((n, i) => { out[proc][n] = { altitude: null, airspeed: null, next: i < 2 ? [T[i + 1]] : to }; });
+    }
+  }
+  return out;
+}
+
 export function buildProcedureData(dir = path.join(ROOT, 'data', 'procedures')) {
   const AP = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'airports.json'), 'utf8')).airports;
   const byIcao = Object.fromEntries(Object.values(AP).map((a) => [a.icao, a]));
   const D = { enroute: {}, airports: {}, fixes: {}, source: 'data/procedures (flight_route.md)' };
   const ls = (sub) => (fs.existsSync(path.join(dir, sub)) ? fs.readdirSync(path.join(dir, sub)) : []);
-  const airnav = {};
+  const airnav = {}, legFix = {};
   for (const f of ls('airnav').filter((f) => f.endsWith('.csv'))) airnav[f.slice(0, -4)] = loadAirnav(path.join(dir, 'airnav', f));
   for (const f of ls('airchart').filter((f) => /_airchart\.json$/.test(f))) {
     const icao = f.split('_')[0], j = JSON.parse(fs.readFileSync(path.join(dir, 'airchart', f), 'utf8'));
     const procs = j[icao] && typeof j[icao] === 'object' && !j[icao].next ? j[icao] : j; // WSSS nests under its ICAO
-    D.airports[icao] = { procs, runways: byIcao[icao] ? runwayThresholds(byIcao[icao]) : {} };
+    const runways = byIcao[icao] ? runwayThresholds(byIcao[icao]) : {};
+    D.airports[icao] = { procs: headingLegs(icao, procs, runways, byIcao[icao]?.elevation_ft || 0, legFix, airnav[icao]), runways };
   }
   const wanted = new Set();
   // v1.14: a chart fix named only in a next list counts too (WIMM DEPT RWY05 ends at TOGAR, WIRAN, DUAMO with no node of their own)
@@ -112,7 +157,7 @@ export function buildProcedureData(dir = path.join(ROOT, 'data', 'procedures')) 
   // one fix table: airnav (any airport's file) first, then the enroute files' waypoints
   for (const name of [...wanted].sort()) {
     if (/^RWY?\d{2}[LCR]?$/.test(name) || /^[A-Z]{4}$/.test(name) && D.airports[name]) continue;
-    const hit = Object.values(airnav).map((t) => t[name]).find(Boolean) || enrouteWp[name];
+    const hit = legFix[name] || Object.values(airnav).map((t) => t[name]).find(Boolean) || enrouteWp[name];
     if (hit) D.fixes[name] = hit;
   }
   return D;

@@ -22,8 +22,8 @@ const args = process.argv.slice(2), names = args.filter((a) => !a.startsWith('--
 const DEM_M = 18000, CELL = 40, Z = 13, LAYER = 's2cloudless-2024_3857', CACHE = path.join('tools', 'out', 'tiles', LAYER, String(Z));
 const CREDIT = 'Sentinel-2 cloudless 2024 by EOX IT Services GmbH (s2maps.eu), contains modified Copernicus Sentinel data 2024, CC BY-NC-SA 4.0';
 const ROCK = 8, LAKE = 9;
-// already measured at 60 m by the box of an airport
-const HAVE = { 'Tangkuban Perahu': 'WICC' };
+// already measured by the box of an airport or a region, which has the ground of these two as well
+const HAVE = { 'Tangkuban Perahu': 'WICC', Agung: 'east-bali', Batur: 'east-bali' };
 // islands whose box is not centred on the crater: [north, south, west, east], fade m
 const BOX = { Krakatau: [[-6.03, -6.21, 105.32, 105.53], 800] };
 

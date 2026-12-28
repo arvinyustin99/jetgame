@@ -1,4 +1,4 @@
-// v1.14 (twenty-fourth round): the real approach-light system per runway end ("ICAO RWY"). type: cat2 | cat1 | simple
+// the real approach-light system per runway end ("ICAO RWY"). type: cat2 | cat1 | simple
 // | none; lengthM where a source gives it. An end not listed (no usable source) keeps the generic pattern.
 // The Indonesian AIP AD 2.14 is not public, so the WI/WA entries come from secondary sources (old AIP copies,
 // operator OJT reports, KNKT reports, Jeppesen excerpts, papers); ends only flightplandatabase lists are left out
@@ -38,7 +38,7 @@ export const APPROACH_LIGHTS = {
   'WAHS 13': { type: 'cat1', lengthM: 900 }, 'WAHS 31': { type: 'simple' },
   // Kertajati: a short system on 14 and 900 m on 32 (owner's aerodrome chart, v2.0; the poles of 32 show on the imagery)
   'WICA 14': { type: 'simple', lengthM: 420 }, 'WICA 32': { type: 'cat1', lengthM: 900 },
-  // v2.0: Solo 26 has the ILS (precision system), short systems or none elsewhere (partly ESTIMATED)
+  // Solo 26 has the ILS (precision system), short systems or none elsewhere (partly ESTIMATED)
   'WAHQ 08': { type: 'simple', lengthM: 420 }, 'WAHQ 26': { type: 'cat1', lengthM: 900 },
   'WIMN 09': { type: 'simple', lengthM: 420 }, 'WIMN 27': { type: 'none' },
   // Yogyakarta Adisutjipto: PALS on 09, MALS on 27 (RESA study)
@@ -47,22 +47,22 @@ export const APPROACH_LIGHTS = {
   'WAAA 03': { type: 'cat1', lengthM: 900 }, 'WAAA 21': { type: 'cat1', lengthM: 900 }, 'WAAA 31': { type: 'none' },
 };
 
-// v1.14 (twenty-fourth round): runway ends without an ILS glide slope ("ICAO RWY" → 'LOC': a localizer / RNP
+// runway ends without an ILS glide slope ("ICAO RWY" → 'LOC': a localizer / RNP
 // approach). The game keeps the same 3° vertical path there (an RNP / baro-VNAV path), but the HUD names it VPATH,
 // the approach call says LOC, and there is no GLIDESLOPE warning. Every other end is an ILS.
 export const NON_ILS = {
   'WIII 06': 'LOC', 'WIII 24': 'LOC',
-  // v1.14 (twenty-seventh round): Manado has its ILS on 18 only; the island fields (Melonguane, Naha, Siau, Miangas)
+  // Manado has its ILS on 18 only; the island fields (Melonguane, Naha, Siau, Miangas)
   // have a simple localizer / RNP approach (no ILS), PAPI and runway edge lights only: no approach lights (twenty-ninth round)
   'WAMM 36': 'LOC', 'WAMN 18': 'LOC', 'WAMN 36': 'LOC', 'WAMH 15': 'LOC', 'WAMH 33': 'LOC',
-  'WICA 32': 'LOC', 'WADD 09': 'LOC', 'WADL 31': 'LOC', // v2.0: ILS on 14, 27 and 13 only (owner)
-  'WAHQ 08': 'LOC', 'WITT 35': 'LOC', 'WIMN 09': 'LOC', 'WIMN 27': 'LOC', 'WIMB 09': 'LOC', 'WIMB 27': 'LOC', 'WIMS 12': 'LOC', 'WIMS 30': 'LOC', 'WITN 10': 'LOC', 'WITN 28': 'LOC', // v2.0
-  'WIHH 06': 'LOC', // v2.0: ILS on 24 only
+  'WICA 32': 'LOC', 'WADD 09': 'LOC', 'WADL 31': 'LOC', // ILS on 14, 27 and 13 only (owner)
+  'WAHQ 08': 'LOC', 'WITT 35': 'LOC', 'WIMN 09': 'LOC', 'WIMN 27': 'LOC', 'WIMB 09': 'LOC', 'WIMB 27': 'LOC', 'WIMS 12': 'LOC', 'WIMS 30': 'LOC', 'WITN 10': 'LOC', 'WITN 28': 'LOC',
+  'WIHH 06': 'LOC', // ILS on 24 only
   'WAMO 02': 'LOC', 'WAMO 20': 'LOC', 'WAMS 03': 'LOC', 'WAMS 21': 'LOC',
 };
 export const approachNav = (icao, ident) => NON_ILS[`${icao} ${ident}`] || 'ILS';
 
-// v1.14 (twenty-fourth round): arrival runways added after the city-pair routes were set (CGK 24's charted arrival,
+// arrival runways added after the city-pair routes were set (CGK 24's charted arrival,
 // "APCH RWY24" through the fictional KEBUN fix): flown in Airport scenarios and by a route that asks for that runway,
 // but left out when a route's wanted runway has no procedure and one is picked at random, so no existing route moves.
 export const NOT_RANDOM_ARR = { 'WIII 24': true };

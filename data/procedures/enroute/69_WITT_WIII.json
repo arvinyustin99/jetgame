@@ -1,0 +1,126 @@
+{
+  "note": "v2.0: BTJ to CGK. 01 on T5 (AVDIN OMBES ISROR), then BIDAK; 02 on W12 over Medan (JILAT MDN MEDIA AVKUR KUALS), then BIDAK.",
+  "route": {
+    "01": {
+      "WITT": {
+        "next": [
+          "AVDIN"
+        ]
+      },
+      "AVDIN": {
+        "next": [
+          "OMBES"
+        ]
+      },
+      "OMBES": {
+        "next": [
+          "ISROR"
+        ]
+      },
+      "ISROR": {
+        "next": [
+          "BIDAK"
+        ]
+      },
+      "BIDAK": {
+        "next": [
+          "WIII"
+        ]
+      }
+    },
+    "02": {
+      "WITT": {
+        "next": [
+          "OPUNG"
+        ]
+      },
+      "OPUNG": {
+        "next": [
+          "JILAT"
+        ]
+      },
+      "JILAT": {
+        "next": [
+          "MDN"
+        ]
+      },
+      "MDN": {
+        "next": [
+          "MEDIA"
+        ]
+      },
+      "MEDIA": {
+        "next": [
+          "AVKUR"
+        ]
+      },
+      "AVKUR": {
+        "next": [
+          "KUALS"
+        ]
+      },
+      "KUALS": {
+        "next": [
+          "BIDAK"
+        ]
+      },
+      "BIDAK": {
+        "next": [
+          "WIII"
+        ]
+      }
+    }
+  },
+  "waypoints": [
+    {
+      "name": "AVDIN",
+      "latitude": "N4 56.183",
+      "longitude": "E97 18.017"
+    },
+    {
+      "name": "OMBES",
+      "latitude": "N2 16.733",
+      "longitude": "E100 10.483"
+    },
+    {
+      "name": "ISROR",
+      "latitude": "S0 53.633",
+      "longitude": "E103 21.933"
+    },
+    {
+      "name": "BIDAK",
+      "latitude": "S4 2.476",
+      "longitude": "E106 1.924"
+    },
+    {
+      "name": "OPUNG",
+      "latitude": "N4 31.348",
+      "longitude": "E97 0.590"
+    },
+    {
+      "name": "JILAT",
+      "latitude": "N4 24.528",
+      "longitude": "E97 11.377"
+    },
+    {
+      "name": "MDN",
+      "latitude": "N3 30.273",
+      "longitude": "E98 36.462"
+    },
+    {
+      "name": "MEDIA",
+      "latitude": "N1 56.696",
+      "longitude": "E100 2.740"
+    },
+    {
+      "name": "AVKUR",
+      "latitude": "S0 20.948",
+      "longitude": "E102 20.143"
+    },
+    {
+      "name": "KUALS",
+      "latitude": "S1 8.628",
+      "longitude": "E103 8.597"
+    }
+  ]
+}

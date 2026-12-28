@@ -520,6 +520,8 @@ export function importV2(v2, o = {}) {
     for (const [f, w] of [[8, 36], [-70, 36]]) for (const sg of [-1, 1]) put(k, [s.p[0] + s.n[0] * f + s.u[0] * w * sg, s.p[1] + s.n[1] * f + s.u[1] * w * sg]);
   }
   const aprons = [];
+  // v2.0: points of any structure as "en" (chart metres) or "uv" (along axisDeg, WSSS)
+  const thS = (SX.axisDeg || 0) * DEG, pts = (r) => (r.en ? r.en.map(toG) : r.uv.map(([u, v]) => [u * Math.sin(thS) + v * Math.cos(thS), u * Math.cos(thS) - v * Math.sin(thS)]));
   for (const [k, pts] of SX.hullAprons === false ? [] : groups) { // v2.0 (WICC): the structures file draws every apron itself
     if (pts.length < 3) continue;
     const poly = buffer(hull(pts), 12);
@@ -529,7 +531,7 @@ export function importV2(v2, o = {}) {
   // v1.14: extra paved areas drawn in the structures file ("aprons": [{ name, en: [[east, north], …] }] in chart metres;
   // WMKP: the helicopter apron in front of the tower)
   for (const A of SX.aprons || []) {
-    const ring = A.en.map(toG); let cx = 0, cy = 0; for (const p of ring) { cx += p[0] / ring.length; cy += p[1] / ring.length; }
+    const ring = pts(A); let cx = 0, cy = 0; for (const p of ring) { cx += p[0] / ring.length; cy += p[1] / ring.length; }
     aprons.push({ name: A.name, points: ring.map(polarXY), labelAnchor: polarXY([cx, cy]) });
   }
   // perimeter: hull of every node, 350 m out
@@ -546,10 +548,11 @@ export function importV2(v2, o = {}) {
       ...(SX.helipads ? { helipads: SX.helipads.map((h) => ({ position: polarXY(toG(h.en)), radiusM: h.radiusM || 12, headingDeg: h.headingDeg || 0 })) } : {}),
       // v1.14: roads off the airfield (WIMM: the highway behind the terminal), centre lines in the ARP-polar frame
       ...(SX.shore ? { shore: true } : {}), // v2.0: built out into the sea (DPS)
-      ...(SX.roads ? { roads: SX.roads.map((r) => ({ name: r.name, widthM: r.widthM, lanes: r.lanes, ...(r.bridge ? { bridge: true } : {}), ...(r.flyover ? { flyover: true } : {}), ...(r.oneway ? { oneway: true } : {}), points: r.en.map((p) => polarXY(toG(p))) })) } : {}),
+      ...(SX.roads ? { roads: SX.roads.map((r) => ({ name: r.name, widthM: r.widthM, lanes: r.lanes, ...(r.bridge ? { bridge: true } : {}), ...(r.flyover ? { flyover: true } : {}), ...(r.oneway ? { oneway: true } : {}), points: pts(r).map(polarXY) })) } : {}),
       // v2.0 (KUL): rail tracks, the perimeter fence, oil palm estates and the AIP obstacles
-      ...Object.fromEntries(['rails', 'fences', 'palms', 'ponds'].filter((k) => SX[k]).map((k) => [k, SX[k].map((r) => ({ ...(r.name ? { name: r.name } : {}), ...(r.flyover ? { flyover: true } : {}), points: r.en.map((p) => polarXY(toG(p))) }))])),
-      ...(SX.woods ? { woods: SX.woods.map((r) => ({ spacingM: r.spacingM, ...(r.row ? { row: true } : {}), points: r.en.map((p) => polarXY(toG(p))) })) } : {}), // v2.0: trees (WIMM)
+      ...Object.fromEntries(['rails', 'fences', 'palms', 'ponds'].filter((k) => SX[k]).map((k) => [k, SX[k].map((r) => ({ ...(r.name ? { name: r.name } : {}), ...(r.flyover ? { flyover: true } : {}), points: pts(r).map(polarXY) }))])),
+      ...(SX.woods ? { woods: SX.woods.map((r) => ({ spacingM: r.spacingM, ...(r.row ? { row: true } : {}), points: pts(r).map(polarXY) })) } : {}), // v2.0: trees (WIMM)
+      ...Object.fromEntries(['drawnStands', 'staticBridges'].filter((k) => SX[k]).map((k) => [k, SX[k].map((r) => ({ ...(r.name ? { name: r.name } : {}), points: pts(r).map(polarXY) }))])), // v2.0: real stands without a place in the taxi graph (WSSS)
       ...(SX.trench ? { trench: { ...SX.trench, en: undefined, points: SX.trench.en.map((p) => polarXY(toG(p))) } } : {}), // v2.0: a road under a taxiway (WIII)
       ...(SX.holdM ? { holdM: SX.holdM } : {}),
       ...(SX.masts ? { masts: SX.masts.map((q) => ({ name: q.name, topM: q.topM, ...(q.mark ? { mark: q.mark } : {}), position: polarXY(toG(q.en)) })) } : {}) },
