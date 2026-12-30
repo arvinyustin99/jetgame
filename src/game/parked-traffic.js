@@ -4,7 +4,12 @@ import { AIRCRAFT, LIVERIES, aircraftAllowed, PROPS_ONLY } from '../config.js';
 import { ParkedShadows } from '../parked-shadows.js';
 import { toWorldLayer } from '../world.js';
 import { buildAircraftModel, cockpitAhead } from '../aircraft-model.js';
+import { sunOnParked } from '../aircraft-sun.js';
 import { DEG } from '../util.js';
+import { simplify } from '../simplify.js';
+
+const FAR_FROM = 180, NEAR_CELL = 0.03, FAR_CELL = 0.2, HEAVY = 3000; // m; m; m; triangles
+
 
 // Parked traffic never moves: merge each aircraft's visible meshes by material (about 49 → 10 draw calls).
 // Light sprites stay separate.
@@ -46,6 +51,33 @@ function mergeStatic(root) {
     root.add(new THREE.Mesh(geo, mat));
   }
 }
+// Two copies of every parked aircraft: the near one without triangles too small to see (some models have 140,000), the far one (from
+// FAR_FROM m) much simpler still. userData.far tells them apart; cullParked shows one of them.
+function twoDistances(root) {
+  for (const m of root.children.filter((o) => o.isMesh)) {
+    const n = m.geometry.attributes.position.count / 3, far = new THREE.Mesh(simplify(m.geometry, FAR_CELL), m.material);
+    if (n > HEAVY) {
+      const near = simplify(m.geometry, NEAR_CELL);
+      m.geometry.dispose();
+      m.geometry = near;
+    }
+    m.userData.far = false;
+    far.userData.far = true;
+    if (far.geometry.index.count) root.add(far);
+  }
+}
+// groups left empty by the merge
+function prune(o) {
+  for (const c of [...o.children]) prune(c);
+  if (!o.children.length && o.parent && (o.type === 'Group' || o.type === 'Object3D')) o.removeFromParent();
+}
+// Only aircraft that are drawn stand in the scene: three.js walks through all of it for every picture, hidden or not, and the aircraft
+// at the other airports were most of it (18,000 objects of 19,500, 2 ms a picture).
+export function showParked(game, p, on) {
+  p.root.visible = on;
+  if (on === !!p.root.parent) return;
+  if (on) game.scene.add(p.root); else p.root.removeFromParent();
+}
 function hash01(n) {
   let x = Math.imul(n ^ 0x5bd1e995, 0x27d4eb2d);
   x ^= x >>> 15;
@@ -63,7 +95,7 @@ export class ParkedTraffic {
   // (clones share geometry and materials). The player's own stands are kept free (reserved).
   buildParked() {
     const { game } = this;
-    for (const m of game.parked) game.scene.remove(m.root);
+    for (const m of game.parked) m.root.removeFromParent();
     game.parked = [];
     const others = LIVERIES.filter((l) => l.id !== 'plain');
     // mixed fleet on the stands (narrow-bodies everywhere, wide-bodies at the hubs)
@@ -81,7 +113,10 @@ export class ParkedTraffic {
       });
       for (const o of trim) o.parent.remove(o);
       m.root.updateMatrixWorld(true);
+      sunOnParked(m.root);
       mergeStatic(m.root);
+      twoDistances(m.root);
+      prune(m.root);
       m.root.traverse((o) => {
         if (o.isMesh) {
           o.matrixAutoUpdate = false;
@@ -124,7 +159,7 @@ export class ParkedTraffic {
         root.updateMatrixWorld(true);
         toWorldLayer(root);
         root.visible = false;
-        game.scene.add(root);
+        root.matrixWorldAutoUpdate = false;
         game.parked.push({ root, ap: ap.id, apRef: ap, gate: i, spec: tpl.spec });
       }
     }
@@ -146,8 +181,12 @@ export class ParkedTraffic {
     const cp = game.camera.position;
     for (const p of game.parked) {
       const ap = p.apRef;
-      p.root.visible = Math.hypot(ap.x - cp.x, ap.z - cp.z) < 16000
-        && !this.reserved.has(p.ap + ':' + p.gate);
+      showParked(game, p, Math.hypot(ap.x - cp.x, ap.z - cp.z) < 16000 && !this.reserved.has(p.ap + ':' + p.gate));
+      if (!p.root.visible) continue;
+      const q = p.root.position, far = Math.hypot(q.x - cp.x, q.y - cp.y, q.z - cp.z) > FAR_FROM;
+      if (far === p.far) continue;
+      p.far = far;
+      for (const o of p.root.children) if (o.userData.far !== undefined) o.visible = o.userData.far === far;
     }
     this.parkedShadows.update(game.world.lightDir, Math.min(1, game.world.sun.intensity / 2), !game.night);
   }

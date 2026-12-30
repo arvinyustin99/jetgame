@@ -16,7 +16,7 @@ export class Screen {
     if (tr && tr.width) this._cardW = Math.round(tr.width);
     const cw = this._cardW || Math.min(220, ctl.getBoundingClientRect().width || 220);
     const top = Math.round((tr && tr.height ? tr.bottom : (window.innerHeight <= 560 ? 96 : 124)) + 10);
-    const tabs = 24, room = window.innerHeight - top - tabs - 220;
+    const tabs = 24, room = window.innerHeight - top - tabs - 244;
     const size = Math.round(Math.min(cw, room > 120 ? cw : Math.max(120, room)));
     if (this._mapLayout !== `${size},${top}`) {
       this._mapLayout = `${size},${top}`;

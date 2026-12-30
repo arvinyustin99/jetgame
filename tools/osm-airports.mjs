@@ -14,6 +14,7 @@
 // Run: node tools/osm-airports.mjs [ICAO …]   (then node tools/real-routes.mjs, node build.mjs)
 import fs from 'node:fs';
 import zlib from 'node:zlib';
+import { FAR_SPECS } from './far-airports.mjs'; // PKX / ZBAD, DXB / OMDB, BKK / VTBS (Scenario Mode only)
 
 const D = Math.PI / 180, r1 = (v) => Math.round(v * 10) / 10;
 function wgsScale(lat) {
@@ -510,6 +511,8 @@ export const SPECS = {
   },
 };
 
+Object.assign(SPECS, FAR_SPECS);
+
 // ---------------------------------------------------------------- geometry helpers
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 function segD(p, a, b) { const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2)); return { d: Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dy * t), t, q: [a[0] + dx * t, a[1] + dy * t] }; }
@@ -542,6 +545,12 @@ export function build(icao, S) {
   const ll = ([s, c]) => [A[0] + (s * u[1] - c * u[0]) / mN, A[1] + (s * u[0] + c * u[1]) / mE];
   const sid = (w) => w.id % 100000, warn = [];
   const RWS = S.runways || [{ idents: S.idents, c: 0, thr: S.thr, width: S.width, lengthM: S.lengthM, papi: S.papi }], onRw = new Map(); // node → its runway
+  // a runway of its own direction (Daxing 11L/29R): `line` = its two thresholds [lat, lon]. rel: [metres along, metres to its right]; at: back again
+  for (const r of RWS) {
+    if (!r.line) { r.at = (s, t = 0) => [s, r.c + t]; r.rel = (p) => [p[0], p[1] - r.c]; continue; }
+    const [p, q] = r.line.map(sc), l = Math.hypot(q[0] - p[0], q[1] - p[1]), a = (q[0] - p[0]) / l, b = (q[1] - p[1]) / l;
+    r.thr = [0, l]; r.at = (s, t = 0) => [p[0] + a * s - b * t, p[1] + b * s + a * t]; r.rel = (x) => [(x[0] - p[0]) * a + (x[1] - p[1]) * b, (x[1] - p[1]) * a - (x[0] - p[0]) * b];
+  }
   // ---- which ways are taxiways, and their names ----
   // hand-drawn lines: ways with node ids by position; a line end that touches another line splits it there
   const drawn = () => {
@@ -565,12 +574,17 @@ export function build(icao, S) {
   const named = new Set(TW.filter((t) => t.name).flatMap((t) => t.n));
   for (const t of TW) if (!t.name && named.has(t.n[0]) && named.has(t.n[t.n.length - 1])) t.bypass = true;
   for (const t of TW) if (!t.name && (S.branches || []).includes(sid(t.w))) { const o = TW.find((q) => q.name && (q.n.includes(t.n[0]) || q.n.includes(t.n[t.n.length - 1]))); t.name = o ? o.name : null; if (!o) t.runwayY = true; }
+  // `adopt`: the map's nameless pieces (Daxing) go with the named taxiway they hang on, one after the other
+  for (let again = !!S.adopt; again;) {
+    again = false; const at = new Map(); for (const t of TW) if (t.name) for (const n of t.n) if (!at.has(n)) at.set(n, t.name);
+    for (const t of TW) if (!t.name && !t.bypass && !t.dead) { const o = at.get(t.n[0]) || at.get(t.n[t.n.length - 1]) || t.n.map((n) => at.get(n)).find(Boolean); if (o) { t.name = o; again = true; } }
+  }
   const use = TW.filter((t) => !t.dead && (t.name || t.bypass || t.runwayY));
   // LOP: the Y at the runway end of B and C touches its taxiway in the middle of the way
   for (const t of use) if (t.runwayY) { const o = TW.find((q) => q.name && q.n.some((x) => t.n.includes(x))); if (o) t.name = o.name; else warn.push(`runway Y ${t.w.id} joins nothing`); }
   // ---- raw graph: points and segments ----
   const V = new Map(), Eg = new Map(); // key → [s, c]; "a|b" → { a, b, name, bypass, pad }
-  const key = (id, p) => { if (!V.has(id)) { const r = RWS.find((q) => Math.abs(p[1] - q.c) < 3 && p[0] > q.thr[0] - 40 && p[0] < q.thr[1] + 40); if (r) onRw.set(id, r); V.set(id, r ? [S.runways ? Math.max(r.thr[0] + 8, Math.min(r.thr[1] - 8, p[0])) : p[0], r.c] : p); } return id; };
+  const key = (id, p) => { if (!V.has(id)) { const r = RWS.find((q) => { const e = q.rel(p); return Math.abs(e[1]) < (S.rwSnap || 3) && e[0] > q.thr[0] - (S.rwOver || 40) && e[0] < q.thr[1] + (S.rwOver || 40); }); if (r) onRw.set(id, r); V.set(id, r ? r.at(S.runways ? Math.max(r.thr[0] + 8, Math.min(r.thr[1] - 8, r.rel(p)[0])) : p[0]) : p); } return id; };
   const link = (a, b, o) => { if (a === b) return; const k = a < b ? `${a}|${b}` : `${b}|${a}`; const old = Eg.get(k); if (!old || (old.bypass && !o.bypass)) Eg.set(k, { ...o, a, b }); };
   const isR = (k) => onRw.has(k) || (!S.runways && Math.abs(V.get(k)[1]) < 0.01);
   let bp = 0;
@@ -598,8 +612,44 @@ export function build(icao, S) {
   }
   if (S.pad) { const pt = S.pad.line; pt.forEach((q, i) => { V.set(`pad${i}`, q); if (i) link(`pad${i - 1}`, `pad${i}`, { name: 'CDS', pad: true }); }); }
   // ---- stands: a straight lead-in square to the taxilane, on the nearest taxilane point along the stand's axis ----
-  const gates = [];
-  for (const g of S.stands) {
+  const gates = []; let spare = [];
+  // straight back along a stand line to a taxilane: the crossing of the ray with a piece of taxiway
+  // k: where along the taxilane the line meets it. The sign was wrong (it took lanes beside the line too); set right with exactStands,
+  // for the airports made since: the stands of PKX, DXB and BKK were chosen and checked with the old one
+  const rayHit = ([dx, dy], q, a, b) => { const ex = b[0] - a[0], ey = b[1] - a[1], det = dx * ey - dy * ex; if (Math.abs(det) < 0.25 * Math.hypot(ex, ey)) return null; const wx = q[0] - a[0], wy = q[1] - a[1], t = (wx * ey - wy * ex) / det, k = ((wx * dy - wy * dx) / det) * (S.exactStands ? -1 : 1); return k < -0.02 || k > 1.02 || t < (S.minLead || 40) || t > 320 ? null : { d: t, q: [q[0] - dx * t, q[1] - dy * t] }; };
+  // `mapStands`: every stand line of the map (parking_position) becomes a stand, at its real angle: { min, info(ref, s, c) → { term, apron, spanM } or null }
+  const osmBodies = () => (S.osmBodies || []).map((b) => { const w = src.ways.concat(src.buildings).find((q) => q.id === b.osm); if (!w) { warn.push(`no outline ${b.osm}`); return null; } const P = w.p.map(sc).slice(0, -1); return { name: b.name || '', style: b.style || 'nus-body', height: b.height, roof: b.roof || {}, sc: b.box ? R([Math.min(...P.map((p) => p[0])), Math.max(...P.map((p) => p[0])), Math.min(...P.map((p) => p[1])), Math.max(...P.map((p) => p[1]))]) : dp([...P, P[0]], b.tol || 1.2).slice(0, -1).map((i) => P[i]) }; }).filter(Boolean);
+  const near2 = (p) => { let m = { d: 1e9, name: '' }; for (const b of [...S.buildings, ...osmBodies()]) if (/^ft-/.test(b.style) && b.name) b.sc.forEach((q, i) => { const d = segD(p, q, b.sc[(i + 1) % b.sc.length]).d; if (d < m.d) m = { d, name: b.name }; }); return m; }; // the nearest terminal
+  const auto = () => {
+    const net = [...Eg.values()].map((e) => [V.get(e.a), V.get(e.b)]), dNet = (p) => net.reduce((m, [a, b]) => Math.min(m, Math.abs(a[0] - p[0]) > 400 ? m : segD(p, a, b).d), 1e9), out = [], used = new Map();
+    for (const w of src.ways) {
+      if (w.aeroway !== 'parking_position' || (S.skip || []).includes(sid(w)) || w.p.length < 2) continue;
+      let P = w.p.map(sc); if (dNet(P[0]) > dNet(P[P.length - 1])) P = [...P].reverse();
+      const p = P[P.length - 1]; let q = null; for (let i = P.length - 2; i >= 0; i--) if (dist(P[i], p) > 12) { q = P[i]; break; }
+      if (!q) continue;
+      const l = dist(p, q), ref = String(w.ref || '').trim(), i = S.mapStands.info(ref, p[0], p[1], P, near2(p)); if (!i) continue;
+      out.push({ ref, p, dir: [(p[0] - q[0]) / l, (p[1] - q[1]) / l], line: P, ...i });
+    }
+    // one stand where the map has a pair for smaller aircraft beside it (…L / …R)
+    out.sort((a, b) => (/[LR]$/.test(a.ref) ? 1 : 0) - (/[LR]$/.test(b.ref) ? 1 : 0) || (a.ref ? 0 : 1) - (b.ref ? 0 : 1));
+    const keep = [], M = S.mapStands; for (const g of out) if (!keep.some((k) => dist(k.p, g.p) < (M.gap || 30))) keep.push(g);
+    // the stop point keeps 15 m to the wall ahead
+    const walls = [...S.buildings, ...osmBodies()].filter((b) => /^ft-/.test(b.style)).map((b) => b.sc);
+    for (const g of keep) for (let k = -40; k <= 15; k += 0.5) if (walls.some((Q) => [-3, 0, 3].some((w) => pip(g.p[0] + g.dir[0] * k - g.dir[1] * w, g.p[1] + g.dir[1] * k + g.dir[0] * w, Q)))) { g.p = [g.p[0] - g.dir[0] * (15 - k), g.p[1] - g.dir[1] * (15 - k)]; break; }
+    // the stands in use: about one every `space` metres along the terminals, `remote` ones farther apart; the others are drawn only
+    const ES = [...Eg.values()].filter((e) => !e.bypass).map((e) => [V.get(e.a), V.get(e.b)]), lane = (g) => ES.some(([a, b]) => { const h = rayHit(g.dir, g.p, a, b); return h && h.d < 170; });
+    const act = []; for (const [far, sp] of [[false, M.space || 130], [true, M.remoteSpace || 400]]) for (const g of keep) if (g.ref && !/[LR]$/.test(g.ref) && !(M.not || []).includes(g.ref) && lane(g) && (g.term === 'REMOTE') === far && !act.some((k) => (k.term === g.term) && dist(k.p, g.p) < sp)) act.push(g);
+    for (const g of keep) { const d = keep.reduce((m, k) => (k === g ? m : Math.min(m, dist(k.p, g.p))), 200); g.spanM = d > 76 ? 80 : d > 58 ? 65 : d > 48 ? 61 : 36; }
+    spare = out.filter((g) => !act.includes(g) && (keep.includes(g) || /[LR]$/.test(g.ref))).map((g) => ({ ...g, line: g.line }));
+    act.sort((a, b) => a.p[0] - b.p[0] || a.p[1] - b.p[1]);
+    return act.map((g) => { const k = used.has(g.ref) ? `${g.ref}X` : g.ref; used.set(k, 1); return { id: `G-${k}`, s: g.p[0], c: g.p[1], dir: g.dir, term: g.term, apron: g.apron, spanM: g.spanM }; });
+  };
+  for (const g of S.mapStands ? auto() : S.stands) {
+    if (g.dir) { // straight back along the stand line to the first taxilane
+      const p = [g.s, g.c], hit = (q, a, b) => rayHit(g.dir, q, a, b);
+      const ln = splitAt(p, hit); if (!ln) { warn.push(`stand ${g.id}: no taxilane found`); continue; }
+      gates.push({ ...g, lane: ln, p }); continue;
+    }
     const ax = g.side === 's' ? 0 : 1, p = [g.s, g.c]; // 'side: s' = the lead-in runs along s
     const hit = (q, a, b) => { const o = 1 - ax, lo = Math.min(a[o], b[o]), hi = Math.max(a[o], b[o]); if (q[o] < lo - 12 || q[o] > hi + 12 || hi - lo < 1) return null; const t = Math.max(0, Math.min(1, (q[o] - a[o]) / (b[o] - a[o]))), h = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], off = Math.abs(h[o] - q[o]), d = Math.abs(h[ax] - q[ax]); if (g.nose && (q[ax] - h[ax]) * g.nose < 0) return null; return d < 320 && d > (S.minLead || 40) ? { d: d + off * 0.5, q: h } : null; };
     let ln = splitAt(p, hit), ahead = false;
@@ -609,6 +659,14 @@ export function build(icao, S) {
     }
     if (!ln) { warn.push(`stand ${g.id}: no taxilane found`); continue; }
     const l = V.get(ln); gates.push({ ...g, lane: ln, p: ahead ? p : ax ? [l[0], g.c] : [g.s, l[1]] });
+  }
+  if (S.adopt) { // two runway nodes in one place (beyond the threshold, or two turns meeting the centre line) become one
+    const R0 = [...onRw.keys()].filter((id) => V.has(id)).sort((a, b) => V.get(a)[0] - V.get(b)[0]);
+    for (let i = 0; i < R0.length; i++) for (let j = i + 1; j < R0.length && j < i + 12; j++) {
+      const [k, d] = [R0[i], R0[j]]; if (!V.has(k) || !V.has(d) || onRw.get(k) !== onRw.get(d) || dist(V.get(k), V.get(d)) > 6) continue;
+      for (const [kk, e] of [...Eg]) if (e.a === d || e.b === d) { Eg.delete(kk); const o = e.a === d ? e.b : e.a; if (o !== k) link(k, o, { name: e.name, bypass: e.bypass, pad: e.pad }); }
+      V.delete(d);
+    }
   }
   // ---- merge nodes closer than 7 m (kept: the one on the runway, else the first) ----
   const adjOf = () => { const m = new Map(); for (const e of Eg.values()) for (const [a, b] of [[e.a, e.b], [e.b, e.a]]) { if (!m.has(a)) m.set(a, []); m.get(a).push({ to: b, e }); } return m; };
@@ -642,7 +700,7 @@ export function build(icao, S) {
   const nodes = new Map(), edges = []; // id → { p, type, twy:Set }
   const touch = (id, name) => { if (!nodes.has(id)) nodes.set(id, { p: V.get(id), names: new Set(), main: 0 }); if (name) nodes.get(id).names.add(name); };
   // the measured curve, thinned to 0.5 m, every bend rounded into steps of at most BEND degrees and MINC metres or more
-  const BEND = 10, MINC = 6, EXTRA = 3, stat = { turns: 0, base: 0, now: 0 };
+  const BEND = S.bend || 10, MINC = S.minChord || 6, EXTRA = 3, stat = { turns: 0, base: 0, now: 0 };
   const smooth = (ch) => {
     const P = ch.ids.map((i) => V.get(i)); if (ch.pad || P.length < 3) return ch.ids;
     let Q = dp(P, 0.5).map((i) => P[i]);
@@ -677,6 +735,47 @@ export function build(icao, S) {
     for (const id of kp) touch(id, ch.bypass ? null : ch.name);
     for (let i = 1; i < kp.length; i++) edges.push({ a: kp[i - 1], b: kp[i], name: ch.name, bypass: ch.bypass, pad: ch.pad });
   }
+  // `joinEnds`: two taxiways of the map that stop facing each other over a short gap are one
+  const loose = () => {
+    const deg = new Map(), dir = new Map();
+    for (const e of edges) for (const [p, q] of [[e.a, e.b], [e.b, e.a]]) { deg.set(p, (deg.get(p) || 0) + 1); const a = V.get(p), b = V.get(q), l = dist(a, b) || 1; dir.set(p, { u: [(a[0] - b[0]) / l, (a[1] - b[1]) / l], name: e.name }); }
+    const lanes = new Set(gates.map((g) => g.lane));
+    return [...deg].filter(([id, n]) => n === 1 && !isR(id) && !lanes.has(id)).map(([id]) => ({ id, p: V.get(id), ...dir.get(id) }));
+  };
+  if (S.joinEnds) {
+    const L = loose(), used = new Set();
+    for (const a of L) for (const b of L) if (a !== b && !used.has(a.id) && !used.has(b.id)) {
+      const d = dist(a.p, b.p); if (d > S.joinEnds || d < 0.5) continue;
+      const w = [(b.p[0] - a.p[0]) / d, (b.p[1] - a.p[1]) / d]; if (a.u[0] * w[0] + a.u[1] * w[1] < 0.6 || b.u[0] * w[0] + b.u[1] * w[1] > -0.6) continue;
+      used.add(a.id); used.add(b.id); edges.push({ a: a.id, b: b.id, name: a.name }); console.log(`${icao}: joined ${a.name} and ${b.name} over ${d.toFixed(1)} m`);
+    }
+  }
+  // `weld`: lines of the map that lie on each other are joined where a node of one lies on the other (else a route has to overshoot and turn back)
+  if (S.weld) {
+    let n = 0; const lanes = new Set(gates.map((g) => g.lane)), near7 = (p, x) => [x.a, x.b].filter((k) => dist(V.get(k), p) < 7);
+    for (let pass = 0, more = true; more && pass < 6; pass++) {
+      more = false;
+      for (const id of [...nodes.keys()]) {
+        if (isR(id) || !nodes.has(id)) continue;
+        const p = V.get(id);
+        const e = edges.find((x) => { if (x.a === id || x.b === id) return false; const a = V.get(x.a), b = V.get(x.b); return Math.min(a[0], b[0]) - 3 < p[0] && Math.max(a[0], b[0]) + 3 > p[0] && Math.min(a[1], b[1]) - 3 < p[1] && Math.max(a[1], b[1]) + 3 > p[1] && segD(p, a, b).d < S.weld; });
+        if (!e) continue;
+        const [near] = near7(p, e);
+        if (near && isR(near)) continue;
+        if (near) { // two nodes in one place become one
+          const [k, d] = lanes.has(near) ? [near, id] : [id, near]; if (lanes.has(d)) continue;
+          for (const x of edges) { if (x.a === d) x.a = k; if (x.b === d) x.b = k; }
+          for (const ch of chains) ch.ids = ch.ids.map((q) => (q === d ? k : q));
+          for (const w of nodes.get(d).names) nodes.get(k).names.add(w);
+          nodes.delete(d);
+        } else edges.splice(edges.indexOf(e), 1, { ...e, b: id }, { ...e, a: id });
+        const seen = new Set(); for (let q = edges.length - 1; q >= 0; q--) { const x = edges[q], kk = [x.a, x.b].sort().join('|'); if (x.a === x.b || seen.has(kk)) edges.splice(q, 1); seen.add(kk); }
+        n++; more = true;
+      }
+    }
+    console.log(`${icao}: ${n} welds`);
+  }
+  const endings = S.joinEnds ? loose() : [];
   // a turn is named after the taxiways at its two ends
   const turnNames = new Map();
   for (const ch of chains) if (ch.bypass) { const s = turnNames.get(ch.bypass) || new Set(); for (const id of [ch.ids[0], ch.ids[ch.ids.length - 1]]) for (const n of nodes.get(id).names) s.add(n); turnNames.set(ch.bypass, s); }
@@ -698,24 +797,27 @@ export function build(icao, S) {
   const arpSC = S.arp || [(S.thr[0] + S.thr[1]) / 2, 0], arp = ll(arpSC), sA = wgsScale(arp[0]);
   const EN = (p) => { const [la, lo] = ll(p); return [r1((lo - arp[1]) * sA.mE), r1((la - arp[0]) * sA.mN)]; };
   const node = (id, type, p) => { const [la, lo] = ll(p), [e, n] = EN(p); return { id, type, label: id, latitude: +la.toFixed(7), longitude: +lo.toFixed(7), delta_from_arp_m: { east_m: e, north_m: n }, canvas_normalized: { x: +(0.5 + e / 1000).toFixed(7), y: +(0.5 - n / 1000).toFixed(7) } }; };
-  const N = [node('ARP-1', 'ARP', arpSC), ...RWS.flatMap((r) => r.idents.map((id, i) => node(`THR_${id}`, 'thr', [r.thr[i], r.c])))];
+  const N = [node('ARP-1', 'ARP', arpSC), ...RWS.flatMap((r) => r.idents.map((id, i) => node(`THR_${id}`, 'thr', r.at(r.thr[i]))))];
   for (const id of order) N.push(node(ids.get(id), nodes.get(id).type, nodes.get(id).p));
   for (const g of gates) N.push(node(g.id, 'gate', g.p));
   const len = RWS[0].thr[1] - RWS[0].thr[0];
-  for (const r of RWS) for (const [id, side] of Object.entries(r.papi)) { const a = id === r.idents[0]; N.push(node(`RWY${id}`, 'papi', [a ? r.thr[0] + 300 : r.thr[1] - 300, r.c + (a ? 1 : -1) * side * (r.width / 2 + 20)])); }
+  for (const r of RWS) for (const [id, side] of Object.entries(r.papi)) { const a = id === r.idents[0]; N.push(node(`RWY${id}`, 'papi', r.at(a ? r.thr[0] + 300 : r.thr[1] - 300, (a ? 1 : -1) * side * (r.width / 2 + 20)))); }
   const byId = new Map(N.map((n) => [n.id, n])), E = [];
   const add = (a, b, type, x = {}) => { if (!byId.has(a) || !byId.has(b)) throw new Error(`${icao}: edge ${a} - ${b} (${type}) has no node`); const p = byId.get(a).delta_from_arp_m, q = byId.get(b).delta_from_arp_m, de = q.east_m - p.east_m, dn = q.north_m - p.north_m; E.push({ id: `E-${String(E.length + 1).padStart(3, '0')}`, origin_node: a, destination_node: b, type, leads_directly_to_runway: type === 'rwy_twy', distance_m: +Math.hypot(de, dn).toFixed(2), azimuth_deg: +(((Math.atan2(de, dn) / D) + 360) % 360).toFixed(2), ...x }); };
   const rn = order.filter((id) => isR(id) && (onRw.get(id) || RWS[0]) === RWS[0]).map((id) => ids.get(id));
   for (const r of RWS) {
-    const rn = order.filter((id) => isR(id) && (onRw.get(id) || RWS[0]) === r).map((id) => ids.get(id));
+    const rn = order.filter((id) => isR(id) && (onRw.get(id) || RWS[0]) === r).sort((a, b) => r.rel(V.get(a))[0] - r.rel(V.get(b))[0]).map((id) => ids.get(id));
     const line = [`THR_${r.idents[0]}`, ...rn, `THR_${r.idents[1]}`]; for (let i = 1; i < line.length; i++) add(line[i - 1], line[i], 'rwy_rwy');
   }
+  // taxiways not listed in `taxi`: the width of taxiDef, the surface the map gives most of the taxiway
+  const surf = new Map(); for (const w of src.ways) if (w.aeroway === 'taxiway' && w.surface && w.ref) { const m = surf.get(w.ref) || {}; m[w.surface] = (m[w.surface] || 0) + 1; surf.set(w.ref, m); }
+  function taxiDef(n) { if (!S.taxiDef) return undefined; const m = surf.get(n); return { ...S.taxiDef, ...(m ? { surface: Object.entries(m).sort((a, b) => b[1] - a[1])[0][0] } : {}) }; }
   for (const e of edges) {
     const mid = [(V.get(e.a)[0] + V.get(e.b)[0]) / 2, (V.get(e.a)[1] + V.get(e.b)[1]) / 2];
-    const tn = e.bypass ? nsort(turnNames.get(e.bypass)) : null, T = S.taxi[e.name], wd = e.bypass || (/^NW/.test(e.name) && mid[1] > -245) ? Math.min(...(tn || []).map((q) => S.taxi[q]?.widthM || 23), 30) : (S.widthAt && S.widthAt(e.name, ...mid)) || (T && T.widthM);
+    const tn = e.bypass ? nsort(turnNames.get(e.bypass)) : null, T = S.taxi[e.name] || taxiDef(e.name), wd = e.bypass || (/^NW/.test(e.name) && mid[1] > -245) ? Math.min(...(tn || []).map((q) => (S.taxi[q] || taxiDef(q))?.widthM || 23), 30) : (S.widthAt && S.widthAt(e.name, ...mid)) || (T && T.widthM);
     if (!wd) warn.push(`no width for ${e.name}`);
     const onR = isR(e.a) || isR(e.b), type = e.pad ? (onR && V.get(isR(e.a) ? e.a : e.b)[0] === endS(e) ? 'rwy_twy' : 'cds_twy') : onR ? 'rwy_twy' : (S.pri || []).includes(e.name) || (e.bypass && tn.every((q) => (S.pri || []).includes(q))) ? 'pri_twy' : 'twy_twy';
-    add(ids.get(e.a), ids.get(e.b), type, { taxiway: e.bypass || e.pad || /^APN/.test(e.name) ? '' : e.name, width_m: Math.min(wd, e.bypass ? 23 : 99), surface: e.bypass ? 'asphalt' : T.surface, ...(e.bypass ? { turn: tn.join('–') } : {}) });
+    add(ids.get(e.a), ids.get(e.b), type, { taxiway: e.bypass || e.pad || /^APN/.test(e.name) ? '' : e.name, width_m: Math.min(wd, e.bypass ? 23 : 99), surface: e.bypass ? S.taxiDef?.surface || 'asphalt' : T.surface, ...(e.bypass ? { turn: tn.join('–') } : {}) });
   }
   // the pad joins the runway twice: nearest the threshold the link is a line-up link
   function endS(e) { const id0 = S.pads ? e.pad : S.pad.ident, t = id0 === i0 ? S.thr[0] : S.thr[1]; const r = edges.filter((q) => q.pad === e.pad).flatMap((q) => [q.a, q.b]).filter(isR).map((id) => V.get(id)[0]); return r.sort((p, q) => Math.abs(p - t) - Math.abs(q - t))[0]; }
@@ -735,13 +837,14 @@ export function build(icao, S) {
   for (const a of S.paved || []) aprons.push(a);
   if (S.runways) { // KUL: the map leaves out the pavement between the taxilanes and some stands: one strip per row of stands
     const rows = new Map();
-    for (const g of gates) { const ax = g.side === 's' ? 0 : 1, l = V.get(g.lane), k = [ax, g.nose, Math.round(l[ax] / 12)].join(); if (!rows.has(k)) rows.set(k, []); rows.get(k).push({ o: ax ? g.s : g.c, l: l[ax], p: [g.s, g.c][ax], ax }); }
+    for (const g of gates) if (g.dir) { const l = V.get(g.lane), h = (g.spanM || 65) / 2 + 3, [x, y] = g.dir, q = [g.s + x * 6, g.c + y * 6]; aprons.push({ name: `STAND ${g.id}`, sc: [[l[0] - y * h, l[1] + x * h], [q[0] - y * h, q[1] + x * h], [q[0] + y * h, q[1] - x * h], [l[0] + y * h, l[1] - x * h]] }); }
+    for (const g of gates) { if (g.dir) continue; const ax = g.side === 's' ? 0 : 1, l = V.get(g.lane), k = [ax, g.nose, Math.round(l[ax] / 12)].join(); if (!rows.has(k)) rows.set(k, []); rows.get(k).push({ o: ax ? g.s : g.c, l: l[ax], p: [g.s, g.c][ax], ax }); }
     for (const R of rows.values()) { R.sort((p, q) => p.o - q.o); let run = [];
       const flush = () => { if (!run.length) return; const { ax } = run[0], up = run[0].p > run[0].l, o0 = run[0].o - 30, o1 = run[run.length - 1].o + 30, l = run[0].l, p = up ? Math.min(...run.map((q) => q.p)) : Math.max(...run.map((q) => q.p)); aprons.push({ name: `STANDS ${aprons.length}`, sc: [[o0, l], [o1, l], [o1, p], [o0, p]].map(([o, d]) => (ax ? [o, d] : [d, o])) }); run = []; };
       for (const q of R) { if (run.length && q.o - run[run.length - 1].o > 95) flush(); run.push(q); } flush(); }
   }
   for (const a of aprons) { const f = a.sc[0], l = a.sc[a.sc.length - 1]; if (dist(f, l) > 0.5) a.sc = [...a.sc, f]; } // closed rings
-  const onPave = (P, c) => RWS.some((r) => Math.abs(c[1] - r.c) < 150 && (!S.runways || (c[0] > r.thr[0] - 1000 && c[0] < r.thr[1] + 1000))) || aprons.some((a) => pip(c[0], c[1], a.sc)) || pave.some(([a, b, w]) => P.some((p) => segD(p, a, b).d < w));
+  const onPave = (P, c) => RWS.some((r) => { const e = r.rel(c); return Math.abs(e[1]) < 150 && (!S.runways || (e[0] > r.thr[0] - 1000 && e[0] < r.thr[1] + 1000)); }) || aprons.some((a) => pip(c[0], c[1], a.sc)) || pave.some(([a, b, w]) => P.some((p) => segD(p, a, b).d < w));
   const blocks = [], houses = [];
   const bodies = new Set((S.osmBodies || []).map((b) => b.osm));
   for (const b of src.buildings) {
@@ -753,6 +856,7 @@ export function build(icao, S) {
     const lv = +b['building:levels'] || 0, h = +b.height || (lv ? lv * 3.4 + 0.8 : 0);
     if (b.man_made === 'storage_tank') { blocks.push({ name: '', style: 'nus-tank', height: 11, roof: {}, sc: R([c[0] - O.hu, c[0] + O.hu, c[1] - O.hu, c[1] + O.hu]) }); continue; }
     const look = (S.blockAs || {})[b.id % 1000000];
+    if (look && look.drop) continue; // drawn with the terminal
     if (look) {
       const box = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [c[0] + i * O.hu * O.u[0] - j * O.hv * O.u[1], c[1] + i * O.hu * O.u[1] + j * O.hv * O.u[0]]);
       if (look.hangar) blocks.push({ name: 'HANGAR', style: 'nus-gable', height: look.hangar, roof: { color: 'white', doors: true }, sc: box });
@@ -762,6 +866,10 @@ export function build(icao, S) {
     if (inC(c) && a > 140 && a < (S.maxBlock || 12000)) {
       const box = a > O.A * 0.86, Q = box ? [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [c[0] + i * O.hu * O.u[0] - j * O.hv * O.u[1], c[1] + i * O.hu * O.u[1] + j * O.hv * O.u[0]]) : dp([...P, P[0]], 1.5).slice(0, -1).map((i) => P[i]);
       const hh = h || (a < 350 ? 4.5 : a < 1200 ? 7 : S.maxBlock && a > 6000 ? 13 : 9), tile = hash(b.id) < (icao === 'WADL' ? 0.35 : 0.65);
+      if (S.wall === 'modern') { // Daxing, Dubai, Bangkok: flat pale roofs, big sheds under a low metal gable
+        if (Q.length >= 3) blocks.push({ name: '', style: box && a > 2600 ? 'nus-gable' : 'nus-body', height: hh, roof: { color: a > 2600 ? (hash(b.id) < 0.5 ? 'white' : 'grey') : ['cream', 'concrete', 'white', 'grey'][Math.floor(hash(b.id) * 4)] }, sc: Q });
+        continue;
+      }
       if (Q.length >= 3) blocks.push({ name: '', style: box ? (a < 2600 && tile ? 'nus-hiphouse' : 'nus-gable') : 'nus-body', height: hh, roof: { color: tile ? 'tile' : a > 1200 ? 'white' : 'grey' }, sc: Q });
       continue;
     }
@@ -794,7 +902,7 @@ export function build(icao, S) {
   });
   const housesFile = { icao, iata: S.iata, credit: src.credit, arp: arp.map((v) => +v.toFixed(7)), palette: S.wall, count: kept.length, enc: 'deflate', data: zlib.deflateRawSync(buf, { level: 9 }).toString('base64') };
   // roads, rails, fences and oil palms; a road or rail under the pavement (tunnel) is left out there
-  const under = (p) => pave.some(([a, b, w]) => segD(p, a, b).d < w + 14) || aprons.some((a) => pip(p[0], p[1], a.sc)) || RWS.some((r) => Math.abs(p[1] - r.c) < 110 && p[0] > r.thr[0] - 150 && p[0] < r.thr[1] + 150);
+  const under = (p) => pave.some(([a, b, w]) => segD(p, a, b).d < w + 14) || aprons.some((a) => pip(p[0], p[1], a.sc)) || RWS.some((r) => { const e = r.rel(p); return Math.abs(e[1]) < 110 && e[0] > r.thr[0] - 150 && e[0] < r.thr[1] + 150; });
   const cutUnder = (P) => { // steps of 12 m, the runs in the open
     const out = []; let cur = null;
     for (let i = 1; i < P.length; i++) { const L0 = dist(P[i - 1], P[i]), n = Math.max(1, Math.ceil(L0 / 12)); for (let k = i > 1 ? 1 : 0; k <= n; k++) { const t = k / n, p = [P[i - 1][0] + (P[i][0] - P[i - 1][0]) * t, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * t]; if (under(p)) cur = null; else { if (!cur) out.push(cur = []); cur.push(p); } } }
@@ -811,17 +919,64 @@ export function build(icao, S) {
     if (J.palms) out.palms = J.palms.map((q) => ({ en: thin(q.p.map(sc), 6) }));
     return out;
   };
-  const osmB = (S.osmBodies || []).map((b) => { const w = src.ways.concat(src.buildings).find((q) => q.id === b.osm); if (!w) { warn.push(`no outline ${b.osm}`); return null; } const P = w.p.map(sc).slice(0, -1); return { name: b.name || '', style: b.style || 'nus-body', height: b.height, roof: b.roof || {}, sc: b.box ? R([Math.min(...P.map((p) => p[0])), Math.max(...P.map((p) => p[0])), Math.min(...P.map((p) => p[1])), Math.max(...P.map((p) => p[1]))]) : dp([...P, P[0]], b.tol || 1.2).slice(0, -1).map((i) => P[i]) }; }).filter(Boolean);
+  const osmB = osmBodies();
+  // a stand line drawn only: from the taxilane it leaves (the nearest one, met without a gap) to the stop point
+  const leadIn = (g) => {
+    if (g.full) return g.full; const P = g.line.map((p) => [...p]); P[P.length - 1] = g.p; let best = null;
+    for (const e of edges) { const q = segD(P[0], V.get(e.a), V.get(e.b)); if (!best || q.d < best.d) best = q; }
+    if (best && best.d > 0.3 && best.d < 30) P.unshift(best.q); return (g.full = P);
+  };
+  // the boarding bridges of the stands that are drawn only: the map's own where it has them, else one from the wall ahead to the front left door
+  const bridges = () => {
+    const mapped = src.ways.filter((w) => w.aeroway === 'jet_bridge').map((w) => w.p.map(sc)), free = mapped.filter((P) => !gates.some((g) => P.some((p) => dist(p, g.p) < 34) || P.some((p) => segD(p, g.p, V.get(g.lane)).d < 24)));
+    const W = [...S.buildings, ...osmBodies()].filter((b) => /^ft-/.test(b.style)).map((b) => b.sc), wall = (p) => { let m = { d: 1e9 }; for (const Q of W) Q.forEach((q, i) => { const x = segD(p, q, Q[(i + 1) % Q.length]); if (x.d < m.d) m = x; }); return m; };
+    const out = free.map((P) => (wall(P[0]).d > wall(P[P.length - 1]).d ? [...P].reverse() : P)).filter((P) => P.length > 1);
+    if (S.mapStands.bridges) for (const g of spare) if (g.term !== 'REMOTE' && !/[LR]$/.test(g.ref)) {
+      const [x, y] = g.dir, L = [y, -x], at = (a, b) => [g.p[0] + x * a + L[0] * b, g.p[1] + y * a + L[1] * b], door = at(-7, 7), w = wall(at(6, 24)); // left of the nose
+      if (w.d < 60 && !out.some((P) => P.some((p) => dist(p, door) < 16))) out.push([w.q, at(4, 22), door]);
+    }
+    return out.map((P) => ({ en: P.map(EN) }));
+  };
+  // `ramp`: the paved strip between a terminal and its stands, where the map leaves a gap: one piece per wall, only where an apron follows
+  if (S.ramp) {
+    const flat = aprons.map((a) => a.sc), near = (p) => flat.some((P) => pip(p[0], p[1], P) || P.some((q, i) => i && segD(p, q, P[i - 1]).d < 25));
+    for (const b of osmBodies().filter((b) => /^ft-/.test(b.style))) {
+      const Q = [...b.sc, b.sc[0]], P = dp(Q, 5).map((i) => Q[i]), A = P.reduce((t, p, i) => (i ? t + P[i - 1][0] * p[1] - p[0] * P[i - 1][1] : 0), 0), sg = A > 0 ? 1 : -1;
+      for (let i = 1; i < P.length; i++) {
+        const p = P[i - 1], q = P[i], L = dist(p, q); if (L < 3) continue;
+        const u = [(q[0] - p[0]) / L, (q[1] - p[1]) / L], n = [sg * u[1], -sg * u[0]], at = (a, d) => [p[0] + u[0] * a + n[0] * d, p[1] + u[1] * a + n[1] * d];
+        if (![0.1, 0.5, 0.9].some((t) => near(at(L * t, S.ramp)))) continue;
+        aprons.push({ name: 'RAMP', sc: [at(-14, -12), at(L + 14, -12), at(L + 14, S.ramp), at(-14, S.ramp), at(-14, -12)] });
+      }
+    }
+  }
+  // pavement under the lines of the drawn stands where the map has none
+  if (S.ramp) for (const g of spare) {
+    const P = leadIn(g), on = (p) => aprons.some((x) => pip(p[0], p[1], x.sc));
+    for (let i = 1; i < P.length; i++) {
+      const L = dist(P[i - 1], P[i]); if (L < 0.5) continue;
+      const u = [(P[i][0] - P[i - 1][0]) / L, (P[i][1] - P[i - 1][1]) / L], at = (a, d) => [P[i - 1][0] + u[0] * a - u[1] * d, P[i - 1][1] + u[1] * a + u[0] * d];
+      const bad = []; for (let a = 0; a <= L; a += 4) if (!on(at(a, 0))) bad.push(a);
+      if (bad.length) { const a0 = bad[0] - 9, a1 = bad[bad.length - 1] + 9; aprons.push({ name: 'STAND LINE', sc: [at(a0, -14), at(a1, -14), at(a1, 14), at(a0, 14), at(a0, -14)] }); }
+    }
+  }
+  // the pavement runs on from a taxiway's end to the apron ahead of it
+  for (const e of endings) {
+    const hw = 13, at = (a, d) => [e.p[0] + e.u[0] * a - e.u[1] * d, e.p[1] + e.u[1] * a + e.u[0] * d], on = (a) => aprons.some((x) => pip(...at(a, 0), x.sc));
+    if (on(1)) continue;
+    for (let a = 2; a <= 60; a += 2) if (on(a)) { aprons.push({ name: 'TAXIWAY END', sc: [at(-3, -hw), at(a + 14, -hw), at(a + 14, hw), at(-3, hw), at(-3, -hw)] }); break; }
+  }
   const structures = {
     note: `${S.v || 'v2.0'}: ${S.name} (${icao}) from tools/osm-airports.mjs: OpenStreetMap outlines and roofs measured on Esri World Imagery, in metres east / north of the ARP ("en"). ${RWS.map((r) => `Runway ${r.idents.join('/')} ${r.lengthM} m x ${r.width} m`).join(', ')}; taxiway widths from the owner's brief.`,
-    noseAlongLead: true, cargoVillage: false, ...(S.noBridges ? { jetbridges: { skipStands: gates.map((g) => g.id) } } : {}), ...(S.shore ? { shore: true } : {}), runwayWidthM: { all: S.width || RWS[0].width },
+    noseAlongLead: true, cargoVillage: false, ...(S.noBridges ? { jetbridges: { skipStands: gates.map((g) => g.id) } } : {}), ...(S.shore ? { shore: true } : {}), runwayWidthM: { all: S.width || RWS[0].width, ...(RWS.some((r) => r.width !== RWS[0].width) ? Object.fromEntries(RWS.map((r) => [`RWY ${r.idents.join('/')}`, r.width])) : {}) },
+    ...(spare.length ? { drawnStands: spare.map((g) => ({ name: g.ref, en: dp(leadIn(g), 0.4).map((i) => EN(leadIn(g)[i])) })) } : {}), ...(S.mapStands ? { staticBridges: bridges() } : {}), ...(S.noHull ? { hullAprons: false } : {}),
     stands: Object.fromEntries(gates.map((g) => [g.id, { terminal: g.term, apron: g.apron, ...(g.spanM ? { spanM: g.spanM } : {}) }])),
     aprons: aprons.map((a) => ({ name: a.name, en: dp(a.sc, 1).map((i) => EN(a.sc[i])).slice(0, -1) })),
     buildings: [...S.buildings, ...osmB, ...blocks].map((b) => ({ name: b.name, style: b.style, height: b.height, ...(b.roof ? { roof: b.roof } : {}), en: b.sc.map(EN) })),
     ...ways(),
     tower: { en: EN(S.tower.sc), heightM: S.tower.heightM }, approachLights: S.lights, ...(S.holdM ? { holdM: S.holdM } : {}), ...(S.masts ? { masts: S.masts.map(([name, la, lo, topM, mark]) => ({ name, en: EN(sc([la, lo])), topM, ...(mark ? { mark } : {}) })) } : {}), ...(entries ? { entries } : {}),
   };
-  const thr = Object.fromEntries(RWS.flatMap((r) => r.idents.map((id, i) => [id, ll([r.thr[i], r.c]).map((v) => +v.toFixed(7))])));
+  const thr = Object.fromEntries(RWS.flatMap((r) => r.idents.map((id, i) => [id, ll(r.at(r.thr[i])).map((v) => +v.toFixed(7))])));
   const stats = { curve: stat, nodes: N.length, edges: E.length, stands: gates.length, blocks: blocks.length, houses: kept.length, mapped: houses.length - filled, filled, shortest: Math.min(...E.map((e) => e.distance_m)), runwayM: r1(len), warn };
   return { graph, structures, thr, arp, housesFile, stats, frame: { sc, ll, EN } };
 }

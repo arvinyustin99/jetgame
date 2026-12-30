@@ -89,7 +89,11 @@ export class Controls {
         game.toast(r.why, 'warn');
     } else {
       game.input.airbrake = game.input.airbrake > 0.5 ? 0 : 1;
-      game.toast(game.input.airbrake > 0.5 ? 'Speed brake EXTENDED' : 'Speed brake retracted');
+      const out = game.input.airbrake > 0.5;
+      if (out && ac.canReverse(game.input.throttle)) {
+        game.input.throttle = 0; // so the engines stay at idle once the reversers have closed
+        game.toast('Speed brake EXTENDED · reverse thrust');
+      } else game.toast(out ? 'Speed brake EXTENDED' : 'Speed brake retracted');
     }
   }
 
@@ -135,7 +139,8 @@ export class Controls {
   }
 
   // On the way in, each once a flight: normal time at the first STAR point; and where the autopilot must let go before
-  // the ILS, its warble and normal time. Not for a flight the autopilot flies from gate to gate.
+  // the ILS, its warble and normal time (no warble when the player has switched it off before: mission.offByHand). Not for
+  // a flight the autopilot flies from gate to gate.
   checkArrival() {
     const { game } = this;
     const m = game.mission;
@@ -153,7 +158,7 @@ export class Controls {
     if (final < 0 || (m.boxIdx < 1 && m.stage.start.type !== 'air') || this.autopilotLeft() > 0) return;
     m.handedBack = true;
     if (whole || m.boxIdx > final) return; // already past it: a flight that starts on the final
-    game.audio.autopilotOff();
+    if (!m.offByHand) game.audio.autopilotOff(); // switched off by the player before: the sound was heard then
     const fast = game.timeScale > 1;
     game.timeScale = 1;
     game.toast(`ILS final in ${HAND_BACK} seconds: you have control${fast ? ' · time ×1' : ''}`, 'warn');

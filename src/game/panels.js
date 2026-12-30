@@ -4,6 +4,7 @@ import { fmtClock } from '../career.js';
 import { FLAP_POS, FLAP_NAMES } from '../flight.js';
 import { fmtDist } from '../hud.js';
 import { advise } from '../advisor.js';
+import { LIGHTS, LIGHT_LONG, LIGHT_NAMES, packLights } from '../auto-lights.js';
 import { $ } from './dom.js';
 
 export class Panels {
@@ -68,6 +69,7 @@ export class Panels {
     this.adviceT = (this.adviceT || 0) + 1;
     if (this.adviceT % 6 === 0) this.updateAdvice();
     this.updateLevers();
+    this.updateLamps();
     this.updateGearAndFlaps();
   }
 
@@ -120,7 +122,7 @@ export class Panels {
     $('#lv-thr .lv-fill').style.height = `${thr}%`;
     $('#lv-thr .lv-handle').style.bottom = `${(thr / 100) * 100}px`;
     $('#lv-thr .val').textContent = `${thr}%`;
-    $('#n1').textContent = `N1 ${n1}%`;
+    $('#n1').textContent = `${ac.reversing ? 'REV' : 'N1'} ${n1}%`;
     const ab = Math.round(game.input.airbrake * 100);
     $('#lv-brk .lv-fill').style.height = `${ab}%`;
     $('#lv-brk .lv-handle').style.bottom = `${(ab / 100) * 100}px`;
@@ -128,9 +130,29 @@ export class Panels {
     $('#lv-brk .lbl').textContent = 'SPD BRK';
     const pb = $('#bt-pbrk');
     const canPark = m.phase === 'PARKING' && m.docking && m.docking.inArea;
-    pb.querySelector('span').textContent = canPark ? 'PARK' : game.input.airbrake > 0.5 ? 'OUT' : 'IN';
+    pb.querySelector('span').textContent = canPark ? 'PARK' : ac.reversing ? 'REV' : game.input.airbrake > 0.5 ? 'OUT' : 'IN';
     pb.className = 'sysbtn small2 ' + (canPark ? 'green' : game.input.airbrake > 0.5 ? 'amber' : '');
     $('#bt-brake').classList.toggle('on', game.input.brake > 0);
+  }
+
+  // the row of the aircraft's lights above the levers (auto-lights.js)
+  updateLamps() {
+    const row = $('#lamps'), on = this.game.ac.lights || {};
+    if (!row.children.length)
+      for (const k of LIGHTS) {
+        const s = document.createElement('button');
+        s.textContent = LIGHT_NAMES[k];
+        s.title = `${LIGHT_LONG[k]}: click to switch`;
+        s.addEventListener('click', () => {
+          s.blur(); // so the Space key stays with the speed brake
+          this.game.playerAircraft.toggleLight(k);
+        });
+        row.appendChild(s);
+      }
+    const now = packLights(on);
+    if (now === this._lamps) return;
+    this._lamps = now;
+    LIGHTS.forEach((k, i) => row.children[i].classList.toggle('on', !!on[k]));
   }
 
   updateGearAndFlaps() {

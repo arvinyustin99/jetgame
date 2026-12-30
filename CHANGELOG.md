@@ -6,6 +6,237 @@ v1.0–v1.3 were written up after the fact from the project's own docs (`OPTIMIZ
 
 ---
 
+## v2.2 — Arc turns on every flight, and light switches (2026-12-30)
+
+The arc turns of the v2.1 test now fly everywhere. How they work is written under v2.1.
+
+**Asked for**
+
+1. Arc turns on every flight and in every mode. On the map: no dotted corner for arcs wider than 6 NM; the waypoints as small circles without names instead of pulsing rectangles, white ahead (the next one larger), green passed, red missed by more than 2 NM.
+2. The aircraft's lights can be switched with a click; the system takes them over again at the next phase of the flight.
+3. Fix the flights that hit the ground: KNO - GNS and PDG - GNS to runway 09, and the PDG landing on 15.
+4. KNO runway 23: SUNTO back where it was and TOBAK gone, so the turn onto the final is 90° again.
+5. TEGAR (CGK) back where it was as well.
+
+**Arc turns** (`src/arcs.js`, `src/arc-route.js`, moved out of `src/arc-test/`)
+- **On every flight:** Pilot Mode and all scenarios fly the arcs now (`Mission`: `new ArcRoute`), as tried out in v2.1. Flown by the autopilot in a simplified check without pictures: 940 flights, every route variant and every take-off and landing scenario with the ATR 72, 737-800 and 777-300ER. 894 passed every waypoint and box.
+  - 42 missed one or two points, nearly all by height: mostly the ATR 72, which cannot climb fast enough after some take-offs (HLP: RUGVO, ISNED, IDRIN, KIKIB; also OSPEG, PW, RUSBU). Jets: IBIVA (SIN - UPG), CA (KJT - SIN / KUL), KECAP (KJT 32), KK896 (KUL 14L).
+  - 3 flew into terrain, with the code before this change too: KNO - GNS and PDG - GNS to runway 09, PDG landing 15 from JAMIS. Fixed, see below.
+  - KNO - DPS with the ATR 72 ran past the check's limit of 5 hours.
+- **Made to fit the real routes:** waypoints less than 0.5 NM apart count as one corner (CGK 25R). The first approach box is dropped when it is too close or would need a turn back (KJT 32, HLP 06). Before the turn onto the final the autopilot follows the slope to the first box, not the glide path (MDC 36: it flew into the hills). Jets may climb at 3,500 and descend at 3,200 ft/min to make the heights. It never slows below 1.4 times the stall speed. A waypoint is only skipped for a later one within 2 NM.
+- **Map:** waypoints are circles without names (`DOT`, `DOT_NEXT` in `src/minimap.js`): white ahead, the next one larger, green passed, red missed. No dotted corner where the radius is over 6 NM (`FAR_CORNER`). The arrow at the edge of the map is white and has no name either.
+- A waypoint counts within 2 NM to either side of its gate (v2.1: 0.5 NM), at the usual height; approach boxes keep their width.
+- The card "TEST · Arc turns" is still in the list (`src/arc-test/`, TEMPORARY). To remove it: set `ARC_TEST` in `card.js` to false, or delete the folder and the lines marked "arc-test". The arcs stay.
+
+**No more flights into the hills**
+- **GNS:** landings on 27 only (`LANDING_ONLY`), as in reality. West of the field the ground reaches up to 78 ft above the 3° path to 09. Route 02 of KNO - GNS and PDG - GNS is gone; take-offs still use both ends. GNS has a landing scenario on 27 now.
+- **PDG landing 15 from JAMIS:** the 118 NM leg over the mountains had no step. Landing scenarios now get the same check for high ground as the routes (`terrainFloors` in `buildCustomStage`): RANAH at 8,500 ft, as on KNO - PDG, at least 1,800 ft clear. One other changed: BDO landing 29, RIFKA 5,700 instead of 5,200 ft.
+- 23 autopilot flights (all GNS routes, every PDG landing with three types, the BDO landing): all landed, every point passed.
+
+**KNO runway 23 as charted again**
+- SUNTO is back at its published place (034125.10N 0991033.60E) and the invented TOBAK is gone. They had split the 91° turn at HORAS into three, for the old autopilot; the arc turns fly it in one. All arrivals to 23 over ELMOM are shorter this way and nothing else changed. Also in `jetline-data`.
+- **TEGAR (CGK)** has its published place again (055740.70S 1070604.80E) in `airnav/WIII.csv`, also in `jetline-data`. No flight changes: the newer charts use RUTGU instead, at that same place, so the arrivals to 25L already flew it.
+
+**Aircraft lights by hand** (`AutoLights.toggle`, `src/auto-lights.js`; `src/game/panels.js`)
+- A click on a light in the row above the levers switches it. It stays so until the flight enters its next phase; then every light is automatic again. A light switched on by day works too (the logo light at full strength).
+
+**Verified**
+- `tools/test-arc-turns.mjs` (geometry, joining the line), `test-auto-lights.mjs`, `test-autopilot-window.mjs`, `test-descent-speeds.mjs` and `test-reverse-thrust.mjs` pass.
+- All arrivals to KNO 23 and CGK 25L with the ATR 72, 737-800 and 777-300ER in the scenarios, and the routes there: all landed. In the real web game PKU - KUL, KUL - KNO, SIN - KNO, SUB - CGK, KNO - GNS, PDG - GNS and landings on PDG 15, GNS 27, KNO 23 and CGK 25L: every point passed.
+
+**Known limits**
+- The ATR 72 cannot reach the height of some waypoints after take-off (see above); those show red.
+- Tested with the autopilot, not by hand. The light switches were not clicked in the Mac app.
+
+---
+
+## v2.1 — Five airports abroad, a new sky, music, reverse thrust, and arc turns on trial (2026-12-29)
+
+Everything since v2.0 was committed on 26 December. It was listed under v2.0 while in progress; numbers 1 to 40 below were 31 to 70 there.
+
+**Asked for**
+
+1. At the STAR: the autopilot's disengage sound three times, and time back to x1.
+2. The autopilot flies from waypoint to waypoint instead of along the drawn line, lets the speed run up to 30 % over, and turns with the rudder's help.
+3. Oil palm estates are patterned blocks 5 m high instead of single trees, and building faces nobody can see are left out: a picture at KUL has 0.9 million triangles instead of 5.4.
+4. New background music, made for the game: menu, taxi, climb, three cruise pieces (sunrise, noon, afternoon to night), descent and results. Silence for take-off, final approach and landing.
+5. Flights available until 22:00 UTC+7.
+6. The two weather modes made anew. Fair: few to scattered, high and thin (cirrus, cirrostratus with a halo, cirrocumulus) with small flat cumulus, crisp sun, azure sky. Cloudy: 75-100 % cover, dark and monstrous.
+7. The high clouds spread at random instead of in a pattern (Wang tiles), and a smooth change from thin cloud to cumulus.
+8. The high call of the autopilot's disengage sound three times instead of once.
+9. Autopilot available from the first waypoint after take-off until 20 seconds before the final approach on the ILS.
+10. Landing video: aircraft 48 % of the width at first, 24 % at touchdown and until it has passed the camera, 50 % at the end; with the aircraft's sound and an artificial Doppler effect.
+11. Roll and rudder: about 0.1 s delay, fade in, much faster fade out, both longer the longer the key is held.
+12. Vertical speed calculated every 2 s at x1, 4 s at x2, 8 s at x4 (the request said x2 twice).
+13. Brake friction coefficient 25 % lower.
+14. Cloudy: gaps, a more random layout with Wang tiles, half as dense at cruise, denser on the way down from 20,000 to 10,000 ft; then the look of a photograph taken from a cabin window.
+15. The sun must not outshine the view with a very large white circle in the morning.
+16. The massive cloud only in certain regions, 40 % of the journey, because it is costly.
+17. A catchy morning piece for Scenario Mode.
+18. New music for the three cruise pieces: catchy, easy to remember, a bit enthusiastic.
+19. PDG / WIEE and SIN / WSSS revamped: terminals and the buildings in and around them like the real ones, also seen from the side; about 240 stands drawn at Changi with only the chart's own in use; the Jewel's dome drawn completely.
+20. BTJ / WITT with its supplied SIDs and STARs, imaginary waypoints for "HDG 169 TILL 1500", daily flights BTJ - KNO and BTJ - CGK. SBG / WITN: runway 1,850 x 30 m, taxiways 23 m, landings on 28 only by a curve from the south, take-offs on 10 only, turboprops from BTJ on Saturdays at noon and Sundays at sunset.
+21. KARBO (KUL): the speed fell to 240 kt before it and then rose to 280 kt. Fix the restriction.
+22. The autopilot's disengage sound remade from the recording: its pattern was wrong (this replaces 8).
+23. Beijing Daxing (PKX / ZBAD), Dubai (DXB / OMDB) and Bangkok Suvarnabhumi (BKK / VTBS), in the Airport scenario only: terminals like the real ones down to the walls, jet bridges, glass and roofs; pavement, unbroken taxi lines, night lights and full ILS approach lights.
+24. The autopilot's disengage sound: the chime once, then the three clicks lower, at the recording's speed, and every time the autopilot is switched off (also with O; this replaces 1's three times).
+25. FLZ: departures always from RWY 30 and arrivals always to RWY 12, for a much shorter taxi.
+26. Landing video sound: heard from a real distance instead of next to the recorder, with a little wind, passing cars and another aircraft.
+27. Hong Kong (HKG / VHHH) and the old airport at Kai Tak as it stood in 1998, in the Airport scenario only. Kai Tak has a made-up name and codes: Lion Rock International (LRK / VHLR). Terminals after photographs, the harbour and the mountains, about 21,000 buildings of the real city (most of them in Kowloon) with streets, shop signs and night lights, and the curved final to runway 13 at the painted checkerboard hill. The procedures are invented.
+28. Brake friction coefficient 40 % lower (`muBrake` 0.315 to 0.189, Cessna 0.2625 to 0.1575). Full brakes, spoilers and idle from VREF, worked out: 737-800 743 to 1,116 m, 777-300ER 760 to 1,147 m, ATR 72 418 to 637 m, Cessna 156 to 231 m.
+29. Eight aircraft lights that switch themselves (`src/auto-lights.js`): NAV always, steady; beacon with the engines running; strobes on the runway and in the air; taxi light while taxiing by day and night, off after 4 s at a stop; landing lights for take-off, landing and below 10,000 ft; runway turnoff lights to both sides at night; logo light as before; a soft cockpit glow at the gate at night. A small row above the levers shows which are on. They replace the blinking wingtips of v1.12. Test: `tools/test-auto-lights.mjs`.
+30. 787-8 cockpit windows redrawn after photographs: one band of four panes with thin posts, higher and larger, the side window ending in a point. Two hairline cracks in the hull beside the windshield are closed.
+31. Sun on the aircraft (`src/aircraft-sun.js`): a lit and a shaded side, a glint that moves over the skin and the glass, the shadow of body, wings, tail and engines on the aircraft itself, and a ground shadow that points away from the sun and grows long when it is low. Under a cumulonimbus or its anvil the aircraft lies in shade; inside the anvil too. Cost on an M1 Pro at 720p: 0.1 to 0.5 ms a frame, 8 MB.
+32. Smooth clouds at every height: above 1,500 ft they were part of the coarse picture of the world (down to a quarter of the resolution, in hard blocks). They are now a layer of their own (`CLOUD_LAYER`, `src/game/world-view.js`), drawn over the world at full resolution from a picture of 34 % of its size, spread by a round, smooth filter (`SOFT` in `src/cumulonimbus.js`). The dots and contour lines on near clouds are gone: a ray now always finds the surface closely (`src/cufields.js`). The land keeps its pixels.
+33. Faster airports, BKK, HKG and LRK most: parked aircraft at other airports are no longer in the scene (18,400 of 19,500 objects that three.js walked through for every picture, about 2.4 ms), the parked ones have a near and a far version (`src/simplify.js`), and Kowloon leaves out roof huts from 2.5 km and low buildings from 9 km. 45 m over the stands: BKK 6.7 to 3.8 ms, HKG 7.3 to 4.5 ms, LRK 9.4 to 6.5 ms (M1 Pro, 720p). Loading takes 0.4 s longer, once.
+34. Mac app: the first aircraft no longer gets black wings and a black tail.
+35. The real town all the way from Chek Lap Kok to downtown Hong Kong (OpenStreetMap): about 17,000 more buildings (37,700 now) on Tsing Yi, Ma Wan, in Kwai Chung, Tsuen Wan, Sham Tseng, Discovery Bay and north-east Lantau, all of Central and Wan Chai, and their streets. Four bridges (`src/hk-bridges.js`): Tsing Ma, Kap Shui Mun, Ting Kau and Stonecutters, with real tower heights and spans; road heights, widths and Ting Kau's tower places are estimated. Buildings without a height on the map take their neighbours'. Flights at HKG show today's downtown (ICC, IFC 2, Stonecutters), flights at LRK the one of 1998. Quays and container yards are no longer painted as water (`tools/far-shore-cover.mjs`).
+36. A temporary scenario to test an idea: waypoints as the corners of an arc instead of boxes to fly through; also PKU - PDG by runway 15, which has tight turns.
+37. Reverse thrust: after touchdown the speed brake (Space, or R) also opens the thrust reversers. On the jets the back of each engine cover slides open and shows the vanes that turn the air forwards; the engines go to 72 % N1 with a loud, harsh, tearing roar, and the picture and the instruments shake hard. Below 40 kt the engines slow down and the covers close. The roar follows the deceleration (measured by cross-correlation: 0.05 s apart at most) and is in the landing replay and its video too. A 737-800 with full brakes stops in about 950 m instead of 1,370 m. The turboprops turn their blades instead (no cover to open), the Cessna has none. Also: when you have switched the autopilot off yourself, its sound is not played again before the final approach.
+38. Reverse thrust turned down: the roar to 40 % of its level (-8 dB), the landing video to half. The shaking 80 % smaller (at most 0.4° instead of 2°, the instruments too) and slower: like flying through cloud, about a third quicker.
+39. Reverse thrust another 70 % quieter to the ear on the jets (10 dB, measured in the game's own mix with A-weighting; about 7.5 dB on the ATRs): the roar lower and the engines held back while they push backwards. The shaking 70 % smaller again (at most 0.12°), at 3 swings a second. The landing video quieter to match.
+40. Two more cameras for the landing replay (`src/replay-spots.js`): 200 m from the runway's edge and about 500 m past the PAPI lights, and at the closest terminal building, 14 m up. Both pick a place that sees the landing past buildings and hills (checked at all 116 runway ends). The sound in the replay follows the distance to the camera: quieter and duller further away. Save video takes the ground camera being watched, with the sound as heard there.
+41. Arc turns, sharper than 120 degrees: after the waypoint one arc of about 1 to 1.5 NM until the next waypoint is dead ahead, then straight to it on a new bearing, not back onto the drawn line.
+42. Arc turns: the radius depends on the aircraft's current speed, or on the speed restriction of the waypoint before the turn. Flown with a turboprop, a narrow-body and a wide-body.
+43. The landing recorded from 5 NM before the threshold again (v2.0: 0.7 NM).
+44. Reverse thrust no longer sounds like wind slicing the air: the torn, bright roar is now a deep, soft rush that only swells a little (25 dB less at 2 to 4 kHz, nothing above about 1 kHz to speak of, no bursts 27 to 70 times a second). The airflow in flight and in the landing video is lower in pitch too. The engines themselves are unchanged.
+45. Reversers seen close up (`src/reverser.js`), all 11 jets: when the cover slides back, the pipe inside is no longer torn into teeth (whole surfaces move or stay, not single triangles); the ring of vanes follows the cowl's outline without zigzags (757, 787); on the 737-800 the plate below the engine ends level with the cowl instead of sticking out like a torn piece. On the 737-800 the outer half of the left engine's cover now opens too (that engine sits 8 cm further out in the model).
+46. The back of the engines of the 737-800, 737 MAX 8, 757 and TriStar (all three engines) in used metal after photographs (`src/burnt-metal.js`): a warm grey pipe with rows of rivets and seams, a tan, heat-stained cone (737s), black only deep in the ducts; on the MAX also dark grey teeth and rust-brown stains low on the mount. They were plain white, grey or in the cowl's colour; a first version was too dark. Light thrown back by the pavement brightens it in the wing's shadow. Inside the engines of both 737s the light fades with the depth behind the opening; the tips of the MAX's teeth slide back with the cover. A turbine face closes the pipe of the 737-800, through which one saw the sky.
+47. Arc turns: the path as a solid white line on the minimap, the gate just before the arc with the heading, altitude and speed marks on it, the arc from the current airspeed, and an autopilot that joins and follows the line gently, like a damped spring.
+48. Mac app: the Mac got warm on FLZ - GNS in Cloudy. Find out why and make it cooler.
+49. 737 MAX 8: the long grey bar in front of the nose gear in the belly camera is gone (a blade antenna of the model, right before the camera).
+
+**Airports** (`tools/osm-airports.mjs`)
+- **PKX, DXB, BKK (Airport scenario only):** they lie on their own sheets far off the map (`FAR` in `src/geo.js`), with measured ground heights and land colours, their own time zone, and no Pilot Mode routes. Runways, taxiways and stands from OpenStreetMap (`tools/far-airports.mjs`, `tools/far-osm.mjs`); concrete runway at Daxing, displaced thresholds at Dubai. PKX 11L is for take-off only and 29R is not offered.
+- **Their terminals** (`src/far-terminals.js`): Daxing's five-armed roof with the glass spine and star, Dubai's Concourses A to D and Terminals 1 and 3, Suvarnabhumi's vaults, main roof and SAT-1, the towers and car parks. Every jet bridge reaches the wall. Heights are ESTIMATED where no source gives them.
+- **Their taxi lines** (`src/taxi-lines.js`): the double edge line follows the outer edge of all the pavement together, so it closes round every island; centre and stand lines meet in curves. Loose line ends: PKX 266 to 11, DXB 195 to 11, BKK 126 to 8; the rest are taxiways that really end on an apron, and a few stand lines.
+- **Their approach lights:** full precision rows with side rows, crossbars and flashers on every landing runway, touchdown zone and centre line lights, PAPI.
+- **Their SIDs and STARs are INVENTED** (`tools/far-procedures.mjs`), because the real charts are not free: 250 kt, gentle turns. Supplied charts replace them.
+- **Taxi routes there** avoid turns over 100 degrees (`NO_HAIRPIN` in `src/ground-routing.js`): the X-shaped rapid exits led into a hairpin off the pavement.
+- **BTJ charts, SBG rules:** a chart node "HDG nnn TILL hhhh" becomes a fix (WITT: TT1500, TT2000) where a climb of 8.1 % from the start of the take-off run reaches that height (2.9 and 3.9 NM); its box sits exactly at the height (`tools/procedures/build-data.mjs`). BTJ - KNO over OPUNG or AVDIN / DUAMO, BTJ - CGK on T5 or W12, CGK - BTJ on T10 or W12 (files 68 and 69). SBG: `TAKEOFF_ONLY`, a 3 NM curve onto the final of 28 at 4 NM, only turboprops on the stands; KNO - SBG is no longer flown. The 18 points TT406 to TT503 come from the owner's list of magnetic bearings and distances (variation 0.6 W, as on the runway: TT501 to TT503 fall on the centre line of 17, TT503 at 1.5 NM). TT421 is over the airport, so a departure that turns back more than 135 degrees gets three more imaginary points round a 2.5 NM turn (TT1500A to C). Autopilot flights both ways on every pair: all to the stand, no penalties.
+- **Descent:** a STAR limit "above" that the smooth descent would pass more than 500 ft low now holds the descent up (`smoothDescent`, `src/routes.js`): KNO - BTJ crosses TT413 at FL150 and TT425 at FL110. Elsewhere only YIA - HLP 02 and DPS - HLP 02 change, OBDOM 100 ft higher.
+- **Speeds at the approach entry** (`planDescent`, `src/routes.js`): the last fix before the final kept the speed of its first, higher altitude. KARBO and AREBU (KUL) asked 280 kt at about 6,000 ft after 235 kt at the fix before; now 220-250 kt. ANRAP (HLP) keeps its charted 170 kt maximum. In airport scenarios the added boxes that turn onto final keep the limit of the last charted fix (24 arrivals went back up to 250 kt). `tools/test-descent-speeds.mjs` checks 289 flights and 246 scenario arrivals.
+- Map of all departures and arrivals of BTJ: `preview/v2.0/btj-procedures.html`.
+- **PDG rebuilt from the map** (`tools/osm-airports.mjs` WIEE, `src/landmark-buildings.js`): the terminal under its brown and slate *gonjong* roofs with their horns, kerb wings on round columns with timber ceilings, the gate corridor on stilts, the station with its covered walkway, tower, hangars, fuel tanks, offices, car park, ring road and garden, woods and 2,577 real houses. 9 stands, 6 with bridges. The runway lies about 130 m further along than before: the old threshold of 15 did not fit the map or the satellite view, and the eight routes from and to PDG start and end at the new ones.
+- **SIN rebuilt from the map** (`tools/sin-map.mjs`): Terminals 1 to 4 on their real outlines with their own facades (banded concrete piers at T1 and T2, glass halls at T3 and T4), T3's louvred kerb roof on tall columns, T2's row of glass kerb roofs, solar roofs and roof lights; the 80 m tower with its ribbed bowl; Jewel as a complete oval glass dome with ribs from the ground to the rain funnel; hotel, car parks, cargo halls, hangars, tanks, main roads and the Skytrain. The supplied chart file is unchanged. 206 more real stands are painted with 49 folded bridges but not used; the chart's 72 gates stay in use, 26 of them stop 0.5 to 21 m earlier on their own lead-in lines so that the nose clears the real walls.
+
+**Controls**
+- **Wheel brakes:** friction 25 % lower on every type (`muBrake` 0.42 to 0.315, Cessna 0.35 to 0.2625). Full brakes, spoilers and idle from VREF, worked out: 737-800 595 to 758 m, 777-300ER 608 to 775 m, ATR 72 332 to 425 m, Cessna 127 to 161 m.
+- **Roll and rudder answer through the air** (`AirControl` in `src/input.js`; keys, stick and pad): 0.1 s after the key the effect builds up smoothly (90 % after about 0.45 s when held); let go, it dies away about twice as fast or faster (0.08 to 0.2 s). The longer the key is held, up to a second, the longer both take. Pitch and the autopilot are unchanged. Test: `tools/test-air-control.mjs`.
+- **Autopilot (O, Mac app)** is available from the first waypoint passed after take-off until 20 seconds before the first point of the ILS final (before: only between the SID and the STAR). There it lets go: the disengage sound (`src/autopilot-horn.js`: the chime of three warbling calls once, a pause, three hard clicks at the chime's low tone, 2.8 s, with the times and levels measured in the owner's recording) — also each time O switches it off — and normal time, once a flight (`Controls.autopilotLeft`, `checkArrival`; the web game plays the same cue there). At the first STAR point the time goes back to x1; Z works again afterwards. Not when the autopilot flies the whole flight.
+- **Autopilot** (`src/autopilot.js`):
+  - It heads straight for the next waypoint from wherever it is and no longer goes back to the drawn line. Only a waypoint too close to turn onto is still reached along its line.
+  - Up to 30 % over the target speed it only eases the thrust; the speed brake comes out beyond that, or 8 kt below the aircraft's own limit (maximum speed, flaps, gear). The last waypoint before the approach and the approach itself keep their speeds.
+  - Turns: up to 60 % rudder into the turn, with opposite aileron against the roll it causes. Bank 25 to 30 degrees at most (was 30 to 40).
+
+**Routes**
+- **FLZ runways:** take-offs on 30 and landings on 12 only, on every flight and in the Airport scenario (`TAKEOFF_ONLY`, `LANDING_ONLY` in `src/config.js`; enroute files 49, 50 and 53). The apron is beside the 30 end. PDG - FLZ comes in over the coast with a right curve of 3 NM radius onto the 12 final; FLZ - PDG turns left over the coast after take-off (fixes FICTIONAL).
+
+**Music** (`tools/music/`, `src/music.js`, `src/game/sound-settings.js`; Mac app: `js/app/music.js`, `MusicPlayer.swift`)
+- Eight original pieces of 85 to 160 s, written note by note and computed without samples (`node tools/music/songs.mjs` checks the notes, `node tools/music/render.mjs NAME` makes `assets/music_NAME.m4a`), all at -17 LUFS.
+- A ninth piece, "Good Morning, Tower" (`scenario_morning`, 126 s, 122 bpm): a whistled hook over claps, congas, steel drum and electric piano. It plays through a scenario started before 11:00 (dawn, sunrise, morning), from the gate to the final approach; take-off, final approach and landing stay silent.
+- The three cruise pieces were written again with short hooks that come back: "Window Seat" (sunrise, 140 s, 96 bpm, flute), "Blue Above" (noon, 137 s, 126 bpm, synth and steel drum) and "Golden Hour" (evening, 153 s, 88 bpm, saxophone, steel drum and claps). The game carries only these; the first three are no longer in it.
+- The cruise piece follows the sun's clock: sunrise from 04:30, noon from 09:00, evening from 15:00 through the night.
+- Both games ask the same rule (`musicTrack`). Fixed: on a short flight that never reaches its planned level (KUL - KNO: FL240 planned, 22,700 ft reached) the climb music played until the approach in the browser.
+- The pieces repeat without a gap: decoded and looped between exact samples in the browser (opened from disk, an `<audio>` element plays them, with a small gap).
+- The music drops to 40 % while a callout is spoken.
+- The owner's mp3 files are unchanged and play only if a piece is missing. The Mac app's six earlier pieces are gone.
+
+**Sound of the landing video** (`src/flyby-sound.js`)
+- The aircraft sounded close all the time: no change within 110 m, a gentle fall beyond it, and the whole track lifted until the approach was loud.
+- Loudness now follows a polynomial of the distance, 1 / (1 + 0.6x + 0.03x²) with x = distance / 200 m: -2 dB at the pass, -14 dB at 1 km, -24 dB at 3 km, -39 dB at 5 NM. One level for the whole video, set by the pass.
+- Also with distance: duller, coming and going with the air, more echo of the airfield; and the copy of the sound that the ground sends back. The Doppler effect is unchanged.
+- Quietly behind it: gusts of wind with lulls (no steady hiss), one or two passing cars, another aircraft about 1.6 km away. They differ from landing to landing.
+
+**Last departure** (`src/routes.js`)
+- Every airport with routes has one more flight a day, at 22:00 UTC+7 (23:00 on the clock of a UTC+8 airport), numbered JL 3xxx. Before, the last one left at 20:30 local time.
+- An airport whose routes all run at fixed times (Manado and its islands) takes one of those routes, with its own aircraft types.
+- Checked in Node over 120 days at 25 airports: one late flight on each of 3,000 boards, always the last, with an aircraft the runways take; all other departures unchanged.
+
+**Bali** (`src/corridor.js`, `tools/corridor.mjs bali`, `tools/regions.mjs bali`, `tools/lakes-west.mjs`)
+- The whole island with Nusa Penida and the tip of Java, as from Bekasi to Bandung: heights every 90 m (8.03-8.89 S, 114.40-115.74 E) instead of 800 m, and land cover every 50 m from Sentinel-2 (8.04-8.88 S, 114.42-115.73 E). Clouds left in the picture over the western forest are taken out.
+- The shore from OpenStreetMap, with beaches: white sand in the south and on Nusa Penida, black elsewhere.
+- Agung and Batur with their craters, a light column of steam each, and Batur's lava field. The lakes Batur, Beratan, Buyan and Tamblingan with their real shores.
+- The Bali Mandara toll road over the bay: the part DPS already had, now joined to the roads on both shores and with lamps by night (deck heights ESTIMATED: 5 m); the trunk roads, 770 km of single lines in all; 1,549 hotels, malls and halls at their mapped places (heights ESTIMATED where the map gives no floors).
+- Bali and Priangan share one texture unit (`shareUnits` in `src/landcover.js`), as a shader has only 16.
+- The boxes of all DPS routes are unchanged. The game file grows by 1.6 MB.
+
+**Landing replay** (`src/landing-replay.js`, `src/video-file.js`; the approach chart `src/replay.js` is gone, its one-line summary stays)
+- **Recording:** 30 samples a second from 5 NM before the threshold until 10 s after the aircraft has slowed below 30 kt; after a go-around only the last approach counts. About 0.4 MB, in memory only.
+- **The PAPI view zooms by itself** (`plannedZoom`): 48 % at first, from 26 s before touchdown out to 24 %, reached 1.5 s before; it stays there until the aircraft has passed the camera, then goes in to 50 % at the end. Turning the zoom in the replay takes over; choosing the view again gives it back. The video always has the planned zoom.
+- **Sound of the video** (`src/flyby-sound.js`), worked out from the recording: the aircraft's own engine voice with the recorded thrust, the air, the gear, the wheels and the tyres at touchdown. For each of the 31 samples a second the distance to the camera gives the moment its sound arrives (343 m/s); played along those moments it is higher while the aircraft comes nearer (x1.27 at 140 kt) and lower after the pass. Farther away it is quieter (less than in reality, so the approach can be heard) and duller. The replay on the screen keeps the ordinary sound.
+- **Video:** the PAPI view as an H.264 .mp4 with AAC sound, 1280 x 720, 30 pictures a second, drawn picture by picture. Afterwards, or when the results are left, the samples, the encoder and the file data are dropped. The Mac app writes it with its own encoder (`Sources/Video`) to Movies/JETLINE.
+
+**Weather** (`src/fairsky.js`, `src/wangtiles.js`, `src/cufields.js`, `src/skylayers.js`, `src/world.js`)
+- **Fair:** hair-like cirrus and a thin cirrostratus veil with a faint 21.8° halo at 39,500 ft, rippled cirrocumulus at 27,500 ft, small flat cumulus at about 4,000 ft. About a fifth of the sky is covered (10-90 % of places: 9-37 %). The sun's disc is never covered; the sky is deeper blue and the sun brighter in the morning, at noon and in the afternoon. The old night deck of Fair (`CloudDeck`) is gone.
+- **Cloudy:** the thick low cloud now closes about 88 % of the map (before: a field in half of the squares, about 15 %). It is stratocumulus (top 6,500 ft), congestus towers up to 17,500 ft, rows of radiatus, or nimbostratus (top about 14,500 ft). Cumulonimbus: 11.4 towers per 100,000 km² instead of about 6. Below it the light falls by up to 62 %, charcoal and slate; the tops stay white-gold with a stronger silver lining.
+- **Cloudy, second round** (replaces the closed ceiling above): 
+  - *Regions* (`src/cloud-regions.js`): the thick cloud and the towers stand only in a few regions, which cover 40 % of the track of each flight (a slow noise, cut to fit the route). Between them there is only small cumulus and high thin cloud.
+  - *Layout* (`src/cutiles.js`): shape and gaps come from 16 Wang tiles read at three sizes (30, 12 and 4 km) in place of a square repeated every 24 km, so banks break up into clusters and single cloudlets.
+  - *Density:* 78 % of a region is covered below 10,000 ft and 33 % seen from above 20,000 ft, changing smoothly between.
+  - *Look:* low domes at the edges, higher heads in the middle (congestus to 13,500 ft, nimbostratus about 11,000 ft), white tops, blue-grey shade, bright rims toward the sun, blue haze in the gaps seen from cruise.
+- **Sun glare:** the light shafts added up to 75 % white in a wide circle round the sun; now a small disc with a faint glow. Shafts are faint by day, somewhat stronger with the sun low. The glint on water is smaller.
+- **No pattern:** all high clouds are laid from 16 Wang tiles with coloured corners. A hash of the place colours each corner of an endless grid, the four corners pick the tile, and tiles that meet always fit.
+- **Mac app:** `textureGrad` on texture arrays was missing in the shader translator (`js/shaders/prelude.js`), so the high clouds were left out without an error. Added; `sync.py` now refuses a build with a shader that does not compile.
+- **Cirrus in Fair and Cloudy** (`src/mares-tails.js`): fewer. A few groups of curved, feathery mare's tails that fan out and end in single hairs, with clear sky between them, in place of straight rays over the whole sky. In Cloudy the lower of the two sheets carries 65 % of the upper one. In Fair they cover about 9 % of the sky (was 12 %).
+- **Contrails** (`src/contrail.js`): behind each jet engine, in the rear view (hold B). None below 26,000 ft; full length from 36,000 ft. Narrow-body 1.2 to 2.4 NM, wide-body 2.5 to 4.2 NM and 1.6 times as wide; the L-1011 has three; turboprops and the Cessna none. One small set of puffs is made at the first look back and kept (under 5 KB): the graphics chip places them along the path flown, so the trail bends in turns, spreads and thins with distance, and keeps changing shape.
+- **Smooth change:** the nimbostratus was a flat sheet at 15,500 ft that cut through the heads; it is now part of the same volume as the cumulus and swells out of it over tens of kilometres. The altostratus only fills in where the thick cloud is broken, and the cirrus opens up round the towers.
+
+**Fixes**
+- The ATR 72 no longer clips the pavement edge on taxi-in at SBG from BTJ (a known limit of v2.0).
+- **Load at KUL:** 4.4 of the 5.4 million triangles of a picture on the runway were single palm trees; the estates are now blocks with a painted top and sides (`PALM_H`, `src/chunks.js`). `src/hidden-faces.js` leaves out faces of boxes that lie inside another box or on the ground; fence wires, rail posts and sign posts are plain strips. The map copies one picture a frame on the ground instead of three (`src/minimap.js`). Measured in the Mac app on the runway at KUL: graphics time about 5 → 3 ms a picture, game script 3.0 → 2.8 ms.
+- **Mac app, processor after the first flight:** when a flight ended while the instruments were half drawn, the app went on drawing the whole instrument picture every frame until it was closed; now only that one picture is drawn whole. Panels that had gone blank stayed on screen as ghosts while the next flight loaded; fixed too (`Sources/Canvas`).
+
+**Camera shake in thick cloud** (`src/cloud-shake.js`)
+- Inside a cumulonimbus, its collar, or a field of congestus or radiatus the camera shakes slightly, in every view: at most 16 cm
+  and 0.2° in a tower, about half of that in the low fields. It fades in and out over about a second and holds still in a pause.
+
+**Runway of DPS** (`src/layouts.js`)
+- 45 m wide, as in reality; with its shoulders now 60 m (was 59 m), the least for wide-bodies.
+
+**Arc turns, on trial** (`src/arc-test/`, TEMPORARY; `tools/test-arc-turns.mjs`, `tools/arc-flight.mjs`)
+- Scenario card "TEST · Arc turns": a FICTIONAL course to CGK 25R, PKU - KUL from before SALAX, CGK - SIN over BIPOP to runway 20C (REPOV 2B), or PKU - PDG by runway 15; any aircraft type; with arcs or with the old boxes; flown by the autopilot or by hand.
+- **Radius:** V² / (g tan 25°) from the aircraft's current airspeed (`arcSpeed`): the arc ahead and its gate move as the aircraft speeds up or slows down, until 6 s before the turn. (At first the waypoint's speed limit capped it.) Short legs are shared between two turns.
+- **Following the line:** like a critically damped spring (`steer`). From 2.5 km beside the line it comes back without swinging past it (2 m). The bank comes in and goes out over 5 s, half of it before the arc; it changes by about 5° a second at most in the turns (before: up to 18°). The path is held to 35 m (before: 77 m).
+- **Sharper than 120 degrees, and the first point after take-off:** crossed first, then one arc (at least 1 NM) until the nose points at the next waypoint, and straight to it on a new bearing (`direct`). The final approach boxes are flown through as always.
+- **Onto the final:** where the first approach box asks for a turn of 10° or more (SIN 20C from BIPOP: 40° at the 6 NM box), the autopilot stays on the leg and joins the final with an arc too; the gate of that box moves to just before the arc. Before, it left the leg early and missed the 6 NM box by 1.2 km.
+- A waypoint counts within 0.5 NM to either side of its gate, at the usual height; approach boxes keep their width. The gate stands on the straight leg 3 s before the arc, square to it; the heading, altitude and speed marks follow it there. The map shows the curve as a solid white line and a small yellow diamond at the waypoint. (v2.2 has all this on every flight.)
+- Autopilot, all three routes, all waypoints and approach boxes passed, bank at most 30°. Radius at the speed as the turn began (kt IAS):
+
+| Turn | ATR 72-600 | 737-800 | 777-300ER |
+|---|---|---|---|
+| ARC03, 90° | 1.61 NM, 187 kt | 3.35 NM, 269 kt | 3.28 NM, 267 kt |
+| VASMA, 70° | 1.63 NM, 187 kt | 3.59 NM, 278 kt | 4.16 NM, 294 kt |
+| BIPOP, 105° | 0.75 NM, 144 kt | 1.04 NM, 174 kt | 1.04 NM, 174 kt |
+| ARC06, 130° | 1.31 NM, 182 kt | 1.78 NM, 215 kt | 1.98 NM, 222 kt |
+| NMBIN, 161° | 1.05 NM, 167 kt | 1.00 NM, 170 kt | 1.00 NM, 170 kt |
+
+- Against the old boxes: PKU - KUL with the 737-800 68.0 NM instead of 74.2, swinging 30 m past the leg after SALAX instead of 3.7 km. PKU - PDG with the ATR 72 rolls 439° in all instead of 924°, but is 2 NM longer.
+
+**Vertical speed calculator** (`src/vs-calc.js`)
+- Worked out every 2 seconds of game time at x1, 4 at x2 and 8 at x4 while the tab stays open (v2.0: every five minutes), about 0.1 ms each time. I switches between map and calculator; M goes back to the map.
+
+**A cooler Mac** (Mac app only: `js/app/pacing.js`, `js/app/cloud-detail.js`; tests `heat.js`, `warm2.js`)
+- **Cause:** in Cloudy the clouds are 60 to 80 % of the graphics chip's work (FLZ - GNS, ATR 72, Low Power Mode: 17 to 19 ms a picture, 4 to 6 without clouds), nearly all of it the wide cloud fields.
+- **30 pictures a second** in steady flight with the autopilot from 1,000 ft above the ground instead of 5,000 ft. By hand still from 5,000 ft; keys, turns, take-off and approach bring 60 back.
+- **Saver** draws the clouds with 270 lines (before: 360 to 540, as without Saver): 25 to 40 % less graphics time than at 360 lines.
+- **Cloud detail** goes down when a picture takes 9 ms (before 13) and up again below 6 (before 9); the lowest step is still 360 lines: 15 to 25 % less than at 540.
+
+**Measured**
+- Cloudy, graphics ms a frame in the Mac app over CGK (ground / 17,000 ft / 37,000 ft): 8 / 5 / 10 before the new sky, 23 / 17 / 21 with its first version, 15 / 16 / 18 now; 12 / 11 / 12 at the lowest cloud detail, to which the app goes by itself above 13 ms. The low clouds take long steps where they are thin and leave out the light of what is lost in haze; towers and low clouds leave out what the other hides.
+- Cloudy with regions, CGK-SIN, 22 places along the track, afternoon, full cloud detail: 11.3 ms a frame on average, 6.4-8.5 ms far from a region, 12-19 ms in or beside one. Inside a full field without regions the new shape took 21-24 ms.
+- `tools/test-cloud-regions.mjs`, 132 routes x 8 seeds: 35-42 % of the track in a region (median 40), median 2 stretches, at most 6; the departure airport lies in one on 42 % of the flights. `tools/test-cu-tiles.mjs`: no seam between tiles, the cover as asked.
+
+**Verified**
+- PDG and SIN, every frame of an autopilot take-off in Fair, before and after the rebuild, ms a frame: SIN median 6.5 and 6.8, 99th percentile 13.0 and 12.7, worst 24.0 and 15.1; PDG 6.1 and 6.1, 10.1 and 10.6, 14.3 and 14.6. Every stand to and from every runway end gives the same result at SIN as before. CGK - PDG, PDG - CGK, CGK - SIN and SIN - CGK flown gate to gate: 266 fpm, stops within 0.3 m, no penalties.
+
+**Known limits**
+- Arc turns: tested with the autopilot only, not by hand. On the Mac, "Autopilot ready: press O" shows although the test's autopilot is already flying.
+- BTJ: the chart has no arrival to 35. The supplied chart file sent TT409 straight to TT427; the owner corrected it: TT409, TT425, TT427, UPSOL, VAVDO. TT425 has FL110 or above there too, as in DUAMO 3D and TASEK 1F.
+- PDG: taxiway letters A and B, stand numbers 1-9, building heights, the tower's place and the PAPI side are ESTIMATED. SIN: heights without a published figure come from the map's floor counts or are ESTIMATED; 27 of the painted stands have no number, as the chart uses the same number elsewhere. Terminal 5 is a building site and is not drawn.
+
+---
+
 ## v2.0 — Twelve airports, turboprops, and routes to Surabaya, Bali and the islands (2026-12-25)
 
 One release made of three rounds of work (24 and 25 December), which were numbered v1.23, v1.24 and v1.25 while in progress.
@@ -37,30 +268,10 @@ One release made of three rounds of work (24 and 25 December), which were number
 24. The buildings round the airports and the nearest cities twice as bright by night, also from the air.
 25. HLP: the supplied SIDs and STARs and two VOR approaches for the turboprops; 16 more city pairs at KUL, HLP and KJT, PDG - PKU by turboprop only, HLP - BDO redrawn; numbers 23 to 29 of the route list filled.
 26. Route preview in the main menu: no moving aircraft or growing line any more; the waypoints turn orange one after another, on the map and the altitude profile, and stay so (`src/route-preview.js`).
-27. The landing recorded and shown again instead of the animated approach chart: from 5 NM until 10 s after slowing below 30 kt, chase, belly and behind-the-PAPI cameras, zoom, a video of the PAPI view, then everything deleted.
+27. The landing recorded and shown again instead of the animated approach chart: from 0.7 NM (at first 5 NM) until 10 s after slowing below 30 kt, chase, belly and behind-the-PAPI cameras, zoom, a video of the PAPI view, then everything deleted.
 28. Tyre smoke when the wheels touch the runway, fire sparks on a tail strike.
 29. Callouts ("V one", "Rotate", heights) on time: the Mac app records them beforehand and plays them in its own sound output, and a new one cuts the one before.
 30. The ground from east of Halim over Bekasi, Karawang, Purwakarta and Cimahi to Bandung drawn in detail.
-31. At the STAR: the autopilot's disengage sound three times, and time back to x1.
-32. The autopilot flies from waypoint to waypoint instead of along the drawn line, lets the speed run up to 30 % over, and turns with the rudder's help.
-33. Oil palm estates are patterned blocks 5 m high instead of single trees, and building faces nobody can see are left out: a picture at KUL has 0.9 million triangles instead of 5.4.
-34. New background music, made for the game: menu, taxi, climb, three cruise pieces (sunrise, noon, afternoon to night), descent and results. Silence for take-off, final approach and landing.
-35. Flights available until 22:00 UTC+7.
-36. The two weather modes made anew. Fair: few to scattered, high and thin (cirrus, cirrostratus with a halo, cirrocumulus) with small flat cumulus, crisp sun, azure sky. Cloudy: 75-100 % cover, dark and monstrous.
-37. The high clouds spread at random instead of in a pattern (Wang tiles), and a smooth change from thin cloud to cumulus.
-38. The high call of the autopilot's disengage sound three times instead of once.
-39. Autopilot available from the first waypoint after take-off until 20 seconds before the final approach on the ILS.
-40. Landing video: aircraft 48 % of the width at first, 24 % at touchdown and until it has passed the camera, 50 % at the end; with the aircraft's sound and an artificial Doppler effect.
-41. Roll and rudder: about 0.1 s delay, fade in, much faster fade out, both longer the longer the key is held.
-42. Vertical speed calculated every 2 s at x1, 4 s at x2, 8 s at x4 (the request said x2 twice).
-43. Brake friction coefficient 25 % lower.
-44. Cloudy: gaps, a more random layout with Wang tiles, half as dense at cruise, denser on the way down from 20,000 to 10,000 ft; then the look of a photograph taken from a cabin window.
-45. The sun must not outshine the view with a very large white circle in the morning.
-46. The massive cloud only in certain regions, 40 % of the journey, because it is costly.
-47. A catchy morning piece for Scenario Mode.
-48. New music for the three cruise pieces: catchy, easy to remember, a bit enthusiastic.
-49. PDG / WIEE and SIN / WSSS revamped: terminals and the buildings in and around them like the real ones, also seen from the side; about 240 stands drawn at Changi with only the chart's own in use; the Jewel's dome drawn completely.
-50. BTJ / WITT with its supplied SIDs and STARs, imaginary waypoints for "HDG 169 TILL 1500", daily flights BTJ - KNO and BTJ - CGK. SBG / WITN: runway 1,850 x 30 m, taxiways 23 m, landings on 28 only by a curve from the south, take-offs on 10 only, turboprops from BTJ on Saturdays at noon and Sundays at sunset.
 
 **Airports** (`tools/osm-airports.mjs`)
 - It writes the graph, the structures and the houses of all twelve from stored OpenStreetMap extracts (`data/airports/osm/`), checked over Esri and Sentinel-2 (2024) imagery and the owner's aerodrome charts. Taxiways carry a width and a surface per edge (`width_m`, `surface`): N9 / N10 (SUB) and WC2 (KJT) are concrete. Junctions carry names such as `NP2_N4`, `RWY10_28_N2`.
@@ -68,15 +279,10 @@ One release made of three rounds of work (24 and 25 December), which were number
 - **Bali:** the toll road over the bay as a bridge on piers, the bypass road, and RWY 09 built out into the sea (`shore`: water beside the pavement stays water). Finer coastline for south Bali and Surabaya.
 - **KUL:** three runways, 177 stands, every taxiway labelled. Terminal 1, the satellite, Terminal 2 with its skybridge, hangars, cargo, car parks, both towers, roads with flyovers and ramps, KLIA Ekspres and aerotrain tracks with trains, the fence, the AIP obstacles, 45 mapped oil palm plots. Crossing 14R/32L is straight at C2-P2 and C3-P3; at KUL only, the router may cross the runway in use, straight over, when nothing else leads to the goal (`CROSS_OWN_RUNWAY`). Taxiway surfaces and markings are cut at the runway edge (`offRunways`).
 - **DTB, GNS, FLZ, SOC, BTJ, SBG:** turn pads, terminals and real house footprints. Taxiway names and stands are ESTIMATED where no source gives them.
-- **BTJ charts, SBG rules:** a chart node "HDG nnn TILL hhhh" becomes a fix (WITT: TT1500, TT2000) where a climb of 8.1 % from the start of the take-off run reaches that height (2.9 and 3.9 NM); its box sits exactly at the height (`tools/procedures/build-data.mjs`). BTJ - KNO over OPUNG or AVDIN / DUAMO, BTJ - CGK on T5 or W12, CGK - BTJ on T10 or W12 (files 68 and 69). SBG: `TAKEOFF_ONLY`, a 3 NM curve onto the final of 28 at 4 NM, only turboprops on the stands; KNO - SBG is no longer flown. The 18 points TT406 to TT503 come from the owner's list of magnetic bearings and distances (variation 0.6 W, as on the runway: TT501 to TT503 fall on the centre line of 17, TT503 at 1.5 NM). TT421 is over the airport, so a departure that turns back more than 135 degrees gets three more imaginary points round a 2.5 NM turn (TT1500A to C). Autopilot flights both ways on every pair: all to the stand, no penalties.
-- **Descent:** a STAR limit "above" that the smooth descent would pass more than 500 ft low now holds the descent up (`smoothDescent`, `src/routes.js`): KNO - BTJ crosses TT413 at FL150 and TT425 at FL110. Elsewhere only YIA - HLP 02 and DPS - HLP 02 change, OBDOM 100 ft higher.
-- Map of all departures and arrivals of BTJ: `preview/v2.0/btj-procedures.html`.
 - **HLP rebuilt from the map** (it was a generic layout from v1.7): runway 06/24, 3,000 x 45 m, with turn pads at both ends; the civil apron with 16 stands and the south apron with 6; the air force taxiways with their long loop in the north-east; the terminal with its blue vault, the gate hall, cargo sheds, hangars, tower, fence and 28,710 real houses. CAT I approach lights and ILS on 24, none on 06. Taxiway names, stand numbers, the tower's place and the PAPI are ESTIMATED.
 - **BDO rebuilt from the map** (`tools/bdo-map.mjs`; it was drawn from a verbal description): the terminal at its real place and size (a glass hall under seven white vaults, the link with its painted roof, the old hall under red hip roofs), the PT Dirgantara Indonesia works north of the runway, the hangars and barracks in the south, 262 buildings in all, the aprons, the roads, and a fence along the real boundary. The old terminal block was 400 m long and stood 80 m too far south. The taxiways and the three stands moved to their real places with them (up to 60 m); the owner's chart file is untouched.
 - **KNO rebuilt from the map** (`tools/kno-map.mjs`): the pier with its twin roofs, the hall, 34 stands with bridges at the real places, the railway station and line, car parks, cargo, the control tower in its compound (about 40 m from where the chart's reference point had put it), ponds, woods and 4,846 houses. The chart file is unchanged. ESTIMATED: stand numbers, building heights.
 - **CGK rebuilt from the map** (`tools/cgk-map.mjs`): the owner's graph file is unchanged and its junction names are kept, but every taxiway now runs on its real centre line with its published name: 249 signs, none missing. 141 stands: A-C at Terminal 1, D-F at Terminal 2, 1A-2D, 1-17 and 18-28 at Terminal 3, remote and cargo stands. The two tiled crescents with their garden pavilions; Terminal 3 with its long roof, two piers and the separate west pier; the railway (in a tunnel under WC1 and WC2) with its station, the Kalayang people mover and its depot, car parks, hangars, tanks, warehouses, 17,766 houses. ESTIMATED: building heights, numbers of the remote and cargo stands, the Terminal 1 kerb road.
-- **PDG rebuilt from the map** (`tools/osm-airports.mjs` WIEE, `src/landmark-buildings.js`): the terminal under its brown and slate *gonjong* roofs with their horns, kerb wings on round columns with timber ceilings, the gate corridor on stilts, the station with its covered walkway, tower, hangars, fuel tanks, offices, car park, ring road and garden, woods and 2,577 real houses. 9 stands, 6 with bridges. The runway lies about 130 m further along than before: the old threshold of 15 did not fit the map or the satellite view, and the eight routes from and to PDG start and end at the new ones.
-- **SIN rebuilt from the map** (`tools/sin-map.mjs`): Terminals 1 to 4 on their real outlines with their own facades (banded concrete piers at T1 and T2, glass halls at T3 and T4), T3's louvred kerb roof on tall columns, T2's row of glass kerb roofs, solar roofs and roof lights; the 80 m tower with its ribbed bowl; Jewel as a complete oval glass dome with ribs from the ground to the rain funnel; hotel, car parks, cargo halls, hangars, tanks, main roads and the Skytrain. The supplied chart file is unchanged. 206 more real stands are painted with 49 folded bridges but not used; the chart's 72 gates stay in use, 26 of them stop 0.5 to 21 m earlier on their own lead-in lines so that the nose clears the real walls.
 - **EC1 and EC2 over the airport toll road** (`src/trench.js`): the airport ground is flat, so the road dips under the two decks in a cutting instead of the taxiways rising; white steel sails beside the decks. The ground shader leaves the ground out over the cutting.
 - **CGK runway positions** (`data/airports.json`): 07R/25L was drawn turned by about half a degree (25 m off at the west end, 17 m at the east end) and 07L about 12 m to the side; both now lie on the mapped runways.
 - **Houses** (`src/houses.js`): real footprints with their size, bearing and height (about 35,000 at the first four airports), one instanced mesh a tile; near these runways they replace the random houses.
@@ -94,13 +300,6 @@ One release made of three rounds of work (24 and 25 December), which were number
 
 **Controls**
 - Rudder: ← / → (were J / L, which now do nothing); Q / E still work.
-- **Wheel brakes:** friction 25 % lower on every type (`muBrake` 0.42 to 0.315, Cessna 0.35 to 0.2625). Full brakes, spoilers and idle from VREF, worked out: 737-800 595 to 758 m, 777-300ER 608 to 775 m, ATR 72 332 to 425 m, Cessna 127 to 161 m.
-- **Roll and rudder answer through the air** (`AirControl` in `src/input.js`; keys, stick and pad): 0.1 s after the key the effect builds up smoothly (90 % after about 0.45 s when held); let go, it dies away about twice as fast or faster (0.08 to 0.2 s). The longer the key is held, up to a second, the longer both take. Pitch and the autopilot are unchanged. Test: `tools/test-air-control.mjs`.
-- **Autopilot (O, Mac app)** is available from the first waypoint passed after take-off until 20 seconds before the first point of the ILS final (before: only between the SID and the STAR). There it lets go: the disengage sound (`AudioFX.autopilotOff`: the high call of three high-low tones three times, then three clicks; rebuilt from oscillators after the owner's recording) and normal time, once a flight (`Controls.autopilotLeft`, `checkArrival`; the web game plays the same cue there). At the first STAR point the time goes back to x1; Z works again afterwards. Not when the autopilot flies the whole flight.
-- **Autopilot** (`src/autopilot.js`):
-  - It heads straight for the next waypoint from wherever it is and no longer goes back to the drawn line. Only a waypoint too close to turn onto is still reached along its line.
-  - Up to 30 % over the target speed it only eases the thrust; the speed brake comes out beyond that, or 8 kt below the aircraft's own limit (maximum speed, flaps, gear). The last waypoint before the approach and the approach itself keep their speeds.
-  - Turns: up to 60 % rudder into the turn, with opposite aileron against the roll it causes. Bank 25 to 30 degrees at most (was 30 to 40).
 
 - **KNO roads:** the road from the apron across T and S is gone, with the ones on the grass between the aprons, the runway accesses over A and H and the stub on the end of T; the apron's perimeter road ends before S. `test-ground-routing` now checks at every airport that no road crosses a taxiway or runway.
 
@@ -120,21 +319,6 @@ One release made of three rounds of work (24 and 25 December), which were number
 - **KJT 32 without a STAR** (airport scenario) comes from the north-east, as Ciremai stands on the extended centre line: a 90° bend of blue boxes at 10.5, 9 and 7.5 NM joins the final at 6 NM, on the 3° path (`SHORT_BASE` in `src/routes.js`).
 - **Route boxes:** half the opacity in cloudy weather; the approach boxes are unchanged.
 
-**Music** (`tools/music/`, `src/music.js`, `src/game/sound-settings.js`; Mac app: `js/app/music.js`, `MusicPlayer.swift`)
-- Eight original pieces of 85 to 160 s, written note by note and computed without samples (`node tools/music/songs.mjs` checks the notes, `node tools/music/render.mjs NAME` makes `assets/music_NAME.m4a`), all at -17 LUFS.
-- A ninth piece, "Good Morning, Tower" (`scenario_morning`, 126 s, 122 bpm): a whistled hook over claps, congas, steel drum and electric piano. It plays through a scenario started before 11:00 (dawn, sunrise, morning), from the gate to the final approach; take-off, final approach and landing stay silent.
-- The three cruise pieces were written again with short hooks that come back: "Window Seat" (sunrise, 140 s, 96 bpm, flute), "Blue Above" (noon, 137 s, 126 bpm, synth and steel drum) and "Golden Hour" (evening, 153 s, 88 bpm, saxophone, steel drum and claps). The game carries only these; the first three are no longer in it.
-- The cruise piece follows the sun's clock: sunrise from 04:30, noon from 09:00, evening from 15:00 through the night.
-- Both games ask the same rule (`musicTrack`). Fixed: on a short flight that never reaches its planned level (KUL - KNO: FL240 planned, 22,700 ft reached) the climb music played until the approach in the browser.
-- The pieces repeat without a gap: decoded and looped between exact samples in the browser (opened from disk, an `<audio>` element plays them, with a small gap).
-- The music drops to 40 % while a callout is spoken.
-- The owner's mp3 files are unchanged and play only if a piece is missing. The Mac app's six earlier pieces are gone.
-
-**Last departure** (`src/routes.js`)
-- Every airport with routes has one more flight a day, at 22:00 UTC+7 (23:00 on the clock of a UTC+8 airport), numbered JL 3xxx. Before, the last one left at 20:30 local time.
-- An airport whose routes all run at fixed times (Manado and its islands) takes one of those routes, with its own aircraft types.
-- Checked in Node over 120 days at 25 airports: one late flight on each of 3,000 boards, always the last, with an aircraft the runways take; all other departures unchanged.
-
 **Callouts on time** (`src/audio.js`, `src/main.js`; Mac app: `Sound.swift`, `main.swift`)
 - The calls were made at the right speed and height, but the system's speech service was slow to start (about 0.65 s for the first word, more under load) and made each word wait for the one before.
 - Mac app: all 16 callouts are recorded in the same voice while the flight loads and mixed into the game's own sound. A new callout cuts the one before in 8 ms. A callout not recorded yet is spoken live, as before.
@@ -148,21 +332,11 @@ One release made of three rounds of work (24 and 25 December), which were number
 - Denser towns of low houses, towers in Cikarang, Tambun and Karawang (ESTIMATED), lamps along the toll roads by night.
 - Cost in the browser at 1,500 ft: about 0.5 ms a picture. HLP - BDO and BDO - HLP flown gate to gate: no missed box, no penalty. The game file grows by 2.2 MB.
 
-**Bali** (`src/corridor.js`, `tools/corridor.mjs bali`, `tools/regions.mjs bali`, `tools/lakes-west.mjs`)
-- The whole island with Nusa Penida and the tip of Java, as from Bekasi to Bandung: heights every 90 m (8.03-8.89 S, 114.40-115.74 E) instead of 800 m, and land cover every 50 m from Sentinel-2 (8.04-8.88 S, 114.42-115.73 E). Clouds left in the picture over the western forest are taken out.
-- The shore from OpenStreetMap, with beaches: white sand in the south and on Nusa Penida, black elsewhere.
-- Agung and Batur with their craters, a light column of steam each, and Batur's lava field. The lakes Batur, Beratan, Buyan and Tamblingan with their real shores.
-- The Bali Mandara toll road over the bay: the part DPS already had, now joined to the roads on both shores and with lamps by night (deck heights ESTIMATED: 5 m); the trunk roads, 770 km of single lines in all; 1,549 hotels, malls and halls at their mapped places (heights ESTIMATED where the map gives no floors).
-- Bali and Priangan share one texture unit (`shareUnits` in `src/landcover.js`), as a shader has only 16.
-- The boxes of all DPS routes are unchanged. The game file grows by 1.6 MB.
-
 **Landing replay** (`src/landing-replay.js`, `src/video-file.js`; the approach chart `src/replay.js` is gone, its one-line summary stays)
-- **Recording:** 30 samples a second from 5 NM before the threshold until 10 s after the aircraft has slowed below 30 kt; after a go-around only the last approach counts. About 0.4 MB, in memory only.
+- **Recording:** 30 samples a second from 0.7 NM before the threshold until 10 s after the aircraft has slowed below 30 kt; after a go-around only the last approach counts. About 0.1 MB, in memory only.
 - **Replay** on the results screen, in the real scenery and the light of the landing: play, pause, seek; chase camera, belly camera, and a camera on the ground about 500 m past the PAPI lights, in line with them, that follows the aircraft. It is held in the hand: the aim wanders a little and trembles, more while the aircraft passes close by. It stands up to 200 m nearer or farther when the aircraft turned off the runway over that place. Keys: Space, V, Esc, mouse wheel.
 - **Zoom:** the aircraft fills 100 % down to 10 % of the screen width. The chase camera moves, the PAPI camera changes its lens. The belly camera never sees the whole aircraft, so its zoom is the lens alone (75° to 15°).
-- **The PAPI view zooms by itself** (`plannedZoom`): 48 % at first, from 26 s before touchdown out to 24 %, reached 1.5 s before; it stays there until the aircraft has passed the camera, then goes in to 50 % at the end. Turning the zoom in the replay takes over; choosing the view again gives it back. The video always has the planned zoom.
-- **Sound of the video** (`src/flyby-sound.js`), worked out from the recording: the aircraft's own engine voice with the recorded thrust, the air, the gear, the wheels and the tyres at touchdown. For each of the 31 samples a second the distance to the camera gives the moment its sound arrives (343 m/s); played along those moments it is higher while the aircraft comes nearer (x1.27 at 140 kt) and lower after the pass. Farther away it is quieter (less than in reality, so the approach can be heard) and duller. The replay on the screen keeps the ordinary sound.
-- **Video:** the PAPI view as an H.264 .mp4 with AAC sound, 1280 x 720, 30 pictures a second, drawn picture by picture. Afterwards, or when the results are left, the samples, the encoder and the file data are dropped. The Mac app writes it with its own encoder (`Sources/Video`) to Movies/JETLINE.
+- **Video:** the PAPI view at the chosen zoom as an H.264 .mp4, 1280 x 720, 30 pictures a second, without sound, drawn picture by picture. Afterwards, or when the results are left, the samples, the encoder and the file data are dropped. The Mac app writes it with its own encoder (`Sources/Video.swift`) to Movies/JETLINE.
 - **Tyre smoke and sparks** (`src/touch-effects.js`): a burst at each main wheel, more with the sink rate, and a puff at the nose wheel; sparks behind the tail while the pitch on the ground is beyond the type's tail-strike pitch, on take-off too. Both show in the replay and the video.
 
 **Propeller aircraft** (`tools/prep-props.mjs` prepares the models)
@@ -182,21 +356,6 @@ One release made of three rounds of work (24 and 25 December), which were number
 - **Ground at 100 m** instead of 400 m round Lake Toba down to Sibolga, and on Nias (`tools/regions.mjs`, from Sentinel-2 cloudless): forest, fields, towns at their mapped extent and the main roads. Pangururan, Dolok Sanggul, Siborong-borong, Tarutung, Pandan, Porsea, Tomok, Sidikalang and others are towns now, with lights by night. Reefs round Nias and the Hinako islands.
 - **Turboprop fields:** no jet bridges at DTB, FLZ, GNS, IAX and BRG; ATR 72 and ATR 42 on every stand but one.
 
-**Weather** (`src/fairsky.js`, `src/wangtiles.js`, `src/cufields.js`, `src/skylayers.js`, `src/world.js`)
-- **Fair:** hair-like cirrus and a thin cirrostratus veil with a faint 21.8° halo at 39,500 ft, rippled cirrocumulus at 27,500 ft, small flat cumulus at about 4,000 ft. About a fifth of the sky is covered (10-90 % of places: 9-37 %). The sun's disc is never covered; the sky is deeper blue and the sun brighter in the morning, at noon and in the afternoon. The old night deck of Fair (`CloudDeck`) is gone.
-- **Cloudy:** the thick low cloud now closes about 88 % of the map (before: a field in half of the squares, about 15 %). It is stratocumulus (top 6,500 ft), congestus towers up to 17,500 ft, rows of radiatus, or nimbostratus (top about 14,500 ft). Cumulonimbus: 11.4 towers per 100,000 km² instead of about 6. Below it the light falls by up to 62 %, charcoal and slate; the tops stay white-gold with a stronger silver lining.
-- **Cloudy, second round** (replaces the closed ceiling above): 
-  - *Regions* (`src/cloud-regions.js`): the thick cloud and the towers stand only in a few regions, which cover 40 % of the track of each flight (a slow noise, cut to fit the route). Between them there is only small cumulus and high thin cloud.
-  - *Layout* (`src/cutiles.js`): shape and gaps come from 16 Wang tiles read at three sizes (30, 12 and 4 km) in place of a square repeated every 24 km, so banks break up into clusters and single cloudlets.
-  - *Density:* 78 % of a region is covered below 10,000 ft and 33 % seen from above 20,000 ft, changing smoothly between.
-  - *Look:* low domes at the edges, higher heads in the middle (congestus to 13,500 ft, nimbostratus about 11,000 ft), white tops, blue-grey shade, bright rims toward the sun, blue haze in the gaps seen from cruise.
-- **Sun glare:** the light shafts added up to 75 % white in a wide circle round the sun; now a small disc with a faint glow. Shafts are faint by day, somewhat stronger with the sun low. The glint on water is smaller.
-- **No pattern:** all high clouds are laid from 16 Wang tiles with coloured corners. A hash of the place colours each corner of an endless grid, the four corners pick the tile, and tiles that meet always fit.
-- **Mac app:** `textureGrad` on texture arrays was missing in the shader translator (`js/shaders/prelude.js`), so the high clouds were left out without an error. Added; `sync.py` now refuses a build with a shader that does not compile.
-- **Cirrus in Fair and Cloudy** (`src/mares-tails.js`): fewer. A few groups of curved, feathery mare's tails that fan out and end in single hairs, with clear sky between them, in place of straight rays over the whole sky. In Cloudy the lower of the two sheets carries 65 % of the upper one. In Fair they cover about 9 % of the sky (was 12 %).
-- **Contrails** (`src/contrail.js`): behind each jet engine, in the rear view (hold B). None below 26,000 ft; full length from 36,000 ft. Narrow-body 1.2 to 2.4 NM, wide-body 2.5 to 4.2 NM and 1.6 times as wide; the L-1011 has three; turboprops and the Cessna none. One small set of puffs is made at the first look back and kept (under 5 KB): the graphics chip places them along the path flown, so the trail bends in turns, spreads and thins with distance, and keeps changing shape.
-- **Smooth change:** the nimbostratus was a flat sheet at 15,500 ft that cut through the heads; it is now part of the same volume as the cumulus and swells out of it over tens of kilometres. The altostratus only fills in where the thick cloud is broken, and the cirrus opens up round the towers.
-
 **Airports loaded gradually** (`src/airport-stream.js`)
 - An airport is built when the camera comes within 30 km (16 NM), in slices of about 2.5 ms a frame, its shaders compiled beforehand and its parts shown a few at a time; it is freed again beyond 48 km. Signs, parked cars, trees, fences, jet bridges and road markings are drawn within 11 km only. Before, all 38 airports were built at start-up. The departure airport is still built at once, behind the loading screen.
 - Building parts without a texture no longer carry texture coordinates (a quarter less memory).
@@ -213,8 +372,6 @@ One release made of three rounds of work (24 and 25 December), which were number
 - **Ground colours at Halim** came from Pondok Cabe's satellite canvas, which overlaps it. Inside two canvases the airport whose middle is nearer now goes on top (`src/landcover.js`).
 - **Belly camera on the ATRs:** it hung 0.2 m above the ground and everything nearer than 1 m was cut away, so half the view lay under the surface. It now stays 0.5 m up and draws from 0.1 m.
 - **Summits buried in cloud:** the cap cloud kept 620 m above the ground everywhere, so it climbed the slopes and closed over the top, by day and by night. By day its top now stays about 200 m under the summit of a mountain that rises over the land around. In Fair the two sheets of the night deck and the small cumulus no longer lie over mountains by night.
-- **Load at KUL:** 4.4 of the 5.4 million triangles of a picture on the runway were single palm trees; the estates are now blocks with a painted top and sides (`PALM_H`, `src/chunks.js`). `src/hidden-faces.js` leaves out faces of boxes that lie inside another box or on the ground; fence wires, rail posts and sign posts are plain strips. The map copies one picture a frame on the ground instead of three (`src/minimap.js`). Measured in the Mac app on the runway at KUL: graphics time about 5 → 3 ms a picture, game script 3.0 → 2.8 ms.
-- **Mac app, processor after the first flight:** when a flight ended while the instruments were half drawn, the app went on drawing the whole instrument picture every frame until it was closed; now only that one picture is drawn whole. Panels that had gone blank stayed on screen as ghosts while the next flight loaded; fixed too (`Sources/Canvas`).
 - **Stutter at KUL:** three causes. The ground shaping tried every road segment for every point (now a grid); palm estates were planted a whole tile in one frame, up to 34,320 trees (now 2 ms slices); the ground map redrew 6,453 pavement pieces a frame (now cached).
 - **Singapore UGEBO 1A** lands on RWY 02R (the supplied chart named 20L, but the arrival ends at SANAT, south of Changi; owner's decision). UPG - SIN route 01 could not reach the 20L final and ditched on autopilot since v1.15; it now lands and parks (B737-800, A350-1000), 1,046 NM.
 - **KJT:** departures from 14 no longer enter by N4, which ended in a 170 degree hairpin off the pavement.
@@ -226,25 +383,15 @@ One release made of three rounds of work (24 and 25 December), which were number
 
 - **Town lights twice as bright near the airports** (`src/near-airports.js`): full within 60 km of an airport, back to normal by 80 km (Kuala Lumpur is about 50 km from KUL). Lit house windows and towers shine twice as much, a street lamp has twice the area (its colour is already full), the glowing tiles seen from higher up are doubled. The airports' own lights are unchanged.
 
-**Camera shake in thick cloud** (`src/cloud-shake.js`)
-- Inside a cumulonimbus, its collar, or a field of congestus or radiatus the camera shakes slightly, in every view: at most 16 cm
-  and 0.2° in a tower, about half of that in the low fields. It fades in and out over about a second and holds still in a pause.
-
-**Runway of DPS** (`src/layouts.js`)
-- 45 m wide, as in reality; with its shoulders now 60 m (was 59 m), the least for wide-bodies.
-
 **Vertical speed calculator** (`src/vs-calc.js`)
 - The map panel has two tabs, MAP and V/S CALC. The second reads indicated airspeed, next waypoint, distance and altitude from
   the flight and gives the vertical speed needed to reach the waypoint at its altitude, and the altitude the aircraft will have
   there at its present vertical speed: green inside the box, yellow with the feet too high or too low. True airspeed by the
-  2 % per 1,000 ft rule. It is worked out when the tab is opened or clicked again, then every 2 seconds of game time at x1, 4 at x2 and 8 at x4
-  (every 2 real seconds; about 0.1 ms each time) while it stays open, and not at all behind the map; the time of the calculation is shown. I switches between map and calculator; M goes back to the map.
+  2 % per 1,000 ft rule. It is worked out when the tab is opened or clicked again, then every five minutes of game time while
+  it stays open, and not at all behind the map; the time of the calculation is shown. M goes back to the map.
 
 **Measured**
 - Town lights by KNO, light on the picture after / before: houses from 200 ft 1.84, Medan from 3,000 ft 2.26, from 15,000 ft 1.90, from cruise 1.87 (the brightest spots reach full white).
-- Cloudy, graphics ms a frame in the Mac app over CGK (ground / 17,000 ft / 37,000 ft): 8 / 5 / 10 before the new sky, 23 / 17 / 21 with its first version, 15 / 16 / 18 now; 12 / 11 / 12 at the lowest cloud detail, to which the app goes by itself above 13 ms. The low clouds take long steps where they are thin and leave out the light of what is lost in haze; towers and low clouds leave out what the other hides.
-- Cloudy with regions, CGK-SIN, 22 places along the track, afternoon, full cloud detail: 11.3 ms a frame on average, 6.4-8.5 ms far from a region, 12-19 ms in or beside one. Inside a full field without regions the new shape took 21-24 ms.
-- `tools/test-cloud-regions.mjs`, 132 routes x 8 seeds: 35-42 % of the track in a region (median 40), median 2 stretches, at most 6; the departure airport lies in one on 42 % of the flights. `tools/test-cu-tiles.mjs`: no seam between tiles, the cover as asked.
 - KUL take-off, ms a frame, before and after the stutter fix: median 13.1 to 7, 99th percentile 51.8 to 13.8, worst 1,201 to 14.6 while rolling and airborne (the first frame at the stand still takes about 160).
 - Median ms a frame at the stand: KUL 8.3, SUB 9.7, DPS 5.9. With a 250 ft camera over the airport: DPS 10.0, SUB 10.1, against 6.7 at BDO.
 - BDO, 130 m above the apron, before and after the rebuild: median 6.5 and 6.7, 99th percentile 15.0 and 15.2.
@@ -255,7 +402,6 @@ One release made of three rounds of work (24 and 25 December), which were number
 - Flying in on an airport at 60 frames a second, ms a frame, median and worst: CGK 6.7 / 30, KUL 5.9 / 26, KNO 5.2 / 22, SIN 5.3 / 34, against about 5 / 9 before the loading starts. Complete 29.5 km (16 NM) out in each case.
 
 **Verified**
-- PDG and SIN, every frame of an autopilot take-off in Fair, before and after the rebuild, ms a frame: SIN median 6.5 and 6.8, 99th percentile 13.0 and 12.7, worst 24.0 and 15.1; PDG 6.1 and 6.1, 10.1 and 10.6, 14.3 and 14.6. Every stand to and from every runway end gives the same result at SIN as before. CGK - PDG, PDG - CGK, CGK - SIN and SIN - CGK flown gate to gate: 266 fpm, stops within 0.3 m, no penalties.
 - `test-ground-routing` (416,554 checks: every stand to and from both ends), `test-timezones`, `test-cb-tiles`, `test-cu-fields`; charted routes unchanged except the pairs that are now direct and UPG - SIN.
 - On autopilot, gate to gate: every new pair in both directions; all 38 turboprop flights again after the lower climb. Landing and parking on every runway end of SUB, KJT, DPS, LOP and KUL, and at the six small airports; the Cessna at GNS, SBG, BRG and FLZ.
 - KUL: all 21 variants flown gate to gate on autopilot, landed and parked without penalties; every other route unchanged, but for DUMOK, moved about 470 m to its AIP position (four route directions).
@@ -279,8 +425,7 @@ One release made of three rounds of work (24 and 25 December), which were number
 - WICA HLM 1C is supplied for RWY 32 with altitudes that fit RWY 14.
 - KJT approach lights follow the Jeppesen chart (full system on 32, short one on 14), although the ILS is on 14.
 - PKU runway 18: the autopilot rolls past taxiway B, turns round on the runway and leaves the pavement (50 points).
-- BTJ: the chart has no arrival to 35. The supplied chart file sent TT409 straight to TT427; the owner corrected it: TT409, TT425, TT427, UPSOL, VAVDO. TT425 has FL110 or above there too, as in DUAMO 3D and TASEK 1F.
-- PDG: taxiway letters A and B, stand numbers 1-9, building heights, the tower's place and the PAPI side are ESTIMATED. SIN: heights without a published figure come from the map's floor counts or are ESTIMATED; 27 of the painted stands have no number, as the chart uses the same number elsewhere. Terminal 5 is a building site and is not drawn.
+- The ATR 72 clips the pavement edge for a moment on taxi-in at SBG from BTJ (50 points).
 - DPS stand numbers are our own, as the charts have none; all flights use the north side, as the south apron has no stands.
 - KUL: the AIP gives CAT I on 14R/32L, CAT II is the owner's choice. The apron tower's height (40 m) is assumed. The airport lies on one level (69 ft); the real Terminal 2 side is lower. PAPI is drawn on one side only. E3 and E5 are not on the map and are not drawn separately.
 - Night clouds: a summit close to a much higher one can still stand in the collar of its neighbour. Only Bandung has the veil (`BASINS`).

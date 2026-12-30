@@ -78,6 +78,34 @@ const FRAG = `precision highp float; layout(location = 0) out vec4 oCol; in vec2
     oCol = vec4(f, s, 0.0, 1.0);
   }`;
 
+// How much of the sun the cumulonimbus take from one point high up (the aircraft), 0..1: the same outlines as in FRAG, along the sun's
+// ray above the point only. Below the anvil it is dark, above it the sun shines. s: the sun's slope (x / y, z / y).
+export function stormShade(p, cells, dir) {
+  const y = Math.max(dir.y, 0.12), sx = dir.x / y, sz = dir.z / y;
+  let s = 0;
+  const disc = (d, r, h, k = 1) => {
+    const w = Math.min(SOFT[0] + SOFT[1] * (h - p.y), r * 0.8);
+    s = Math.max(s, k * (1 - smoothstep(r - w, r + w, d)));
+  };
+  for (const q of cells) {
+    const top = Math.max(q.top, q.anvTop);
+    if (p.y > top || Math.hypot(p.x - q.x, p.z - q.z) > cbReach(q) + Math.hypot(sx, sz) * (top - p.y) + 6000) continue;
+    for (let k = 0; k <= 10; k++) {
+      const t = k / 10, h = q.base + (q.top - q.base) * t;
+      if (h < p.y) continue;
+      const x = p.x + sx * (h - p.y) - q.x - q.wx * q.lean * t * t, z = p.z + sz * (h - p.y) - q.z - q.wz * q.lean * t * t, w = q.prof;
+      disc(Math.hypot(x, z), q.R * (t < 0.5 ? w[0] + (w[1] - w[0]) * 2 * t : w[1] + (w[2] - w[1]) * (2 * t - 1)) * (k === 10 ? 0.6 : 1), h);
+      for (const u of q.turrets) if (h < u[3]) disc(Math.hypot(x - u[0], z - u[1]), u[2], h);
+    }
+    const mid = (q.anvBase + q.anvTop) / 2, h = Math.max(mid, p.y); // inside the anvil: less and less cloud above
+    if (q.Ra && p.y < q.anvTop) {
+      const x = p.x + sx * (h - p.y) - q.x - q.wx * q.anvAt, z = p.z + sz * (h - p.y) - q.z - q.wz * q.anvAt;
+      disc(Math.hypot(x * q.wx + z * q.wz, (z * q.wx - x * q.wz) / q.asp), q.Ra * 0.96, h, Math.min(1, (q.anvTop - p.y) / (q.anvTop - mid)));
+    }
+  }
+  return s;
+}
+
 export class CloudShadow {
   constructor() {
     this.tow = new Float32Array(CB_MAX * 8 * 4);

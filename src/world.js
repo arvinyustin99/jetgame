@@ -10,20 +10,22 @@ import { TOD, LIGHT_KEYS, SKY_STEP, SKY_EASE } from './config.js';
 import { FIN_LIGHT, LOGO_LIGHT } from './aircraft-lights.js';
 import { SKYLINES, SKYLINES_EAST, BRIDGES, CITIES } from './region.js';
 import { SEAM_X } from './field.js';
-import { project, WEST } from './geo.js';
+import { project, farAt, WEST } from './geo.js';
 import { WX, CloudyLayer, CLOUD_ALPHA } from './weather.js';
 import { FairSky } from './fairsky.js';
 import { Steam } from './steam.js';
 import { horizonDip } from './cumulonimbus.js';
 import { houseK } from './windows.js';
+import { City } from './kowloon.js';
 import { setNearAirports, nearAirports, townGain, TOWN_GAIN } from './near-airports.js';
 
 // Layer 1 = "world" (terrain, sky, water, clouds, airports, city lights): may be rendered at
 // reduced resolution when flying high. Layer 0 = player aircraft, boxes, lights, HUD-like 3D.
 export const WORLD_LAYER = 1;
+export const CLOUD_LAYER = 6; // the clouds: over the world, at full resolution however coarse the world is drawn (game/world-view.js)
 export const SUN_DIR = new THREE.Vector3(-0.45, 0.78, 0.43).normalize();
 const EAST_REACH = 250000; // how near the east sheet the camera comes before it is loaded (m)
-export function toWorldLayer(obj) { obj.traverse((o) => o.layers.set(WORLD_LAYER)); }
+export function toWorldLayer(obj, layer = WORLD_LAYER) { obj.traverse((o) => o.layers.set(layer)); }
 // forward draw range of the detail terrain: radius × (1 + TERRAIN_EXT) in front of the camera
 export const TERRAIN_EXT = 0.75; // +75 % forward draw range (OPTIMIZATION.md round 6: 1.04–1.24× the GPU time of the old full circle)
 
@@ -151,6 +153,7 @@ export class World {
   constructor(scene, field, airports) {
     this.scene = scene;
     this.field = field;
+    this.city = field.city = new City(field); // the real city round Kai Tak, built when the flight goes there
     this.airports = airports;
     this.horizon = new THREE.Color('#c9dbea');
     scene.fog = new THREE.Fog(this.horizon.clone(), 4000, 20000);
@@ -232,13 +235,6 @@ export class World {
     for (const o of [
       this.sky,
       this.water,
-      this.clouds.group,
-      this.fairSky.group,
-      this.cloudy.group,
-      this.cloudy.fields.quad,
-      this.cloudy.fields.solid,
-      this.cloudy.lenses.mesh,
-      this.steam.mesh,
       this.chunks.group,
       this.cityLights,
       this.lakes,
@@ -247,6 +243,16 @@ export class World {
       this.bridges
     ])
       toWorldLayer(o);
+    for (const o of [
+      this.clouds.group,
+      this.fairSky.group,
+      this.cloudy.group,
+      this.cloudy.fields.quad,
+      this.cloudy.fields.solid,
+      this.cloudy.lenses.mesh,
+      this.steam.mesh
+    ])
+      toWorldLayer(o, CLOUD_LAYER);
     // whatever the sun lights in this layer takes the shadows of the clouds
     for (const o of [this.water, this.lakes, this.far.mesh, this.skylines.group, this.bridges])
       receiveCloudShadow(o);
@@ -504,7 +510,51 @@ export class World {
   // a stage that starts or ends within that reach takes the sheet while it loads (main.js warmAirports): two of the
   // steps (unpacking the heights, the ground texture's way to the GPU) last about a tenth of a second
   prepareEast(airports) {
-    if (airports.some((a) => a && a.x > SEAM_X - EAST_REACH)) this.stepEast(0, true);
+    const off = airports.find((a) => a && farAt(a.x, a.z));
+    if (off) this.prepareFar(farAt(off.x, off.z));
+    this.city.old = airports.some((a) => a && a.id === 'LRK'); // the town of 1998 round Kai Tak, today's on flights to HKG
+    if (airports.some((a) => a && a.x > SEAM_X - EAST_REACH && !farAt(a.x, a.z))) this.stepEast(0, true);
+  }
+  // an airport off the map (geo.js FAR: PKX, DXB, BKK, HKG) brings its own wide land-cover grid (240 m, 60 km round it), which
+  // takes the place of the map's east sheet while the flight is there: its colours, its street lamps, its glowing tiles
+  prepareFar(F) {
+    const id = F ? F.id : null;
+    if ((this.farNow || null) === id) return;
+    if (id === 'HKG' && !this.city.built) { // Kowloon, the skyline and Tung Chung (src/kowloon.js)
+      this.city.build(this.field.airports.find((a) => a.id === 'LRK'));
+      this.scene.add(this.city.group);
+    }
+    this.farNow = id;
+    const field = this.field, U = field.lcSlots.uni, K = ['uLcEast', 'uNlEast'];
+    this.farSets = this.farSets || new Map();
+    if (!this.eastKeep) this.eastKeep = { map: U.uLcEast.value, box: U.uLcEastBox.value.clone(), night: U.uNlEast.value };
+    for (const s of this.farSets.values()) s.lamps.visible = false;
+    if (!id) {
+      const q = this.eastKeep;
+      U[K[0]].value = q.map;
+      U.uLcEastBox.value.copy(q.box);
+      U[K[1]].value = q.night;
+      this.eastKeep = null;
+      return;
+    }
+    const S = field.landcover.list.find((L) => L.key === `${id}-wide`);
+    if (!S) return;
+    let s = this.farSets.get(id);
+    if (!s) {
+      const L = new LightSet(field, 4246), lamps = new THREE.Group();
+      for (const _ of L.sheet(S)) ;
+      lamps.add(...L.points(this.cityLights.material));
+      this.cityLights.add(lamps);
+      toWorldLayer(this.cityLights);
+      for (const _ of field.lcSlots.sheet('uLcEast', S)) ;
+      field.lcSlots.setNight(S, L.grid.G);
+      s = { lamps, count: L.pos.length / 3, map: U.uLcEast.value, box: U.uLcEastBox.value.clone(), night: U.uNlEast.value };
+      this.farSets.set(id, s);
+    }
+    s.lamps.visible = true;
+    U[K[0]].value = s.map;
+    U.uLcEastBox.value.copy(s.box);
+    U[K[1]].value = s.night;
   }
   *eastSteps() {
     const f = this.field;
@@ -533,7 +583,8 @@ export class World {
     if (force) this.radius = target;
     const R = this.radius;
     const cp = camera.position;
-    if (!this.eastReady) this.stepEast(cp.x);
+    if (!this.eastReady && !farAt(cp.x, cp.z)) this.stepEast(cp.x);
+    this.prepareFar(farAt(cp.x, cp.z));
     this.dip = horizonDip(cp.y);
     if (this.tod)
       this.sky.material.uniforms.sunDisk.value = this.tod.sunDisk * smoothstep(-3, 1, this.sunElev + this.dip) * (this.wxDisk ?? 1) * (1 - 0.92 * this.sunVeil);
@@ -653,6 +704,7 @@ export class World {
     );
     this.skylines.update(cp, F);
     this.corridor.update(cp, camAgl, F, force);
+    this.city.update(cp, performance.now() / 1000);
     // airports beyond the haze are hidden (17 airports in the world)
     streamAirports(this.airportMeshes, cp, F, force || allAround);
     return pending;
@@ -1357,7 +1409,7 @@ class Clouds {
     this.soft = new SoftPuffs((2 * Math.ceil(HUMILIS.reach / HUMILIS.cell) + 3) ** 2 * HUMILIS.puffs, true);
     this.soft.mat.uniforms.uBody.value.set(0.006, 1, 1.3); // thinner than a tower's cloud: hardly any grey at the base
     this.soft.mesh.renderOrder = 0;
-    this.soft.mesh.layers.set(WORLD_LAYER);
+    this.soft.mesh.layers.set(CLOUD_LAYER);
     this.group = new THREE.Group();
     this.group.add(this.soft.mesh);
     scene.add(this.group);

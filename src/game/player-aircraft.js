@@ -1,6 +1,9 @@
 // The player's aircraft: its type, its livery and its place in the scene.
 import { AIRCRAFT } from '../config.js';
-import { lightModeFor, LandingBeams, unlitByOwnBeams, finFlood } from '../aircraft-lights.js';
+import { LandingBeams, unlitByOwnBeams, finFlood, domeGlow } from '../aircraft-lights.js';
+import { AutoLights, LIGHT_LONG, onAnyRunway } from '../auto-lights.js';
+import { AircraftSun } from '../aircraft-sun.js';
+import { FT } from '../util.js';
 import { buildAircraftModel } from '../aircraft-model.js';
 
 export class PlayerAircraft {
@@ -48,9 +51,45 @@ export class PlayerAircraft {
     // the tail light on the vertical stabiliser (aircraft-lights.js finFlood)
     this.finK = this.finK || { value: 0 };
     finFlood(game.model, this.finK);
+    this.domeK = this.domeK || { value: 0 };
+    domeGlow(game.model, this.domeK);
+    this.sun = this.sun || new AircraftSun();
+    this.sun.attach(game.model);
     game.model.setNight(game.night ? 1 : 0);
     game.scene.add(game.model.root);
     this.syncModel(0);
+  }
+
+  // the eight lights, from what the flight is doing (auto-lights.js)
+  autoLights(t, tod) {
+    const { game } = this, ac = game.ac, m = game.mission;
+    this.auto = this.auto || new AutoLights();
+    if (m !== this.autoFor) {
+      this.autoFor = m;
+      this.auto = new AutoLights();
+    }
+    const dt = Math.min(1, Math.max(0, t - (this.autoT ?? t)));
+    this.autoT = t;
+    return this.auto.step({
+      phase: m && m.phase,
+      boarding: !!game.boardingActive,
+      onGround: ac.onGround,
+      onRunway: !!m && ac.onGround && (onAnyRunway(m.dep, ac.x, ac.z) || onAnyRunway(m.arr, ac.x, ac.z)),
+      V: ac.V,
+      throttle: ac.throttle || 0,
+      altFt: ac.y / FT,
+      night: game.night,
+      logo: tod ? tod.logo : 0
+    }, dt);
+  }
+
+  // a click on one of the lights in the row above the levers
+  toggleLight(k) {
+    const { game } = this;
+    if (game.state !== 'playing' || game.paused || !this.auto) return;
+    const on = this.auto.toggle(k);
+    game.audio.tick();
+    game.toast(`${LIGHT_LONG[k]} ${on ? 'on' : 'off'}`);
   }
 
   syncModel(t) {
@@ -58,14 +97,15 @@ export class PlayerAircraft {
     const ac = game.ac, r = game.model.root;
     r.position.set(ac.x, ac.y, ac.z);
     r.rotation.set(ac.theta, -ac.psi, -ac.phi, 'YXZ');
-    if (game.state !== 'replay')
-      ac.lightMode = lightModeFor(game.night, game.mission && game.mission.phase); // taxi / take-off / landing lights after dark
     // logo floodlights from dusk to sunrise, whatever the phase (aircraft-lights.js LOGO_LIGHT)
     const tod = game.world && game.world.tod;
-    ac.logoLight = tod ? 0.5 * tod.logo : 0;
+    if (game.state !== 'replay') ac.lights = this.autoLights(t, tod);
+    const logo = ac.lights.logo ? (tod && tod.logo) || 1 : 0; // switched on by day: full
+    ac.logoLight = 0.5 * logo;
+    this.domeK.value = ac.lights.dome ? 0.12 : 0;
     game.model.update(ac, t);
     if (this.finK)
-      this.finK.value = 0.4 * (tod ? tod.fin : 0); // tail light, from dusk to sunrise in every phase
+      this.finK.value = ac.lights.logo ? 0.4 * ((tod && tod.fin) || 1) : 0; // tail light, with the logo light
     // the whole model's world matrices now, for the beams below: updateWorldMatrix() on the body alone leaves it a
     // frame behind (three r187 skips a child whose own matrix did not change)
     r.updateMatrixWorld();
@@ -73,7 +113,8 @@ export class PlayerAircraft {
     this.beams.update(
       game.state === 'menu' ? null : game.model,
       ac,
-      ac.onGround && game.world ? game.world.ground(ac.x, ac.z).h : undefined
+      ac.onGround && game.world ? game.world.ground(ac.x, ac.z).h : undefined,
+      game.night
     );
   }
 }

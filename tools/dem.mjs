@@ -25,7 +25,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 import { repair } from './dem-repair.mjs';
-import { WEST, EAST, M_PER_DEG_LON, M_PER_DEG_LAT } from '../src/geo.js';
+import { WEST, EAST, farOf, M_PER_DEG_LON as LON_M, M_PER_DEG_LAT as LAT_M } from '../src/geo.js';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const a = args.find((s) => s.startsWith(`--${k}=`)); return a ? +a.split('=')[1] : d; };
@@ -35,7 +35,7 @@ const SIZE = opt('size', 40000), CELL = opt('cell', WORLD ? 400 : ISEAST ? 800 :
 const CACHE = path.join('tools', 'out', 'tiles', 'terrarium', String(Z));
 const CREDIT = 'Terrain Tiles (AWS Registry of Open Data, Mapzen Terrarium): SRTM (NASA), GMTED2010 (USGS), ETOPO1 (NOAA) and others';
 
-let bounds, AP = null;
+let bounds, AP = null, M_PER_DEG_LON = LON_M, M_PER_DEG_LAT = LAT_M;
 if (WORLD || ISEAST) {
   const S = WORLD ? WEST : EAST; bounds = { north: S.n, south: S.s, west: S.w, east: S.e };
   const bArg = args.find((a) => a.startsWith('--bounds='));
@@ -43,8 +43,9 @@ if (WORLD || ISEAST) {
 } else {
   AP = Object.values(JSON.parse(fs.readFileSync('data/airports.json', 'utf8')).airports).find((a) => a.icao === ICAO);
   if (!AP) throw new Error(`${ICAO} not in data/airports.json`);
+  const FAR = farOf(AP.lat, AP.lon); if (FAR) { M_PER_DEG_LON = FAR.mLon; M_PER_DEG_LAT = FAR.mLat; } // an airport off the map has a sheet of its own
   const lcFile = path.join('data', 'airports', 'landcover', `${ICAO}.landcover.json`);
-  if (fs.existsSync(lcFile)) bounds = JSON.parse(fs.readFileSync(lcFile, 'utf8')).bounds;
+  if (fs.existsSync(lcFile) && !args.some((a) => a.startsWith('--size='))) bounds = JSON.parse(fs.readFileSync(lcFile, 'utf8')).bounds;
   else { const dLat = SIZE / 2 / M_PER_DEG_LAT, dLon = SIZE / 2 / M_PER_DEG_LON; bounds = { north: AP.lat + dLat, south: AP.lat - dLat, west: AP.lon - dLon, east: AP.lon + dLon }; }
   // v1.12 (second round): --bounds=N,S,W,E sets the box outright (WICC: the Bandung basin and its approaches)
   const bArg = args.find((a) => a.startsWith('--bounds='));
@@ -109,6 +110,17 @@ for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
   const h = Math.max(0, Math.round(sum / (SUB * SUB)));
   data[j * W + i] = h; if (h > hi) hi = h; if (h > 0) land++;
 }
+// v2.0 (Hong Kong): --despike=M drops cells more than M metres off the median of their 5 x 5 neighbours (the source has spikes to 1,594 m there);
+// --town=M takes the buildings out of the heights of low ground (below M metres): a 5 x 5 opening; --hill=lat,lon,top,radius puts a small hill back
+const med = (H, i, j) => { const v = []; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) v.push(H[Math.max(0, Math.min(H_ - 1, j + b)) * W + Math.max(0, Math.min(W - 1, i + a))]); return v.sort((x, y) => x - y)[12]; }, H_ = H;
+const SPIKE = opt('despike', 0), TOWN = opt('town', 0), HILL = (args.find((q) => q.startsWith('--hill=')) || '--hill=').slice(7).split(',').filter(Boolean).map(Number);
+for (let pass = 0; SPIKE && pass < 3; pass++) { let k = 0; const o = Int16Array.from(data); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const m = med(o, i, j); if (Math.abs(o[j * W + i] - m) > SPIKE) { data[j * W + i] = m; k++; } } console.log(`  ${k} spikes`); }
+if (TOWN) {
+  const pick = (src, f) => { const o = new Int16Array(W * H); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { let v = src[j * W + i]; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) v = f(v, src[Math.max(0, Math.min(H - 1, j + b)) * W + Math.max(0, Math.min(W - 1, i + a))]); o[j * W + i] = v; } return o; };
+  const lo = pick(pick(data, Math.min), Math.max); for (let k = 0; k < W * H; k++) if (data[k] > 0 && data[k] < TOWN) data[k] = Math.max(1, lo[k]);
+}
+if (HILL.length) for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const la = bounds.north - ((j + 0.5) / H) * (bounds.north - bounds.south), lo = bounds.west + ((i + 0.5) / W) * (bounds.east - bounds.west), d = Math.hypot((la - HILL[0]) * M_PER_DEG_LAT, (lo - HILL[1]) * M_PER_DEG_LON) / HILL[3]; if (d < 1) data[j * W + i] = Math.max(data[j * W + i], Math.round(HILL[2] * (1 - d * d) ** 1.2)); }
+hi = data.reduce((m, v) => Math.max(m, v), 0);
 if (WORLD) console.log(`  ${repair(data, W, H, bounds)} bad cells filled (tools/dem-repair.mjs)`);
 const delta = new Int16Array(W * H);
 for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const k = j * W + i; delta[k] = data[k] - (i ? data[k - 1] : j ? data[k - W] : 0); }

@@ -2,6 +2,7 @@ import { DEG, clamp, lerp, smoothstep, mulberry32 } from './util.js';
 import { LAYOUTS, STAND } from './layouts.js';
 import { CHARTS } from './gen/charts.js';
 import { polarToWorld } from './aerodrome.js';
+import { farAt } from './geo.js';
 import { approachNav } from './approach-lights.js';
 import { createGroundRouter } from './ground-routing.js';
 import { buildTaxiJunctions, orientChains, outerChains, holdingPoints } from './taxi-junctions.js';
@@ -76,8 +77,11 @@ export class Airport {
   // threshold along-coordinate and sign for landing direction
   rwyEnd(dir) {
     const sg = dir ? -1 : 1;
-    return { sg, thrA: -sg * this.L2 };
+    return { sg, thrA: -sg * (this.L2 - this.displaced(this.idents[dir])) };
   }
+  // how far inside the pavement the landing threshold of a runway end lies (m; layouts.js "displaced": Dubai). Take-offs
+  // start at the end of the pavement all the same
+  displaced(ident) { return (this.layout.displaced && this.layout.displaced[ident]) || 0; }
 
   // ---------------- runways ----------------
   buildRunways() {
@@ -141,7 +145,7 @@ export class Airport {
       departureTarget: (dir) => base.rwPoint(r, (dir ? 1 : -1) * r.L2),
       arrivalTarget: (dir) => {
         const sg = dir ? -1 : 1;
-        return base.rwPoint(r, -sg * r.L2 + sg * Math.min(r.len - 200, 1900));
+        return base.rwPoint(r, -sg * r.L2 + sg * Math.min(r.len - 200, 1900 + base.displaced(r.idents[dir])));
       },
     });
     if (r.k === 0)
@@ -686,6 +690,7 @@ export class Airport {
       return { P, a0: Math.min(...a), a1: Math.max(...a), b0: Math.min(...b), b1: Math.max(...b) };
     });
     this.shore = !!S.shore;
+    this.farSea = !!farAt(this.x, this.z)?.sea; // Hong Kong: an exact shore line, and hills that stay as they are
     this.pondsG = (S.ponds || []).map((r) => r.points.map(loc));
     this.woodsG = (S.woods || []).map((r) => ({ d: r.spacingM || 20, row: !!r.row, pts: r.points.map(loc) })); // (KNO)
     // Changi: the real stands the chart does not have, drawn on the ground only, and their boarding bridges
@@ -1205,7 +1210,7 @@ export class Airport {
   }
   arrivalTarget(dir) {
     const sg = dir ? -1 : 1;
-    return { a: -sg * this.L2 + sg * Math.min(this.length - 200, 1900), b: 0 };
+    return { a: -sg * this.L2 + sg * Math.min(this.length - 200, 1900 + this.displaced(this.idents[dir])), b: 0 };
   }
 
   // ---------------- paved surfaces (oriented boxes in the local frame) ----------------
@@ -1535,7 +1540,7 @@ export class Airport {
     const L2 = this.L2;
     let d = -1;
     if (a < -L2) d = -L2 - a; else if (a > L2) d = a - L2;
-    if (d > 0 && d < 30000) {
+    if (d > 0 && d < 30000 && !this.farSea) {
       const lat = 1 - smoothstep(900, 2600, Math.abs(b));
       if (lat > 0) {
         const maxH = this.elev + 10 + d * Math.tan(2.0 * DEG);
@@ -1549,7 +1554,7 @@ export class Airport {
     const dist = Math.hypot(da, db);
     if (this.shore && h < 0 && dist < this.blend) {
       // built out into the sea (DPS): water stays water but for the edge of the pavement
-      h = lerp(this.elev, h, smoothstep(45, 120, this.pavedDist(a, b)));
+      h = lerp(this.elev, h, smoothstep(...(this.farSea ? [12, 45] : [45, 120]), this.pavedDist(a, b)));
     } else if (dist < this.blend) {
       const w = smoothstep(0, this.blend, dist);
       h = lerp(this.elev, h, w);
@@ -1732,21 +1737,49 @@ export class Airport {
     return dir ? cs[cs.length - 1] : cs[0];
   }
 
+  // A bent final (layouts.js "bend": Kai Tak's runway 13). The guidance beam runs `turnDeg` left of the runway's course towards a
+  // hill and crosses the extended centre line `crossM` before the landing threshold; a right turn of radius `radiusM` joins the two.
+  // The boxes, the needles, the autopilot and the glide path follow this line, measured along it.
+  bendOf(dir) {
+    const q = this.layout.bend && this.layout.bend[this.idents[dir]];
+    if (!q) return null;
+    const th = q.turnDeg * DEG, end = q.crossM - q.radiusM * Math.tan(th / 2); // the turn ends `end` metres before the threshold
+    return { th, R: q.radiusM, end, start: end + q.radiusM * th };
+  }
+  // the final at `d` metres before the threshold: the world point and its true course (degrees)
+  finalPoint(dir, d) {
+    const { sg, thrA } = this.rwyEnd(dir), B = this.bendOf(dir), h = this.runwayHeading(dir);
+    if (!B || d <= B.end) return { ...this.toWorld(thrA - sg * d, 0), course: h };
+    const f = Math.min(B.th, (d - B.end) / B.R), more = Math.max(0, d - B.start);
+    const u = B.end + B.R * Math.sin(f) + more * Math.cos(f), v = B.R * (1 - Math.cos(f)) + more * Math.sin(f);
+    return { ...this.toWorld(thrA - sg * u, sg * v), course: h - f / DEG, turn: more ? 0 : f };
+  }
+  // where a point stands beside the bent final: d metres to go to the threshold, lat metres to its right, the turn left (rad)
+  onBend(B, along, lat) {
+    const u = -along;
+    if (u <= B.end) return { d: u, lat, f: 0 };
+    const f = Math.atan2(u - B.end, B.R - lat);
+    if (f <= B.th) return { d: B.end + B.R * f, lat: B.R - Math.hypot(u - B.end, B.R - lat), f };
+    const du = u - B.end - B.R * Math.sin(B.th), dv = lat - B.R * (1 - Math.cos(B.th)), c = Math.cos(B.th), s = Math.sin(B.th);
+    return { d: B.start + du * c + dv * s, lat: dv * c - du * s, f: B.th };
+  }
+
   // ILS + PAPI relative to a landing direction
   approachInfo(dir, x, y, z) {
     const { a, b } = this.toLocal(x, z);
     const { sg, thrA } = this.rwyEnd(dir);
     const along = (a - thrA) * sg;
-    const lat = b * sg;
+    const B = this.bendOf(dir), on = B && this.onBend(B, along, b * sg);
+    const lat = on ? on.lat : b * sg, go = on ? on.d : -along;
     const hAbove = y - this.elev;
-    const dGS = this.aimDist - along;
+    const dGS = this.aimDist + go;
     const gsAngle = Math.atan2(hAbove, Math.max(dGS, 1)) / DEG;
-    const dLoc = this.length + 300 - along;
+    const dLoc = this.length + 300 + go;
     const locAngle = Math.atan2(lat, Math.max(dLoc, 1)) / DEG;
     const settings = [3.5, 3.1667, 2.8333, 2.5];
     const papi = settings.map((st, i) => {
       const uLat = -(this.W2 + 15 + i * 9);
-      const ang = Math.atan2(hAbove - 1, Math.hypot(Math.max(dGS, 1), lat - uLat)) / DEG;
+      const ang = Math.atan2(hAbove - 1, Math.hypot(Math.max(this.aimDist - along, 1), b * sg - uLat)) / DEG;
       return ang > st;
     });
     return {
@@ -1755,6 +1788,7 @@ export class Airport {
       locAngle, locDots: locAngle / 1.25,
       papi, papiWhite: papi.filter(Boolean).length,
       onPath: dGS > 0,
+      course: this.runwayHeading(dir) - (on ? on.f / DEG : 0),
       nav: approachNav(this.icao, this.idents[dir]), // 'ILS', or 'LOC' (localizer / RNP: no glide slope)
     };
   }

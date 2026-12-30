@@ -186,7 +186,10 @@ export function advise(m, ac, g) {
       let hNext = null;
       if (nb) hNext = Math.atan2(nb.x - b.x, -(nb.z - b.z)) / DEG;
       else if (m.stage.approach) hNext = m.arr.runwayHeading(m.arrDir);
-      if (hNext !== null) {
+      const arc = m.arcs && m.arcs.nextTurn(ac);
+      if (arc)
+        push('turn' + b.name, arc.eta, `After ${b.name}: turn ${turnWord(arc.turn)} to ${hdgStr(arc.course)}, along the curve (bank with ${arc.turn < 0 ? 'A' : 'D'})`);
+      else if (hNext !== null && !m.arcs) {
         const d = angDiffDeg(hNext, ac.psi / DEG);
         if (Math.abs(d) > 12)
           push(

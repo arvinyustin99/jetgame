@@ -1,6 +1,8 @@
 // Draws the scene; frees the graphics at the end.
 import * as THREE from 'three';
 import { FT } from '../util.js';
+import { CLOUD_LAYER, WORLD_LAYER } from '../world.js';
+import { showParked } from './parked-traffic.js';
 
 export class WorldView {
   constructor(game) {
@@ -32,13 +34,13 @@ export class WorldView {
     cam.layers.enableAll();
     const parked = game.parked.filter((p) => ids.has(p.ap));
     const vis = [
-      ...ams.map((am) => [am.group, am.group.visible]),
-      ...parked.map((p) => [p.root, p.root.visible])
+      ...ams.map((am) => [(on) => { am.group.visible = on; }, am.group.visible]),
+      ...parked.map((p) => [(on) => showParked(game, p, on), p.root.visible])
     ];
     const old = r.getRenderTarget();
     try {
       for (const am of ams) {
-        for (const [o] of vis) o.visible = true;
+        for (const [show] of vis) show(true);
         cam.position.set(am.ap.x, am.ap.elev + 4000, am.ap.z);
         cam.lookAt(am.ap.x, am.ap.elev, am.ap.z - 1);
         cam.updateMatrixWorld();
@@ -48,7 +50,7 @@ export class WorldView {
       }
     } catch (e) { console.warn('warmAirports', e); }
     r.setRenderTarget(old);
-    for (const [o, v] of vis) o.visible = v;
+    for (const [show, v] of vis) show(v);
   }
 
   // The higher the camera, the lower the resolution of the world pass (terrain, sky,
@@ -65,6 +67,7 @@ export class WorldView {
     const { game } = this;
     const r = game.renderer, cam = game.camera, k = this.renderScale();
     game.lastScale = k;
+    if (game.playerAircraft.sun) game.playerAircraft.sun.render(r, cam, game.world, game.groundMarks.shadow); // the aircraft's own shadow
     game.world.cloudy.prerender(r, cam, k); // the cumulonimbus, ray-marched into a small target of their own
     if (k >= 0.999) {
       cam.layers.enableAll();
@@ -104,7 +107,7 @@ export class WorldView {
     // (in log depth a constant step is a constant distance ratio): lights on the pavement stay lit, while what is
     // behind a hill or a cloud (kilometres further) is still hidden
     this.comp.material.uniforms.uBias.value = Math.log2(1.03) / Math.log2(cam.far + 1);
-    cam.layers.set(1);
+    cam.layers.set(WORLD_LAYER);
     r.setRenderTarget(this.lowRT);
     r.clear();
     r.render(game.scene, cam);
@@ -113,6 +116,10 @@ export class WorldView {
     cam.layers.set(0);
     r.render(this.compScene, cam);
     r.autoClear = false;
+    // the clouds at full resolution, or they show steps along their edges; terrain in front hides them by the depth just written
+    cam.layers.set(CLOUD_LAYER);
+    r.render(game.scene, cam);
+    cam.layers.set(0);
     r.render(game.scene, cam);
     r.autoClear = true;
     cam.layers.enableAll();

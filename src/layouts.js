@@ -210,6 +210,41 @@ export const LAYOUTS = {
       style: 'modern'
     },
   },
+  // three airports far outside the map, Scenario Mode only (tools/far-airports.mjs; the structures files draw the real
+  // terminals, src/far-terminals.js). pals: the whole precision lighting on every runway
+  PKX: { towerStyle: 'ft-pkx',
+    side: -1, par: { off: 200 }, exits: [-1, 1], pals: true, runwaySurface: 'concrete',
+    terminals: [{ name: 'Terminal', pre: '', a: 0, d: 700, n: 20, depth: 120, style: 'modern' }],
+    look: { roof: '#b8763c', roof2: '#8d5a2e', wall: '#dfe2e3', glass: '#3f505c', sign: '', style: 'modern' },
+  },
+  DXB: { towerStyle: 'ft-dxb',
+    side: 1, par: { off: 200 }, exits: [-1, 1], pals: true,
+    // landing thresholds inside the pavement (m; OurAirports)
+    displaced: { '12L': 450, '30R': 300, '12R': 715, '30L': 132 },
+    terminals: [{ name: 'Terminal', pre: '', a: 0, d: 700, n: 20, depth: 120, style: 'modern' }],
+    look: { roof: '#cfd4d6', roof2: '#a9b0b4', wall: '#e6e0d2', glass: '#4c6c80', sign: '', style: 'modern' },
+  },
+  BKK: { towerStyle: 'ft-bkk',
+    side: 1, par: { off: 200 }, exits: [-1, 1], pals: true,
+    terminals: [{ name: 'Terminal', pre: '', a: 0, d: 700, n: 20, depth: 120, style: 'modern' }],
+    look: { roof: '#d5dadc', roof2: '#a7adb1', wall: '#d9dcdd', glass: '#51707f', sign: '', style: 'modern' },
+  },
+  // Hong Kong: today's airport, and the old one at Kai Tak as in 1998 under a made-up name (LRK, tools/kai-tak.mjs)
+  HKG: { towerStyle: 'ft-hkg',
+    side: 1, par: { off: 200 }, exits: [-1, 1], pals: true,
+    displaced: { '07C': 172, '25C': 177, '07R': 160 }, // OurAirports
+    terminals: [{ name: 'Terminal', pre: '', a: 0, d: 700, n: 20, depth: 120, style: 'modern' }],
+    look: { roof: '#c9ced0', roof2: '#a7adb1', wall: '#dfe2e2', glass: '#3f5a68', sign: '', style: 'modern' },
+  },
+  LRK: { towerStyle: 'ft-lrk',
+    side: -1, par: { off: 200 }, exits: [-1, 1],
+    displaced: { 13: 600, 31: 204 }, // 31: OpenHistoricalMap; 13: ESTIMATED
+    // the guidance beam (IGS) of runway 13 points at the checkerboard hill, 47 degrees left of the runway (the courses 088 and 135
+    // magnetic); the radius is ESTIMATED: 25 degrees of bank at 150 kt
+    bend: { 13: { turnDeg: 47, crossM: 2252, radiusM: 1300 } },
+    terminals: [{ name: 'Terminal', pre: '', a: 0, d: 700, n: 20, depth: 120, style: 'modern' }],
+    look: { roof: '#d9d8d2', roof2: '#a7adb1', wall: '#e7e4da', glass: '#50626c', sign: '', style: 'modern' },
+  },
   LOP: {
     side: 1, par: { off: 190 }, exits: [-1, 1],
     terminals: [{ name: 'Terminal', pre: '', a: 0, d: 450, n: 7, depth: 120, style: 'modern' }],

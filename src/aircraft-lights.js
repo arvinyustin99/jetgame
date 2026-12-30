@@ -1,34 +1,6 @@
 import * as THREE from 'three';
 
-// exterior lights by phase, after dark (night, dusk and evening: World.night):
-//  - taxiing (to the runway and from it, line-up and parking included): only the wingtip lights, red and green
-//    flashing in turn (flip-flop), the light on the rudder tip, and the yellow taxi light (a bright dot at the
-//    nose gear; no pool of light on the ground since v1.12 second round);
-//  - take-off and landing (TAKEOFF, APPROACH, LANDING): the same, plus floodlights on the front fuselage livery
-//    and on the logo on the vertical stabiliser;
-//  - otherwise (and by day) the earlier behaviour: steady nav lights, beacon, strobes, wing landing lights.
-// The game sets ac.lightMode ('taxi' | 'tolg' | 'auto') before each model update (main.js lightMode()).
-
-export const TAXI_PHASES = new Set(['TAXI_OUT', 'LINEUP', 'TAXI_IN', 'PARKING']);
-export const TOLG_PHASES = new Set(['TAKEOFF', 'APPROACH', 'LANDING']);
-export function lightModeFor(night, phase) {
-  if (!night || !phase) return 'auto';
-  if (TAXI_PHASES.has(phase)) return 'taxi';
-  if (TOLG_PHASES.has(phase)) return 'tolg';
-  return 'auto';
-}
-// red left / green right flashing in turn, 1 s cycle
-export const flipFlop = (t) => (t % 1) < 0.5;
-
-// the yellow pool of light on the ground ahead of the nose gear is gone (no circles of
-// light on the ground after dark); the taxi light is the bright dot at the nose gear. Kept as an empty object so
-// the models' light switching stays the same.
-export function buildTaxiSpot(body) {
-  const o = new THREE.Object3D();
-  o.visible = false;
-  body.add(o);
-  return o;
-}
+// How the aircraft's lights look: glows, floodlights and beams. When each is on: auto-lights.js (ac.lights).
 
 // shader patch: floodlit band of the fuselage sides between z0 and z1 (body frame), emissive = colour × u.value
 export function fuselageFlood(mat, u, z0, z1, ring, key, yTop = 1.88) {
@@ -61,13 +33,11 @@ export const LOGO_LIGHT = { daybreak: 1, night: 1, dawn: 1, sunrise: 0.6 };
 
 // beam brightness (× the v1.12 values) and the reach of the beams on the ground
 export const DOT_K = 0.5; // brightness of the light dots on the aircraft
-export const BEAM_K = 0.015625, TAXI_BEAM_RANGE = 63, TAXI_BEAM_AIM = 60; // earlier rounds: 0.5, 0.25, 0.0625, 0.03125; 105 / 100 m
+export const BEAM_K = 0.015625, TAXI_BEAM_RANGE = 63, TAXI_BEAM_AIM = 60, TURN_K = 0.3; // earlier rounds: 0.5, 0.25, 0.0625, 0.03125; 105 / 100 m
 
-// landing and taxi beams that light the ground and anything ahead, after dark only:
-//  - airborne on take-off, approach and landing: nose-gear light narrow and intense (30° cone) and one light at
-//    each wing root focused forward (30°);
-//  - on the runway and taxiways (taxi, line-up, take-off roll, rollout): the same lights, nose and wing beams
-//    widened to 60°.
+// beams that light the ground and anything ahead, after dark only (ac.lights):
+//  - nose gear: the taxi light, wide (60° cone) on the ground; with the landing lights in the air narrow and intense (30°);
+//  - wing roots: the landing lights, forward; on the taxiways the runway turnoff lights instead, 45° to each side.
 // One set of three spotlights for the player's aircraft only (parked traffic has none); always in the scene
 // with the intensity switched, so the scene's light count, and so its shaders, never change.
 export class LandingBeams {
@@ -83,10 +53,9 @@ export class LandingBeams {
   }
   // model.beamSpots: { nose, wingL, wingR } in the body frame (forward -Z, up +Y); groundY = ground height under
   // the aircraft (world metres)
-  update(model, ac, groundY) {
-    const mode = ac.lightMode || 'auto',
-      on = (mode === 'taxi' || mode === 'tolg') && (ac.gearPos ?? 1) > 0.5 && model && model.beamSpots;
-    if (!on) {
+  update(model, ac, groundY, night) {
+    const on = ac.lights || {}, gear = (ac.gearPos ?? 1) > 0.5, wings = on.landing || on.turnoff, nose = gear && (on.taxi || on.landing);
+    if (!night || !model || !model.beamSpots || !(wings || nose)) {
       for (const L of this.beams) L.intensity = 0;
       return;
     }
@@ -94,15 +63,20 @@ export class LandingBeams {
     body.updateWorldMatrix(true, false);
     [S.nose, S.wingL, S.wingR].forEach((p, i) => {
       const L = this.beams[i];
+      if (!(i ? wings : nose)) {
+        L.intensity = 0;
+        return;
+      }
+      const out = i && !on.landing ? Math.SQRT1_2 : 0, reach = wide ? TAXI_BEAM_AIM : 100; // turnoff: to its own side
       L.position.copy(body.localToWorld(this._p.set(p[0], p[1], p[2])));
-      L.target.position.copy(body.localToWorld(this._p.set(p[0], p[1] - 4, p[2] - (wide ? TAXI_BEAM_AIM : 100)))); // ~2.3° below the body axis
+      L.target.position.copy(body.localToWorld(this._p.set(p[0] + Math.sign(p[0]) * out * reach, p[1] - 4, p[2] - (out || 1) * reach))); // ~2.3° below the body axis
       // on the ground the beams are aimed down at the pavement 60 m ahead and end there (light radius 60 m)
       if (wide && groundY !== undefined) L.target.position.y = groundY;
       L.target.updateMatrixWorld();
       L.angle = (wide ? 30 : 15) * Math.PI / 180; // half angles: 60° / 30° cones
       L.distance = wide ? TAXI_BEAM_RANGE : 900;
       // 1/32 of the v1.12 brightness
-      L.intensity = BEAM_K * (i === 0 ? (wide ? 1.5e5 : 3e5) : (wide ? 1e5 : 1.8e5)); // narrow beams brighter (they reach further)
+      L.intensity = BEAM_K * (out ? TURN_K : 1) * (i === 0 ? (wide ? 1.5e5 : 3e5) : (wide ? 1e5 : 1.8e5)); // narrow beams brighter (they reach further)
     });
   }
 }
@@ -191,6 +165,46 @@ export function finFlood(model, uK) {
     m.customProgramCacheKey = function () {
       return `${key.call(this)}-fin${fr.toFixed(2)},${y1.toFixed(2)}`;
     };
+    m.needsUpdate = true;
+  }
+}
+
+// the dome light: the flight deck's glass glows softly. The windshield is found as dark paint on the nose (the panes are painted or
+// baked dark on every type), so nothing is added to the model; where a vertex sits is baked in once, as for the fin.
+export function domeGlow(model, uK) {
+  const { root, body, frame } = model, R = frame.fusR, z0 = frame.noseTip ? frame.noseTip[2] : frame.zN;
+  root.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(body.matrixWorld).invert(), M = new THREE.Matrix4(), p = new THREE.Vector3(), mats = new Set();
+  const z1 = z0 + 3.4 * R;
+  root.traverse((o) => {
+    const g = o.isMesh && o.geometry, P = g && g.attributes.position;
+    if (!P || g.attributes.aCab) return;
+    M.multiplyMatrices(inv, o.matrixWorld);
+    const A = new Float32Array(P.count * 3);
+    let hit = false;
+    for (let i = 0; i < P.count; i++) {
+      p.fromBufferAttribute(P, i).applyMatrix4(M).toArray(A, i * 3);
+      if (p.z < z1 && p.y > 0.1 * R) hit = true;
+    }
+    if (!hit) return;
+    g.setAttribute('aCab', new THREE.BufferAttribute(A, 3));
+    for (const m of [].concat(o.material)) if (m.emissive) mats.add(m);
+  });
+  for (const m of mats) {
+    const prev = m.onBeforeCompile, key = m.customProgramCacheKey;
+    m.onBeforeCompile = function (sh, r) {
+      prev.call(this, sh, r);
+      sh.uniforms.uDome = uK;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aCab; varying vec3 vCab;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCab = aCab;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uDome; varying vec3 vCab;')
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        if (uDome > 0.0) {
+          float zone = smoothstep(${(0.12 * R).toFixed(2)}, ${(0.2 * R).toFixed(2)}, vCab.y) * (1.0 - smoothstep(${(z1 - 0.3).toFixed(2)}, ${z1.toFixed(2)}, vCab.z)) * step(vCab.z, -1.0);
+          totalEmissiveRadiance += vec3(1.0, 0.8, 0.52) * uDome * zone * (1.0 - smoothstep(0.11, 0.16, max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b))));
+        }`);
+    };
+    m.customProgramCacheKey = function () { return `${key.call(this)}-dome${R.toFixed(2)},${z0.toFixed(2)}`; };
     m.needsUpdate = true;
   }
 }

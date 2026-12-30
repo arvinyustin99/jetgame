@@ -118,7 +118,11 @@ body.night #vcard { background:rgba(4,8,14,.82); color:#c8d2dc; }
 #vscalc div { display:flex; justify-content:space-between; white-space:nowrap; } #vscalc span { opacity:.6; } #vscalc b { font-weight:600; } #vc-wpt { color:var(--mag); }
 #vscalc .need b { color:#5fe6ff; font-weight:800; } #vscalc hr { width:100%; margin:0; border:0; border-top:1px solid var(--line); }
 #vc-res b { font-size:1.35em; font-weight:800; } #vc-res.ok, #vc-res.ok + div b { color:#6dff9c; } #vc-res.off, #vc-res.off + div b { color:#ffcf3a; }
-#ctl { display:flex; gap:10px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px; align-items:stretch; }
+#lamps { position:absolute; left:0; right:0; bottom:100%; margin-bottom:5px; display:flex; justify-content:space-between; padding:2px 3px; border-radius:8px; background:var(--panel); border:1px solid var(--line); }
+#lamps button { flex:1 1 auto; padding:4px 0; border:0; border-radius:5px; background:none; font:700 8.5px system-ui; letter-spacing:.03em; color:rgba(255,255,255,.42); cursor:pointer; }
+#lamps button:hover { background:rgba(255,255,255,.14); }
+#lamps button.on { color:#6dff9c; }
+#ctl { position:relative; display:flex; gap:10px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px; align-items:stretch; }
 .lever { display:flex; flex-direction:column; align-items:center; width:58px; }
 .lever .lbl { font:700 10px system-ui; letter-spacing:.1em; opacity:.7; }
 .lever .val { font:700 13px "SF Mono",Consolas,monospace; margin-top:2px; }
@@ -175,11 +179,11 @@ body:not(.playing) #bottom, body:not(.playing) #hint, body:not(.playing) #stick 
 .stage b { font-size:16px; } .stage small { display:block; opacity:.7; } .stage p { margin:4px 0 0; font-size:12px; opacity:.8; } .stage em { position:absolute; right:12px; top:10px; font-style:normal; font-size:11px; opacity:.6; }
 .stage.sel { border-color:var(--acc); background:rgba(255,207,58,.12); }
 /* v1.11 Airport scenario form */
-#custom-scn { margin:8px 0 2px; padding:10px 12px; border:1px solid rgba(255,255,255,.14); border-radius:12px; background:rgba(255,255,255,.04); }
+#custom-scn, #arc-scn { margin:8px 0 2px; padding:10px 12px; border:1px solid rgba(255,255,255,.14); border-radius:12px; background:rgba(255,255,255,.04); }
 .cs-grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px 10px; align-items:end; }
 .cs-grid label { display:flex; flex-direction:column; font-size:11px; opacity:.85; gap:3px; }
 .cs-grid select { background:#0f1c27; color:#fff; border:1px solid rgba(255,255,255,.25); border-radius:8px; padding:5px 7px; font:inherit; font-size:13px; }
-#cs-sum { margin-top:8px; font-size:12px; opacity:.85; line-height:1.4; }
+#cs-sum, #arc-sum { margin-top:8px; font-size:12px; opacity:.85; line-height:1.4; }
 #cs-sum b { color:var(--acc); }
 #aircraft { display:grid; grid-template-columns:1fr; gap:8px; }
 .actype small { display:block; opacity:.7; }
@@ -434,7 +438,7 @@ body.night #mapwrap { filter:brightness(.8); }
     <kbd>↑ ↓</kbd><span>Thrust ± · <kbd>1</kbd>–<kbd>0</kbd> presets · <kbd>X</kbd> idle</span>
     <kbd>R F</kbd><span>Airbrake more / less · <kbd>C</kbd> wheel brakes</span>
     <kbd>G T</kbd><span>Flaps down / up · <kbd>H</kbd> gear · <kbd>V</kbd> camera · hold <kbd>B</kbd> look back</span>
-    <kbd>Space</kbd><span>Speed brake · at your gate: park &amp; finish</span>
+    <kbd>Space</kbd><span>Speed brake, after landing with reverse thrust · at your gate: park &amp; finish</span>
     <kbd>K</kbd><span>Speed card &amp; this panel hide / show</span>
     <kbd>M</kbd><span>Map zoom · <kbd>I</kbd> V/S calc · <kbd>Z</kbd> time × · <kbd>P</kbd> pause · <kbd>F1</kbd> help</span>
   </div>
@@ -448,6 +452,7 @@ body.night #mapwrap { filter:brightness(.8); }
     </div>
   </div>
   <div id="ctl">
+    <div id="lamps" title="The aircraft's lights: they switch by themselves; click one to switch it yourself"></div>
     <div class="lever" id="lv-thr"><div class="lbl">THRUST</div><div class="lv-track"><div class="lv-fill"></div><div class="lv-handle"></div></div><div class="val">0%</div><div id="n1">N1 20%</div></div>
     <div class="lever" id="lv-brk"><div class="lbl">SPD BRK</div><div class="lv-track"><div class="lv-fill"></div><div class="lv-handle"></div></div><div class="val">0%</div></div>
     <div class="sysbtns">
@@ -494,6 +499,14 @@ body.night #mapwrap { filter:brightness(.8); }
           <button class="btn" id="cs-reroll" title="Draw the random choices again">Reroll random</button>
         </div>
         <div id="cs-sum"></div>
+      </div>
+      <div id="arc-scn" class="hidden"><!-- arc-test -->
+        <div class="cs-grid">
+          <label>Route<select id="arc-route"><option value="course">FICTIONAL course (gentle to sharp turns)</option><option value="pku-kul">PKU-KUL from before SALAX</option><option value="cgk-sin">CGK-SIN over BIPOP, runway 20C</option><option value="pku-pdg">PKU-PDG, runway 15 (tight turns)</option></select></label>
+          <label>Turns<select id="arc-turns"><option value="arc">Arc (every flight)</option><option value="box">Old boxes</option></select></label>
+          <label>Flown by<select id="arc-pilot"><option value="auto">Autopilot</option><option value="you">You</option></select></label>
+        </div>
+        <div id="arc-sum"></div>
       </div>
       <h3>Time of day</h3>
       <div id="tods"></div>
@@ -659,7 +672,7 @@ body.night #mapwrap { filter:brightness(.8); }
       <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Thrust up / down (0–100%). <kbd>1</kbd>…<kbd>9</kbd> = 10–90%, <kbd>0</kbd> = 100%, <kbd>X</kbd> = idle.</td></tr>
       <tr><td><kbd>R</kbd> <kbd>F</kbd></td><td>Airbrake (speed brake) more / less, 0–100%.</td></tr>
       <tr><td><kbd>C</kbd></td><td>Wheel brakes (hold for full braking).</td></tr>
-      <tr><td><kbd>Space</kbd></td><td>Speed brake in / out. Inside your assigned gate's parking area (below 5 kt) it parks the aircraft and finishes the flight.</td></tr>
+      <tr><td><kbd>Space</kbd></td><td>Speed brake in / out. After touchdown it also opens the thrust reversers (until 40 kt). Inside your assigned gate's parking area (below 5 kt) it parks the aircraft and finishes the flight.</td></tr>
       <tr><td><kbd>K</kbd></td><td>Speed card and keys panel hide / show: the card shows the type's V1, VR, flap 1/2/3 limits and maximum speed, the panel at the bottom left the keys. Hidden, they become the SPEEDS tab on the left edge (click it to open both).</td></tr>
       <tr><td><kbd>G</kbd> / <kbd>T</kbd></td><td>Flaps one notch down (G) or up (T): UP → 1 → 2 → 3. Flap 1 for take-off and when you start down to the approach, flap 2 for the approach, flap 3 (full) on final for landing. Each notch adds lift and drag and lowers the stall speed; flap 1 gives most of the lift, flap 3 mostly drag. Limits: flap 3 about 180 kt (per type), flap 2 20 kt more, flap 1 40 kt more.</td></tr>
       <tr><td><kbd>V</kbd></td><td>Camera: chase → nose camera (horizon, terrain, sky + HUD) → fin-top camera (fuselage top and wings + HUD) → belly camera (under the fuselage, looking at the belly and the nose gear). Also the CAM button.</td></tr>
@@ -671,11 +684,12 @@ body.night #mapwrap { filter:brightness(.8); }
     <table>
       <tr><td>Taxi</td><td>Follow the green line through each checkpoint, under 30 kt. Line up on the centreline.</td></tr>
       <tr><td>Takeoff</td><td>Flaps 1 (G once), thrust 100% (↑). The speed tape shows the type's V<sub>1</sub>, V<sub>R</sub> and V<sub>2</sub> bugs (737-800: 145/150/160 kt); rotate at V<sub>R</sub> with S to ~10–12°. Longer types strike their tail sooner (737-900ER/MAX 9 at 9°). Gear up (H), then flaps UP (T) above the flap-up speed.</td></tr>
-      <tr><td>Route boxes</td><td>Each box is 1,000 ft wide. Points for passing near the centre and inside the speed window.</td></tr>
+      <tr><td>Route boxes</td><td>Follow the white line on the map: it rounds every waypoint in a curve that fits your airspeed, and the box stands just before the curve. A waypoint counts at the box's height within 2 NM to either side. Circles on the map: white ahead (the next one larger), green passed, red missed.</td></tr>
+      <tr><td>Aircraft lights</td><td>They switch by themselves. Click one above the levers to switch it yourself; it goes back to automatic at the next phase of the flight (taxi, take-off, approach, landing).</td></tr>
       <tr><td>Approach</td><td>Glide slope &amp; localizer diamonds on the HUD and the PAPI lights (2 white + 2 red = on path) are sampled all the way down. Flaps 1 (G) as you descend toward the approach, 2 before the 6 NM box, 3 with the gear down before the 4 NM box.</td></tr>
       <tr><td>Landing</td><td>Sink rate, distance from the aiming-point markers (400 m), centreline and attitude. Gear up = crash.</td></tr>
       <tr><td>Parking</td><td>Follow the docking guide, stop with the nose on the stop bar, then press Space to park. Scored on how close you are to the stop bar.</td></tr>
-      <tr><td>Landing replay</td><td>After the flight the results offer your landing, from 5 NM until 10 seconds after you slow below 30 kt: chase, belly and behind-PAPI cameras (<kbd>V</kbd>), <kbd>Space</kbd> to pause, mouse wheel to zoom, <kbd>Esc</kbd> to go back. Saving the video or leaving the results deletes it.</td></tr>
+      <tr><td>Landing replay</td><td>After the flight the results offer your landing, from 5 NM until 10 seconds after you slow below 30 kt: chase and belly cameras, and three on the ground (behind the PAPI lights, 200 m from the runway, at the closest terminal) (<kbd>V</kbd>), <kbd>Space</kbd> to pause, mouse wheel to zoom, <kbd>Esc</kbd> to go back. Saving the video or leaving the results deletes it.</td></tr>
       <tr><td>Prompts</td><td>The card at the top left announces the next action about a minute ahead with a countdown; the yellow bar at the bottom is what to do right now.</td></tr>
       <tr><td>HUD</td><td>The circle with wings is the flight-path symbol: green = safe, amber/red = close to stall, flashing = stalled.</td></tr>
     </table>
@@ -741,9 +755,9 @@ body.night #mapwrap { filter:brightness(.8); }
   <div class="rp-bar">
     <div class="rp-row"><button class="btn" id="rp-play">▶</button><input type="range" id="rp-seek" min="0" max="1" step="0.001" value="0" aria-label="Position in the replay"><span id="rp-time">0:00</span></div>
     <div class="rp-row">
-      <button class="btn" id="rp-chase">Chase</button><button class="btn" id="rp-belly">Belly</button><button class="btn" id="rp-papi">Behind PAPI</button>
+      <button class="btn" id="rp-chase">Chase</button><button class="btn" id="rp-belly">Belly</button><button class="btn" id="rp-papi">Behind PAPI</button><button class="btn" id="rp-field" title="On the ground, 200 m from the runway and about 500 m past the PAPI lights">200 m away</button><button class="btn" id="rp-terminal" title="At the closest terminal building">Terminal</button>
       <label class="rp-zoom">Zoom<input type="range" id="rp-zoom" min="0" max="1" step="0.005" value="0.5"><span id="rp-zoom-txt"></span></label>
-      <button class="btn" id="rp-save" title="Saves the view from behind the PAPI lights, then deletes the replay">Save video (PAPI view)</button>
+      <button class="btn" id="rp-save" title="Saves the view of the ground camera you are watching (from chase or belly: the one behind the PAPI lights), then deletes the replay">Save video (PAPI view)</button>
     </div>
   </div>
   <div class="rp-saving"><div id="rp-save-txt"></div><div class="pbar"><i id="rp-save-bar"></i></div><button class="btn" id="rp-cancel">Cancel</button></div>

@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { mulberry32, hash2, smoothstep, srgbToLinear } from './util.js';
 import { applyLandcover } from './landcover.js';
-import { project, WEST } from './geo.js';
+import { project, WEST, farAt } from './geo.js';
+import { farShore } from './far-coast.js';
 import { VOLCANOES } from './steam.js';
 import { HouseMap } from './houses.js';
 import { litWindows } from './windows.js';
@@ -448,9 +449,25 @@ export class TerrainChunks {
       col = geo.attributes.color.array,
       rf = geo.attributes.aReef.array;
     const c = this.tmpC;
+    // Hong Kong's exact shore (src/far-coast.js): the vertices nearest to it move onto it, so the edge of the land is a clean
+    // line and not the steps of the grid; the sea bed falls away right behind it
+    const sheet = step <= 210 ? farAt(x0 + s / 2, z0 + s / 2) : null, shore = sheet && sheet.sea ? (x, z) => farShore(sheet.id, x, z) * 1000 : null;
     for (let j = 0; j < n; j++) {
       for (let i = 0; i < n; i++) {
-        const h = H[(j + 1) * N + i + 1];
+        let h = H[(j + 1) * N + i + 1], mx = 0, mz = 0, onShore = false;
+        if (shore) {
+          const X = x0 + i * step, Z = z0 + j * step, d = shore(X, Z);
+          if (Math.abs(d) < 0.72 * step) {
+            const e = 12, gx = shore(X + e, Z) - shore(X - e, Z), gz = shore(X, Z + e) - shore(X, Z - e), g = Math.hypot(gx, gz);
+            if (g > e * 0.8) {
+              mx = (-gx / g) * d;
+              mz = (-gz / g) * d;
+              h = 0.9;
+              onShore = true;
+            }
+          }
+          if (!onShore && d < 0) h = Math.min(h, -9);
+        }
         const dhdx = (H[(j + 1) * N + i + 2] - H[(j + 1) * N + i]) / (2 * step);
         const dhdz = (H[(j + 2) * N + i + 1] - H[j * N + i + 1]) / (2 * step);
         let nx = -dhdx, ny = 1, nz = -dhdz;
@@ -458,12 +475,13 @@ export class TerrainChunks {
         nx /= l;
         ny /= l;
         nz /= l;
+        if (onShore) [nx, ny, nz] = [0, 1, 0];
         const v = j * n + i;
-        const x = x0 + i * step, z = z0 + j * step;
+        const x = x0 + i * step + mx, z = z0 + j * step + mz;
         // vertices are local to the tile (positions reach ±800 km: keeps float32 precision on the GPU)
-        pos[v * 3] = i * step;
+        pos[v * 3] = i * step + mx;
         pos[v * 3 + 1] = h;
-        pos[v * 3 + 2] = j * step;
+        pos[v * 3 + 2] = j * step + mz;
         nor[v * 3] = nx;
         nor[v * 3 + 1] = ny;
         nor[v * 3 + 2] = nz;
@@ -574,6 +592,7 @@ export class TerrainChunks {
       if (f.nearAirport(x, z, 120)) continue;
       if (!lu && f.cityWeight(x, z) > 0.4) continue;
       if (f.corridor && f.corridor.covers(x, z)) continue;
+      if (f.city && f.city.covers(x, z, true)) continue;
       const k = 0.8 + rnd() * 0.7;
       trees.push([x, h - 1, z, k, rnd()]);
     }
@@ -594,6 +613,7 @@ export class TerrainChunks {
       if (f.nearAirport(x, z, 250)
         || f.inCorridor(x, z)
         || this.houses.covers(x, z)
+        || (f.city && f.city.covers(x, z))
         || (f.corridor && f.corridor.covers(x, z)))
         continue;
       const small = lu ? !lu.big || (R && rnd() < 0.8) : st > 0.5 && cw < 0.3; // village houses: low and small (Java clay tiles, kampung zinc)

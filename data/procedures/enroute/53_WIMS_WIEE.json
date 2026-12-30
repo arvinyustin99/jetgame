@@ -1,5 +1,5 @@
 {
-  "note": "v2.0: FLZ to PDG for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL).",
+  "note": "v2.0: FLZ to PDG for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL). FLZ: take-offs on 30 and landings on 12 only, next to the apron. After take-off a left curve of 3 NM radius over the coast.",
   "direct": true,
   "speed_kt": [
     190,
@@ -7,12 +7,37 @@
   ],
   "route": {
     "01": {
-      "RWY12": {
+      "RWY30": {
         "next": [
-          "FLZ12A"
+          "FLZ30A"
         ]
       },
-      "FLZ12A": {
+      "FLZ30A": {
+        "next": [
+          "FLZ30B"
+        ]
+      },
+      "FLZ30B": {
+        "next": [
+          "FLZ30C"
+        ]
+      },
+      "FLZ30C": {
+        "next": [
+          "FLZ30D"
+        ]
+      },
+      "FLZ30D": {
+        "next": [
+          "FLZ30E"
+        ]
+      },
+      "FLZ30E": {
+        "next": [
+          "FLZ30F"
+        ]
+      },
+      "FLZ30F": {
         "next": [
           "FLZPDG1"
         ]
@@ -46,24 +71,49 @@
   },
   "waypoints": [
     {
-      "name": "FLZ12A",
-      "latitude": "N1 30.866",
-      "longitude": "E98 57.004"
+      "name": "FLZ30A",
+      "latitude": "N1 36.027",
+      "longitude": "E98 49.407"
+    },
+    {
+      "name": "FLZ30B",
+      "latitude": "N1 36.540",
+      "longitude": "E98 47.858"
+    },
+    {
+      "name": "FLZ30C",
+      "latitude": "N1 36.160",
+      "longitude": "E98 46.272"
+    },
+    {
+      "name": "FLZ30D",
+      "latitude": "N1 34.999",
+      "longitude": "E98 45.118"
+    },
+    {
+      "name": "FLZ30E",
+      "latitude": "N1 33.402",
+      "longitude": "E98 44.740"
+    },
+    {
+      "name": "FLZ30F",
+      "latitude": "N1 31.842",
+      "longitude": "E98 45.249"
     },
     {
       "name": "FLZPDG1",
-      "latitude": "N0 58.816",
-      "longitude": "E99 15.873"
+      "latitude": "N0 59.548",
+      "longitude": "E99 7.057"
     },
     {
       "name": "FLZPDG2",
-      "latitude": "N0 26.767",
-      "longitude": "E99 34.742"
+      "latitude": "N0 27.255",
+      "longitude": "E99 28.865"
     },
     {
       "name": "FLZPDG3",
-      "latitude": "S0 5.283",
-      "longitude": "E99 53.611"
+      "latitude": "S0 5.039",
+      "longitude": "E99 50.672"
     },
     {
       "name": "PDG15F",

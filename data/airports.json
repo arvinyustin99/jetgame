@@ -881,6 +881,237 @@
    },
    "note": "Runway 03/21, 1,362 m between the thresholds x 30 m (added in v1.14)",
    "other_runways": []
+  },
+  "PKX": {
+   "iata": "PKX",
+   "icao": "ZBAD",
+   "name": "Beijing Daxing International Airport",
+   "city": "Beijing",
+   "lat": 39.5009193,
+   "lon": 116.3987922,
+   "elevation_ft": 82,
+   "runway": {
+    "idents": [
+     "17L",
+     "35R"
+    ],
+    "heading_true": 173.058,
+    "length_m": 3810,
+    "width_m": 60
+   },
+   "note": "Runway 17L/35R (west of the terminal); Scenario Mode only (off the map)",
+   "other_runways": [
+    {
+     "idents": [
+      "17R",
+      "35L"
+     ],
+     "le": [
+      39.517075,
+      116.3873348
+     ],
+     "he": [
+      39.4831015,
+      116.3926972
+     ],
+     "length_m": 3810,
+     "width_m": 45
+    },
+    {
+     "idents": [
+      "01L",
+      "19R"
+     ],
+     "le": [
+      39.4712444,
+      116.4313454
+     ],
+     "he": [
+      39.5016418,
+      116.4265474
+     ],
+     "length_m": 3409,
+     "width_m": 60
+    },
+    {
+     "idents": [
+      "11L",
+      "29R"
+     ],
+     "le": [
+      39.516701,
+      116.431
+     ],
+     "he": [
+      39.5089,
+      116.473999
+     ],
+     "length_m": 3793,
+     "width_m": 60
+    }
+   ]
+  },
+  "DXB": {
+   "iata": "DXB",
+   "icao": "OMDB",
+   "name": "Dubai International Airport",
+   "city": "Dubai",
+   "lat": 25.2457401,
+   "lon": 55.3771536,
+   "elevation_ft": 62,
+   "runway": {
+    "idents": [
+     "12R",
+     "30L"
+    ],
+    "heading_true": 121.514,
+    "length_m": 4450,
+    "width_m": 60
+   },
+   "note": "Runway 12R/30L (south), whole pavement; landing thresholds displaced (src/layouts.js); Scenario Mode only (off the map)",
+   "other_runways": [
+    {
+     "idents": [
+      "12L",
+      "30R"
+     ],
+     "le": [
+      25.2667243,
+      55.3466214
+     ],
+     "he": [
+      25.2462841,
+      55.3834828
+     ],
+     "length_m": 4353,
+     "width_m": 60
+    }
+   ]
+  },
+  "BKK": {
+   "iata": "BKK",
+   "icao": "VTBS",
+   "name": "Suvarnabhumi Airport",
+   "city": "Bangkok",
+   "lat": 13.6874677,
+   "lon": 100.7389434,
+   "elevation_ft": 5,
+   "runway": {
+    "idents": [
+     "02R",
+     "20L"
+    ],
+    "heading_true": 14.327,
+    "length_m": 3721,
+    "width_m": 60
+   },
+   "note": "Runway 02R/20L (west of the terminal); Scenario Mode only (off the map)",
+   "other_runways": [
+    {
+     "idents": [
+      "01",
+      "19"
+     ],
+     "le": [
+      13.6566928,
+      100.7518515
+     ],
+     "he": [
+      13.6917091,
+      100.7610556
+     ],
+     "length_m": 4023,
+     "width_m": 60
+    },
+    {
+     "idents": [
+      "02L",
+      "20R"
+     ],
+     "le": [
+      13.6652078,
+      100.7292233
+     ],
+     "he": [
+      13.7002241,
+      100.7384274
+     ],
+     "length_m": 4023,
+     "width_m": 60
+    }
+   ]
+  },
+  "HKG": {
+   "iata": "HKG",
+   "icao": "VHHH",
+   "name": "Hong Kong International Airport",
+   "city": "Hong Kong",
+   "lat": 22.3159998,
+   "lon": 113.9135017,
+   "elevation_ft": 28,
+   "runway": {
+    "idents": [
+     "07C",
+     "25C"
+    ],
+    "heading_true": 71.013,
+    "length_m": 3800,
+    "width_m": 60
+   },
+   "note": "Runway 07C/25C (centre); Scenario Mode only (off the map)",
+   "other_runways": [
+    {
+     "idents": [
+      "07R",
+      "25L"
+     ],
+     "le": [
+      22.2962,
+      113.898003
+     ],
+     "he": [
+      22.307431,
+      113.932819
+     ],
+     "length_m": 3800,
+     "width_m": 60
+    },
+    {
+     "idents": [
+      "07L",
+      "25R"
+     ],
+     "le": [
+      22.321074,
+      113.880692
+     ],
+     "he": [
+      22.332306,
+      113.915558
+     ],
+     "length_m": 3800,
+     "width_m": 60
+    }
+   ]
+  },
+  "LRK": {
+   "iata": "LRK",
+   "icao": "VHLR",
+   "name": "Lion Rock International Airport",
+   "city": "Kowloon",
+   "lat": 22.3145161,
+   "lon": 114.2044128,
+   "elevation_ft": 16,
+   "runway": {
+    "idents": [
+     "13",
+     "31"
+    ],
+    "heading_true": 134.248,
+    "length_m": 3390,
+    "width_m": 61
+   },
+   "note": "The old Hong Kong airport at Kai Tak (closed in 1998) under a made-up name and made-up codes; Scenario Mode only (off the map)"
   }
  }
 }

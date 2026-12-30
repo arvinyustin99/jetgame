@@ -21,6 +21,7 @@ let pass = 0, fail = 0;
 const failures = [];
 function check(cond, msg) { if (cond) pass++; else { fail++; failures.push(msg); } }
 const turn = (a, b) => { let d = (b - a) % 360; if (d > 180) d -= 360; if (d <= -180) d += 360; return Math.abs(d); };
+const NOT_OFFERED = { ZBAD: ['RWY29R'] }; // runway ends the game does not offer (11L is for take-off only)
 let nRoutes = 0, tRoutes = 0, worst = 0;
 
 for (const icao of icaos) {
@@ -85,6 +86,7 @@ for (const gate of gates) {
   depTable[gate] = {};
   for (const rw of halfDesigs) {
     const t = performance.now();
+    if ((NOT_OFFERED[icao] || []).includes(rw)) { depTable[gate][rw] = '-'; continue; }
     const res = R.departure({ gateId: gate, runway: rw });
     const dt = performance.now() - t; tRoutes += dt; nRoutes++; worst = Math.max(worst, dt);
     if (!res.ok) { depTable[gate][rw] = 'NONE'; unreachable.push(`${gate}->${rw}: ${res.reason}`); check(false, `departure ${gate}->${rw}: ${res.reason}`); continue; }

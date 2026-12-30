@@ -1,14 +1,19 @@
 // The camera shakes slightly inside thick cloud: cumulonimbus with its collar, and the fields of congestus and radiatus.
+// And faintly in reverse thrust, like thick cloud, with the push of the reversers (flight.js reverseForce).
 import * as THREE from 'three';
 import { clamp, smoothstep, DEG } from './util.js';
 import { CB, WIND } from './cumulonimbus.js';
 import { CU, CU_TILES } from './cufields.js';
 import { cuTileAt } from './cutiles.js';
+import { reverseForce } from './flight.js';
 
 const SHAKE = { towers: 1, fields: 0.55 }; // how strong in each kind of cloud
 const SHIFT = 0.16, TURN = 0.11 * DEG, ROLL = 0.22 * DEG; // the most the camera moves (m) and turns
 const FADE_IN = 700; // m into a tower until the shake is at its full
 const SETTLE = 0.6; // s
+// reverse thrust (turned down twice, as asked: 10, then 2): how hard it turns the picture, thick cloud being 1; m the camera shears sideways; and how far the
+// instruments drawn on the screen shear (part of its height)
+const REVERSE = { turn: 0.6, shear: 0.0102, lift: 0.0054, hud: 0.00054 };
 
 const softMin = (a, b, k) => {
   const h = clamp(0.5 + 0.5 * (b - a) / k, 0, 1);
@@ -92,6 +97,8 @@ export function cloudRoughness(clouds, { x, y, z }) {
 export class CloudShake {
   constructor() {
     this.strength = 0;
+    this.push = 0; // of the reversers, 0..1
+    this.hud = { x: 0, y: 0 }; // how far the HUD is moved, in parts of the screen's height
     this.t = 0;
     this.turn = new THREE.Quaternion();
     this.angles = new THREE.Euler();
@@ -101,13 +108,28 @@ export class CloudShake {
     const goal = ac.onGround ? 0 : cloudRoughness(clouds, ac);
     this.strength += (goal - this.strength) * (1 - Math.exp(-dt / SETTLE));
     this.t += dt;
+    this.push = ac.onGround && !ac.crashed && ac.spec ? reverseForce(ac.spec, ac) : 0;
+    const wave = (f, p) => Math.sin(2 * Math.PI * f * this.t + p);
+    this.shear(cam, wave);
     const k = this.strength;
     if (k < 0.01) return;
-    const wave = (f, p) => Math.sin(2 * Math.PI * f * this.t + p),
-      gust = 0.65 + 0.35 * wave(0.31, 1.2) * wave(0.13, 0.5);
+    const gust = 0.65 + 0.35 * wave(0.31, 1.2) * wave(0.13, 0.5);
     const bump = (p) => k * gust * (0.5 * wave(2.3, p) + 0.3 * wave(4.1, p * 2.3) + 0.2 * wave(6.7, p * 3.1));
     cam.position.x += SHIFT * 0.5 * bump(1.7);
     cam.position.y += SHIFT * bump(0.4);
     cam.quaternion.multiply(this.turn.setFromEuler(this.angles.set(TURN * bump(2.9), TURN * 0.6 * bump(5.3), ROLL * bump(4.2))));
+  }
+  // reverse thrust: the waves of the cloud, 3 swings a second, mostly from side to side
+  shear(cam, wave) {
+    const k = this.push;
+    this.hud.x = this.hud.y = 0;
+    if (k < 0.01) return;
+    const burst = 0.7 + 0.3 * wave(1.7, 0.6) * wave(0.9, 2.1);
+    const jolt = (p) => k * burst * (0.5 * wave(2.3, p) + 0.3 * wave(4, p * 2.3) + 0.2 * wave(6.5, p * 3.1));
+    cam.position.x += REVERSE.shear * jolt(0.7);
+    cam.position.y += REVERSE.lift * jolt(2.4);
+    cam.quaternion.multiply(this.turn.setFromEuler(this.angles.set(TURN * 0.6 * REVERSE.turn * jolt(1.9), TURN * REVERSE.turn * jolt(4.3), ROLL * REVERSE.turn * jolt(3.2))));
+    this.hud.x = REVERSE.hud * jolt(5.1);
+    this.hud.y = 0.5 * REVERSE.hud * jolt(3.7);
   }
 }

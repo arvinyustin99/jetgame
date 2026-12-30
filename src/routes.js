@@ -1,4 +1,4 @@
-import { TIMES_OF_DAY, APPROACH_BOXES, FIXED_DEPARTURES, TAKEOFF_ONLY, AIRCRAFT, aircraftAllowed } from './config.js';
+import { TIMES_OF_DAY, APPROACH_BOXES, FIXED_DEPARTURES, TAKEOFF_ONLY, LANDING_ONLY, AIRCRAFT, aircraftAllowed } from './config.js';
 import { ROUTEMAP } from './gen/routemap-data.js';
 import { project, unproject, WEST } from './geo.js';
 import { zoneAt } from './timezone.js';
@@ -76,6 +76,15 @@ function planDescent(boxes, B, thr) {
     }
   }
   smoothDescent(boxes);
+  // the approach entry comes down with the rest of the descent: its speed is the one for its final altitude, within the
+  // charted maximum (KUL KARBO kept the 280 kt of its first altitude: 250 kt at KK892, then faster again at 5,800 ft)
+  if (last.kind === 'iaf' && last.spd) {
+    const top = Math.min(last.alt <= 10000 ? 250 : DESC_IAS, last.rSpd || Infinity);
+    if (last.spd[1] > top) {
+      last.tas = null;
+      last.spd = iasWindow(last.alt, top, last.rSpd || null);
+    }
+  }
   // a STAR fix charted "above" (WMKK) that the smooth descent passes a little low is flown at its limit
   for (const b of boxes)
     if (b.kind === 'star' && b.altMode === 'min' && b.alt < b.rAlt && b.rAlt - b.alt <= MIN_SLACK_FT)
@@ -1021,7 +1030,12 @@ export const CUSTOM_AIRPORTS = [
   'SOC',
   'BTJ',
   'SBG',
-  'HLP'
+  'HLP',
+  'PKX',
+  'DXB',
+  'BKK',
+  'HKG',
+  'LRK'
 ]; // + PDG (WIEE) and BDO (WICC); + YIA (WAHI), UPG (WAAA), PEN (WMKP); twenty-seventh round: + Manado (WAMM) and the North Sulawesi islands (WAMN, WAMH, WAMO, WAMS); + SIN (WSSS)
 export function customOptions(A) {
   if (!A || !A.icao) return null;
@@ -1034,7 +1048,7 @@ export function customOptions(A) {
     runways: {
       taxi: TAKEOFF_ONLY[A.id] || allRw,
       takeoff: [...new Set(sids.map((q) => q.rw))].sort(),
-      landing: [...new Set(stars.map((q) => q.rw))].sort()
+      landing: LANDING_ONLY[A.id] || [...new Set(stars.map((q) => q.rw))].sort()
     },
     gates: A.stands.map((st, i) => ({ i, name: st.name, cargo: !!st.cargo })),
   };
@@ -1175,7 +1189,7 @@ export function buildCustomStage(opts, airports) {
   // radar vectors: two boxes stand in for them, the end of the downwind (16 NM out, 3.5 NM to that side) and a
   // fix on the final course at 11 NM, so the turn onto final is about 35°
   const lastB = boxes[boxes.length - 1];
-  if (lastB && !ic) {
+  if (lastB && !ic && !V.bendOf(dir)) { // (a bent final has its own entry fix on the beam)
     const l = V.toLocal(lastB.x, lastB.z), out = ((l.a - thrA) * -sg) / NM;
     if (Math.abs(l.b) > 1.5 * NM || out < 9) {
       const side = l.b >= 0 ? 1 : -1,
@@ -1188,7 +1202,7 @@ export function buildCustomStage(opts, airports) {
         alt: 99999,
         kind: 'star',
         verified: false,
-        rSpd: null,
+        rSpd: lastB.rSpd, // not faster again than the charted fix before it
         desc: 'vectors to final'
       });
       boxes.push({
@@ -1198,7 +1212,7 @@ export function buildCustomStage(opts, airports) {
         alt: 99999,
         kind: 'iaf',
         verified: false,
-        rSpd: null,
+        rSpd: lastB.rSpd,
         desc: 'vectors to final'
       });
     }
@@ -1236,7 +1250,7 @@ export function buildCustomStage(opts, airports) {
       });
     }
   }
-  const p12 = V.toWorld(thrA - sg * 12 * NM, 0);
+  const p12 = V.finalPoint(dir, 12 * NM);
   if (!boxes.length
     || Math.hypot(boxes[boxes.length - 1].x - thrB.x, boxes[boxes.length - 1].z - thrB.z) > 25 * NM)
     boxes.push({
@@ -1263,10 +1277,17 @@ export function buildCustomStage(opts, airports) {
     b.spd = iasWindow(b.alt, b.ias ? b.ias : b.alt < 10000 ? (b.kind === 'iaf' ? 210 : 250) : 280, b.rSpd);
   boxes[boxes.length - 1].kind = 'iaf';
   planDescent(boxes, V, thrB);
-  const f0 = boxes[0], f1 = boxes[1] || thrB;
-  const h0 = Math.atan2(f1.x - f0.x, -(f1.z - f0.z));
-  const sx = f0.x - Math.sin(h0) * 8 * NM, sz = f0.z + Math.cos(h0) * 8 * NM;
-  const startAlt = Math.round((f0.alt + Math.min(1500, 8 * 250)) / 100) * 100; // 8 NM out, a gentle descent into the first box
+  const startAt = () => { // 8 NM out, a gentle descent into the first box
+    const f0 = boxes[0], f1 = boxes[1] || thrB, h0 = Math.atan2(f1.x - f0.x, -(f1.z - f0.z));
+    return { x: f0.x - Math.sin(h0) * 8 * NM, z: f0.z + Math.cos(h0) * 8 * NM, h0, alt: Math.round((f0.alt + Math.min(1500, 8 * 250)) / 100) * 100 };
+  };
+  // high ground under the arrival gets the same step-down point as on the routes into this airport (PDG 15 from JAMIS: RANAH)
+  if (!sb) {
+    const plan = Object.entries(PROCEDURES.enroute).find(([k, e]) => k.endsWith(`_${A.icao}`) && e.stepMaxFt)?.[1], n = ic ? ic.nm : 8;
+    terrainFloors(boxes, startAt(), { ...V.toWorld(thrA - sg * n * NM, 0), alt: glidePathAlt(V, n * NM) / FT }, plan?.stepMaxFt || Infinity, plan?.stepName || null);
+    for (const b of boxes) if (b.terrainStep && b.alt < 10000) b.spd = iasWindow(b.alt, 250, null); // it copied the speed of the higher fix
+  }
+  const f0 = boxes[0], { x: sx, z: sz, h0, alt: startAlt } = startAt();
   const hdg = (h0 / DEG + 360) % 360;
   return {
     ...base, name: 'Airport scenario · Landing', subtitle: `${A.id} ${name} · ${proc ? proc.label : 'straight-in'} · RWY ${rw} → gate ${A.standName(gate)}`,

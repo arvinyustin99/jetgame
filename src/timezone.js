@@ -1,4 +1,4 @@
-import { unproject } from './geo.js';
+import { unproject, farOf } from './geo.js';
 
 // the time zone of a place, by the owner's map: UTC+7 (WIB) Sumatra, Java, West and Central Kalimantan; UTC+8 (WITA) the rest of
 // Borneo, Sulawesi, Bali, Nusa Tenggara, Malaysia, Singapore; UTC+9 (WIT) Maluku with Taliabu, Yamdena and Aru, and Papua.
@@ -115,7 +115,7 @@ const inside = (P, x, y) => {
   return c;
 };
 const E8 = close(LINE_78), E9 = close(LINE_89);
-export const zoneAt = (lat, lon) => (inside(PNG, lon, lat)
+export const zoneAt = (lat, lon) => farOf(lat, lon)?.zone ?? (inside(PNG, lon, lat)
   ? 10
   : inside(E9, lon, lat) || inside(OECUSSE, lon, lat)
     ? 9

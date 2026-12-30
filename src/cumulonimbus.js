@@ -572,7 +572,7 @@ const MARCH = `precision highp float; precision highp sampler3D;
       if (T < 0.03) { T = 0.0; break; }
     }
     float al = 1.0 - T;
-    oCol = vec4(sqrt(clamp(sum / max(al, 1e-3), 0.0, 1.0)), al); // square root: dark tones keep their steps in 8 bits
+    oCol = vec4(sqrt(clamp(sum / max(al, 1e-3), 0.0, 1.0)) * al, al); // square root: dark tones keep their steps in 8 bits; times al: see SOFT
     float z = clamp(log2(1.0 + tHit / vl) * uLogF, 0.0, 1.0) * 255.0; // the logarithmic depth of the world pass, in two bytes
     oDep = vec4(floor(z) / 255.0, fract(z), uCamY + rd.y * tHit < ${ALTO_Y.toFixed(1)} ? 1.0 : 0.0, 1.0); // blue: this part stands lower than the altostratus
   }`;
@@ -589,13 +589,26 @@ const RAYS = `precision highp float; layout(location = 0) out vec4 oCol; in vec2
     oCol = vec4(vec3(clamp(uK * min(ph, ${CB.rays.cap}) * pow(l / W, 1.7), 0.0, 1.0)), 1.0);
   }`;
 
+// A cloud picture is smaller than the view: it is spread over it with a round, smooth filter instead of blocks (nine points, a quadratic
+// B-spline, read as four samples between points). Its colours are stored weighted by how solid each point is, or the empty points would give the
+// clouds a dark outline; the depth is that of the nearest point, at an edge of the most solid one round it.
+export const SOFT = `vec4 cpCol; vec4 cpDep;
+  float cpSolid(vec2 v){ return textureLod(tCol, v, 0.0).a; }
+  void cpDepth(vec2 v){ ivec2 s = textureSize(tCol, 0), c = ivec2(v * vec2(s)), b = c; float m = texelFetch(tCol, c, 0).a;
+    if (m < 0.9) for (int i = 0; i < 9; i++) { ivec2 q = clamp(c + ivec2(i % 3, i / 3) - 1, ivec2(0), s - 1); float a = texelFetch(tCol, q, 0).a; if (a > m) { m = a; b = q; } }
+    cpDep = texelFetch(tDep, b, 0); }
+  bool cp(vec2 v){ vec2 s = vec2(textureSize(tCol, 0)), p = v * s, c = floor(p) + 0.5, f = p - c, g = 0.5 - 0.5 * f, h = 0.5 + 0.5 * f, n = 0.5 * (0.75 - f * f);
+    vec2 l = (c - 1.0 + n / g) / s, r = (c + 0.5 * (0.5 + f) * (0.5 + f) / h) / s;
+    vec4 q = (textureLod(tCol, l, 0.0) * g.x + textureLod(tCol, vec2(r.x, l.y), 0.0) * h.x) * g.y + (textureLod(tCol, vec2(l.x, r.y), 0.0) * g.x + textureLod(tCol, r, 0.0) * h.x) * h.y;
+    if (q.a < 0.03) return false; cpCol = vec4(q.rgb / q.a, q.a); cpDepth(v); return true; }`;
 // a cloud picture is blended in, thin edges and all, without writing depth; this second quad then writes the depth of its solid part only, so
 // a thin edge hides nothing that is drawn later (it showed as a bright outline)
 export function solidQuad(quad, stencil) {
   const m = new THREE.Mesh(quad.geometry, stencil(new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3, vertexShader: VERT, uniforms: quad.material.uniforms, transparent: true, colorWrite: false,
     fragmentShader: `precision highp float; layout(location = 0) out highp vec4 pc_fragColor; in vec2 vUv; uniform sampler2D tCol; uniform sampler2D tDep;
-      void main(){ if (texture(tCol, vUv).a < 0.6) discard; vec2 d = texture(tDep, vUv).rg; gl_FragDepth = d.r + d.g / 255.0; pc_fragColor = vec4(0.0); }`,
+      ${SOFT}
+      void main(){ if (cpSolid(vUv) < 0.6) discard; cpDepth(vUv); vec2 d = cpDep.rg; gl_FragDepth = d.r + d.g / 255.0; pc_fragColor = vec4(0.0); }`,
   })));
   m.frustumCulled = false;
   m.visible = false;
@@ -637,7 +650,8 @@ export class CbMarch {
       part = (late) => new THREE.Mesh(quad, stencil(new THREE.ShaderMaterial({
         transparent: true, depthWrite: false, glslVersion: THREE.GLSL3, vertexShader: VERT, uniforms: tex,
         fragmentShader: `precision highp float; layout(location = 0) out highp vec4 pc_fragColor; in vec2 vUv; uniform sampler2D tCol; uniform sampler2D tDep; uniform float uSplit;
-        void main(){ vec4 c = texture(tCol, vUv); vec3 d = texture(tDep, vUv).rgb; if (c.a < 0.03 || ${late ? 'd.b * uSplit < 0.5' : 'd.b * uSplit > 0.5'}) discard; gl_FragDepth = d.r + d.g / 255.0;
+        ${SOFT}
+        void main(){ if (!cp(vUv)) discard; vec4 c = cpCol; vec3 d = cpDep.rgb; if (${late ? 'd.b * uSplit < 0.5' : 'd.b * uSplit > 0.5'}) discard; gl_FragDepth = d.r + d.g / 255.0;
           pc_fragColor = linearToOutputTexel(vec4(c.rgb * c.rgb, c.a)); }`,
       })));
     this.quad = part(false);
@@ -717,6 +731,7 @@ export class CbMarch {
     if (!this.rt) {
       const o = { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false };
       this.rt = new THREE.WebGLRenderTarget(w, h, { ...o, count: 2 });
+      this.rt.textures[0].minFilter = this.rt.textures[0].magFilter = THREE.LinearFilter;
       this.rayRT = new THREE.WebGLRenderTarget(w >> 1, h >> 1, { depthBuffer: false });
       const c = this.quad.material.uniforms;
       c.tCol.value = this.rt.textures[0];

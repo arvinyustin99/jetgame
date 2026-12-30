@@ -62,11 +62,13 @@ export const CROSS_ROLL_IF_SHORTER = ['WSSS'];
 // the goal: at KUL every link from Terminal 2 to 14R/32L (P1-P4) meets its first kilometre, so a departure from 32L
 // or a landing on 14R has to cross it at C2-P2 or C3-P3.
 export const CROSS_OWN_RUNWAY = ['WMKK'];
-export const UTURN_LAST = ['WIII']; // the rule below here too (its rapid exits lie on their real curves)
+export const UTURN_LAST = ['WIII', 'ZBAD', 'OMDB', 'VTBS', 'VHHH', 'VHLR']; // the rule below here too (its rapid exits lie on their real curves)
 export const UTURN_OFF_DEG = 150, UTURN_OFF_M = 2000; // the same aerodromes: a rapid exit for the opposite direction only when no other exit is left
 export const THR_OMIT_M = 250;
 export const SHARP_DEG = 45;
 export const DIST_DEG_PER_M = 0.15;
+export const NO_HAIRPIN = ['ZBAD', 'OMDB', 'VTBS', 'VHHH', 'VHLR']; // X-shaped rapid exits: a taxiway turn over 100° is worth 3 km of detour
+export const HAIRPIN_DEG = 100, HAIRPIN_M = 3000;
 export const ARR_M_PER_EFFORT = 0.15, SHARP_OFF_DEG = 115, SHARP_OFF_M = 400; // arrivals: a 90° corner counts as 29 m of taxiway
 
 const LV_NORMAL = 0, LV_RUNWAY = 1, LV_SECONDARY = 2, LV_PRIMARY = 3;
@@ -111,6 +113,9 @@ export function createGroundRouter(graphJson, opts = {}) {
     distDegPerM: opts.distDegPerM ?? DIST_DEG_PER_M,
   };
   const effort = (a) => (a <= cfg.sharpDeg ? a : a + ((a - cfg.sharpDeg) * (a - cfg.sharpDeg)) / cfg.sharpDiv);
+
+  const hairpins = NO_HAIRPIN.includes(graphJson.metadata?.icao);
+  const hairpin = (a, lv) => (hairpins && a > HAIRPIN_DEG && (lv === LV_NORMAL || lv === LV_PRIMARY) ? HAIRPIN_M : 0);
 
   // ---- nodes ----
   const rawNodes = graphJson.nodes, rawEdges = graphJson.edges;
@@ -574,7 +579,7 @@ export function createGroundRouter(graphJson, opts = {}) {
           orMask(mask, edgeBit(bits, k)),
           cross,
           head,
-          t0 + effort(turn) + pen + eLen[k] * cfg.distDegPerM,
+          t0 + effort(turn) + pen + (eLen[k] + hairpin(turn, lv)) * cfg.distDegPerM,
           d0 + eLen[k],
           s,
           0,
@@ -707,7 +712,7 @@ export function createGroundRouter(graphJson, opts = {}) {
           orMask(mask, edgeBit(bits, k)),
           cross,
           head,
-          t0 + eLen[k] + effort(turn) * ARR_M_PER_EFFORT + pen / cfg.distDegPerM,
+          t0 + eLen[k] + hairpin(turn, lv) + effort(turn) * ARR_M_PER_EFFORT + pen / cfg.distDegPerM,
           d0 + eLen[k],
           s,
           0,

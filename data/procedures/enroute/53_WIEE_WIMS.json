@@ -1,5 +1,5 @@
 {
-  "note": "v2.0: PDG to FLZ for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL).",
+  "note": "v2.0: PDG to FLZ for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL). FLZ: take-offs on 30 and landings on 12 only, next to the apron. From the south-east over the coast, then a right curve of 3 NM radius onto the final, 9 NM out.",
   "direct": true,
   "speed_kt": [
     190,
@@ -29,17 +29,47 @@
       },
       "PDGFLZ3": {
         "next": [
-          "FLZ30F"
+          "FLZ121"
         ]
       },
-      "FLZ30F": {
+      "FLZ121": {
+        "next": [
+          "FLZ122"
+        ]
+      },
+      "FLZ122": {
+        "next": [
+          "FLZ123"
+        ]
+      },
+      "FLZ123": {
+        "next": [
+          "FLZ124"
+        ]
+      },
+      "FLZ124": {
+        "next": [
+          "FLZ125"
+        ]
+      },
+      "FLZ125": {
+        "next": [
+          "FLZ126"
+        ]
+      },
+      "FLZ126": {
+        "next": [
+          "FLZ127"
+        ]
+      },
+      "FLZ127": {
         "next": [
           "WIMS"
         ]
       },
       "WIMS": {
         "next": [
-          "RWY30"
+          "RWY12"
         ]
       }
     }
@@ -52,23 +82,53 @@
     },
     {
       "name": "PDGFLZ1",
-      "latitude": "S0 10.240",
-      "longitude": "E99 56.676"
+      "latitude": "S0 8.626",
+      "longitude": "E99 51.622"
     },
     {
       "name": "PDGFLZ2",
-      "latitude": "N0 22.338",
-      "longitude": "E99 38.440"
+      "latitude": "N0 25.567",
+      "longitude": "E99 28.333"
     },
     {
       "name": "PDGFLZ3",
-      "latitude": "N0 54.915",
-      "longitude": "E99 20.204"
+      "latitude": "N0 59.759",
+      "longitude": "E99 5.043"
     },
     {
-      "name": "FLZ30F",
-      "latitude": "N1 27.493",
-      "longitude": "E99 1.969"
+      "name": "FLZ121",
+      "latitude": "N1 33.951",
+      "longitude": "E98 41.754"
+    },
+    {
+      "name": "FLZ122",
+      "latitude": "N1 35.129",
+      "longitude": "E98 40.737"
+    },
+    {
+      "name": "FLZ123",
+      "latitude": "N1 36.661",
+      "longitude": "E98 40.442"
+    },
+    {
+      "name": "FLZ124",
+      "latitude": "N1 38.137",
+      "longitude": "E98 40.947"
+    },
+    {
+      "name": "FLZ125",
+      "latitude": "N1 39.160",
+      "longitude": "E98 42.117"
+    },
+    {
+      "name": "FLZ126",
+      "latitude": "N1 39.458",
+      "longitude": "E98 43.639"
+    },
+    {
+      "name": "FLZ127",
+      "latitude": "N1 38.950",
+      "longitude": "E98 45.104"
     }
   ]
 }

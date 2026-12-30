@@ -1,4 +1,8 @@
 import { Music } from './music.js';
+import { hornBlock } from './autopilot-horn.js';
+import { reverseForce, reverserOf } from './flight.js';
+import { loudness, dull } from './flyby-sound.js';
+import { reverseRoar, roarGain, roarTone, engineEase } from './reverse-roar.js';
 
 // Audio: synthesized twin-turbofan model + aerodynamic/ground sounds + warnings + music.
 // The engine model follows how a high-bypass fan actually sounds:
@@ -266,6 +270,10 @@ export function engineSound(spec) {
   return { key, ...ENGINE_SOUNDS[key] };
 }
 
+// s: how quickly the roar of reverse thrust follows the push. Short, so that it stays on the deceleration
+export const ROAR_TC = 0.05;
+const ROAR_RATE = 22050; // samples a second: nothing in it is higher than 11 kHz
+
 // everything the voice says
 const CALLS = [
   'V one',
@@ -301,6 +309,54 @@ export class AudioFX {
   }
   setEngineType(spec) { this.prof = engineSound(spec); }
 
+  // reverse thrust: one voice for each side (reverse-roar.js), made as the flight begins so that nothing stutters on the runway
+  makeRoar(prop) {
+    const ctx = this.ctx, d = reverseRoar(ROAR_RATE, prop), buf = ctx.createBuffer(1, d.length, ROAR_RATE);
+    buf.getChannelData(0).set(d);
+    return {
+      prop,
+      sides: [-0.45, 0.45].map((pan, i) => {
+        const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+        s.buffer = buf;
+        s.loop = true;
+        s.playbackRate.value = 1 - 0.06 * i;
+        f.type = 'lowpass';
+        f.Q.value = 0.5;
+        g.gain.value = 0;
+        s.connect(f);
+        f.connect(g);
+        if (p) {
+          p.pan.value = pan;
+          g.connect(p);
+          p.connect(this.engBus);
+        } else
+          g.connect(this.engBus);
+        s.start(0, i * d.length / ROAR_RATE / 2);
+        return { s, f, g };
+      })
+    };
+  }
+  // d: m between the aircraft and the listener, 0: on board. Quieter and duller with the distance, as in the landing video
+  hearFrom(d) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    this.airG.gain.setTargetAtTime(d > 0 ? loudness(d) : 1, t, 0.08);
+    this.airF.frequency.setTargetAtTime(d > 0 ? dull(d) : 20000, t, 0.08);
+  }
+  updateRoar(ac, T) {
+    const push = ac && !ac.crashed ? reverseForce(ac.spec, ac) : 0;
+    if (ac && reverserOf(ac.spec) && (!this.roar || this.roar.prop !== !!ac.spec.prop)) {
+      if (this.roar) for (const v of this.roar.sides) v.s.stop();
+      this.roar = this.makeRoar(!!ac.spec.prop);
+    }
+    if (!this.roar) return;
+    const { prop } = this.roar;
+    for (const v of this.roar.sides) {
+      T(v.g.gain, 0.7 * roarGain(push, prop), ROAR_TC);
+      if (push > 0) T(v.f.frequency, roarTone(push), ROAR_TC);
+    }
+  }
+
   init() {
     if (this.closedCtx) return; // shut down for good (exit)
     if (this.ctx) {
@@ -316,7 +372,15 @@ export class AudioFX {
     this.comp.connect(ctx.destination);
     this.master = ctx.createGain();
     this.master.gain.value = this.muted ? 0 : 0.8;
-    this.master.connect(this.comp);
+    // the way to the ear: open in flight, longer for the replay's cameras on the ground (hearFrom)
+    this.airF = ctx.createBiquadFilter();
+    this.airF.type = 'lowpass';
+    this.airF.frequency.value = 20000;
+    this.airF.Q.value = 0.5;
+    this.airG = ctx.createGain();
+    this.master.connect(this.airF);
+    this.airF.connect(this.airG);
+    this.airG.connect(this.comp);
     this.engBus = ctx.createGain();
     this.engBus.gain.value = this.engineVol;
     this.engBus.connect(this.master);
@@ -683,6 +747,7 @@ export class AudioFX {
         T(e.flutG.gain, 0);
       }
       for (const v of [this.wind, this.buffet, this.gearWind, this.roll]) T(v.g.gain, 0);
+      this.updateRoar(null, T);
       T(this.shaker.gain, 0, 0.05);
       T(this.warnGain.gain, 0, 0.02);
       T(this.hydGain.gain, 0);
@@ -696,7 +761,8 @@ export class AudioFX {
     const N1 = 0.2 + 0.8 * n1; // displayed N1 fraction (idle ~20%)
     const P = this.prof;
     const shaft = P.shaft * (P.prop ? P.rpmMin + (1 - P.rpmMin) * n1 : N1); // fan Hz (CFM56-7: 86 Hz at 100 % ~ 5175 rpm)
-    const synth = this.engineSample ? 0.25 : 1;
+    const ease = ac.crashed || !ac.spec ? 1 : engineEase(reverseForce(ac.spec, ac)); // quieter in reverse thrust
+    const synth = (this.engineSample ? 0.25 : 1) * ease;
     for (const e of this.engines) {
       const f = shaft * e.detune;
       T(e.fan.frequency, f * P.blades, 0.25);
@@ -726,12 +792,13 @@ export class AudioFX {
     }
     if (this.engineSample) {
       T(this.engineSample.src.playbackRate, 0.75 + 0.55 * n1, 0.3);
-      T(this.engineSample.g.gain, 0.25 + 0.75 * n1, 0.3);
+      T(this.engineSample.g.gain, (0.25 + 0.75 * n1) * ease, 0.3);
     }
+    this.updateRoar(ac, T);
     // airflow noise follows indicated airspeed (thinner air up high) and stays in the background
     const v = ac.crashed ? 0 : Math.min(1.3, ac.ias / 140);
     T(this.wind.g.gain, 0.06 * (P.wind ?? 1) * v * v, 0.4);
-    T(this.wind.f.frequency, (350 + 900 * v) * (P.wind ?? 1), 0.3);
+    T(this.wind.f.frequency, (300 + 400 * v) * (P.wind ?? 1), 0.3); // low: higher, it slices
     T(this.buffet.g.gain, ac.onGround ? 0 : 0.5 * ac.airbrake * v * v + (ac.stallWarn ? 0.4 : 0), 0.2);
     T(this.gearWind.g.gain, ac.onGround ? 0 : 0.12 * ac.gearPos * v * v, 0.3);
     T(this.roll.g.gain, ac.onGround && !ac.crashed ? Math.min(0.5, ac.V / 70) : 0, 0.1);
@@ -827,39 +894,22 @@ export class AudioFX {
     this.tone(660, 0.18, 'sine', 0.08);
     this.tone(990, 0.25, 'sine', 0.07, 0.1);
   }
-  // The autopilot goes off: a high call of three quick high-low tones, played three times, a pause, three hard clicks.
-  // Rebuilt from oscillators after a recording supplied by the owner: pitches, times (s) and strengths are measured from
-  // it; the recording has the high call once.
+  // The autopilot goes off, by hand or by itself: the chime (three warbling calls), a pause, three hard clicks, once (2.8 s),
+  // at the speed of the owner's recording (src/autopilot-horn.js). The block is worked out once, in about 5 ms.
   autopilotOff() {
     if (!this.ctx || this.muted) return;
-    const HIGH = 1649, LOW = 828, CLICK = 1630, VOL = 0.5, CALLS = 3, EVERY = 1.55;
-    const TONE = [[HIGH, 0.061], [LOW, 0.042], [HIGH, 0.038], [LOW, 0.042], [HIGH, 0.021]];
-    const HIT = [[0.003, 0.5], [0.014, 0.55], [0.022, 0.32], [0.025, 0.46], [0.03, 0.12], [0.036, 0.27], [0.042, 0.13], [0.05, 0]];
-    const t0 = this.ctx.currentTime + 0.02;
-    const voice = (freq, from, points) => {
-      const o = this.ctx.createOscillator(), g = this.ctx.createGain();
-      o.frequency.value = freq;
-      g.gain.setValueAtTime(0, from);
-      for (const [at, v] of points) g.gain.linearRampToValueAtTime(v * VOL, from + at);
-      o.connect(g);
-      g.connect(this.sfx);
-      o.start(from);
-      o.stop(from + points[points.length - 1][0] + 0.02);
-    };
-    for (let k = 0; k < CALLS * 3; k++) {
-      const start = Math.floor(k / 3) * EVERY + [0, 0.404, 0.806][k % 3];
-      let at = t0 + start;
-      for (const [freq, len] of TONE) {
-        const v = freq === HIGH ? 0.144 : 0.272;
-        voice(freq, at, [[0.002, v], [len, v], [len + 0.002, 0]]);
-        at += len;
-      }
+    if (!this.hornBuf) {
+      const d = hornBlock(this.ctx.sampleRate);
+      this.hornBuf = this.ctx.createBuffer(1, d.length, this.ctx.sampleRate);
+      this.hornBuf.getChannelData(0).set(d);
     }
-    for (const click of [2.28, 2.54, 2.788]) {
-      const start = click + (CALLS - 1) * EVERY;
-      voice(CLICK, t0 + start, HIT);
-      voice(CLICK * 3, t0 + start, HIT.map(([at, v]) => [at, v * 0.08]));
-    }
+    if (this.hornSrc) this.hornSrc.stop(); // switched off again while it still sounds: from the start
+    const g = this.ctx.createGain(), src = (this.hornSrc = this.ctx.createBufferSource());
+    g.gain.value = 0.354;
+    g.connect(this.sfx);
+    src.buffer = this.hornBuf;
+    src.connect(g);
+    src.start(this.ctx.currentTime + 0.02);
   }
   tick() { this.tone(1500, 0.08, 'triangle', 0.07); }
   // boarding: a soft seat-belt click per seat (pitch wanders a little) and the cabin two-tone chime

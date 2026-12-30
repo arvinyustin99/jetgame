@@ -49,6 +49,7 @@ import { Panels } from './game/panels.js';
 import { Menu } from './game/menu.js';
 import { AircraftPicker } from './game/aircraft-picker.js';
 import { CustomScenario } from './game/custom-scenario.js';
+import { ArcScenario } from './arc-test/scenario.js'; // arc-test
 import { PilotBoard } from './game/pilot-board.js';
 import { SavesPanel } from './game/saves-panel.js';
 import { ExitScreen } from './game/exit-screen.js';
@@ -79,6 +80,7 @@ class Game {
     this.menu = new Menu(this);
     this.aircraftPicker = new AircraftPicker(this);
     this.customScenario = new CustomScenario(this);
+    this.arcTest = new ArcScenario(this); // arc-test
     this.pilotBoard = new PilotBoard(this);
     this.savesPanel = new SavesPanel(this);
     this.exitScreen = new ExitScreen(this);

@@ -1,3 +1,4 @@
+import { ArcRoute } from './arc-route.js';
 import { approachNav } from './approach-lights.js';
 import { DEG, FT, KT, NM, FPM, clamp, angDiffDeg } from './util.js';
 import { cockpitAhead } from './aircraft-model.js';
@@ -115,6 +116,7 @@ export class Mission {
     this.overspeedArmed = { vmo: true, vfe: true, vle: true, taxi: true, bank: true };
     this.boxes = this.buildBoxes();
     this.boxIdx = 0;
+    this.arcs = this.boxes.length && stage.arcs !== false ? new ArcRoute(this) : null; // false: the old boxes, in the arc test only
     this.ils = null;
     this.docking = null;
     this.hint = '';
@@ -139,7 +141,7 @@ export class Mission {
   // GLIDESLOPE warning start there)
   onIls() {
     const i = this.boxes ? this.boxes.findIndex((b) => b.kind === 'approach') : -1;
-    return i >= 0 && this.boxIdx > i;
+    return i >= 0 && this.boxIdx > i && !(this.arcs && this.arcs.joining); // not before the arc onto the final is flown
   }
 
   // ---------- setup ----------
@@ -171,15 +173,19 @@ export class Mission {
       const named = R && R.finals && R.arrDir === dir && R.finals.some((f) => f.real) ? R.finals : null;
       const own = R && R.finals && R.arrDir === dir && R.finalsFrom; // a charted base leg joins the final inside the outer boxes
       const entry = out[out.length - 1], entryY = entry && entry.role === 'iaf' ? entry.y : Infinity;
-      APPROACH_BOXES.forEach((b) => {
+      const bend = ap.bendOf(dir); // Kai Tak 13: one more box in the middle of the turn
+      const boxes = bend ? [...APPROACH_BOXES, { nm: (bend.start + bend.end) / 2 / NM, spd: [136, 158], name: 'TURN', blue: true }].sort((p, q) => q.nm - p.nm) : APPROACH_BOXES;
+      boxes.forEach((b) => {
         if (own && !R.finals.some((f) => f.box === b.nm)) return;
         if (st.finalsFrom && b.nm >= st.finalsFrom - 0.5) return; // the same in an Airport scenario (YIA)
         const f = named ? named.find((q) => q.box === b.nm) : null, nm = f ? f.nm : b.nm;
         const d = nm * NM;
-        const p = ap.toWorld(thrA - sg * d, 0);
+        const p = ap.finalPoint(dir, d);
         const y = Math.min(glidePathAlt(ap, d), entryY); // the glide path is met from below, never by a climb
         out.push({
-          name: f ? f.name : `${b.nm} NM`,
+          name: f ? f.name : b.name || `${b.nm} NM`,
+          course: p.course,
+          blue: !!b.blue,
           x: p.x,
           z: p.z,
           y,
@@ -197,12 +203,11 @@ export class Mission {
     // base turn onto a closer box (at least three approach boxes stay).
     const startP = this.routeStartPoint();
     if (st.approach) {
-      const ap = this.arr, s = this.arrDir ? -1 : 1, crs = Math.atan2(ap.fx * s, -ap.fz * s);
       let i = out.findIndex((b) => b.kind === 'approach');
       while (i >= 0 && out.length - i > 3) {
         const prev = i ? out[i - 1] : startP, b = out[i];
         const h = Math.atan2(b.x - prev.x, -(b.z - prev.z));
-        if (Math.abs(angDiffDeg(h / DEG, crs / DEG)) <= 45) break;
+        if (Math.abs(angDiffDeg(h / DEG, b.course)) <= 45) break;
         out.splice(i, 1);
       }
     }
@@ -331,6 +336,7 @@ export class Mission {
       this.limit('taxi', ias > 31, ias < 26, 'Taxi overspeed', 10);
     }
 
+    if (this.arcs) this.arcs.update(ac);
     // boxes
     if (this.boxIdx < this.boxes.length && !ac.onGround) this.checkBoxes(ac);
 
@@ -557,6 +563,9 @@ export class Mission {
         this.score.penalty('Left the pavement', 50);
         g.toast('OFF THE PAVEMENT −50', 'bad');
         break;
+      case 'reverse':
+        if (!e.data && ac.onGround) g.toast('Reverse thrust off');
+        break;
       case 'touchdown':
         this.onTouchdown(e.data, ac);
         break;
@@ -581,8 +590,8 @@ export class Mission {
     };
     for (let k = this.boxIdx; k < Math.min(this.boxIdx + 2, this.boxes.length); k++) {
       const b = this.boxes[k];
-      const hit = tryBox(b);
-      if (!hit) continue;
+      const hit = tryBox(b) || (k === this.boxIdx && this.arcs && this.arcs.past(k) ? { dl: this.arcs.on.x, dv: ac.y - b.y } : null);
+      if (!hit || (k > this.boxIdx && Math.abs(hit.dl) > 2 * NM)) continue; // the one after it counts only near by: its plane reaches far
       // anything before k is missed
       for (let j = this.boxIdx; j < k; j++) this.scoreBox(this.boxes[j], null, ac);
       this.scoreBox(b, hit, ac);
@@ -609,9 +618,9 @@ export class Mission {
   scoreBox(b, hit, ac) {
     const cat = b.kind === 'approach' ? 'appBoxes' : 'boxes';
     b.done = true;
-    let pass = !!hit && Math.abs(hit.dl) <= b.w / 2 && Math.abs(hit.dv) <= b.h / 2;
+    let pass = !!hit && Math.abs(hit.dl) <= (b.halfW ?? b.w / 2) && Math.abs(hit.dv) <= b.h / 2;
     let early = false;
-    if (hit && !pass && Math.abs(hit.dv) <= b.h / 2 && Math.abs(hit.dl) <= 1852) {
+    if (hit && !pass && !b.anchor && Math.abs(hit.dv) <= b.h / 2 && Math.abs(hit.dl) <= 1852) {
       const n = this.boxes[this.boxes.indexOf(b) + 1];
       const side = n ? (n.x - b.x) * b.rx + (n.z - b.z) * b.rz : 0; // where the next box lies, across this leg
       early = !!n && Math.abs(side) > 50 && Math.sign(side) === Math.sign(hit.dl);

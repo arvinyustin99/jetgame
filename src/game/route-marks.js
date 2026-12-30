@@ -1,7 +1,7 @@
 // Route boxes in the air and placards beside the taxiway.
 import * as THREE from 'three';
 import { TAXI_WIDEN } from '../airport.js';
-import { WORLD_LAYER } from '../world.js';
+import { CLOUD_LAYER } from '../world.js';
 import { boxProxyMaterial } from '../weather.js';
 import { TaxiSigns } from '../taxi-signs.js';
 
@@ -63,15 +63,15 @@ export class RouteMarks {
         m.position.set(x, y, 0);
         g.add(m);
       }
-      // seen through cloud. An invisible copy of the bars, drawn into the world pass before the clouds, marks
+      // seen through cloud. An invisible copy of the bars, drawn just before the clouds, marks
       // the stencil; every cloud skips marked pixels (weather.js cloudStencil). It is depth-tested, so terrain in front
-      // still hides a box, and it is fattened with distance (updateBoxes) to cover the full-resolution bars when the
-      // world pass is drawn at reduced resolution.
+      // still hides a box, and it is fattened with distance (updateBoxes) to cover the smooth
+      // edges of the bars.
       const proxy = [];
       bars.forEach(([geo, x, y], k) => {
         const p = new THREE.Mesh(geo, BOX_PROXY_MAT);
         p.position.set(x, y, 0);
-        p.layers.set(WORLD_LAYER);
+        p.layers.set(CLOUD_LAYER);
         p.renderOrder = 0.5;
         p.userData.vert = k >= 2;
         g.add(p);
@@ -105,9 +105,9 @@ export class RouteMarks {
       bm.mat.color.copy(bm.base);
       if (next) bm.mat.color.lerp(new THREE.Color(0xffffff), 0.25 * pulse);
       bm.mat.opacity = (next ? 0.95 : 0.4) * (bm.box.kind === 'approach' || bm.box.blue ? 0.75 : game.weather === 'cloudy' ? 0.5 : 1); // final boxes 25% more transparent; route boxes half as strong in cloudy weather, still seen through the clouds
-      // stencil proxy at least the bar plus 1.5 world-pass pixels each side
+      // stencil proxy at least the bar plus 1.5 pixels each side
       const d = game.camera.position.distanceTo(bm.group.position);
-      const px = (d * 2 * Math.tan(game.camera.fov * Math.PI / 360)) / (Math.max(64, game.renderer.domElement.height) * (game.lastScale || 1));
+      const px = (d * 2 * Math.tan(game.camera.fov * Math.PI / 360)) / Math.max(64, game.renderer.domElement.height);
       const f = (bm.t + 3 * px) / bm.t;
       for (const p of bm.proxy) p.scale.set(p.userData.vert ? f : 1, p.userData.vert ? 1 : f, f);
     });

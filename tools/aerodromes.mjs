@@ -140,7 +140,7 @@ function coarsenLandcover(lc, target) {
 // (the west sheet of the map at 400 m) under WORLD, east.landcover.json (v1.14, the east sheet at 800 m) under EAST
 export function writeLandcoverModule() {
   const dir = path.join('data', 'airports', 'landcover'), out = {};
-  if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir).filter((f) => /^([A-Z]{4}|world|east|volcano-[a-z-]+|region-[a-z]+)\.landcover\.json$/.test(f)).sort()) {
+  if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir).filter((f) => /^([A-Z]{4}(-wide)?|world|east|volcano-[a-z-]+|region-[a-z]+)\.landcover\.json$/.test(f)).sort()) {
     const lc = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
     out[lc.iata] = coarsenLandcover(lc, lc.embedM || 20);
   }

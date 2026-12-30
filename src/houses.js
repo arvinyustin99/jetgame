@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { inflateSync } from 'three/examples/jsm/libs/fflate.module.js';
 import { HOUSES } from './gen/houses.js';
+import { farAt } from './geo.js';
 import { srgbToLinear } from './util.js';
 import { litWindows } from './windows.js';
 
@@ -13,6 +14,7 @@ const PAL = { // roofs: clay tiles, weathered tiles, zinc, concrete decks
   java: ['#a2563a', '#8d4a35', '#b36a48', '#7b4636', '#96908a', '#b9b4aa'],
   bali: ['#b0573a', '#9b4a33', '#c06c4a', '#84503f', '#a9a49c', '#c9c4b8'],
   lombok: ['#a5583b', '#8f4d37', '#a8aeb2', '#8b9196', '#b7805c', '#c2bdb2'],
+  modern: ['#c9bfa8', '#d8d2c4', '#b8b4ac', '#a9a8a4', '#cbb898', '#e0dcd2'], // flat concrete decks (DXB, BKK, PKX)
 };
 const WALL = '#e9e4d8';
 const lin = (h) => {
@@ -34,14 +36,16 @@ export class HouseMap {
       const H = HOUSES[ap.id];
       if (!H) continue;
       this.zones.push(ap);
+      // metres from the runway's middle; from the reference point at the three far airports
+      const O = farAt(ap.x, ap.z) && ap.arp ? ap.arp : ap;
       const u = inflateSync(bytes(H.data)),
         v = new DataView(u.buffer, u.byteOffset, u.byteLength),
         pal = (PAL[H.palette] || PAL.java).map(lin),
         n = u.length / 10;
       for (let i = 0; i < n; i++) {
         const o = i * 10,
-          x = ap.x + v.getInt16(o, true) / 2,
-          z = ap.z - v.getInt16(o + 2, true) / 2,
+          x = O.x + v.getInt16(o, true) / 2,
+          z = O.z - v.getInt16(o + 2, true) / 2,
           c = u[o + 8];
         const k = `${Math.floor(x / SIZE)},${Math.floor(z / SIZE)}`;
         if (!this.tiles.has(k)) this.tiles.set(k, []);

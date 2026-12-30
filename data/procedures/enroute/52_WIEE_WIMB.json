@@ -1,5 +1,5 @@
 {
-  "note": "v2.0: PDG to GNS for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL).",
+  "note": "v2.0: PDG to GNS for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL). Landings on 27 only: a hill stands in the glide path of 09.",
   "direct": true,
   "speed_kt": [
     190,
@@ -47,53 +47,6 @@
           "RWY27"
         ]
       }
-    },
-    "02": {
-      "RWY33": {
-        "next": [
-          "PDG33A"
-        ]
-      },
-      "PDG33A": {
-        "next": [
-          "PDGGNS12"
-        ]
-      },
-      "PDGGNS12": {
-        "next": [
-          "PDGGNS22"
-        ]
-      },
-      "PDGGNS22": {
-        "next": [
-          "PDGGNS32"
-        ]
-      },
-      "PDGGNS32": {
-        "next": [
-          "PDGGNS42"
-        ]
-      },
-      "PDGGNS42": {
-        "next": [
-          "GNS09E2"
-        ]
-      },
-      "GNS09E2": {
-        "next": [
-          "GNS09F"
-        ]
-      },
-      "GNS09F": {
-        "next": [
-          "WIMB"
-        ]
-      },
-      "WIMB": {
-        "next": [
-          "RWY09"
-        ]
-      }
     }
   },
   "waypoints": [
@@ -126,36 +79,6 @@
       "name": "GNS27F",
       "latitude": "N1 9.530",
       "longitude": "E97 52.980"
-    },
-    {
-      "name": "PDGGNS12",
-      "latitude": "S0 21.153",
-      "longitude": "E99 41.844"
-    },
-    {
-      "name": "PDGGNS22",
-      "latitude": "N0 0.512",
-      "longitude": "E99 8.777"
-    },
-    {
-      "name": "PDGGNS32",
-      "latitude": "N0 22.177",
-      "longitude": "E98 35.710"
-    },
-    {
-      "name": "PDGGNS42",
-      "latitude": "N0 43.841",
-      "longitude": "E98 2.643"
-    },
-    {
-      "name": "GNS09E2",
-      "latitude": "N1 5.506",
-      "longitude": "E97 29.576"
-    },
-    {
-      "name": "GNS09F",
-      "latitude": "N1 10.418",
-      "longitude": "E97 31.784"
     }
   ]
 }

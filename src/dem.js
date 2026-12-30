@@ -32,9 +32,9 @@ export function sharedDem() { return SHARED || (SHARED = new Dem()); }
 // grids whose measured relief stays as it is under the planned route profiles (the profiles
 // are planned over it, src/routes.js terrainFloors): the Bandung basin and its approaches, Bali. Elsewhere a route still
 // presses low generated or coarse terrain under its profile (src/field.js natural)
-const KEEP_RELIEF = new Set(['BDO', 'BDO-wide', 'WORLD-priangan', 'EAST-bali']);
+const KEEP_RELIEF = new Set(['BDO', 'BDO-wide', 'WORLD-priangan', 'EAST-bali', 'HKG', 'HKG-wide', 'LRK']);
 // boxes of 90-100 m heights that need no generated relief on top
-const CRISP = new Set(['WORLD-toba', 'WORLD-nias', 'WORLD-priangan', 'EAST-bali']);
+const CRISP = new Set(['WORLD-toba', 'WORLD-nias', 'WORLD-priangan', 'EAST-bali', 'HKG', 'LRK']);
 // the 60 m boxes round the volcanoes (tools/volcanoes.mjs) are crisp: src/field.js adds little fine relief of its own
 
 export class Dem {

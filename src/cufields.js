@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { CUT_GLSL, OPEN, cuTextures, cutFor, openAt } from './cutiles.js';
 import { mulberry32, hash2, vnoise, smoothstep, DEG } from './util.js';
-import { WIND, CB, SUNLIGHT, noiseTexture, solidQuad, pattern } from './cumulonimbus.js';
+import { WIND, CB, SUNLIGHT, noiseTexture, solidQuad, pattern, SOFT } from './cumulonimbus.js';
 
 // the ceiling of Cloudy weather (v2.0), base 3,000 ft, in regions that cover 40 % of the journey (cloud-regions.js), with gaps (cutiles.js): stratocumulus (closed and lumpy, small turrets, top 6,500 ft),
 // cumulus congestus (big cauliflower heads up to 13,500 ft that grow out of it), cumulus radiatus (parallel rows along the wind, with gaps) and
@@ -55,7 +55,7 @@ export const CU_SHAPE = `${CUT_GLSL}
     vec4 w = cuT(p + uO2, ${f1(TILE2 / 2)}, max(0.0, log2(t * uPix * ${(TN / TILE2).toFixed(6)})));
     float n = w.b, v = ${OPEN.w[0]} * w.a - uCov + 0.03 * m.a; if (v < -${(OPEN.w[1] + OPEN.w[2]).toFixed(3)}) return vec3(-1e4, 1e5, 0.0); // no cloudlet can stand here
     vec4 a = cuT(p + uO1, ${f1(TILE / 2)}, lod); v += ${OPEN.w[1]} * a.a; if (v < -${OPEN.w[2].toFixed(3)}) return vec3(-1e4, 1e5, 0.0);
-    if (v < 0.3) v += ${OPEN.w[2]} * cuT(p + uO1, ${f1(OPEN.near)}, max(lod + 1.5, 3.5)).a; float gap = smoothstep(0.0, 0.14, v), mid = smoothstep(0.0, 0.3, v); // mid: 0 at the edge of a bank and in single cloudlets, which stay low m.r *= gap; m.a *= gap; if (m.r < 0.02) return vec3(-1e4, 1e5, 0.0); // the gaps
+    if (v < 0.3) v += ${OPEN.w[2]} * cuT(p + uO1, ${f1(OPEN.near)}, max(lod + 1.5, 3.5)).a; float mid = smoothstep(0.0, 0.3, v); // mid: 0 at the edge of a bank and in single cloudlets, which stay low
     // e: 1 in the middle of the field ... 0 at its end. On the way out only the strongest heads and rows are left (wider and wider gaps), each narrower, lower and thinner
     float hc = 0.0, hr = 0.0, e = smoothstep(0.0, 0.85, m.r), g = 1.0 - e, low = (0.3 + 0.7 * e) * smoothstep(0.0, 0.1, e);
     if (m.g < 0.99) hc = (0.3 * smoothstep(0.35, 0.8, e) + 1.05 * smoothstep(0.12 + 0.6 * g, 0.95 + 0.1 * g, a.r + 0.5 * g * (a.b - 0.5)) * (0.4 + 0.6 * smoothstep(0.3, 0.7, n))) * low;
@@ -160,7 +160,7 @@ const MARCH = `precision highp float; precision highp sampler3D;
       bool end = t >= t1 || i == 89; float px = t * uPix, d = end ? 1.0 : cloud(rd.xz * t, uCamY + rd.y * t, t, true, x, m);
       if (d < 0.0) {
         float thin = step(gDen, 0.9), den = mix(1.0, gDen * max(abs(rd.y), 0.025), thin); // a veil is as see-through at a slant as from straight above, or it would close the view of the runway on the approach
-        if (!back && dp > 0.0 && t - tp > 1.5 * max(20.0, px)) { for (int r = 0; r < 5; r++) { float g = 0.5 * (tp + t); if (cloud(rd.xz * g, uCamY + rd.y * g, g, true, x, m) < 0.0) t = g; else tp = g; } back = true; continue; } // the step went too far in: back to the surface, or the uneven steps show as dots
+        if (!back && dp > 0.0) { for (int r = 0; r < 8; r++) { float g = 0.5 * (tp + t); if (cloud(rd.xz * g, uCamY + rd.y * g, g, true, x, m) < 0.0) t = g; else tp = g; } back = true; continue; } // the step went too far in: back to the surface each time and closely, or the uneven steps show as dots and contour lines
         float k0 = ${CB.extinction.toFixed(3)} * den * clamp(-d / 170.0, 0.02, 1.0) * exp(-max(0.1 - m.y, 0.0) * T / 42.0) * smoothstep(60.0, 450.0, t);
         float ds = mix(clamp(0.3 / max(k0, 1e-5), max(40.0, px * 0.6), max(40.0, t * 0.03)), 40.0 / max(abs(rd.y), 0.08), thin), ab = Ti * (1.0 - exp(-k0 * ds)); // long steps where it is thin, or a slanting ray never gets through the haze under the ceiling. // Beer-Lambert; thin round the camera
         td += ab * t; cr += ab * x; mm += ab * m; tw += ab; Ti -= ab; dp = -1.0; back = false; t += ds;
@@ -181,7 +181,7 @@ const MARCH = `precision highp float; precision highp sampler3D;
     }
     float al = 1.0 - tr; if (al < 0.01) return;
     float z = clamp(log2(1.0 + max(first, 260.0) / len) * uLogF, 0.0, 1.0) * 255.0; // never nearer than 260 m: the aircraft stays in view inside cloud
-    oCol = vec4(sqrt(clamp(sum / al, 0.0, 1.0)), al); oDep = vec4(floor(z) / 255.0, fract(z), 0.0, 1.0);
+    oCol = vec4(sqrt(clamp(sum / al, 0.0, 1.0)) * al, al); oDep = vec4(floor(z) / 255.0, fract(z), 0.0, 1.0);
   }`;
 
 export class CuFields {
@@ -236,7 +236,8 @@ export class CuFields {
     this.quad = new THREE.Mesh(quad, stencil(new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, glslVersion: THREE.GLSL3, /* v1.21: blended, no stipple */ vertexShader: VERT, uniforms: { tCol: { value: null }, tDep: { value: null } },
       fragmentShader: `precision highp float; layout(location = 0) out highp vec4 pc_fragColor; in vec2 vUv; uniform sampler2D tCol; uniform sampler2D tDep;
-        void main(){ vec4 c = texture(tCol, vUv); if (c.a < 0.03) discard; vec2 d = texture(tDep, vUv).rg; gl_FragDepth = d.r + d.g / 255.0;
+        ${SOFT}
+        void main(){ if (!cp(vUv)) discard; vec4 c = cpCol; vec2 d = cpDep.rg; gl_FragDepth = d.r + d.g / 255.0;
           pc_fragColor = linearToOutputTexel(vec4(c.rgb * c.rgb, c.a)); }`,
     })));
     this.quad.frustumCulled = false;
@@ -465,6 +466,7 @@ export class CuFields {
         depthBuffer: false,
         count: 2
       });
+      this.rt.textures[0].minFilter = this.rt.textures[0].magFilter = THREE.LinearFilter;
       const c = this.quad.material.uniforms;
       c.tCol.value = this.rt.textures[0];
       c.tDep.value = this.rt.textures[1];

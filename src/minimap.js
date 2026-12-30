@@ -1,9 +1,10 @@
 import { tasks } from './lifecycle.js';
 import { DEG, FT, srgbToLinear } from './util.js';
-import { REGION } from './geo.js';
+import { REGION, farAt } from './geo.js';
 import { SEAM_X } from './field.js';
 
 const ILS_NM = 10, NM_M = 1852, ILS_HALF_PX = 1.6; // ILS rectangle length and half-width
+const DOT = 3.5, DOT_NEXT = 6; // radius of a waypoint's circle, and of the next one's
 const toS = (c) => Math.round(255 * Math.pow(Math.max(0, Math.min(1, c)), 1 / 2.2));
 
 // North-up moving map at the bottom of the screen.
@@ -97,19 +98,17 @@ export class Minimap {
   updateTiles(ac, reach) {
     const field = this.field, b = this.bounds, mpp = this.mpp, n = 128, T = n * mpp;
     if (!field || !this.img) return;
+    const off = !!farAt(ac.x, ac.z); // an airport off the map has its own tiles
     if (!this.tileJob) {
       let best = null, bd = 1e18;
       for (let j = Math.floor((ac.z - reach - b.z0) / T); j <= Math.floor((ac.z + reach - b.z0) / T); j++)
         for (let i = Math.floor((ac.x - reach - b.x0) / T); i <= Math.floor((ac.x + reach - b.x0) / T); i++) {
           const x0 = b.x0 + i * T, z0 = b.z0 + j * T, k = i + ',' + j;
           if (this.tiles.has(k)
-            || i < 0
-            || j < 0
-            || x0 > REGION.x1
-            || z0 > REGION.z1
-            || ((i + 1) * n <= this.imgW && (j + 1) * n <= this.imgH))
+            || (!off && (i < 0 || j < 0 || x0 > REGION.x1 || z0 > REGION.z1))
+            || (!off && (i + 1) * n <= this.imgW && (j + 1) * n <= this.imgH))
             continue;
-          if (x0 + T > SEAM_X && !field.east) continue;
+          if (x0 + T > SEAM_X && !field.east && !off) continue;
           const d = Math.hypot(x0 + T / 2 - ac.x, z0 + T / 2 - ac.z);
           if (d < bd) {
             bd = d;
@@ -132,9 +131,9 @@ export class Minimap {
       let left = field.coarseHeight(J.x0 - 0.5 * mpp, z);
       for (let i = 0; i < n; i++) {
         const x = J.x0 + (i + 0.5) * mpp;
-        if (x > REGION.x1 || z > REGION.z1) break;
+        if (!off && (x > REGION.x1 || z > REGION.z1)) break;
         const h = field.coarseHeight(x, z), north = j ? J.prev[i] : field.coarseHeight(x, z - mpp);
-        if (x < ox - mpp && z < oz - mpp) {
+        if (!off && x < ox - mpp && z < oz - mpp) {
           J.prev[i] = h;
           left = h;
           continue;
@@ -403,8 +402,18 @@ export class Minimap {
         && scale > 0.0006) {
         x.strokeStyle = '#5fe6ff';
         x.lineWidth = 0.8;
-        const { sg, thrA } = arr.rwyEnd(m.arrDir);
-        const a = arr.toWorld(thrA, 0), b = arr.toWorld(thrA - sg * ILS_NM * NM_M, 0);
+        const { sg, thrA } = arr.rwyEnd(m.arrDir), bend = arr.bendOf(m.arrDir);
+        // a bent final (Kai Tak 13): the turn as a line, the beam behind it as the usual strip
+        const a = bend ? arr.finalPoint(m.arrDir, bend.start) : arr.toWorld(thrA, 0), b = arr.finalPoint(m.arrDir, ILS_NM * NM_M);
+        if (bend) {
+          x.beginPath();
+          for (let k = 0; k <= 12; k++) {
+            const q = arr.finalPoint(m.arrDir, (bend.start * k) / 12), p = P(q.x, q.z);
+            if (k) x.lineTo(...p);
+            else x.moveTo(...p);
+          }
+          x.stroke();
+        }
         const p0 = P(a.x, a.z), p1 = P(b.x, b.z), L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1;
         const nx = (-(p1[1] - p0[1]) / L) * ILS_HALF_PX, ny = ((p1[0] - p0[0]) / L) * ILS_HALF_PX;
         x.beginPath();
@@ -419,63 +428,31 @@ export class Minimap {
     const m = g.mission;
     if (m) {
       // route line
-      const pts = m.boxes.map((b) => P(b.x, b.z));
+      if (m.arcs) m.arcs.drawAnchors(x, P);
+      const pts = (m.arcs ? m.arcs.line() : m.boxes).map((b) => P(b.x, b.z));
       if (m.stage.approach) {
         const ap = m.arr;
         const e = ap.rwyEnd(m.arrDir);
         const t = ap.toWorld(e.thrA, 0);
         pts.push(P(t.x, t.z));
       }
-      x.strokeStyle = 'rgba(255,92,225,0.85)';
+      x.strokeStyle = m.arcs ? '#ffffff' : 'rgba(255,92,225,0.85)'; // the curve to follow, solid white
       x.lineWidth = 2;
-      x.setLineDash([6, 4]);
+      x.setLineDash(m.arcs ? [] : [6, 4]);
       x.beginPath();
       pts.forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p)));
       x.stroke();
       x.setLineDash([]);
-      const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 180);
+      // the waypoints as circles, no names: white ahead, the next one larger; green passed, red missed
       m.boxes.forEach((b, i) => {
-        const c0 = P(b.x, b.z);
-        const next = i === m.boxIdx;
-        if (b.kind === 'approach'
-          && !next
-          && !b.done
-          && Math.abs(i - m.boxIdx) > 1
-          && this.zoom > 0
-          && !onGround) {
-          x.fillStyle = '#5fe6ff';
-          x.fillRect(Math.round(c0[0]) - 2, Math.round(c0[1]) - 2, 5, 5);
-          return;
-        }
-        const col = b.done
-          ? (b.result && b.result.pts > 0 ? '#4dff7a' : '#ff4a4a')
-          : next ? '#ffffff' : b.kind === 'approach' || b.blue ? '#5fe6ff' : '#ff5ce1';
-        const r = next ? 6 + 2 * pulse : b.done ? 4 : 5.5; // a third smaller
-        // square "box" icon rotated to the box orientation
-        x.save();
-        x.translate(c0[0], c0[1]);
-        x.rotate(Math.atan2(b.rz, b.rx));
-        x.fillStyle = 'rgba(0,0,0,0.65)';
-        x.fillRect(-r - 2, -r * 0.65 - 2, 2 * r + 4, 1.3 * r + 4);
-        x.strokeStyle = col;
-        x.lineWidth = next ? 2.5 : 2;
-        x.strokeRect(-r, -r * 0.65, 2 * r, 1.3 * r);
-        if (next) {
-          x.fillStyle = col;
-          x.fillRect(-2, -2, 4, 4);
-        }
-        x.restore();
-        // a name only on the next box and the one after it, so the map stays readable
-        if (!b.done && (i === m.boxIdx || i === m.boxIdx + 1) && !onGround) {
-          x.font = `800 ${next ? 12 : 11}px system-ui, sans-serif`;
-          x.textAlign = 'left';
-          x.textBaseline = 'middle';
-          const tw = x.measureText(b.name).width;
-          x.fillStyle = 'rgba(0,0,0,0.6)';
-          x.fillRect(c0[0] + r + 4, c0[1] - 8, tw + 6, 16);
-          x.fillStyle = col;
-          x.fillText(b.name, c0[0] + r + 7, c0[1]);
-        }
+        const [bx, by] = P(b.x, b.z);
+        x.beginPath();
+        x.arc(bx, by, i === m.boxIdx ? DOT_NEXT : DOT, 0, 7);
+        x.fillStyle = b.done ? (b.result && b.result.pts > 0 ? '#4dff7a' : '#ff4a4a') : '#ffffff';
+        x.fill();
+        x.strokeStyle = 'rgba(0,0,0,0.75)';
+        x.lineWidth = 1.5;
+        x.stroke();
       });
       // runways stay on top of the route line and box icons (v1.14 twenty-fourth round)
       if (!onGround) {
@@ -514,7 +491,7 @@ export class Minimap {
         x.fill();
       }
     }
-    // next box off the map: edge arrow with distance in kilometres
+    // next waypoint off the map: an arrow at the edge
     if (m && !onGround) {
       const b = m.boxes[m.boxIdx];
       if (b) {
@@ -525,11 +502,10 @@ export class Minimap {
           const rx = W / 2 - pad, ry = H / 2 - pad - 9;
           const t = 1 / Math.max(Math.abs(Math.cos(ang)) / rx, Math.abs(Math.sin(ang)) / ry);
           const ax = cxp + Math.cos(ang) * t, ay = cyp + 4 + Math.sin(ang) * t;
-          const col = b.kind === 'approach' || b.blue ? '#5fe6ff' : '#ff5ce1';
           x.save();
           x.translate(ax, ay);
           x.rotate(ang);
-          x.fillStyle = col;
+          x.fillStyle = '#ffffff';
           x.strokeStyle = '#000';
           x.lineWidth = 1.5;
           x.beginPath();
@@ -541,19 +517,6 @@ export class Minimap {
           x.fill();
           x.stroke();
           x.restore();
-          // the arrow and the name only; the distance is on the route box card
-          const label = b.name;
-          x.font = '800 12px system-ui, sans-serif';
-          const tw = x.measureText(label).width + 10;
-          let lx = ax - Math.cos(ang) * 30 - tw / 2, ly = ay - Math.sin(ang) * 22 - 9;
-          lx = Math.max(4, Math.min(W - tw - 4, lx));
-          ly = Math.max(22, Math.min(H - 22, ly));
-          x.fillStyle = 'rgba(0,0,0,0.75)';
-          x.fillRect(lx, ly, tw, 18);
-          x.fillStyle = col;
-          x.textAlign = 'left';
-          x.textBaseline = 'middle';
-          x.fillText(label, lx + 5, ly + 9);
         }
       }
     }

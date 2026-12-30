@@ -1,5 +1,5 @@
 {
-  "note": "v2.0: FLZ to GNS for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL).",
+  "note": "v2.0: FLZ to GNS for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL). FLZ: take-offs on 30 and landings on 12 only, next to the apron.",
   "direct": true,
   "speed_kt": [
     190,
@@ -32,38 +32,6 @@
           "RWY27"
         ]
       }
-    },
-    "02": {
-      "RWY12": {
-        "next": [
-          "FLZ12A"
-        ]
-      },
-      "FLZ12A": {
-        "next": [
-          "FLZ12B2"
-        ]
-      },
-      "FLZ12B2": {
-        "next": [
-          "FLZGNS12"
-        ]
-      },
-      "FLZGNS12": {
-        "next": [
-          "GNS27F"
-        ]
-      },
-      "GNS27F": {
-        "next": [
-          "WIMB"
-        ]
-      },
-      "WIMB": {
-        "next": [
-          "RWY27"
-        ]
-      }
     }
   },
   "waypoints": [
@@ -81,21 +49,6 @@
       "name": "GNS27F",
       "latitude": "N1 9.530",
       "longitude": "E97 52.980"
-    },
-    {
-      "name": "FLZ12A",
-      "latitude": "N1 30.866",
-      "longitude": "E98 57.004"
-    },
-    {
-      "name": "FLZ12B2",
-      "latitude": "N1 26.321",
-      "longitude": "E98 56.575"
-    },
-    {
-      "name": "FLZGNS12",
-      "latitude": "N1 17.925",
-      "longitude": "E98 24.778"
     }
   ]
 }

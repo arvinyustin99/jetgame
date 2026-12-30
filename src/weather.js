@@ -49,6 +49,7 @@ const LOW_CORE = 0.62, LOW_ALPHA = 0.72, LOW_GAP = 0.657, LOW_WHITE = 1.15, HAT_
 const LOW_DULL = 0.7; // how much of the below-the-layer dullness the thinner cumulus still gives
 // every cloud 25 % more transparent (dither coverage / opacity × 0.75)
 export const CLOUD_ALPHA = 0.75;
+const HIGH_SCALE = 0.34; // share of the canvas for the clouds' picture above 1,500 ft
 // Clouds are not drawn where a waypoint box's stencil proxy marked the stencil (main.js buildBoxMeshes), so the boxes
 // show through cloud; they still hide what is behind them otherwise (depth is written as before).
 export function cloudStencil(mat) {
@@ -878,7 +879,10 @@ export class CloudyLayer {
     this.layers.update(cp, lift, fog.color, light);
   }
   // before the world pass (main.js render): march the towers into their own small target. k: scale of the world pass
-  prerender(r, cam, k) {
+  // world: the scale the world is drawn at. The clouds are drawn over it at full resolution from a smaller picture: half as fine low down,
+  // a little coarser higher up, where they fill the view
+  prerender(r, cam, world) {
+    const k = world < 1 ? HIGH_SCALE : 1;
     if (!this.group.visible || !this.light) {
       this.shadow.off();
       if (this.cuLight) this.fields.render(r, cam, k, this.cuLight);
@@ -900,6 +904,6 @@ export class CloudyLayer {
       m.render(r, cam, k, this.cells, this.light, this.fogColor, this.haze, below && F.quad.visible ? F.rt.textures[0] : null);
     if (!below) F.render(r, cam, k, this.cuLight, m.quad.visible ? m.rt : null);
     r.getDrawingBufferSize(m.sz);
-    this.layers.towers(m, Math.max(1, Math.floor(m.sz.x * k)), Math.max(1, Math.floor(m.sz.y * k)), cam.far);
+    this.layers.towers(m, m.sz.x, m.sz.y, cam.far);
   }
 }

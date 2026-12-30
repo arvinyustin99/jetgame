@@ -30,12 +30,17 @@ import zlib from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { loadV2Airports } from './aerodromes.mjs';
+import { farOf } from '../src/geo.js';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const a = args.find((s) => s.startsWith(`--${k}=`)); return a ? +a.split('=')[1] : d; };
 const ISEAST = args.includes('--east'), WORLD = args.includes('--world') || ISEAST; // --east: the same pass for the east sheet
 const ICAO = ISEAST ? 'EAST' : WORLD ? 'WORLD' : args.find((a) => /^[A-Z]{4}$/.test(a)) || 'WIII';
 const SIZE = opt('size', 12000), CELL = opt('cell', 10), Z = opt('zoom', WORLD ? 10 : 15), EMBED = opt('embed', 20);
+// v2.0: --name=wide writes a second, coarser grid for the same airport (<ICAO>-wide.landcover.json, key <IATA>-wide; the airports
+// off the map: --size=240000 --zoom=10 --cell=240 --embed=240). --sand (Dubai): only clearly green ground is vegetation, warm bright
+// ground is sand, the greyer and darker rest is town. --strict (Bangkok, Beijing): grey-olive ground is town, not grass
+const NAME = (args.find((a) => a.startsWith('--name=')) || '').slice(7), SUFFIX = NAME ? `-${NAME}` : '', SAND = args.includes('--sand'), STRICT = args.includes('--strict');
 const LAYER = 's2cloudless-2024_3857';
 const CREDIT = 'Sentinel-2 cloudless 2024 by EOX IT Services GmbH (s2maps.eu), contains modified Copernicus Sentinel data 2024, CC BY-NC-SA 4.0';
 const CACHE = path.join('tools', 'out', 'tiles', LAYER, String(Z));
@@ -108,6 +113,20 @@ export function classify(r, g, b, treesV = 78) {
   if (sat < 0.17 && v > 55) return 5; // grey: concrete, roads, metal roofs, dense city seen at 10–20 m
   if (r >= g) return 4; // brownish: bare ground, dry fields
   return 3;
+}
+
+// the colour rules for the airports off the map (see --sand and --strict)
+function classifyFar(r, g, b) {
+  const v = Math.max(r, g, b), mn = Math.min(r, g, b), sat = v ? (v - mn) / v : 0, exg = 2 * g - r - b;
+  if (SAND) {
+    if (b >= r && b >= g - 4 && v < 90) return 1;
+    if (g > r + 1 && exg > 6) return v < 70 ? 2 : 3;
+    if (v < 40) return b >= r ? 1 : 2;
+    return sat > (v > 165 ? 0.3 : v > 120 ? 0.37 : 0.46) ? 4 : 5;
+  }
+  const c = classify(r, g, b, NAME ? 56 : 78);
+  if (c === 3 || c === 4 || (c === 2 && v > 58)) { if (g < r + 5 && exg < 26 && sat < 0.34 && v > (NAME ? 70 : 62)) return r > g + 8 && sat > 0.2 ? 6 : 5; }
+  return c;
 }
 
 // the airport the canvas is built around: its ARP, the points whose hull (+120 m) becomes airfield grass, and
@@ -234,7 +253,7 @@ const polarXY = (p) => { const t = (p.bearingDeg * Math.PI) / 180; return [p.dis
 async function main() {
   const A = resolveAirport(ICAO);
   const G = A.graph, lat0 = A.lat0, lon0 = A.lon0;
-  const mLat = 110574, mLon = 111320 * Math.cos((lat0 * Math.PI) / 180);
+  const mLat = farOf(lat0, lon0) ? 111320 : 110574, mLon = 111320 * Math.cos((lat0 * Math.PI) / 180);
   const W = Math.round(SIZE / CELL), H = W;
   const north = lat0 + SIZE / 2 / mLat, south = lat0 - SIZE / 2 / mLat, west = lon0 - SIZE / 2 / mLon, east = lon0 + SIZE / 2 / mLon;
   // tiles covering the box
@@ -258,7 +277,7 @@ async function main() {
     const votes = new Uint8Array(8); let R = 0, Gc = 0, B = 0;
     for (const [sx, sy] of [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) {
       const lat = north - ((j + sy) * CELL) / mLat, lon = west + ((i + sx) * CELL) / mLon, [r, g, b] = sample(lat, lon);
-      votes[classify(r, g, b)]++; R += r / 4; Gc += g / 4; B += b / 4;
+      votes[SAND || STRICT ? classifyFar(r, g, b) : NAME ? classifyWorld(r, g, b) : classify(r, g, b)]++; R += r / 4; Gc += g / 4; B += b / 4;
     }
     rawRoof[j * W + i] = votes[6]; rawBuilt[j * W + i] = votes[5]; // town evidence before any filtering
     let best = 3; for (let k = 1; k < 8; k++) if (votes[k] > votes[best]) best = k;
@@ -288,7 +307,7 @@ async function main() {
   // stores the sea surface as 0 m, so a cell is water, whatever its colour, where its height cell and all eight
   // neighbours (90 m cells) are at or below 0 m; the shoreline keeps its imagery classes (dark sea read as forest at YIA)
   // (an airport's own grid, else the whole-map grid at 400 m)
-  let demFile = path.join('data', 'terrain', `${ICAO}.dem.json`);
+  let demFile = path.join('data', 'terrain', `${ICAO}${SUFFIX}.dem.json`);
   if (!fs.existsSync(demFile)) demFile = path.join('data', 'terrain', 'world.dem.json');
   if (fs.existsSync(demFile)) {
     const D = readDem(demFile), dh = D.heights;
@@ -300,6 +319,7 @@ async function main() {
       let wet = true;
       for (let b = -1; b <= 1 && wet; b++) for (let a = -1; a <= 1; a++) { const x = Math.min(D.w - 1, Math.max(0, di + a)), y = Math.min(D.h - 1, Math.max(0, dj + b)); if (dh[y * D.w + x] > 0) { wet = false; break; } }
       if (wet && cls[j * W + i] !== 1) { cls[j * W + i] = 1; sea++; }
+      if (SAND && dh[dj * D.w + di] > 220 && cls[j * W + i] === 5) cls[j * W + i] = 4; // the bare grey mountains behind Dubai are no town
     }
     console.log(`sea from ${demFile}: ${sea} cells set to water`);
   }
@@ -334,7 +354,7 @@ async function main() {
   // grid cell → metres from the ARP in the game's metric (the graph's frame)
   const gm = (i, j) => { const lat = north - ((j + 0.5) * CELL) / mLat, lon = west + ((i + 0.5) * CELL) / mLon; return [(lon - lon0) * 111320 * Math.cos((lat0 * Math.PI) / 180), (lat - lat0) * 111320]; };
   let air = 0;
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const [x, y] = gm(i, j); if (distOut(x, y) < 120) { cls[j * W + i] = 7; air++; } }
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const [x, y] = gm(i, j); if (!NAME && distOut(x, y) < 120) { cls[j * W + i] = 7; air++; } }
   // statistics
   const count = new Array(8).fill(0); for (const c of cls) count[c]++;
   const stats = Object.fromEntries(CLASSES.slice(1).map((c) => [c.name, +((count[c.id] / cls.length) * 100).toFixed(1)]));
@@ -342,11 +362,11 @@ async function main() {
   // run-length encoding: "<class><length base36>" joined by '.'
   const runs = []; for (let k = 0; k < cls.length;) { let e = k + 1; while (e < cls.length && cls[e] === cls[k]) e++; runs.push(cls[k] + (e - k).toString(36)); k = e; }
   const rle = runs.join('.');
-  const out = { icao: ICAO, iata: A.iata, credit: CREDIT, imagery: { layer: LAYER, zoom: Z, tiles: n }, airfield: A.source, method: 'true-colour rules (water incl. turbid sea, vegetation by excess green and brightness, reddish roofs, grey built-up, bare ground), 2×2 vote per cell, two 3×3 majority passes, towns where a 5×5 neighbourhood had ≥ 25 % roof/built-up sub-samples; inside the airport graph hull +120 m: airfield grass',
+  const out = { icao: ICAO, iata: A.iata + SUFFIX, credit: CREDIT, imagery: { layer: LAYER, zoom: Z, tiles: n }, airfield: A.source, method: 'true-colour rules (water incl. turbid sea, vegetation by excess green and brightness, reddish roofs, grey built-up, bare ground), 2×2 vote per cell, two 3×3 majority passes, towns where a 5×5 neighbourhood had ≥ 25 % roof/built-up sub-samples; inside the airport graph hull +120 m: airfield grass',
     bounds: { north: +north.toFixed(7), south: +south.toFixed(7), west: +west.toFixed(7), east: +east.toFixed(7) }, w: W, h: H, cellM: CELL, embedM: EMBED,
     classes: CLASSES.map(({ id, name, color }) => ({ id, name, color })), stats, rle };
   fs.mkdirSync(path.join('data', 'airports', 'landcover'), { recursive: true });
-  const outFile = path.join('data', 'airports', 'landcover', `${ICAO}.landcover.json`);
+  const outFile = path.join('data', 'airports', 'landcover', `${ICAO}${SUFFIX}.landcover.json`);
   fs.writeFileSync(outFile, JSON.stringify(out));
   console.log(`${outFile}: ${runs.length} runs, ${(fs.statSync(outFile).size / 1024).toFixed(0)} KB`);
 
@@ -372,7 +392,7 @@ async function main() {
   };
   const ver = /VERSION = '([\d.]+)'/.exec(fs.readFileSync('src/version.js', 'utf8'))[1]; // the current version's preview folder
   const dir = path.join('preview', `v${ver}`); fs.mkdirSync(dir, { recursive: true });
-  const iata = (A.iata || ICAO).toLowerCase();
+  const iata = (A.iata || ICAO).toLowerCase() + SUFFIX;
   const im1 = base(true); drawAirport(im1); fs.writeFileSync(path.join(dir, `${iata}-satellite-overlay.png`), png(PW, PH, im1));
   const im2 = base(false); drawAirport(im2); fs.writeFileSync(path.join(dir, `${iata}-ground-canvas.png`), png(PW, PH, im2));
   console.log(`previews: ${dir}/${iata}-satellite-overlay.png, ${dir}/${iata}-ground-canvas.png`);

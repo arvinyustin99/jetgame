@@ -15,6 +15,27 @@ const flapCurve = (p, tab) => {
   return tab[i] + (tab[i + 1] - tab[i]) * (x - i);
 };
 
+// Reverse thrust. After a touchdown the speed brake opens the reversers (thrust lever below half): the sleeve at the back of
+// each engine cover slides open, the engines then spool up and the air leaves forwards; at 40 kt the engines slow down
+// and the sleeves close again.
+//   n1: thrust the engines go to (0..1 of the scale from idle to full) · part: of that thrust that pushes backwards
+//   openS / closeS: s to open and close. Propellers turn their blades instead: no sleeve. Estimates, not from a manual.
+export const REVERSE = {
+  jet: { n1: 0.65, part: 0.45, openS: 0.9, closeS: 1.6 },
+  prop: { n1: 0.45, part: 0.35, openS: 0.6, closeS: 1 },
+  offKt: 40
+};
+// none on a single propeller (Cessna 180)
+export const reverserOf = (s) => (!s.prop ? REVERSE.jet : s.engines > 1 ? REVERSE.prop : null);
+// 0..1: how hard the reversed air pushes, from what a flight records (reverse, n1, V): 1 = open, spooled up, at 0 kt. The
+// roar and the shaking follow this, so they rise and fall with the deceleration it gives.
+export function reverseForce(spec, { reverse, n1, V }) {
+  const R = reverserOf(spec);
+  if (!R || !(reverse > 0)) return 0;
+  const push = (k) => spec.idleThrust + (1 - spec.idleThrust) * k, f = reverse * (1 + R.part) - 1; // < 0: still forwards
+  return clamp(Math.max(0, f) / R.part * push(n1) / push(R.n1) * Math.max(0.55, 1 - 0.0011 * V), 0, 1);
+}
+
 // Point-mass flight model in wind axes with attitude control.
 // Pure JS (no three.js) so it can be unit-tested headlessly.
 export class FlightModel {
@@ -39,6 +60,9 @@ export class FlightModel {
     this.throttle = o.throttle ?? 0;
     this.n1 = this.throttle;
     this.airbrake = 0;
+    this.reverse = 0; // reversers: 0 closed … 1 open
+    this.reversing = false;
+    this.landed = false; // on the roll after a touchdown, above 40 kt
     this.gearDown = this.spec.fixedGear || (o.gearDown ?? true);
     this.gearPos = this.gearDown ? 1 : 0;
     // flaps have four lever positions, UP and 1–3 (flapSel 0–3). Flap 1 for take-off and
@@ -170,6 +194,29 @@ export class FlightModel {
   }
   emit(type, data) { this.events.push({ type, data, t: this.time }); }
 
+  canReverse(throttle) {
+    return this.landed && this.onGround && throttle < 0.5 && !!reverserOf(this.spec);
+  }
+  stepReverse(dt) {
+    const R = reverserOf(this.spec);
+    if (!R) return;
+    if (this.landed && (!this.onGround || this.ias < REVERSE.offKt * KT)) this.landed = false;
+    const on = this.airbrake > 0.3 && this.canReverse(this.throttle);
+    if (on !== this.reversing) {
+      this.reversing = on;
+      this.emit('reverse', on);
+    }
+    // closing: only once the engines have slowed down, or they would push the aircraft forwards
+    if (on) this.reverse = approach(this.reverse, 1, dt / R.openS);
+    else if (this.n1 < 0.15) this.reverse = approach(this.reverse, 0, dt / R.closeS);
+  }
+  // where the engines are told to go: up again once the reversers are half open, so that push and roar come soon after the
+  // speed brake; idle while they close
+  engineTarget() {
+    if (this.reversing) return this.reverse > 0.5 ? reverserOf(this.spec).n1 : 0;
+    return this.reverse > 0 ? 0 : this.throttle;
+  }
+
   crash(reason, info) {
     if (this.crashed) return;
     this.crashed = reason;
@@ -194,8 +241,10 @@ export class FlightModel {
     this.elevPos = approach(this.elevPos || 0, clamp(inp.pitch || 0, -1, 1), dt * 3);
     this.ailPos = approach(this.ailPos || 0, clamp(inp.roll || 0, -1, 1), dt * 3);
     this.beta = approach(this.beta, (this.onGround ? 0 : yawIn * 6 * DEG), dt * 0.25);
-    const tc = this.throttle > this.n1 ? s.spoolUp : s.spoolDown;
-    this.n1 += (this.throttle - this.n1) * (1 - Math.exp(-dt / tc));
+    this.stepReverse(dt);
+    const want = this.engineTarget();
+    const tc = (want > this.n1 ? s.spoolUp : s.spoolDown) * (this.reversing ? 0.35 : this.reverse > 0 ? 0.4 : 1); // only part of the way up or down
+    this.n1 += (want - this.n1) * (1 - Math.exp(-dt / tc));
     this.gearPos = approach(this.gearPos, this.gearDown ? 1 : 0, dt / s.gearTime);
     this.flapPos = approach(this.flapPos, FLAP_POS[this.flapSel], dt / s.flapTime);
 
@@ -211,6 +260,7 @@ export class FlightModel {
         T0 = s.thrustMax * Math.pow(sigma, 0.8);
       this.T = (s.idleThrust + (1 - s.idleThrust) * this.n1) / Math.sqrt(1 / (T0 * T0) + (V * V) / (P * P));
     }
+    if (this.reverse > 0) this.T *= 1 - this.reverse * (1 + reverserOf(s).part);
     const auth = clamp(q / s.qRef, 0.1, 1);
     if (this.onGround) this.stepGround(dt, inp, env, q, auth);
     else this.stepAir(dt, inp, env, q, auth);
@@ -298,6 +348,7 @@ export class FlightModel {
     if (!g.paved && this.ias > 60 * KT) return this.crash('Touched down off the runway', info);
     if (this.theta < -2.5 * DEG) return this.crash('Nose gear collapsed — landed nose first', info);
     this.onGround = true;
+    this.landed = true;
     this.gamma = 0;
     this.yawRate = 0;
     this.steer = 0;

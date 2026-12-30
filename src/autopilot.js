@@ -145,18 +145,23 @@ export class Autopilot {
         if (flapWant > ac.flapSel && ias < flapVfe(s, ac.flapSel + 1) - 5) ac.setFlapSel(ac.flapSel + 1);
         if (info.dGS < 7 * NM && !ac.gearDown) ac.toggleGear();
         // localizer tracking
-        const rh = m.arr.runwayHeading(m.arrDir);
+        const rh = info.course;
         const intercept = clamp(-info.lat * 0.05, -35, 35); // 0.03 → 0.05 (CGK PAKAR: 28° onto final 1.7 NM before the 8 NM box)
         const want = (rh + intercept) * DEG;
         const err = wrapPi(want - ac.psi) / DEG;
         const base = Math.abs(err) > 20; // a base turn onto a close final (YIA HK502, 90° at 5.8 NM)
         const bk = base ? 30 : 22;
-        rollCmd = this.bankTo(ac, clamp(err * 1.5, -bk, bk) * DEG, base && agl > 1000 ? err : 0);
+        // the turn of a bent final: its own bank, begun 2.5 s ahead
+        const B = m.arr.bendOf(m.arrDir), go = info.dGS - m.arr.aimDist - ac.V * 2.5;
+        const hold = B && go < B.start && go > B.end ? Math.atan((ac.V * ac.V) / (9.81 * B.R)) / DEG : 0;
+        if (hold) rollCmd = this.bankTo(ac, clamp(hold + err * 1.2, 0, 32) * DEG, 0);
+        else rollCmd = this.bankTo(ac, clamp(err * 1.5, -bk, bk) * DEG, base && agl > 1000 ? err : 0);
         // glide path
         // below the glide slope (the 12 NM fix is at 3,500 ft above the field): hold altitude until it is captured
         const gp = info.gsDots < -0.7 && info.dGS > 5 * NM
           ? 0
           : -3 * DEG + clamp(-info.gsDots * 0.35 * 5, -2.5, 2.5) * DEG; // gain 2.2 → 5 (it settled ~0.5 dot low: 160 ft at 8 NM)
+        const slope = m.arcs ? m.arcs.slopeToFinal(ac) : null;
         const tgtSpd = info.dGS > 6 * NM ? 175 * K : info.dGS > 3 * NM ? 155 * K : s.vref + 5;
         // the pilot's technique. Below 500 ft aim at a spot SHORT m before the PAPI aim point; at CUT ft
         // throttle off and the nose up to 5° at most, so the float (losing lift, not pushing the nose down)
@@ -172,7 +177,7 @@ export class Autopilot {
           TH = isWideBody(s) ? 7 : 5,
           END = 10 * K;
         if (agl > 500 && !this.flareStarted) {
-          pitchCmd = pitchTo(gp);
+          pitchCmd = pitchTo(slope ?? gp);
           speedHold(tgtSpd);
         } else if (agl > CUT && !this.flareStarted) {
           const gAim = -Math.atan2(info.hAbove, Math.max(info.dGS - SHORT, 60));
@@ -195,8 +200,10 @@ export class Autopilot {
         const dist = Math.hypot(b.x - ac.x, b.z - ac.z);
         const tte = dist / Math.max(ac.V, 50);
         const dh = b.y - ac.y;
-        // descents follow the planned ≤ 2,000 fpm profile (routes.js planDescent); 2,500 fpm is the most it asks
-        let vsCmd = clamp(dh / Math.max(tte * 0.8, 10), (ac.y > 3000 ? -2500 : -2000) * FPM, 2500 * FPM);
+        // a gate stands before its waypoint, so there is less way to its height: jets may climb and descend faster to it
+        const jet = m.arcs && !s.prop;
+        // descents follow the planned ≤ 2,000 fpm profile (routes.js planDescent); 2,500 fpm (jets 3,200) is the most it asks
+        let vsCmd = clamp(dh / Math.max(tte * 0.8, 10), (ac.y > 3000 ? (jet ? -3200 : -2500) : -2000) * FPM, (jet ? 3500 : 2500) * FPM);
         if (ac.flapsDown || ac.gearDown) vsCmd = Math.min(vsCmd, 2500 * FPM);
         // propeller types climb on what speed they have: no steeper than keeps them in the box's window
         if (s.prop && vsCmd > 0)
@@ -231,6 +238,7 @@ export class Autopilot {
     g.input.brake = wb;
     g.input.yaw = this.yawCmd;
     g.input.stick = { x: rollCmd, y: -pitchCmd };
+    if (m.arcs) m.arcs.steer(this, ac, g.input); // roll and rudder along the arcs of the route
   }
 
   // Rolls to a bank angle, with rudder into the turn while there is a good way to go (err: degrees still to turn).

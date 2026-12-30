@@ -10,13 +10,13 @@ import { box, frame, put, tris, quad, walls, lid } from './nusantara-buildings.j
 // Result: { part: [geometry] }.
 export const isLandmark = (style) => /^lm-/.test(style || '');
 
-const cyl = (r0, r1, h, n = 12) => new THREE.CylinderGeometry(r0, r1, h, n, 1, true).translate(0, h / 2, 0);
+export const cyl = (r0, r1, h, n = 12) => new THREE.CylinderGeometry(r0, r1, h, n, 1, true).translate(0, h / 2, 0);
 const open = (P) => {
   const f = P[0], l = P[P.length - 1];
   return Math.hypot(f[0] - l[0], f[1] - l[1]) < 1e-3 ? P.slice(0, -1) : P;
 };
 // a polygon pushed out by d metres (in for d < 0), mitred
-function grow(P, d) {
+export function grow(P, d) {
   let A = 0;
   const n = P.length;
   for (let i = 0; i < n; i++) A += P[i][0] * P[(i + 1) % n][1] - P[(i + 1) % n][0] * P[i][1];
@@ -32,7 +32,7 @@ function grow(P, d) {
 // underside of a slab, seen only from below; lit as if from above (light bounced off the ground), or it would be black.
 // It goes into the soffit parts, whose materials use these normals (SOFFITS).
 export const SOFFITS = { soffit_timber: '#6f5340', soffit_pale: '#c9c6ba', soffit_grey: '#8f9294' };
-function under(P, h) {
+export function under(P, h) {
   const g = lid(P, h), p = g.attributes.position.array, n = g.attributes.normal;
   for (let i = 0; i < p.length; i += 9)
     for (let k = 0; k < 3; k++) [p[i + 3 + k], p[i + 6 + k]] = [p[i + 6 + k], p[i + 3 + k]];
@@ -40,7 +40,7 @@ function under(P, h) {
   return g;
 }
 // evenly spaced points along an outline, with the direction of the edge they stand on
-function along(P, step, each) {
+export function along(P, step, each) {
   for (let i = 0; i < P.length; i++) {
     const p = P[i], q = P[(i + 1) % P.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]);
     if (L < 2) continue;

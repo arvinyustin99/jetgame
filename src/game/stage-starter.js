@@ -125,6 +125,7 @@ export class StageStarter {
     game.initAudio();
     if (stage.custom)
       stage = game.customStage(); // Airport scenario: built from the form
+    else if (stage.arcTest) stage = game.arcTest.stage(); // arc-test
     else if (!stage.pilot) stage = { ...STAGES.find((q) => q.id === stage.id), tod: game.scenarioTod };
     // pilot flights fly the type assigned on the departure board; scenarios fly the picked type
     game.playerAircraft.setAircraft(stage.pilot ? stage.pilot.aircraft || 'b738' : game.aircraftPicker.scenarioType(stage));
@@ -167,7 +168,7 @@ export class StageStarter {
     game.speeds.showSpeedCard(stage);
     game.crashFire.clearFire();
     document.body.classList.add('playing');
-    if (new URLSearchParams(location.search).has('autopilot') || window.__jlAutopilot) {
+    if (new URLSearchParams(location.search).has('autopilot') || window.__jlAutopilot || stage.autoFly) { // autoFly: arc-test
       game.autopilot = new Autopilot(game);
       game.autopilot.wholeFlight = true;
     }

@@ -18,6 +18,7 @@ export class Menu {
     this.bindWeather();
     $('#btn-start').addEventListener('click', () => game.startStage(this.currentScenario()));
     game.customScenario.buildCustomForm();
+    game.arcTest.bind(); // arc-test
     $('#tab-scn').addEventListener('click', () => game.setMenuMode('scenario'));
     $('#tab-pil').addEventListener('click', () => game.setMenuMode('pilot'));
     this.bindCareer();
@@ -234,6 +235,7 @@ export class Menu {
   // Airport scenario (Scenario Mode): the selected card, and the stage built from the form
   currentScenario() {
     const { game } = this;
+    if (game.stage && game.stage.arcTest) return STAGES.find((s) => s.arcTest); // arc-test
     if (game.stage && game.stage.custom) return STAGES.find((s) => s.custom);
     return STAGES.find((s) => s.id === game.stage.id) || STAGES[0];
   }
@@ -241,8 +243,9 @@ export class Menu {
   async selectScenario(st) {
     const { game } = this;
     $('#custom-scn').classList.toggle('hidden', !(st && st.custom));
+    $('#arc-scn').classList.toggle('hidden', !(st && st.arcTest)); // arc-test
     for (const b of $('#stages').children) b.classList.toggle('sel', b.dataset.id === st.id);
-    const stage = st && st.custom ? game.customStage() : { ...st, tod: game.scenarioTod };
+    const stage = st && st.custom ? game.customStage() : st && st.arcTest ? game.arcTest.stage() : { ...st, tod: game.scenarioTod };
     if (stage.id === game.stage.id && stage.tod === game.stage.tod) return;
     await this.showStage(stage);
   }

@@ -4,7 +4,10 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
 import { aircraftFrame, buildGear } from './aircraft-model.js';
 import { paintFuselage, paintTail } from './livery.js';
 import { DEG } from './util.js';
-import { buildTaxiSpot, flipFlop, DOT_K } from './aircraft-lights.js';
+import { DOT_K } from './aircraft-lights.js';
+import { PARKED_LIGHTS } from './auto-lights.js';
+import { SLEEVES, cutSleeves, addCascade, moveSleeve } from './reverser.js';
+import { BURNT, bounceLight, burnEngines } from './burnt-metal.js';
 import B38M_GLB from '../data/models/B38M_LionAir.glb';
 import B788_GLB from '../data/models/B788.glb';
 import B738_GLB from '../data/models/B738.glb';
@@ -86,6 +89,7 @@ const MODELS = {
       le: (s) => (s <= 5.5 ? 14.5 + 0.74 * (s - 2) : 17.1 + 0.53 * (s - 5.5))
     },
     data: B38M_GLB, lengthM: 39.52,
+    hide: /^Cube037_White_0$/, // a blade antenna under the belly: right in front of the belly camera, a bar across the nose gear
     // symmetric about x = cx; half-span stations d = |x - cx|
     // Panel lines scanned from the wing texture (upper surface, model units):
     //   flapLine  front edge of the flaps = aft edge of the spoilers
@@ -182,8 +186,10 @@ const MODELS = {
     // the fuselage centreline), side windows in the side view (distance aft of the nose tip, height). Projected
     // onto the nose surface and painted into the livery texture.
     cockpit: {
-      front: [[[0.09, 0.35], [0.98, 0.3], [1.05, 0.78], [0.09, 0.95]]],
-      side: [[[3.9, 0.2], [2.6, 0.2], [3.0, 0.86], [3.78, 0.86], [3.92, 0.77], [3.95, 0.3]]],
+      // v2.0, after photographs from the side and the front: one band 0.45 to 1.17 m above the centreline with thin posts, its
+      // lower edge level; the side window ends in a point
+      front: [[[0.05, 0.47], [0.09, 0.44], [1.06, 0.43], [1.11, 0.47], [1.03, 1.12], [0.97, 1.17], [0.09, 1.14], [0.05, 1.1]]],
+      side: [[[3.72, 0.44], [2.37, 0.43], [2.33, 0.48], [2.86, 1.13], [2.93, 1.17], [3.55, 1.14], [3.64, 1.09], [3.9, 0.72], [3.9, 0.66]]],
     },
     lightSpots: ({ cx, bb, wingV, fusV, hitsAt }) => {
       let tip = null;
@@ -554,7 +560,7 @@ export async function preloadGlbModels() {
         r.matrix.decompose(r.position, r.quaternion, r.scale);
       }
       const t0 = performance.now();
-      TEMPL.set(id, prepare(gltf.scene, M));
+      TEMPL.set(id, prepare(gltf.scene, M, SLEEVES[id], id));
       LOAD_MS[id] = Math.round(performance.now() - t0);
     } catch (e) { console.warn('GLB model', id, e); }
   }
@@ -591,6 +597,31 @@ function meshVerts(m) {
 const lerpV = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t);
 
 // Split triangles by a plane f(p) = n·p + d: [positive side, negative side]
+// cracks in a hull: where one side of a joint has a point more than the other, a sliver up to `max` wide stays open (787: 2 cm wide, 2 m
+// long, on both sides of the windshield). A triangle closes it. V: vertices [x, y, z, nx, ny, nz ...], three a triangle
+function closeCracks(V, max) {
+  const E = new Map(), key = (p) => `${p[0].toFixed(2)},${p[1].toFixed(2)},${p[2].toFixed(2)}`, next = new Map();
+  for (let i = 0; i < V.length; i += 3)
+    for (let k = 0; k < 3; k++) {
+      const p = V[i + k], q = V[i + (k + 1) % 3], a = key(p), b = key(q);
+      if (a === b) continue;
+      const e = a < b ? `${a}|${b}` : `${b}|${a}`;
+      if (E.has(e)) E.get(e).n++; else E.set(e, { n: 1, p, q, a, b });
+    }
+  const open = [...E.values()].filter((e) => e.n === 1), link = (a, b, v) => next.set(a, (next.get(a) || new Map()).set(b, v));
+  for (const e of open) {
+    link(e.a, e.b, e.q);
+    link(e.b, e.a, e.p);
+  }
+  for (const { p, q, a, b } of open)
+    for (const [c, m] of next.get(a)) {
+      if (c === b || !next.get(c).has(b)) continue;
+      const u = [0, 1, 2].map((i) => q[i] - p[i]), L2 = u[0] ** 2 + u[1] ** 2 + u[2] ** 2, t = [0, 1, 2].reduce((s, i) => s + (m[i] - p[i]) * u[i], 0) / L2;
+      // the point lies along the joint and close to it; each crack once, from its long side
+      if (t > 0 && t < 1 && Math.hypot(...[0, 1, 2].map((i) => m[i] - p[i] - u[i] * t)) < max) V.push(p, m, q);
+    }
+}
+
 function split(V, f) {
   const A = [], B = [];
   for (let i = 0; i < V.length; i += 3) {
@@ -660,7 +691,7 @@ function vplane([x0, z0], [x1, z1], [tx, tz]) {
 }
 
 // ---------------------------------------------------------------- template
-function prepare(scene, M) {
+function prepare(scene, M, sleeves, id) {
   scene.updateMatrixWorld(true);
   const meshes = new Map(), all = [];
   scene.traverse((o) => {
@@ -1625,6 +1656,7 @@ function prepare(scene, M) {
   // through game right, top and left), about each cross-section's own centre; triangles across the belly seam
   // get v past 1 (the texture repeats in v)
   const fusV = M.fuselage ? meshVerts(meshes.get(M.fuselage)) : [];
+  if (M.fuselage) closeCracks(fusV, 0.05 * U);
   let cockpitUV = null;
   if (M.livery) {
     used.add(M.fuselage);
@@ -2058,6 +2090,11 @@ function prepare(scene, M) {
   // simple models come with dozens of plain-colour materials (60 on the 737-800, 77 on
   // the A350): every untextured static piece goes into one vertex-coloured mesh, so the model costs a handful of
   // draw calls instead of one per material
+  if (sleeves) {
+    const cut = cutSleeves(sleeves, statics, toGame, region);
+    burnEngines(id, sleeves, statics, cut, toGame, mats, region);
+    moving.push(...cut);
+  }
   let vcGeo = null;
   if (M.simple) {
     const plain = [...statics].filter(([key]) => !mats[key].map);
@@ -2841,6 +2878,7 @@ export function buildGlbAircraft(spec, livery) {
       mat.emissiveMap = map;
       mat.emissive.setRGB(0, 0, 0);
     }
+    if (key === BURNT) bounceLight(mat, spec.id);
     materials[key] = mat;
   }
   // logo lights: at night the fuselage sides from behind the cockpit to the wing root are floodlit
@@ -2889,7 +2927,8 @@ export function buildGlbAircraft(spec, livery) {
     rudder: [],
     ailerons: [],
     elevators: [],
-    fairings: []
+    fairings: [],
+    sleeves: []
   };
   // control surfaces in a shinier copy of their material (metal), shared by every surface of that material
   const metalOf = (key) => {
@@ -2910,7 +2949,7 @@ export function buildGlbAircraft(spec, livery) {
     pivot.position.copy(A);
     pivot.matrixAutoUpdate = false;
     pivot.updateMatrix();
-    const surf = p.kind !== 'gear' && p.kind !== 'fairing' && p.kind !== 'prop'; // control surfaces get a metal finish and an edge trim
+    const surf = p.kind !== 'gear' && p.kind !== 'fairing' && p.kind !== 'prop' && p.kind !== 'sleeve'; // control surfaces get a metal finish and an edge trim
     // a fairing hangs in an inner group at its front (on the hinge line), which scales it along the chord
     let host = pivot, O = A, inner = null;
     if (p.origin) {
@@ -3013,7 +3052,9 @@ export function buildGlbAircraft(spec, livery) {
       }
       h.dir = 1;
       parts.props.push(h);
-    } else if (p.kind === 'flap')
+    } else if (p.kind === 'sleeve')
+      parts.sleeves.push(Object.assign(h, { ring: p.ring, shown: addCascade(p.ring, pivot, body, materials) }));
+    else if (p.kind === 'flap')
       parts.flaps.push(h);
     else if (p.kind === 'fairing') parts.fairings.push(h);
     else if (p.kind === 'spoiler') parts.spoilers.push(h);
@@ -3082,7 +3123,7 @@ export function buildGlbAircraft(spec, livery) {
   const noseGearZ = L.taxi ? L.taxi[2] : F0.noseZ; // the model's taxi-light spot sits at the nose wheel
   // no light on top of the fin (asked); the fin's floodlight only lights its logo
   const taxiSrc = mk(0xffd27a, L.taxi || [0, -spec.cgHeight + 1.2, noseGearZ - 0.4], 2.8, false);
-  const spot = buildTaxiSpot(body, -T.cgHeight, noseGearZ);
+  const turnoff = [mk(0xfff6e0, L.landL, 1.4, false), mk(0xfff6e0, L.landR, 1.4, false)]; // runway turnoff lights, beside the landing lights
   body.updateMatrix();
 
   let nightK = 0;
@@ -3094,7 +3135,7 @@ export function buildGlbAircraft(spec, livery) {
   };
 
   // only recompute what changed
-  const last = { fp: NaN, sl: NaN, ab: NaN, gp: NaN, rd: NaN, el: NaN, ai: NaN };
+  const last = { fp: NaN, sl: NaN, ab: NaN, gp: NaN, rv: NaN, rd: NaN, el: NaN, ai: NaN };
   const ch = (k, x) => {
     if (Math.abs(x - last[k]) < 1e-4) return false;
     last[k] = x;
@@ -3174,6 +3215,7 @@ export function buildGlbAircraft(spec, livery) {
         s.pivot.updateMatrix();
       }
     if (ch('ab', ab)) for (const s of parts.spoilers) turn(s, ab * 48 * DEG);
+    if (ch('rv', ac.reverse || 0)) for (const e of parts.sleeves) moveSleeve(e, last.rv);
     if (ch('rd', rd)) for (const r of parts.rudder) turn(r, rd * 25 * DEG);
     // ailerons: rolling left raises the left aileron and lowers the right one (20° at full stick); elevators:
     // trailing edges up with nose-up stick (20°), both sides together: pitch only, they never assist a roll
@@ -3193,33 +3235,17 @@ export function buildGlbAircraft(spec, livery) {
         turn(g, (1 - gp) * (g.gear === 'nose' ? 92 : 86) * DEG);
         g.pivot.visible = gp > 0.04;
       }
-    // lights: nav always; beacon while the engines run; strobes on the runway and in the air
-    const live = typeof ac.onGround === 'boolean';
-    const strobe = live && (!ac.onGround || (ac.throttle || 0) > 0.5);
-    const ts = t % 1.2, tb = t % 1.1;
-    const st = strobe && (ts < 0.06 || (ts > 0.15 && ts < 0.21));
+    // lights: which are on, auto-lights.js
+    const on = ac.lights || PARKED_LIGHTS, ts = t % 1.2, tb = t % 1.1;
+    navL.visible = navR.visible = tail.visible = !!on.nav;
+    const st = !!on.strobe && (ts < 0.06 || (ts > 0.15 && ts < 0.21));
     for (const s of strobes) s.visible = st;
-    const bc = live && tb < 0.13;
-    beacons[0].visible = bc;
-    beacons[1].visible = live && tb > 0.55 && tb < 0.68;
-    const on = live && nightK > 0 && gp > 0.5;
-    for (const l of landing) l.visible = on;
-    navL.visible = navR.visible = tail.visible = true;
-    taxiSrc.visible = spot.visible = false;
-    const mode = ac.lightMode || 'auto';
-    if (mode === 'taxi' || mode === 'tolg') {
-      // the wingtip flip-flop and the taxi light; plus the wing-root lights (their
-      // beams are main.js LandingBeams)
-      for (const s of strobes) s.visible = false;
-      beacons[0].visible = beacons[1].visible = false;
-      landing[0].visible = landing[1].visible = gp > 0.5;
-      landing[2].visible = false;
-      const ff = flipFlop(t);
-      navL.visible = ff;
-      navR.visible = !ff;
-      tail.visible = false;
-      taxiSrc.visible = gp > 0.5;
-    }
+    beacons[0].visible = !!on.beacon && tb < 0.13;
+    beacons[1].visible = !!on.beacon && tb > 0.55 && tb < 0.68;
+    landing[0].visible = landing[1].visible = !!on.landing;
+    landing[2].visible = !!on.landing && !on.taxi && gp > 0.5; // on the nose gear
+    taxiSrc.visible = !!on.taxi && gp > 0.5;
+    turnoff[0].visible = turnoff[1].visible = !!on.turnoff && !on.landing;
     // logo floodlights (front upper fuselage, fin) on from dusk to sunrise in every phase
     // the fin's floodlight is now the tail light patched in by main.js (aircraft-lights.js finFlood)
     logoU.value = ac.logoLight || 0;

@@ -1,0 +1,562 @@
+{
+ "DEPT HK104_1A": {
+  "RWY07C": {
+   "altitude": null,
+   "airspeed": null,
+   "next": [
+    "HK101"
+   ]
+  },
+  "HK101": {
+   "altitude": "above 2000",
+   "airspeed": "max 250",
+   "next": [
+    "HK102"
+   ]
+  },
+  "HK102": {
+   "altitude": "above 4000",
+   "airspeed": "max 250",
+   "next": [
+    "HK103"
+   ]
+  },
+  "HK103": {
+   "altitude": "above 7000",
+   "airspeed": "max 250",
+   "next": [
+    "HK104"
+   ]
+  },
+  "HK104": {
+   "altitude": "above 10000",
+   "airspeed": null,
+   "next": []
+  }
+ },
+ "DEPT HK107_1B": {
+  "RWY07C": {
+   "altitude": null,
+   "airspeed": null,
+   "next": [
+    "HK101"
+   ]
+  },
+  "HK101": {
+   "altitude": "above 2000",
+   "airspeed": "max 250",
+   "next": [
+    "HK105"
+   ]
+  },
+  "HK105": {
+   "altitude": "above 4000",
+   "airspeed": "max 250",
+   "next": [
+    "HK106"
+   ]
+  },
+  "HK106": {
+   "altitude": "above 7000",
+   "airspeed": "max 250",
+   "next": [
+    "HK107"
+   ]
+  },
+  "HK107": {
+   "altitude": "above 10000",
+   "airspeed": null,
+   "next": []
+  }
+ },
+ "DEPT HK111_1A": {
+  "RWY07R": {
+   "altitude": null,
+   "airspeed": null,
+   "next": [
+    "HK108"
+   ]
+  },
+  "HK108": {
+   "altitude": "above 2000",
+   "airspeed": "max 250",
+   "next": [
+    "HK109"
+   ]
+  },
+  "HK109": {
+   "altitude": "above 4000",
+   "airspeed": "max 250",
+   "next": [
+    "HK110"
+   ]
+  },
+  "HK110": {
+   "altitude": "above 7000",
+   "airspeed": "max 250",
+   "next": [
+    "HK111"
+   ]
+  },
+  "HK111": {
+   "altitude": "above 10000",
+   "airspeed": null,
+   "next": []
+  }
+ },
+ "DEPT HK114_1B": {
+  "RWY07R": {
+   "altitude": null,
+   "airspeed": null,
+   "next": [
+    "HK108"
+   ]
+  },
+  "HK108": {
+   "altitude": "above 2000",
+   "airspeed": "max 250",
+   "next": [
+    "HK112"
+   ]
+  },
+  "HK112": {
+   "altitude": "above 4000",
+   "airspeed": "max 250",
+   "next": [
+    "HK113"
+   ]
+  },
+  "HK113": {
+   "altitude": "above 7000",
+   "airspeed": "max 250",
+   "next": [
+    "HK114"
+   ]
+  },
+  "HK114": {
+   "altitude": "above 10000",
+   "airspeed": null,
+   "next": []
+  }
+ },
+ "DEPT HK118_1A": {
+  "RWY25C": {
+   "altitude": null,
+   "airspeed": null,
+   "next": [
+    "HK115"
+   ]
+  },
+  "HK115": {
+   "altitude": "above 2000",
+   "airspeed": "max 250",
+   "next": [
+    "HK116"
+   ]
+  },
+  "HK116": {
+   "altitude": "above 4000",
+   "airspeed": "max 250",
+   "next": [
+    "HK117"
+   ]
+  },
+  "HK117": {
+   "altitude": "above 7000",
+   "airspeed": "max 250",
+   "next": [
+    "HK118"
+   ]
+  },
+  "HK118": {
+   "altitude": "above 10000",
+   "airspeed": null,
+   "next": []
+  }
+ },
+ "DEPT HK121_1B": {
+  "RWY25C": {
+   "altitude": null,
+   "airspeed": null,
+   "next": [
+    "HK115"
+   ]
+  },
+  "HK115": {
+   "altitude": "above 2000",
+   "airspeed": "max 250",
+   "next": [
+    "HK119"
+   ]
+  },
+  "HK119": {
+   "altitude": "above 4000",
+   "airspeed": "max 250",
+   "next": [
+    "HK120"
+   ]
+  },
+  "HK120": {
+   "altitude": "above 7000",
+   "airspeed": "max 250",
+   "next": [
+    "HK121"
+   ]
+  },
+  "HK121": {
+   "altitude": "above 10000",
+   "airspeed": null,
+   "next": []
+  }
+ },
+ "DEPT HK125_1A": {
+  "RWY25L": {
+   "altitude": null,
+   "airspeed": null,
+   "next": [
+    "HK122"
+   ]
+  },
+  "HK122": {
+   "altitude": "above 2000",
+   "airspeed": "max 250",
+   "next": [
+    "HK123"
+   ]
+  },
+  "HK123": {
+   "altitude": "above 4000",
+   "airspeed": "max 250",
+   "next": [
+    "HK124"
+   ]
+  },
+  "HK124": {
+   "altitude": "above 7000",
+   "airspeed": "max 250",
+   "next": [
+    "HK125"
+   ]
+  },
+  "HK125": {
+   "altitude": "above 10000",
+   "airspeed": null,
+   "next": []
+  }
+ },
+ "DEPT HK128_1B": {
+  "RWY25L": {
+   "altitude": null,
+   "airspeed": null,
+   "next": [
+    "HK122"
+   ]
+  },
+  "HK122": {
+   "altitude": "above 2000",
+   "airspeed": "max 250",
+   "next": [
+    "HK126"
+   ]
+  },
+  "HK126": {
+   "altitude": "above 4000",
+   "airspeed": "max 250",
+   "next": [
+    "HK127"
+   ]
+  },
+  "HK127": {
+   "altitude": "above 7000",
+   "airspeed": "max 250",
+   "next": [
+    "HK128"
+   ]
+  },
+  "HK128": {
+   "altitude": "above 10000",
+   "airspeed": null,
+   "next": []
+  }
+ },
+ "APCH HK132_1C": {
+  "HK132": {
+   "altitude": "below 12000",
+   "airspeed": "max 280",
+   "next": [
+    "HK131"
+   ]
+  },
+  "HK131": {
+   "altitude": "9000",
+   "airspeed": "max 250",
+   "next": [
+    "HK130"
+   ]
+  },
+  "HK130": {
+   "altitude": "6000",
+   "airspeed": "max 220",
+   "next": [
+    "HK129"
+   ]
+  },
+  "HK129": {
+   "altitude": "3900",
+   "airspeed": "max 190",
+   "next": [
+    "RWY07L"
+   ]
+  },
+  "RWY07L": {
+   "altitude": null,
+   "airspeed": null,
+   "next": []
+  }
+ },
+ "APCH HK135_1D": {
+  "HK135": {
+   "altitude": "below 12000",
+   "airspeed": "max 280",
+   "next": [
+    "HK134"
+   ]
+  },
+  "HK134": {
+   "altitude": "9000",
+   "airspeed": "max 250",
+   "next": [
+    "HK133"
+   ]
+  },
+  "HK133": {
+   "altitude": "6000",
+   "airspeed": "max 220",
+   "next": [
+    "HK129"
+   ]
+  },
+  "HK129": {
+   "altitude": "3900",
+   "airspeed": "max 190",
+   "next": [
+    "RWY07L"
+   ]
+  },
+  "RWY07L": {
+   "altitude": null,
+   "airspeed": null,
+   "next": []
+  }
+ },
+ "APCH HK139_1C": {
+  "HK139": {
+   "altitude": "below 12000",
+   "airspeed": "max 280",
+   "next": [
+    "HK138"
+   ]
+  },
+  "HK138": {
+   "altitude": "9000",
+   "airspeed": "max 250",
+   "next": [
+    "HK137"
+   ]
+  },
+  "HK137": {
+   "altitude": "6000",
+   "airspeed": "max 220",
+   "next": [
+    "HK136"
+   ]
+  },
+  "HK136": {
+   "altitude": "3900",
+   "airspeed": "max 190",
+   "next": [
+    "RWY07R"
+   ]
+  },
+  "RWY07R": {
+   "altitude": null,
+   "airspeed": null,
+   "next": []
+  }
+ },
+ "APCH HK142_1D": {
+  "HK142": {
+   "altitude": "below 12000",
+   "airspeed": "max 280",
+   "next": [
+    "HK141"
+   ]
+  },
+  "HK141": {
+   "altitude": "9000",
+   "airspeed": "max 250",
+   "next": [
+    "HK140"
+   ]
+  },
+  "HK140": {
+   "altitude": "6000",
+   "airspeed": "max 220",
+   "next": [
+    "HK136"
+   ]
+  },
+  "HK136": {
+   "altitude": "3900",
+   "airspeed": "max 190",
+   "next": [
+    "RWY07R"
+   ]
+  },
+  "RWY07R": {
+   "altitude": null,
+   "airspeed": null,
+   "next": []
+  }
+ },
+ "APCH HK146_1C": {
+  "HK146": {
+   "altitude": "below 12000",
+   "airspeed": "max 280",
+   "next": [
+    "HK145"
+   ]
+  },
+  "HK145": {
+   "altitude": "9000",
+   "airspeed": "max 250",
+   "next": [
+    "HK144"
+   ]
+  },
+  "HK144": {
+   "altitude": "6000",
+   "airspeed": "max 220",
+   "next": [
+    "HK143"
+   ]
+  },
+  "HK143": {
+   "altitude": "4500",
+   "airspeed": "max 190",
+   "next": [
+    "RWY25L"
+   ]
+  },
+  "RWY25L": {
+   "altitude": null,
+   "airspeed": null,
+   "next": []
+  }
+ },
+ "APCH HK149_1D": {
+  "HK149": {
+   "altitude": "below 12000",
+   "airspeed": "max 280",
+   "next": [
+    "HK148"
+   ]
+  },
+  "HK148": {
+   "altitude": "9000",
+   "airspeed": "max 250",
+   "next": [
+    "HK147"
+   ]
+  },
+  "HK147": {
+   "altitude": "6000",
+   "airspeed": "max 220",
+   "next": [
+    "HK143"
+   ]
+  },
+  "HK143": {
+   "altitude": "4500",
+   "airspeed": "max 190",
+   "next": [
+    "RWY25L"
+   ]
+  },
+  "RWY25L": {
+   "altitude": null,
+   "airspeed": null,
+   "next": []
+  }
+ },
+ "APCH HK153_1C": {
+  "HK153": {
+   "altitude": "below 12000",
+   "airspeed": "max 280",
+   "next": [
+    "HK152"
+   ]
+  },
+  "HK152": {
+   "altitude": "9000",
+   "airspeed": "max 250",
+   "next": [
+    "HK151"
+   ]
+  },
+  "HK151": {
+   "altitude": "6000",
+   "airspeed": "max 220",
+   "next": [
+    "HK150"
+   ]
+  },
+  "HK150": {
+   "altitude": "4500",
+   "airspeed": "max 190",
+   "next": [
+    "RWY25R"
+   ]
+  },
+  "RWY25R": {
+   "altitude": null,
+   "airspeed": null,
+   "next": []
+  }
+ },
+ "APCH HK156_1D": {
+  "HK156": {
+   "altitude": "below 12000",
+   "airspeed": "max 280",
+   "next": [
+    "HK155"
+   ]
+  },
+  "HK155": {
+   "altitude": "9000",
+   "airspeed": "max 250",
+   "next": [
+    "HK154"
+   ]
+  },
+  "HK154": {
+   "altitude": "6000",
+   "airspeed": "max 220",
+   "next": [
+    "HK150"
+   ]
+  },
+  "HK150": {
+   "altitude": "4500",
+   "airspeed": "max 190",
+   "next": [
+    "RWY25R"
+   ]
+  },
+  "RWY25R": {
+   "altitude": null,
+   "airspeed": null,
+   "next": []
+  }
+ }
+}

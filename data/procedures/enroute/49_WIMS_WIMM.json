@@ -1,5 +1,5 @@
 {
-  "note": "v2.0: FLZ to KNO for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL).",
+  "note": "v2.0: FLZ to KNO for turboprops: straight from a fix off the departure runway to the final, no SID or STAR. Fixes generated for the game (FICTIONAL). FLZ: take-offs on 30 and landings on 12 only, next to the apron.",
   "direct": true,
   "speed_kt": [
     190,
@@ -42,48 +42,6 @@
           "RWY05"
         ]
       }
-    },
-    "02": {
-      "RWY12": {
-        "next": [
-          "FLZ12A"
-        ]
-      },
-      "FLZ12A": {
-        "next": [
-          "FLZ12B"
-        ]
-      },
-      "FLZ12B": {
-        "next": [
-          "FLZKNO12"
-        ]
-      },
-      "FLZKNO12": {
-        "next": [
-          "FLZKNO22"
-        ]
-      },
-      "FLZKNO22": {
-        "next": [
-          "FLZKNO32"
-        ]
-      },
-      "FLZKNO32": {
-        "next": [
-          "KNO05F"
-        ]
-      },
-      "KNO05F": {
-        "next": [
-          "WIMM"
-        ]
-      },
-      "WIMM": {
-        "next": [
-          "RWY05"
-        ]
-      }
     }
   },
   "waypoints": [
@@ -111,31 +69,6 @@
       "name": "KNO05F",
       "latitude": "N3 30.459",
       "longitude": "E98 44.457"
-    },
-    {
-      "name": "FLZ12A",
-      "latitude": "N1 30.866",
-      "longitude": "E98 57.004"
-    },
-    {
-      "name": "FLZ12B",
-      "latitude": "N1 32.938",
-      "longitude": "E99 1.074"
-    },
-    {
-      "name": "FLZKNO12",
-      "latitude": "N2 2.318",
-      "longitude": "E98 56.919"
-    },
-    {
-      "name": "FLZKNO22",
-      "latitude": "N2 31.698",
-      "longitude": "E98 52.765"
-    },
-    {
-      "name": "FLZKNO32",
-      "latitude": "N3 1.078",
-      "longitude": "E98 48.611"
     }
   ]
 }

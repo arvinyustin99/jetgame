@@ -1,9 +1,10 @@
 import { createNoise2D } from './noise.js';
 import { clamp, lerp, smoothstep, hash2, srgbToLinear } from './util.js';
-import { Landcover, LandcoverSlots, LC, LC_LIN, TEX_K } from './landcover.js';
+import { Landcover, LandcoverSlots, LC, LC_LIN, FAR_LIN, TEX_K } from './landcover.js';
 import { sharedDem } from './dem.js';
-import { project, WEST, EAST, decodeRing, LAT0, LON0, M_PER_DEG_LAT, M_PER_DEG_LON } from './geo.js';
+import { project, unproject, farAt, WEST, EAST, decodeRing, LAT0, LON0, M_PER_DEG_LAT, M_PER_DEG_LON } from './geo.js';
 import { ShoreLake } from './lakes.js';
+import { farShore } from './far-coast.js';
 import { CorridorMap } from './corridor.js';
 import { SPINES, PEAKS, PLATEAUS, LAKES, CITIES, CITIES_NORTH, CITIES_EAST, SETTLED } from './region.js';
 
@@ -671,6 +672,19 @@ export class TerrainField extends MapGrid {
   }
 
   macro(x, z) {
+    const far = farAt(x, z);
+    if (far) {
+      // an airport off the map: flat land well inland; the measured heights and the satellite ground do the rest
+      const S = this.S;
+      // (Hong Kong has a sea: src/far-coast.js)
+      S.d = far.sea ? farShore(far.id, x, z) : 60;
+      S.b = S.d < 0 ? -(6 + Math.min(40, -S.d * 8)) : far.h;
+      S.lk = S.lv = S.c = S.s = S.sd = 0;
+      S.f = far.sea ? 2 : 0; // 2: the shore line alone tells land from sea, not the satellite picture
+
+      S.sl = null;
+      return S;
+    }
     const east = x > SEAM_X && this.east;
     const S = east ? this.east.macro(x, z) : super.macro(x, z);
     // the lakes with an exact shore (src/lakes.js): S.sl the lake, S.sd the metres to its shore (+ on the water)
@@ -727,7 +741,7 @@ export class TerrainField extends MapGrid {
     let h = S.b;
     // measured heights first (sea: under the water), then the detailed coastline, as in natural()
     const dm = this.dem.list.length ? this.dem.at(x, z) : null;
-    const wet = !!dm && dm.h < 1.5 && this.landcover.any && this.landcover.water(x, z); // as natural()
+    const wet = !!dm && dm.h < 1.5 && S.f < 2 && this.landcover.any && this.landcover.water(x, z); // as natural()
     if (dm && dm.h < 1.5 && S.d > 0.3 && !wet)
       dm.h = 1.5 + 2 * smoothstep(0.3, 2, S.d); // low flat ground inland
     if (dm) h = dm.h > 0 ? lerp(h, dm.h, dm.w) : lerp(h, Math.min(h, dm.h), dm.w);
@@ -788,7 +802,7 @@ export class TerrainField extends MapGrid {
     if (dm) {
       // the source stores low flat ground (swamps, deltas) as 0 m like the sea: inland of the coastline it is land,
       // unless the satellite saw water there too (then it is sea, whatever the 1 km coastline says: Singapore Strait)
-      const wet = dm.h < 1.5 && this.landcover.any && this.landcover.water(x, z);
+      const wet = dm.h < 1.5 && S.f < 2 && this.landcover.any && this.landcover.water(x, z);
       if (dm.h < 1.5 && d > 0.3 && !wet) dm.h = 1.5 + 2 * smoothstep(0.3, 2, d);
       if (dm.h > 0) {
         const fine = this.fbm(this.nB, x / 1700, z / 1700, 3) * Math.min(45, 3 + dm.h * 0.02) * smoothstep(0, 30, dm.h) * (1 - 0.8 * dm.crisp);
@@ -889,7 +903,7 @@ export class TerrainField extends MapGrid {
     return false;
   }
 
-  latLon(x, z) { return { lat: LAT0 - z / M_PER_DEG_LAT, lon: LON0 + x / M_PER_DEG_LON }; }
+  latLon(x, z) { return unproject(x, z); }
 
   // oil palm estates: Sumatra's lowlands along the Malacca Strait (North Sumatra's east coast, Riau up
   // to Pekanbaru) — about 30 % of that land, in estates of 800 m × 800 m made of 100 m × 100 m blocks.
@@ -1028,8 +1042,15 @@ export class TerrainField extends MapGrid {
     r = lerp(C.rain[0], C.rain2[0], n);
     g = lerp(C.rain[1], C.rain2[1], n);
     b = lerp(C.rain[2], C.rain2[2], n);
-    const ap = this.nearAirport(x, z, 150);
-    if (ap && ap.isPaved(...Object.values(ap.toLocal(x, z)), 170)) {
+    const ap = this.nearAirport(x, z, 150), far = farAt(x, z);
+    if (far) {
+      // an airport off the map: its own fields (or sand), mown along the pavement; the satellite ground goes over it below
+      const L = FAR_LIN[far.id] || LC_LIN, on = ap && ap.isPaved(...Object.values(ap.toLocal(x, z)), 170),
+        pc = L[on ? LC.AIRFIELD : far.id === 'DXB' ? LC.DRY : LC.GREEN], k = on ? ((Math.floor((x + z) / 40) & 1) ? 0.96 : 1.04) : 0.92 + 0.16 * n;
+      r = pc[0] * k;
+      g = pc[1] * k;
+      b = pc[2] * k;
+    } else if (ap && ap.isPaved(...Object.values(ap.toLocal(x, z)), 170)) {
       // mown grass along runways and taxiways
       const stripe = (Math.floor((x + z) / 40) & 1) ? 0.96 : 1.04;
       r = C.airport[0] * stripe;
@@ -1196,6 +1217,13 @@ export class TerrainField extends MapGrid {
       out[0] = lerp(C.mud[0], 0.02, k);
       out[1] = lerp(C.mud[1], 0.07, k);
       out[2] = lerp(C.mud[2], 0.10, k);
+      return out;
+    }
+    const far = farAt(x, z);
+    if (far) {
+      const pc = (FAR_LIN[far.id] || LC_LIN)[far.id === 'DXB' ? LC.DRY : LC.GREEN], lc = this.landcover.any ? this.landcover.at(x, z) : null,
+        q = lc && lc.c && lc.L ? lc.L.lin[lc.c] : pc;
+      for (let i = 0; i < 3; i++) out[i] = q[i];
       return out;
     }
     const n = this.nE(x / 9000, z / 9000) * 0.5 + 0.5;

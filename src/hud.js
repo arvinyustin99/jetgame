@@ -157,6 +157,8 @@ export class Hud {
     const x = this.x, w = this.w, h = this.h;
     x.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     x.clearRect(0, 0, w, h);
+    const jolt = game.cloudShake && game.cloudShake.hud; // reverse thrust shakes the instruments too
+    if (jolt && jolt.x) x.translate(jolt.x * h, jolt.y * h);
     const hx = this.hx;
     if (hx) {
       hx.setTransform(this.hzDpr, 0, 0, this.hzDpr, 0, 0);

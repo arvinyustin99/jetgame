@@ -3,6 +3,7 @@
 // add an entry to AIRCRAFT (performance + geometry) and it shows up in the menu.
 // ---------------------------------------------------------------------------
 
+import { ARC_CARD, ARC_TEST } from './arc-test/card.js'; // arc-test
 import { ROUTEMAP } from './gen/routemap-data.js';
 import { project } from './geo.js';
 import { FT } from './util.js';
@@ -72,7 +73,7 @@ const B738 = {
   cgHeight: 3.0, // fuselage centreline height above ground with gear down
   maxSteer: 60,
   muRoll: 0.015,
-  muBrake: 0.315,
+  muBrake: 0.189,
   gearTime: 7,
   flapTime: 9,
   qRef: 3200,
@@ -463,7 +464,7 @@ export const AIRCRAFT = {
     cd0: 0.027, cdFlaps: 0.06, cdGear: 0.022, cdSpoiler: 0.05, cl0Clean: 0.35, cl0Flaps: 1.55, stallAoaClean: 14, stallAoaFlaps: 14,
     vmo: 250, vfe: 150, vfeN: [185, 165, 150], vle: 185, v1: 105, vr: 108, v2: 114, vref: 107, flapsUpSpeed: 140,
     boxKt: [165, 210], maxPitchRate: 4.5, maxRollRate: 17, bankHold: 30, bankLimit: 45, tailstrikePitch: 8,
-    muBrake: 0.315, qRef: 1700, gearTime: 6, flapTime: 8, minRunway: 1290, cruiseKt: 275, ceiling: 25000,
+    muBrake: 0.189, qRef: 1700, gearTime: 6, flapTime: 8, minRunway: 1290, cruiseKt: 275, ceiling: 25000,
     wheelbase: 10.79, cgHeight: 2.05, noseToCg: 11.61, // as measured on the model
     winglet: 'none', wingletName: 'None', geo: {
       fusR: 1.4,
@@ -494,7 +495,7 @@ export const AIRCRAFT = {
     cd0: 0.0255, cdFlaps: 0.06, cdGear: 0.022, cdSpoiler: 0.05, cl0Clean: 0.35, cl0Flaps: 1.6, stallAoaClean: 14, stallAoaFlaps: 14,
     vmo: 250, vfe: 150, vfeN: [180, 160, 150], vle: 185, v1: 98, vr: 102, v2: 108, vref: 100, flapsUpSpeed: 132,
     boxKt: [165, 210], maxPitchRate: 4.8, maxRollRate: 18, bankHold: 30, bankLimit: 45, tailstrikePitch: 10,
-    muBrake: 0.315, qRef: 1500, gearTime: 6, flapTime: 8, minRunway: 1100, cruiseKt: 300, ceiling: 25000,
+    muBrake: 0.189, qRef: 1500, gearTime: 6, flapTime: 8, minRunway: 1100, cruiseKt: 300, ceiling: 25000,
     wheelbase: 8.77, cgHeight: 2.25, noseToCg: 9.43, // as measured on the model
     winglet: 'none', wingletName: 'None', geo: {
       fusR: 1.4,
@@ -526,7 +527,7 @@ export const AIRCRAFT = {
     cd0: 0.029, cdFlaps: 0.055, cdGear: 0, cdSpoiler: 0.05, cl0Clean: 0.3, cl0Flaps: 0.8, stallAoaClean: 14.5, stallAoaFlaps: 14,
     vmo: 167, vfe: 87, vfeN: [96, 91, 87], vle: 167, v1: 50, vr: 55, v2: 62, vref: 62, flapsUpSpeed: 75,
     boxKt: [85, 130], maxPitchRate: 6, maxRollRate: 26, bankHold: 35, bankLimit: 55, tailstrikePitch: 14,
-    muBrake: 0.2625, qRef: 480, gearTime: 1, flapTime: 4, minRunway: 400, cruiseKt: 141, ceiling: 17700,
+    muBrake: 0.1575, qRef: 480, gearTime: 1, flapTime: 4, minRunway: 400, cruiseKt: 141, ceiling: 17700,
     wheelbase: 5.95, cgHeight: 1.74, noseToCg: 1.95, // as measured on the model
     winglet: 'none', wingletName: 'None', geo: {
       fusR: 0.6,
@@ -1363,7 +1364,10 @@ export const NARROW_BODY_ONLY = new Set(['BDO', 'MNA', 'NAH', 'BRG', 'IAX', 'GNS
 // small fields without boarding bridges, with turboprops only on their stands (Silangit, Sibolga, Nias, Miangas, Siau, Sabang)
 export const PROPS_ONLY = new Set(['DTB', 'FLZ', 'GNS', 'IAX', 'BRG', 'SBG']);
 // an obstacle behind the 10 end of Sabang: take-offs on 10 only (landings: the only arrival, to 28)
-export const TAKEOFF_ONLY = { SBG: ['10'] };
+// Sibolga: its apron is beside the 30 end, so take-offs on 30 and landings on 12 leave only a short taxi
+// Gunungsitoli (Nias): hills west of the field reach above the 3° path to 09, so landings on 27 only, as in reality
+export const LANDING_ONLY = { FLZ: ['12'], GNS: ['27'] };
+export const TAKEOFF_ONLY = { SBG: ['10'], FLZ: ['30'], PKX: ['17L', '35R', '17R', '35L', '01L', '19R', '11L'], HKG: ['07C', '07R', '25C', '25L'] };
 export const isWideBody = (a) => a.geo.fusR >= 2.5;
 export const aircraftAllowed = (a, ...airportIds) => !isWideBody(a) || !airportIds.some((id) => NARROW_BODY_ONLY.has(id));
 
@@ -1380,7 +1384,7 @@ export const STAGES = [
     // landing, runway, SID / STAR and gate, each of them may be random
     id: 'custom', custom: true, placeholder: true,
     name: 'Airport scenario',
-    subtitle: 'CGK · SIN · PKU · KNO · PDG · BDO · YIA · UPG · PEN · MDC · MNA · NAH · BRG · IAX · SUB · KJT · DPS · LOP · KUL · DTB · GNS · FLZ · SOC · BTJ · SBG · HLP — pick the mode, runway, SID / STAR and gate (or random)',
+    subtitle: 'CGK · SIN · PKU · KNO · PDG · BDO · YIA · UPG · PEN · MDC · MNA · NAH · BRG · IAX · SUB · KJT · DPS · LOP · KUL · DTB · GNS · FLZ · SOC · BTJ · SBG · HLP · PKX · DXB · BKK · HKG · LRK — pick the mode, runway, SID / STAR and gate (or random)',
     desc: 'Taxi from a gate to the runway, take off and fly a SID, or fly a STAR, land and taxi to a gate, at any of these airports. Taxi routes come from the airport\'s node-and-edge graph.',
     from: 'CGK', to: 'CGK', start: { type: 'none' }, route: [], approach: false, minutes: '3–10',
   },
@@ -1399,4 +1403,5 @@ export const STAGES = [
     approach: false,
     minutes: '6–8',
   },
+  ...(ARC_TEST ? [ARC_CARD] : []) // arc-test
 ];

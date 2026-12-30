@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { buildNus, NUS_COLORS } from './nusantara-buildings.js';
 import { buildLandmark, isLandmark, SOFFITS } from './landmark-buildings.js';
+import { buildFar, buildFarTower, fixedLink, farMaterials, isFarStyle } from './far-terminals.js';
 import { buildWoods, buildCars } from './woods.js';
 import { buildTrench } from './trench.js';
 import { DEG } from './util.js';
@@ -12,6 +13,8 @@ import { dropHiddenFaces } from './hidden-faces.js';
 import { buildJetBridges, JETBRIDGE_COLORS } from './jetbridge.js';
 import { TAXI_WIDEN } from './airport.js';
 import { layEdgeLights, layCentreLights } from './taxi-lights.js';
+import { bridgeGaps, pavedOutline, rounded, taxiLines } from './taxi-lines.js';
+import { farAt } from './geo.js';
 import { buildChangiTerminal, buildChangiTower, buildJewel, jewelTexture } from './changi.js';
 import { buildPlacards } from './taxi-placards.js';
 import { buildTerminal3, t3GlassTexture } from './terminal3.js';
@@ -47,17 +50,20 @@ let DOT = null;
 
 // Runway texture (128 × 4096; ≈ 0.5 m across, ≈ 1 m along): threshold stripes, designators, touchdown zone,
 // aiming points, centreline, edge lines, tyre marks.
-function paintRunway(rw, dark) {
+// opt.concrete: a pale concrete runway (joints every 5 m) · opt.disp: [m, m] displaced landing threshold per end (white
+// arrows on the pavement before it, Dubai)
+function paintRunway(rw, dark, opt = {}) {
   const W = rw.wid, L = rw.len, W2 = W / 2, L2 = L / 2;
   const cw = 128, ch = 4096;
   const c = canvas(cw, ch), x = c.getContext('2d');
   const sx = cw / W, sy = ch / L;
   // graph aerodromes: runway asphalt darker than the taxiways. both lighter (were #222427 / #3b3d40), so the
   // aircraft's shadow and the tyre marks read on it
-  x.fillStyle = dark ? '#4a4d51' : '#5c5f63';
+  const con = !!opt.concrete, disp = opt.disp || [0, 0];
+  x.fillStyle = con ? '#8b8a84' : dark ? '#4a4d51' : '#5c5f63';
   x.fillRect(0, 0, cw, ch);
   for (let i = 0; i < 3500; i++) {
-    const v = (dark ? 66 : 84) + Math.random() * 18;
+    const v = (con ? 128 : dark ? 66 : 84) + Math.random() * 18;
     x.fillStyle = `rgba(${v},${v},${v + 3},0.35)`;
     x.fillRect(Math.random() * cw, Math.random() * ch, 1 + Math.random() * 2, 2 + Math.random() * 6);
   }
@@ -67,9 +73,15 @@ function paintRunway(rw, dark) {
     const Y0 = (L2 - Math.max(a0, a1)) * sy, Y1 = (L2 - Math.min(a0, a1)) * sy;
     x.fillRect(X0, Y0, Math.max(1, X1 - X0), Math.max(1, Y1 - Y0));
   };
-  const white = '#e9ecef';
+  const white = con ? '#f7f8f8' : '#e9ecef';
+  if (con) {
+    for (let a = -L2; a < L2; a += 5) R(-W2, a, W2, a + 0.12, 'rgba(60,60,58,0.16)');
+    for (let b = -W2 + 5; b < W2; b += 5) R(b - 0.05, -L2, b + 0.05, L2, 'rgba(60,60,58,0.28)');
+    // the wheel paths are grey with rubber and oil
+    for (const s of [-1, 1]) for (const w of [1.2, 2.6, 4.2]) R(s * 5.5 - w, -L2, s * 5.5 + w, L2, 'rgba(48,48,48,0.07)');
+  }
   for (const sg of [1, -1]) {
-    const thrA = -sg * L2;
+    const thrA = -sg * (L2 - disp[sg === 1 ? 0 : 1]);
     for (let i = 0; i < 60; i++) {
       const a = thrA + sg * (250 + Math.random() * 600);
       const b = (Math.random() < 0.5 ? -1 : 1) * (2 + Math.random() * 5);
@@ -79,8 +91,24 @@ function paintRunway(rw, dark) {
   R(-W2 + 0.6, -L2, -W2 + 1.5, L2, white);
   R(W2 - 1.5, -L2, W2 - 0.6, L2, white);
   for (const dir of [0, 1]) {
-    const sg = dir ? -1 : 1, thrA = -sg * L2;
+    const sg = dir ? -1 : 1, thrA = -sg * (L2 - disp[dir]);
     const A = (d) => thrA + sg * d;
+    if (disp[dir]) {
+      // the pavement before a displaced threshold: arrows along the centre line, arrow heads at the bar
+      const tri = (b, a, w, l) => {
+        x.fillStyle = white;
+        x.beginPath();
+        x.moveTo((b + W2) * sx, (L2 - a) * sy);
+        x.lineTo((b - w + W2) * sx, (L2 - (a - sg * l)) * sy);
+        x.lineTo((b + w + W2) * sx, (L2 - (a - sg * l)) * sy);
+        x.fill();
+      };
+      for (let d = disp[dir] - 30; d > 60; d -= 60) {
+        R(-0.45, A(-d), 0.45, A(-d + 26), white);
+        tri(0, A(-d + 36), 2.6, 12);
+      }
+      for (let b = -W2 + 7; b <= W2 - 6; b += (W - 14) / 4) tri(b, A(-1), 2, 12);
+    }
     const n = W >= 55 ? 8 : W >= 40 ? 6 : 4;
     for (let i = 0; i < n; i++) {
       const b = 3.0 + i * ((W2 - 4) / n);
@@ -107,7 +135,7 @@ function paintRunway(rw, dark) {
         }
     for (const s of [1, -1]) R(s * 9, A(400), s * 19, A(450), white);
   }
-  for (let a = -L2 + 90; a < L2 - 90; a += 50) R(-0.45, a, 0.45, Math.min(a + 30, L2 - 90), white);
+  for (let a = -L2 + disp[0] + 90; a < L2 - disp[1] - 90; a += 50) R(-0.45, a, 0.45, Math.min(a + 30, L2 - 90), white);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
@@ -292,7 +320,10 @@ export function* airportBuilder(ap) {
   for (const r of ap.runways) {
     const o = { a: r.ca, b: r.cb, ua: r.ua, ub: r.ub, hl: r.L2, hw: r.W2 };
     const mat = new THREE.MeshLambertMaterial({
-      map: paintRunway(r, !!ap.aero),
+      map: paintRunway(r, !!ap.aero, {
+        concrete: ap.layout.runwaySurface === 'concrete',
+        disp: r.idents.map((q) => ap.displaced(q))
+      }),
       polygonOffset: true,
       polygonOffsetFactor: -3,
       polygonOffsetUnits: -6
@@ -563,10 +594,12 @@ export function* airportBuilder(ap) {
   // pavement edge, along every taxiway strip side and around the junction / runway-mouth outlines (chains run
   // with the pavement on their left; offsets in metres inward from the edge, widened ×2 from the real 0.15 m so
   // they survive the low-res render target).
-  const edgeBlack = [];
+  const edgeBlack = [], far = !!farAt(ap.x, ap.z), ends = { centre: [], stands: [] };
+  let ribbon = null;
   if (ap.aero && ap.taxiOutline) {
-    const ribbon = (pts, o1, o2, h, out) => {
+    ribbon = (pts, o1, o2, h, out) => {
       const n = pts.length, off = [];
+      if (n < 2) return;
       const nl = (i) => {
         const P = pts[i], Q = pts[i + 1], L = Math.hypot(Q[0] - P[0], Q[1] - P[1]) || 1;
         return [-(Q[1] - P[1]) / L, (Q[0] - P[0]) / L];
@@ -602,7 +635,14 @@ export function* airportBuilder(ap) {
       }
     };
     let nCh = 0;
-    for (const ch of ap.taxiOutline.chains) {
+    // every paved piece as a polygon; the edge lines follow the taxiways' and junctions' free sides, not the aprons'
+    const shapes = () => ap.paved.map((o) => ({
+      mark: o.kind === 'taxiway' || o.kind === 'jpoly' || o.kind === 'lane',
+      P: o.pts || [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [o.a + o.ua * i * o.hl - o.ub * j * o.hw, o.b + o.ub * i * o.hl + o.ua * j * o.hw])
+    }));
+    const edge = (p, u) => ap.isPaved(p[0] - u[1] * 2, p[1] + u[0] * 2, 0) && !ap.isPaved(p[0] + u[1] * 2.5, p[1] - u[0] * 2.5, 0);
+    ap.edgeLines = far ? bridgeGaps(pavedOutline(shapes()), edge).map((P) => rounded(P, 6)) : ap.taxiOutline.chains;
+    for (const ch of ap.edgeLines) {
       if (++nCh % 15 === 0) yield 'edge lines';
       ribbon(ch, 0.3, 1.8, y + 0.15, edgeBlack); // black band
       ribbon(ch, 0.6, 0.9, y + 0.18, yellow); // outer yellow line
@@ -660,7 +700,8 @@ export function* airportBuilder(ap) {
       A = at(t0);
       B = at(t1);
     }
-    yellow.push(seg(A, B, 0.45, y + 0.18));
+    if (far) ends.centre.push([[A.a, A.b], [B.a, B.b]]);
+    else yellow.push(seg(A, B, 0.45, y + 0.18));
     // holding position marking on connectors that touch a runway (graph aerodromes: ap.holds, below)
     if (!ap.aero)
       for (const [R, Q] of [[o.A, o.B], [o.B, o.A]]) {
@@ -684,7 +725,10 @@ export function* airportBuilder(ap) {
     // along the nose for the last stretch, so it meets the gate square instead of slanting past it
     const dl = Math.hypot(st.a - st.la, st.b - st.lb),
       cosk = dl > 1 ? ((st.a - st.la) * st.na + (st.b - st.lb) * st.nb) / dl : 1;
-    if (cosk > 0.996 || dl < 20) yellow.push(seg({ a: st.la, b: st.lb }, nose, 0.4, y + 0.18));
+    if (cosk > 0.996 || dl < 20) {
+      if (far) ends.stands.push([[st.la, st.lb], [nose.a, nose.b]]);
+      else yellow.push(seg({ a: st.la, b: st.lb }, nose, 0.4, y + 0.18));
+    }
     else {
       const k = Math.min(0.55 * dl, 45),
         S0 = { a: st.a - st.na * Math.min(15, 0.25 * dl), b: st.b - st.nb * Math.min(15, 0.25 * dl) };
@@ -697,12 +741,13 @@ export function* airportBuilder(ap) {
           a: u * u * st.la + 2 * u * t * C.a + t * t * S0.a,
           b: u * u * st.lb + 2 * u * t * C.b + t * t * S0.b
         };
-        yellow.push(seg(P, Q, 0.4, y + 0.18));
+        if (!far) yellow.push(seg(P, Q, 0.4, y + 0.18));
         P = Q;
         st.leadPts.push([Q.a, Q.b]);
       }
-      yellow.push(seg(S0, nose, 0.4, y + 0.18));
+      if (!far) yellow.push(seg(S0, nose, 0.4, y + 0.18));
       st.leadPts.push([nose.a, nose.b]);
+      if (far) ends.stands.push(st.leadPts);
     }
     const pa = st.ua, pb = st.ub; // along the frontage
     white.push(seg(
@@ -730,7 +775,7 @@ export function* airportBuilder(ap) {
   for (const s of ap.drawnStands || []) {
     const P = s.pts, n = P.length, [ea, eb] = P[n - 1], L = Math.hypot(ea - P[n - 2][0], eb - P[n - 2][1]) || 1;
     const u = [(ea - P[n - 2][0]) / L, (eb - P[n - 2][1]) / L], v = [-u[1], u[0]];
-    for (let i = 1; i < n; i++)
+    for (let i = 1; i < n && !far; i++)
       yellow.push(seg({ a: P[i - 1][0], b: P[i - 1][1] }, { a: P[i][0], b: P[i][1] }, 0.3, y + 0.18));
     white.push(seg({ a: ea - v[0] * 3, b: eb - v[1] * 3 }, { a: ea + v[0] * 3, b: eb + v[1] * 3 }, 0.4, y + 0.2));
     const i = named.indexOf(s);
@@ -743,6 +788,13 @@ export function* airportBuilder(ap) {
       y + 0.2,
       [[u0, v0 + e], [u0 + e, v0 + e], [u0 + e, v0], [u0, v0]]
     ));
+  }
+  if (far) {
+    // one unbroken smooth line each (src/taxi-lines.js)
+    yield 'taxi lines';
+    const T = (ap.paintedLines = taxiLines(ends.centre, ends.stands, (ap.drawnStands || []).map((s) => s.pts)));
+    for (const [list, w] of [[T.centre, 0.45], [T.stands, 0.4], [T.drawn, 0.3]])
+      for (const P of list) if (P.length > 1) ribbon(P, -w, w, y + 0.18, yellow);
   }
   // helicopter stands (WMKP, in front of the tower): a yellow ring with a white H
   for (const hp of ap.helipadsG || []) {
@@ -993,7 +1045,7 @@ export function* airportBuilder(ap) {
   };
 
   const multi = ap.terminals.length > 1;
-  const signs = [];
+  const signs = [], farWalls = [];
   if (ap.aero) yield* graphBuildings();
   else if (ap.chart) chartBuildings();
   else
@@ -1178,6 +1230,9 @@ export function* airportBuilder(ap) {
       ['red', 'tred']
     ])
       for (const g of T[k]) B[part].push(place(g, 0, 0, y));
+  } else if (/^ft-/.test(ap.layout.towerStyle || '')) {
+    for (const [k, gs] of Object.entries(buildFarTower(ap.layout.towerStyle, tA, tB, tH)))
+      for (const g of gs) (B[k] ||= []).push(place(g, 0, 0, y));
   } else if (look.style === 'changi') {
     // slender shaft and a flared top like Changi's tower
     B.wall.push(place(new THREE.CylinderGeometry(3.4, 4.6, tH, 12).translate(0, tH / 2, 0), tA, tB, y));
@@ -1559,6 +1614,16 @@ export function* airportBuilder(ap) {
           signs.push({ text: look.sign || ap.name.toUpperCase(), sub: `${ap.id} · ${ap.icao}`, ...J.sign });
         continue;
       }
+      // the terminals of Daxing, Dubai and Suvarnabhumi (src/far-terminals.js)
+      if (isFarStyle(bd.style)) {
+        yield 'terminal';
+        const T = buildFar(ap, bd);
+        for (const [k, gs] of Object.entries(T.parts))
+          for (const g of gs) (B[k] ||= []).push(place(g, 0, 0, y));
+        if (T.signs) signs.push(...T.signs);
+        if (T.walls) farWalls.push(...T.walls);
+        continue;
+      }
       // the airports traced from the map: bodies and roof parts (src/nusantara-buildings.js)
       // or the drawn parts of PDG and SIN (src/landmark-buildings.js)
       const isLm = isLandmark(bd.style), isNus = isLm || /^nus-/.test(bd.style || '');
@@ -1722,6 +1787,15 @@ export function* airportBuilder(ap) {
     for (const [k, part] of [['white', 'jbwhite'], ['dark', 'jbdark'], ['glass', 'jbglass']])
       for (const g of JB[k]) B[part].push(place(g, 0, 0, y));
     ap.jetBridges = JB.info;
+    if (farWalls.length) {
+      const seen = [];
+      for (const q of [...JB.info.map((i) => i.root), ...(ap.staticBridges || []).map((P) => P[0])]) {
+        if (!q || seen.some((p) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 5)) continue;
+        seen.push(q);
+        const K = fixedLink(q, farWalls);
+        if (K) for (const [k, part] of [['white', 'jbwhite'], ['glass', 'jbglass']]) for (const g of K[k]) B[part].push(place(g, 0, 0, y));
+      }
+    }
     // the bridges of Changi's other stands: rotunda, tunnel, cab and one leg each, folded away along the building
     for (const P of ap.staticBridges || []) {
       const n = P.length, bx = (part, p, q, h0, h1, w, over = 0) => {
@@ -1901,6 +1975,7 @@ export function* airportBuilder(ap) {
   for (const [k, c] of Object.entries(NUS_COLORS))
     if (B[`nus_${k}`]) mats[`nus_${k}`] = lam(C(c), { side: THREE.DoubleSide, flatShading: true });
   for (const [k, c] of Object.entries(SOFFITS)) if (B[k]) mats[k] = lam(C(c));
+  Object.assign(mats, farMaterials(B, lam, nightMats));
   if (B.fence) mats.fence = mats.metal;
   if (B.pond) mats.pond = lam(C('#3c5a52'));
   if (B.obst) {
@@ -1965,7 +2040,7 @@ export function* airportBuilder(ap) {
   for (const v of views)
     for (const dir of [0, 1]) {
       // approach lights
-      const sg = dir ? -1 : 1, thrA = -sg * v.L2;
+      const { sg, thrA } = v.rwyEnd(dir), disp = v.displaced(v.idents[dir]);
       // per landing runway: from the aerodrome ("approachLights", WMKP), else from the real-world table
       // (APPROACH_LIGHTS, v1.14 twenty-fourth round, from each AIP's AD 2.14). Types: cat1 (centre-line barrettes every
       // 30 m to lengthM, crossbars every 150 m widening outward), cat2 (cat1 plus red side-row barrettes over the inner
@@ -1983,6 +2058,22 @@ export function* airportBuilder(ap) {
         : APPROACH_LIGHTS[`${ap.icao} ${ident}`];
       if (AL) {
         if (AL.type === 'none') continue;
+        if (ap.layout.pals) {
+          // the full precision system as built (ICAO Annex 14, barrette centre line): five-light barrettes every 30 m,
+          // crossbars 150 and 300 m out, red side rows over the inner 270 m (category II / III); in the pavement
+          // before a displaced threshold
+          for (let d = 30; d <= (AL.lengthM || 900); d += 30) {
+            const h = d <= disp + 20 ? 0.5 : 1.2 + (d - disp) * 0.003;
+            for (const bb of [-2, -1, 0, 1, 2]) pushV(v, thrA - sg * d, bb, h, AL_CL);
+            if (d === 300 || d === 150)
+              for (let bb = 4; bb <= 15; bb += d === 300 ? 1.5 : 2.2)
+                for (const s2 of [-1, 1]) pushV(v, thrA - sg * d, s2 * bb, h, [1, 0.95, 0.85]);
+            if (AL.type === 'cat2' && d <= 270)
+              for (const bb of [9, 10.5, 12])
+                for (const s2 of [-1, 1]) pushV(v, thrA - sg * d, s2 * bb, h, [1, 0.12, 0.1]);
+          }
+          continue;
+        }
         const mals = AL.type === 'mals',
           simple = AL.type === 'simple' || mals,
           Lm = AL.lengthM || (simple ? 420 : 900);
@@ -2016,11 +2107,20 @@ export function* airportBuilder(ap) {
         const p = ap.rwPoint(r, s, t);
         pushL(p.a, p.b, 0.5, [1, 1, 0.9]);
       }
-    for (const sg of [-1, 1])
+    for (const sg of [-1, 1]) {
+      const end = r.L2 - ap.displaced(r.idents[sg < 0 ? 0 : 1]);
       for (let t = -r.W2; t <= r.W2; t += 3) {
-        const p = ap.rwPoint(r, sg * (r.L2 - 1), t);
+        const p = ap.rwPoint(r, sg * (end - 1), t);
         pushL(p.a, p.b, 0.4, [0.3, 1, 0.4]);
       }
+      // wing bars either side of a displaced threshold
+      if (end < r.L2)
+        for (let t = r.W2 + 3; t <= r.W2 + 13; t += 2.5)
+          for (const s of [-1, 1]) {
+            const p = ap.rwPoint(r, sg * end, s * t);
+            pushL(p.a, p.b, 0.5, [0.3, 1, 0.4]);
+          }
+    }
   }
   const lg = new THREE.BufferGeometry();
   lg.setAttribute('position', new THREE.Float32BufferAttribute(lightPts, 3));
@@ -2032,7 +2132,7 @@ export function* airportBuilder(ap) {
   const pp = [], pc = [], units = [];
   for (const v of views)
     for (const dir of [0, 1]) {
-      const sg = dir ? -1 : 1, thrA = -sg * v.L2;
+      const { sg, thrA } = v.rwyEnd(dir);
       // a charted PAPI (aerodrome "papi", WMKP): metres past the threshold, its four units centred leftM off the centre line
       const PP = ap.aero && ap.aero.papi && ap.aero.papi[v.idents[dir]];
       for (let i = 0; i < 4; i++) {
@@ -2111,6 +2211,25 @@ export function* airportBuilder(ap) {
         pushN(p.a, p.b, 0.4, RED);
       }
   for (let a = -ap.L2 + 15; a < ap.L2; a += 30) pushN(a, 0, 0.2, [0.95, 0.95, 0.85]);
+  if (ap.layout.pals) {
+    // centre-line lights on the other runways as well, and touchdown zone lights (category II / III): pairs of
+    // three-light barrettes, 60 m apart over the first 900 m, 9 m off the centre line
+    for (const r of ap.runways) {
+      if (r.k) for (let s = -r.L2 + 15; s < r.L2; s += 30) {
+        const p = ap.rwPoint(r, s, 0);
+        pushN(p.a, p.b, 0.2, [0.95, 0.95, 0.85]);
+      }
+      for (const dir of [0, 1]) {
+        const id = r.idents[dir], sg = dir ? -1 : 1, AL = ap.aero && ap.aero.approachLights && ap.aero.approachLights[id];
+        if (!AL || AL.type !== 'cat2') continue;
+        for (let d = 60; d <= 900; d += 60)
+          for (const t of [-12, -10.5, -9, 9, 10.5, 12]) {
+            const p = ap.rwPoint(r, -sg * (r.L2 - ap.displaced(id) - d), t);
+            pushN(p.a, p.b, 0.2, [0.8, 0.8, 0.72]);
+          }
+      }
+    }
+  }
   // graph aerodromes, v2.0 laid out along whole lines (src/taxi-lights.js):
   //   edge lights (blue) only along the painted double edge lines, none on the pavement between grouped taxiways
   //   and none within 50 m of an intersection; centre-line lights (green) on the yellow lines, the only ones in an
@@ -2194,10 +2313,10 @@ export function* airportBuilder(ap) {
   const rwyNightPts = nightSet(nTaxi, np.length / 3, 5, 1, 1);
   // sequenced flashers ("rabbit") on the active runway's approach lights
   const rabbitMat = ptMat({ size: 10, color: 0xffffff });
-  const rabbits = [0, 1].map((dir) => {
-    const sg = dir ? -1 : 1, thrA = -sg * ap.L2, pts = [];
+  const rabbits = (ap.layout.pals ? views : [ap.runwayOps(ap.runways[0].idents[0])]).flatMap((v) => [0, 1].map((dir) => [v, dir])).map(([v, dir]) => {
+    const { sg, thrA } = v.rwyEnd(dir), pts = [];
     for (let d = 900; d >= 330; d -= 30) {
-      const p = W(thrA - sg * d, 0);
+      const l = VL(v, thrA - sg * d, 0), p = W(l.a, l.b);
       pts.push(p.x, y + 2.5 + d * 0.003, p.z);
     }
     const g = new THREE.BufferGeometry();

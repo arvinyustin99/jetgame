@@ -47,6 +47,17 @@ export const LC_SRGB = [
   [0.33, 0.35, 0.27]
 ];
 export const LC_LIN = LC_SRGB.map((c) => c && c.map(srgbToLinear));
+// the ground of the airports off the map (src/geo.js FAR): Beijing's winter fields, Dubai's sand and watered lawns
+export const FAR_SRGB = {
+  PKX: { [LC.TREES]: [0.27, 0.30, 0.18], [LC.GREEN]: [0.47, 0.49, 0.30], [LC.DRY]: [0.58, 0.53, 0.39], [LC.AIRFIELD]: [0.50, 0.50, 0.32], [LC.ROOFS]: [0.52, 0.40, 0.35] },
+  DXB: { [LC.TREES]: [0.27, 0.35, 0.18], [LC.GREEN]: [0.45, 0.50, 0.29], [LC.DRY]: [0.74, 0.62, 0.45], [LC.AIRFIELD]: [0.66, 0.58, 0.44], [LC.BUILT]: [0.60, 0.56, 0.49], [LC.WATER]: [0.10, 0.30, 0.36] },
+  // Hong Kong: dense green hills, grey city ground, lawns between the runways
+  ...Object.fromEntries(['HKG', 'LRK'].map((k) => [k, { [LC.TREES]: [0.17, 0.30, 0.14], [LC.GREEN]: [0.31, 0.42, 0.22], [LC.BUILT]: [0.47, 0.47, 0.45], [LC.ROOFS]: [0.50, 0.46, 0.42], [LC.AIRFIELD]: [0.38, 0.47, 0.26], [LC.WATER]: [0.12, 0.27, 0.32] }]))
+};
+export const FAR_LIN = Object.fromEntries(Object.entries(FAR_SRGB).map(([k, c]) => [
+  k,
+  LC_SRGB.map((d, i) => d && (c[i] || d).map(srgbToLinear))
+]));
 const FADE_M = 800, WORLD_FADE_M = 5000, SLOTS = 4;
 
 export function b64bytes(s) {
@@ -72,17 +83,19 @@ export function decodeLandcover(lc) {
   }
   const b = lc.bounds, a = project(b.north, b.west), c = project(b.south, b.east);
   // a volcano's grid: its own colours for rock and crater lake (the imagery is darker than the game's palette)
-  const srgb = lc.own ? [...LC_SRGB] : LC_SRGB;
+  const srgb = lc.own || FAR_SRGB[String(lc.iata || '').slice(0, 3)] ? [...LC_SRGB] : LC_SRGB;
   if (lc.own)
     for (const k of [LC.ROCK, LC.CRATER_LAKE])
       srgb[k] = (lc.own[k] || [0.30, 0.27, 0.26]).map((c) => Math.min(0.9, c * 1.2));
+  const far = FAR_SRGB[String(lc.iata || '').slice(0, 3)];
+  if (far) for (const k in far) srgb[k] = far[k];
   return {
     ...lc,
     rle: undefined,
     data: undefined,
     tex: lc.tex ? inflateSync(b64bytes(lc.tex)) : null,
     srgb,
-    lin: lc.own ? srgb.map((c) => c && c.map(srgbToLinear)) : LC_LIN,
+    lin: srgb !== LC_SRGB ? srgb.map((c) => c && c.map(srgbToLinear)) : LC_LIN,
     cls,
     x0: a.x,
     z0: a.z,
@@ -96,8 +109,8 @@ export class Landcover {
     const byId = new Map(airports.map((ap) => [ap.id, ap]));
     // finest first: where grids overlap (CGK inside Halim's box) the finer one decides
     this.list = Object.keys(LANDCOVER)
-      .filter((k) => k !== 'WORLD' && byId.has(k))
-      .map((k) => ({ ap: byId.get(k), ...decodeLandcover(LANDCOVER[k]) }))
+      .filter((k) => k !== 'WORLD' && byId.has(k.replace('-wide', '')))
+      .map((k) => ({ ap: byId.get(k.replace('-wide', '')), key: k, ...decodeLandcover({ iata: k, ...LANDCOVER[k] }) }))
       .sort((a, b) => a.cellM - b.cellM);
     // the volcanoes' grids first (they end short of the runways)
     this.list.unshift(...Object.keys(LANDCOVER)
@@ -194,7 +207,8 @@ function* paintCanvas(L) {
   cv.width = W;
   cv.height = H;
   const ctx = cv.getContext('2d'), img = ctx.createImageData(W, H), d = img.data;
-  const roofs = [[0.55, 0.30, 0.22], [0.62, 0.36, 0.26], [0.48, 0.27, 0.21], [0.58, 0.58, 0.57]];
+  const grey = L.srgb[LC.ROOFS] !== LC_SRGB[LC.ROOFS] && L.srgb[LC.ROOFS]; // the far sheets have their own roofs, not clay tiles
+  const roofs = grey ? [0.9, 1, 1.08, 0.96].map((k) => grey.map((v) => v * k)) : [[0.55, 0.30, 0.22], [0.62, 0.36, 0.26], [0.48, 0.27, 0.21], [0.58, 0.58, 0.57]];
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       const i = clamp(Math.floor((x + 0.5) / S + (hash2(x, y, 11) - 0.5) * 0.9), 0, L.w - 1),
@@ -204,7 +218,7 @@ function* paintCanvas(L) {
       const h = hash2(x, y, 7), a = c !== 0 ? clamp(edge / FADE_M, 0, 1) : 0; // the airfield is painted too (mown grass cells)
       let col = L.srgb[c] || LC_SRGB[LC.GREEN], k = 0.92 + h * 0.16;
       if (c === LC.ROOFS)
-        col = h > 0.35 ? roofs[Math.floor(hash2(x, y, 3) * 4)] : LC_SRGB[LC.TREES]; // roofs between garden trees
+        col = h > 0.35 ? roofs[Math.floor(hash2(x, y, 3) * 4)] : grey ? L.srgb[LC.BUILT] : LC_SRGB[LC.TREES]; // roofs between garden trees
       else if (c === LC.TREES)
         k = h > 0.55 ? 0.78 : 1.05; // canopy crowns and shade
       else if (c === LC.BUILT) k = 0.8 + h * 0.4;
@@ -306,10 +320,10 @@ function* regionTexture(L, lakes) {
         d[o + 2] = 0.55 * 255;
         continue;
       } // the sea
-      col = LC_SRGB[c];
+      col = L.srgb[c];
       const h = hash2(x, y, 7);
       k = 0.94 + h * 0.12;
-      if (c === LC.ROOFS) col = h > 0.45 ? col : LC_SRGB[LC.TREES];
+      if (c === LC.ROOFS) col = h > 0.45 ? col : L.srgb[LC.TREES];
       else if (c === LC.BUILT) k = 0.8 + h * 0.4;
       if (L.tex && c !== LC.ROAD) k *= TEX_K[L.tex[q]] ** 1.6;
       d[o] = Math.min(255, col[0] * k * 255);

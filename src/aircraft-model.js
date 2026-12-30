@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { paintFuselage, paintTail, FIN } from './livery.js';
 import { DEG, lerp, clamp } from './util.js';
 import { hasGlbModel, buildGlbAircraft } from './glb-aircraft.js';
-import { buildTaxiSpot, fuselageFlood, flipFlop, DOT_K } from './aircraft-lights.js';
+import { fuselageFlood, DOT_K } from './aircraft-lights.js';
+import { PARKED_LIGHTS } from './auto-lights.js';
 
 // Low-poly airliners built from parameters (metres). Origin = fuselage centreline at CG,
 // forward = -Z, up = +Y, right = +X. Main wheels touch ground at y = -spec.cgHeight.
@@ -429,7 +430,7 @@ export function buildAircraftModel(spec, livery) {
   const taxiSrc = mkL([0, -spec.cgHeight + 1.2, F.noseZ - 0.4], 2.2);
   taxiSrc.material.color.set(0xffd27a).multiplyScalar(DOT_K);
   taxiSrc.scale.set(2.8, 2.8, 1);
-  const spot = buildTaxiSpot(body, -spec.cgHeight, F.noseZ);
+  const turnoff = [mkL(wing(2.4, -1.0, -6.0), 1.4 * R), mkL(wing(-2.4, -1.0, -6.0), 1.4 * R)]; // runway turnoff lights, beside the landing lights
   const flood = { value: 0 };
   fuselageFlood(fusMat, flood, F.zN + 4.5 * R, F.zW - 2, 0.55 * R * 1.88, `proc-flood-${spec.id}`, F.fusR);
   let nightK = 0, finK = 0.5;
@@ -471,21 +472,12 @@ export function buildAircraftModel(spec, livery) {
       g.pivot.quaternion.copy(q);
       g.pivot.visible = gp > 0.03;
     }
-    const mode = ac.lightMode || 'auto';
-    if (mode === 'taxi' || mode === 'tolg') {
-      // only the wingtip flip-flop, the rudder tip and the taxi light; floodlights on take-off and landing
-      // plus the wing-root lights (their beams are main.js LandingBeams)
-      lights.update(t, flipFlop(t));
-      for (const l of landing.slice(0, 2)) l.visible = gp > 0.5;
-      landing[2].visible = false;
-      taxiSrc.visible = gp > 0.5;
-      spot.visible = false;
-    } else {
-      lights.update(t);
-      const on = nightK > 0 && ac.gearPos > 0.5;
-      for (const l of landing) l.visible = on;
-      taxiSrc.visible = spot.visible = false;
-    }
+    const on = ac.lights || PARKED_LIGHTS; // auto-lights.js
+    lights.update(t, on);
+    landing[0].visible = landing[1].visible = !!on.landing;
+    landing[2].visible = !!on.landing && !on.taxi && gp > 0.5; // on the nose gear
+    taxiSrc.visible = !!on.taxi && gp > 0.5;
+    turnoff[0].visible = turnoff[1].visible = !!on.turnoff && !on.landing;
     // logo floodlights (front upper fuselage, fin) on from dusk to sunrise in every phase
     const logo = ac.logoLight || 0;
     flood.value = logo;
@@ -646,19 +638,11 @@ function buildLights(body, F) {
   const beaconB = mk(0xff1a1a, [0, -2.05 * F.R, 3 * F.C], 1.8);
   const tail = mk(0xffffff, [0, 1.3 * F.R, F.zT + 0.1], 1.2);
   return {
-    // ff undefined: nav steady, beacon and strobes; ff true/false: v1.12 taxi mode — red on, then green on, nothing else
-    update(t, ff) {
-      if (ff !== undefined) {
-        strobeL.visible = strobeR.visible = beaconT.visible = beaconB.visible = tail.visible = false;
-        red.visible = ff;
-        green.visible = !ff;
-        return;
-      }
-      const st = (t % 1.3) < 0.07 || ((t % 1.3) > 0.16 && (t % 1.3) < 0.23);
+    update(t, on) {
+      const st = !!on.strobe && ((t % 1.3) < 0.07 || ((t % 1.3) > 0.16 && (t % 1.3) < 0.23));
       strobeL.visible = strobeR.visible = st;
-      const bc = (t % 1.0) < 0.12;
-      beaconT.visible = beaconB.visible = bc;
-      red.visible = green.visible = tail.visible = true;
+      beaconT.visible = beaconB.visible = !!on.beacon && (t % 1.0) < 0.12;
+      red.visible = green.visible = tail.visible = !!on.nav;
     },
   };
 }

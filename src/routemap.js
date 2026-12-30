@@ -2,6 +2,7 @@
 // Draws only when something changes (no idle animation loop) and the 3D scene is paused
 // while it is open (see Game.frame).
 import { ROUTEMAP } from './gen/routemap-data.js';
+import { farOf } from './geo.js';
 import { tasks } from './lifecycle.js';
 
 const $ = (s) => document.querySelector(s);
@@ -91,6 +92,7 @@ export class RouteMap {
     });
     this.borders = d.coast.borders.map((a) => decode(a, d.coast.q));
     this.aps = Object.values(d.airports)
+      .filter((a) => !farOf(a.lat, a.lon)) // PKX, DXB, BKK, HKG, LRK: Scenario Mode only, far off this map
       .map((a) => ({ ...a, tot: a.dep + a.arr }))
       .sort((a, b) => b.tot - a.tot || a.iata.localeCompare(b.iata));
     this.apById = Object.fromEntries(this.aps.map((a) => [a.iata, a]));

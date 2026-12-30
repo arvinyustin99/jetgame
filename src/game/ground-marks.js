@@ -1,6 +1,9 @@
 // The aircraft's shadow and the beacon at the next taxi point.
 import * as THREE from 'three';
-import { shadowTexture, shadowSize } from '../aircraft-model.js';
+import { shadowSize } from '../aircraft-model.js';
+import { sunShadow } from '../aircraft-sun.js';
+
+const Y = new THREE.Vector3(0, 1, 0);
 
 export class GroundMarks {
   constructor(game) {
@@ -9,10 +12,9 @@ export class GroundMarks {
 
   buildShadow() {
     const { game } = this;
-    const S = shadowSize(game.spec);
+    const S = 1.5 * shadowSize(game.spec);
     const geo = new THREE.PlaneGeometry(S, S).rotateX(-Math.PI / 2);
     const mat = new THREE.MeshBasicMaterial({
-      map: shadowTexture(game.spec),
       color: 0x000000,
       transparent: true,
       opacity: 0.4,
@@ -21,6 +23,7 @@ export class GroundMarks {
       polygonOffsetFactor: -6,
       polygonOffsetUnits: -12
     });
+    sunShadow(mat);
     this.shadow = new THREE.Mesh(geo, mat);
     this.shadow.renderOrder = 6;
     game.scene.add(this.shadow);
@@ -28,12 +31,9 @@ export class GroundMarks {
 
   resizeShadow(spec) {
     if (!this.shadow) return;
-    const S = shadowSize(spec);
+    const S = 1.5 * shadowSize(spec);
     this.shadow.geometry.dispose();
     this.shadow.geometry = new THREE.PlaneGeometry(S, S).rotateX(-Math.PI / 2);
-    if (this.shadow.material.map) this.shadow.material.map.dispose();
-    this.shadow.material.map = shadowTexture(spec);
-    this.shadow.material.needsUpdate = true;
   }
 
   buildBeacon() {
@@ -56,14 +56,19 @@ export class GroundMarks {
     const g = ac.ground || game.world.ground(ac.x, ac.z);
     const agl = Math.max(0, ac.y - game.spec.cgHeight - g.h);
     const L = game.world.lightDir;
-    const vis = agl < 300 && game.model.root.visible && !game.night && L.y > 0.15;
+    const vis = agl < 300 && game.model.root.visible && !game.night && L.y > 0.1;
     this.shadow.visible = vis;
     if (vis) {
-      const k = agl / L.y;
+      // where the sun's ray through the aircraft meets the ground; the plane lies on the slope there, and the shadow on it is
+      // read from the sun's map of the aircraft (src/aircraft-sun.js): it points away from the sun and is long when the sun is low
+      const k = (ac.y - g.h) / L.y;
       const sx = ac.x - L.x * k, sz = ac.z - L.z * k;
       const gh = game.world.ground(sx, sz).h;
+      const D = 30, W = game.world, up = this.up || (this.up = new THREE.Vector3());
+      up.set(W.ground(sx - D, sz).h - W.ground(sx + D, sz).h, 2 * D, W.ground(sx, sz - D).h - W.ground(sx, sz + D).h).normalize();
       this.shadow.position.set(sx, gh + 0.35, sz);
-      this.shadow.rotation.set(0, -ac.psi, 0);
+      this.shadow.quaternion.setFromUnitVectors(Y, up);
+      this.shadow.scale.setScalar(1 / L.y);
       // darker in the last 60 m above the ground (0.42 -> 0.75 at 5 m), so on short final and in the flare the
       // shadow shows how close the wheels are to the runway; the live light dims it (weather)
       const near = 1 - Math.min(1, Math.max(0, (agl - 5) / 55));

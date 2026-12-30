@@ -29,7 +29,7 @@ Settled on 2026-12-24: `VIDUT` in TAROS 1D was a typo for `VIGUD`. The two-line 
 
 ## 2. Data that is not real or not certain
 
-- **Fictional fixes:** TEGAR, LOMBA, KEBUN (CGK); SUNTO, TOBAK (KNO); all fixes of the four North Sulawesi islands, and BIARO (the real one is deleted in the AIP). `FICTIONAL` in the CSV marks them.
+- **Fictional fixes:** LOMBA, KEBUN (CGK); (SUNTO, TOBAK at KNO and TEGAR at CGK were undone in v2.2); all fixes of the four North Sulawesi islands, and BIARO (the real one is deleted in the AIP). `FICTIONAL` in the CSV marks them.
 - **Estimated positions:** LIMAU, BILIS, BANDO (CGK), marked `ESTIMATED`.
 - **Inferred:** AGUSA = VASRI at YIA; also derived there: RINCH, BERTHA and the HK fixes.
 - **Transcribed by hand from screenshots:** most Penang fixes. Suspect these first if a Penang path looks odd.
